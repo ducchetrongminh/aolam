@@ -3,7 +3,8 @@
 Trạng thái: Approved
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quyền Thường vụ, kể cả chuyển Đoàn;
-người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002).
+người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
+https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
