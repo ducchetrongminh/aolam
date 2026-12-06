@@ -170,7 +170,7 @@ Giao diện
   liên kết bấm được có vùng bấm ít nhất 44×44px.
 
 ## Ngoài phạm vi
-- Tạo đơn vị, tài khoản, đăng nhập, gán chức vụ và phụ trách Đoàn (spec 002).
+- Tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, quyền Quản trị viên và phụ trách Đoàn (spec 002).
 - Chuyển dữ liệu cũ từ Excel/Google Sheets: PO xác nhận cần (06/12/2026); viết spec riêng
   ngay sau spec này. Danh bộ trên giấy thì nhập tay qua tính năng này.
 - Tổ chức thi khảo sát, trại huấn luyện, cấp chứng chỉ; tự lên bậc.
@@ -190,4 +190,5 @@ Giao diện
   chốt) — làm một lần cho toàn ứng dụng, không riêng spec này.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Không còn. Thường vụ tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn (PO, 06/12/2026).
+Không còn. Thường vụ tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn (PO, 06/12/2026; sau đó thêm
+Quản trị viên, xem dòng Sửa đổi).
