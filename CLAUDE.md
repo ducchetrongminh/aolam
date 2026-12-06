@@ -28,6 +28,8 @@ Community (unofficial) web app for running the operations of a non-profit org.
 - Never edit an accepted ADR; supersede it with a new one.
 - Behavior changes ship with tests. Show test output (and screenshots for UI) in the PR.
 - If the PO's direction is ambiguous or conflicts with a doc, ask — don't guess.
+- UI work uses the `frontend-design` skill, but assume users of all ages, mostly on
+  phones: clarity, readability and large tap targets beat visual flair.
 
 ## Where things live
 

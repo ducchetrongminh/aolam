@@ -10,7 +10,9 @@ argument-hint: <spec number [task id] | issue number>
    the acceptance criteria. Write the tests first from the criteria where you can.
 3. Verify it yourself: run the test/lint/build commands in `CLAUDE.md`; for UI, run the
    app and take screenshots with fake data. Never call it done without output.
-4. Run the `spec-reviewer` agent. Fix what it finds that is real; rerun checks.
+4. Run the `spec-reviewer` agent. If the change touches personal data, login,
+   permissions, input handling or secrets, also run `/security-review`. Fix what is
+   real; rerun checks. Security findings you can't fix go in the PR for the PO.
 5. Tick the task, update stale docs, and update `CLAUDE.md` if you learned a command
    or gotcha a future session needs.
 6. Open a draft PR from the template with the test output and screenshots.
