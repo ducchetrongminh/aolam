@@ -1,14 +1,14 @@
 # Spec 003: Import members from Excel/Google Sheets (Nhập danh sách Đoàn sinh từ Excel/Google Sheets)
 
-Trạng thái: Draft — PO phê duyệt sau spec 002 (PO, 06/12/2026)
+Trạng thái: Draft
 Phê duyệt: —
 Liên quan: https://github.com/ducchetrongminh/aolam/issues/5; spec 001 (hồ sơ Đoàn sinh,
 quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `docs/constitution.md` VI.
-Phụ thuộc: spec 001 (Approved) và spec 002 (đơn vị, đăng nhập, chức vụ — chưa viết). Các Đoàn
-của đơn vị được lập khi tạo đơn vị (PO, 06/12/2026; thuộc spec 002), nên lúc nhập Đoàn đã có.
-Không đưa dữ liệu thật vào trước khi chốt ai chịu trách nhiệm dữ liệu cá nhân theo Nghị định
-13/2023/NĐ-CP (ADR 0006, phần Consequences) — nhập file là lúc dữ liệu trẻ em vào nhiều nhất.
+Phụ thuộc: spec 001 và spec 002 (Approved). Đơn vị mới chưa có Đoàn (spec 002); Đoàn được tạo
+bằng spec 001 trước khi nhập. Như spec 002, không dùng với dữ liệu thật trước khi spec trang giới
+thiệu và điều khoản dữ liệu xong (đơn vị là bên kiểm soát dữ liệu theo Luật 91/2025/QH15, Nghị
+định 356/2025/NĐ-CP — ADR 0006) — nhập file là lúc dữ liệu trẻ em vào nhiều nhất.
 
 ## Tại sao
 Các đơn vị đang giữ danh sách Đoàn sinh trên giấy, Excel hoặc Google Sheets (PO, 06/12/2026).
@@ -16,7 +16,8 @@ Nhập tay lại khoảng 50 người mỗi đơn vị thì tốn công và dễ
 liệu cũ (spec 001, "Ngoài phạm vi"). Danh sách trên giấy vẫn nhập tay bằng spec 001.
 
 ## Cái gì
-Thường vụ tải **file mẫu** của ứng dụng, chép danh sách cũ của đơn vị vào đúng các cột của
+Người quản lý (Thường vụ, Quản trị viên — spec 002) tải **file mẫu** của ứng dụng, chép danh
+sách cũ của đơn vị vào đúng các cột của
 file mẫu (bằng Excel hoặc Google Sheets), rồi tải file lên. Ứng dụng hiện từng dòng sẽ được
 thêm, dòng nào bị lỗi và vì sao; người dùng xác nhận thì Đoàn sinh hợp lệ được thêm vào đơn
 vị, kèm quá trình tu học, theo đúng các quy tắc của spec 001. Đội/Chúng/Đàn chưa có thì được
@@ -133,8 +134,10 @@ màn hình kết quả nói rõ điều này.
 năm sinh thì so cùng năm sinh.
 
 ### Quyền
-Chỉ Thường vụ được nhập (giống quyền thêm Đoàn sinh, tạo Đội/Chúng/Đàn ở spec 001). Đoàn
-sinh nhập vào luôn thuộc đơn vị của người nhập, lấy từ phiên đăng nhập, không bao giờ từ nội
+Chỉ Thường vụ và Quản trị viên được nhập (giống quyền thêm Đoàn sinh, tạo Đội/Chúng/Đàn ở spec
+001). Một Huynh trưởng có thể thuộc nhiều đơn vị (spec 002): lần nhập thuộc đơn vị đang mở trên
+trang nhập; mỗi yêu cầu, máy chủ kiểm tra người đó còn đang sinh hoạt và còn quyền ở chính đơn
+vị đó (ADR 0006). Đơn vị không bao giờ lấy từ nội
 dung file (ADR 0006).
 
 ## User stories
@@ -149,16 +152,25 @@ dung file (ADR 0006).
 
 ## Tiêu chí chấp nhận
 Quyền, cách ly
-- [ ] KHI người không thuộc Thường vụ mở chức năng nhập hoặc gửi yêu cầu nhập trực tiếp
+- [ ] KHI người không thuộc Thường vụ, không phải Quản trị viên mở chức năng nhập hoặc gửi yêu
+  cầu nhập trực tiếp
   không qua giao diện THÌ bị từ chối; giao diện không hiện chức năng nhập cho họ.
-- [ ] KHI Thường vụ của đơn vị A nhập một file THÌ mọi Đoàn sinh, quá trình tu học,
+- [ ] KHI người quản lý đang mở đơn vị A nhập một file THÌ mọi Đoàn sinh, quá trình tu học,
   Đội/Chúng/Đàn được thêm đều thuộc đơn vị A; chỉ ghép với Đoàn, nhóm của đơn vị A và chỉ so
   trùng với Đoàn sinh của đơn vị A; không có cách nào (kể cả sửa yêu cầu gửi lên) để thêm
-  vào, đọc hay so với dữ liệu của đơn vị B (ADR 0006).
-- [ ] KHI người dùng của đơn vị B (kể cả Thường vụ) thử mở bản xem trước hoặc xác nhận một
-  lần nhập của đơn vị A (vd. sửa đường dẫn) THÌ bị từ chối và không thấy nội dung nào.
+  vào, đọc hay so với dữ liệu của đơn vị B, kể cả khi chính họ cũng là người quản lý của B
+  (ADR 0006).
+- [ ] KHI người không đang sinh hoạt ở đơn vị A (kể cả người quản lý của đơn vị B) thử mở bản xem
+  trước hoặc xác nhận một lần nhập của đơn vị A (vd. sửa đường dẫn) THÌ phản hồi giống hệt như với
+  lần nhập không tồn tại.
+- [ ] KHI người quản lý bắt đầu nhập ở đơn vị A, rồi mở đơn vị B ở thẻ khác, rồi quay lại xác nhận
+  ở trang của A THÌ Đoàn sinh vào A, không bao giờ vào B (spec 002).
+- [ ] KHI người nhập bị đổi sang "Đã nghỉ", bị gỡ chức vụ Thường vụ hoặc quyền Quản trị viên giữa
+  lúc xem trước và lúc xác nhận THÌ xác nhận bị từ chối, không gì được thêm (spec 002).
 
 File mẫu, file
+- [ ] KHI đơn vị chưa có Đoàn nào và người quản lý mở chức năng nhập THÌ thấy lời nhắc tạo các
+  Đoàn trước (spec 001), kèm nút tới trang tạo Đoàn.
 - [ ] KHI bấm tải file mẫu THÌ nhận file `.xlsx` có đúng các cột của bảng "File mẫu" ở dòng 1
   và trang tính "Hướng dẫn"; nhập lại chính file mẫu đó, đã điền, thì không có lỗi về cột.
 - [ ] KHI chọn file `.xlsx`, hoặc `.csv` UTF-8 ngăn bằng dấu phẩy hay chấm phẩy, có chữ có
@@ -250,7 +262,7 @@ Xem trước, xác nhận, hủy
   kèm lý do, danh sách các dòng đã thêm kèm cảnh báo, và lời nhắc rằng phần bị bỏ của các
   dòng đã thêm phải sửa trong ứng dụng, nhập lại file sẽ không sửa được; rời màn hình này thì
   các danh sách đó không còn.
-- [ ] KHI giữa lúc xem trước và lúc xác nhận dữ liệu của đơn vị đổi (vd. Thường vụ khác thêm
+- [ ] KHI giữa lúc xem trước và lúc xác nhận dữ liệu của đơn vị đổi (vd. người quản lý khác thêm
   đúng người đó, tạo nhóm cùng tên, đổi tên hoặc xóa Đoàn, hoặc cùng file được nhập ở thẻ
   khác) THÌ khi xác nhận, ứng dụng kiểm tra lại; nếu kết quả khác bản xem trước THÌ không gì
   được thêm và người dùng thấy bản xem trước mới.
@@ -279,7 +291,7 @@ Giao diện
 - Cập nhật hồ sơ đã có từ file (chỉ thêm người mới).
 - Ngày trúng cách thi khảo sát; một trại dự nhiều lần (file mẫu có một cột cho mỗi trại;
   thêm tay bằng spec 001); vai trò trưởng/phó; trạng thái nghỉ/chuyển đi.
-- Tạo Đoàn khi nhập (Đoàn lập khi tạo đơn vị, spec 002).
+- Tạo Đoàn khi nhập (Đoàn tạo bằng spec 001).
 - Sửa từng dòng lỗi ngay trên màn hình xem trước (sửa file rồi nhập lại, hoặc thêm tay).
 - Hoàn tác cả một lần nhập (PO, 06/12/2026: không làm).
 - Nhập Huynh trưởng; xuất file.
@@ -288,4 +300,10 @@ Giao diện
 Không còn. PO trả lời 06/12/2026: nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá
 trình tu học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn
 tạo khi nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn
-tác; giới hạn 5 MB, 1.000 dòng, 24 giờ. Phê duyệt sau spec 002.
+tác; giới hạn 5 MB, 1.000 dòng, 24 giờ. Phê duyệt sau spec 002 (spec 002 đã Approved).
+
+Còn một câu, do spec 002 được duyệt sau câu trả lời của PO:
+1. **Đoàn lập lúc nào?** PO trả lời câu 6: "Đoàn nên được lập khi tạo đơn vị". Spec 002 (Approved)
+   lại tạo đơn vị chưa có Đoàn; Đoàn tạo bằng spec 001. Đề xuất: giữ như spec 002, màn hình nhập
+   nhắc tạo Đoàn trước khi đơn vị chưa có Đoàn (tiêu chí ở trên). Phương án khác: sửa spec 002 để
+   trang tạo đơn vị hỏi luôn các Đoàn.
