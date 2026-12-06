@@ -1,0 +1,32 @@
+# Leaders and positions (Huynh trưởng và chức vụ trong đơn vị)
+
+Cách một đơn vị cơ sở có Huynh trưởng, Ban Huynh trưởng và người phụ trách Đoàn, theo Nội quy
+và theo PO. Ứng dụng chỉ ghi lại kết quả; việc bầu, mời, công nhận diễn ra ngoài ứng dụng.
+Thuật ngữ xem [glossary.md](../glossary.md), tác nhân xem [actors.md](../actors.md).
+
+## Tác nhân
+Gia trưởng, Thường vụ, Đoàn trưởng, Đoàn phó, Huynh trưởng (kể cả Tập sự), Trú trì / Trưởng
+ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
+
+## Ngoài đời (theo Nội quy)
+1. **Thu nhận Huynh trưởng.** Gia trưởng thu nhận Huynh trưởng vào Gia đình (`NQ III.16.4.a`).
+   Huynh trưởng cấp Tập trở lên có quyền giới thiệu người vào làm Huynh trưởng Tập sự
+   (`NQ VII.37.10`). Huynh trưởng chưa xếp cấp là Huynh trưởng Tập sự (`NQ VI.30.2`).
+2. **Ban Huynh trưởng.** Gồm Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các
+   Đoàn trưởng, Đoàn phó; do tập thể Huynh trưởng bình chọn, Phân ban cấp Tỉnh công nhận bằng
+   quyết định; nhiệm kỳ 5 năm (`NQ III.15.4.b`). Thường vụ là năm chức đầu (`NQ III.15.4.c`).
+3. **Gia trưởng.** Huynh trưởng có cấp, trên 40 tuổi, do Ban Huynh trưởng mời, được Trú trì hoặc
+   Trưởng ban Ban Hộ tự chấp thuận (`NQ III.15.4.b`).
+4. **Đoàn.** Mỗi Đoàn có một Đoàn trưởng, một hoặc hai Đoàn phó (`NQ III.15.4.a`).
+5. **Giao tạm.** Thường vụ có thể giao thêm một Huynh trưởng phụ trách một Đoàn; một Huynh trưởng
+   phụ trách được nhiều Đoàn (PO, 06/12/2026; không có trong Nội quy).
+6. **Chuyển sinh hoạt.** Huynh trưởng chuyển sang đơn vị khác phải báo cả hai đơn vị và chuyển
+   sách tịch (`NQ IV.20.4`).
+
+## Trong ứng dụng (spec 002, Draft)
+1. Một Huynh trưởng của Ban Huynh trưởng tạo đơn vị và chọn chức vụ Thường vụ của mình.
+2. Thường vụ gửi link mời cho từng Huynh trưởng (thường qua Zalo); họ mở link, đăng nhập, vào
+   đơn vị.
+3. Thường vụ ghi lại chức vụ theo kết quả bình chọn, ghi Đoàn trưởng, Đoàn phó từng Đoàn, và
+   giao tạm khi cần.
+4. Huynh trưởng nghỉ hoặc chuyển đi: Thường vụ gỡ khỏi đơn vị; đơn vị mới gửi link mời mới.

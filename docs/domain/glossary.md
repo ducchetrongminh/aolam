@@ -24,11 +24,12 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Huynh trưởng Tập sự | `TraineeLeader` | Huynh trưởng chưa xếp cấp (`NQ VI.30.2`). |
 | Đoàn sinh | `Member` | Thanh, thiếu, đồng niên sinh hoạt trong Đoàn (`NQ III.15.4.e`). |
 | Đoàn sinh chính thức, ngày phát nguyện | `Member.vowDate` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Có ngày phát nguyện = Đoàn sinh chính thức (PO, 06/12/2026). |
-| Trạng thái sinh hoạt | `Member.status` | Đề xuất (spec 001, Draft): Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
+| Trạng thái sinh hoạt | `Member.status` | Spec 001: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
 | Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
 | Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
-| Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn: Đoàn trưởng, Đoàn phó, hoặc được Thường vụ giao tạm, có thể có ngày kết thúc (đề xuất, spec 001). |
+| Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được Thường vụ giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
+| Giao tạm (phụ trách Đoàn) | `TroopAssignment.endDate` | Thường vụ gán thêm một Huynh trưởng phụ trách một Đoàn, có thể có ngày kết thúc (đề xuất, spec 002). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
 | Cố vấn giáo hạnh | `SpiritualAdvisor` | Vị tu sĩ được thỉnh mời làm cố vấn cho đơn vị (`NQ III.15.4.d`). |
 | Ban Bảo trợ | `Sponsors` | Các đạo hữu hỗ trợ đơn vị (`NQ III.15.4.d`). |
@@ -38,6 +39,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
+| Chức vụ | `Position` | Vai trò của Huynh trưởng trong Ban Huynh trưởng (các dòng dưới). Một Huynh trưởng có thể không giữ, hoặc giữ nhiều chức vụ (đề xuất, spec 002). |
 | Gia trưởng | `UnitHead` | Huynh trưởng có cấp, trên 40 tuổi (`NQ III.15.4.b`); thu nhận Huynh trưởng, Đoàn sinh; triệu tập họp; đại diện về hành chính, tài chính, đối ngoại. |
 | Liên Đoàn trưởng | `HeadLeader` | Điều hành chuyên môn; lập kế hoạch sinh hoạt, tu học tháng/quý/năm. |
 | Liên Đoàn phó | `DeputyHeadLeader` | Phụ tá Liên Đoàn trưởng. |
@@ -67,3 +69,10 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Sinh hoạt phí | `Fund` | Đóng góp của Huynh trưởng, Đoàn sinh; tiền tự tạo; tiền hỗ trợ (`NQ III.19`). |
 | Chuyển sinh hoạt | `Transfer` | Huynh trưởng, Đoàn sinh chuyển sang đơn vị khác; báo cho cả hai đơn vị (`NQ IV.20.4`). |
 | Khen thưởng, Kỷ luật | `Commendation`, `Discipline` | `NQ VIII.42`, `NQ VIII.43`. |
+
+## Ứng dụng
+
+| Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
+|---|---|---|
+| Tài khoản | `User` | Một Huynh trưởng đăng nhập được vào ứng dụng; thuộc đúng một đơn vị (ADR 0006, spec 002). |
+| Link mời | `Invitation` | Đường dẫn Thường vụ gửi cho một Huynh trưởng để vào đơn vị; dùng một lần, có hạn (đề xuất, spec 002). |
