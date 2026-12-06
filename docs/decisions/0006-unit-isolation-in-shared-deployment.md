@@ -29,11 +29,13 @@ A unit has about 50 people (Đoàn sinh + Huynh trưởng).
 ## Decision
 Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - Every table holding unit data has a non-null unit id.
-- A user (Google account) is active in at most one unit. The unit id comes from the
-  logged-in session on the server, never from the URL, form or any other client input.
-- Before a user is in a unit, a few narrow checks cross units: by the user's own email,
-  by a unit's join link, a refuse-only check that keeps a person in one unit, and the
-  list of unit names in a ward when creating a unit. None returns another unit's data.
+- A user (Google account) may belong to several units (PO, 2026-12-06), with a
+  separate leader record in each, and works in one selected unit at a time. The unit id
+  comes from the server-side session (the selected unit, checked on every request to be
+  one where the user is active), never from the URL, form or any other client input.
+- A few narrow checks cross units: by the user's own email (their own units and
+  pending requests), by a unit's join link, and the list of unit names in a ward when
+  creating a unit. None returns another unit's data.
   The business rules (who may join where, what each check may show) are in spec 002, in
   Vietnamese: sections "Huynh trưởng" and "Cách ly".
 - The database itself enforces the unit filter (e.g. row-level security), so a query

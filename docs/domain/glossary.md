@@ -74,7 +74,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Tài khoản Google, email | `Leader.email` | Huynh trưởng đăng nhập bằng tài khoản Google (PO, 06/12/2026); đang sinh hoạt ở tối đa một đơn vị (ADR 0006). |
+| Tài khoản Google, email | `Leader.email` | Huynh trưởng đăng nhập bằng tài khoản Google (PO, 06/12/2026); một tài khoản thuộc được nhiều đơn vị, mỗi đơn vị một hồ sơ Huynh trưởng riêng (PO, spec 002). |
 | Link đơn vị | `Unit.joinLink` | Một link chung của mỗi đơn vị, gửi qua Zalo; người quản lý đổi được khi bị lộ (PO, spec 002). |
 | Danh sách email | `AllowedEmail` | Email người quản lý nhập sẵn; mở link đơn vị và đăng nhập bằng email này thì vào ngay, không chờ duyệt (PO, spec 002). |
 | Yêu cầu tham gia | `JoinRequest` | Người mở link đơn vị mà email không có trong danh sách email; chờ người quản lý duyệt (PO, spec 002). |

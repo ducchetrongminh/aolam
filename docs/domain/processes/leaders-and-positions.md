@@ -36,3 +36,5 @@ ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
    chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên gán được; không ai tự gán cho mình.
 4. Huynh trưởng nghỉ hoặc chuyển đi: người quản lý đổi trạng thái sang Đã nghỉ (mất quyền vào,
    còn hồ sơ); đơn vị mới nhận họ qua link đơn vị.
+5. Một Huynh trưởng có thể ở nhiều đơn vị cùng lúc (vd. sinh hoạt ở đơn vị A, thực tập ở đơn vị B);
+   mỗi đơn vị quản lý hồ sơ, chức vụ của họ riêng.
