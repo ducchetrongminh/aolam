@@ -5,6 +5,9 @@ Phê duyệt: <chưa>
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/4; ADR 0006 (cách ly dữ liệu
 giữa các đơn vị); spec 001 (phần Quyền); quy trình `docs/domain/processes/leaders-and-positions.md`;
 `NQ III.15.4.b–c`, `NQ III.16.4`, `NQ VI.30.2`.
+Phụ thuộc: spec trang giới thiệu (dòng "không chính thức", nội dung điều khoản) phải xong trước
+khi đơn vị thật dùng ứng dụng (PO, 06/12/2026). Spec 001 được sửa kèm theo (Quản trị viên, người
+quản lý giao tạm) ở một PR riêng.
 
 ## Tại sao
 Spec 001 (Danh sách Đoàn sinh) đã Approved nhưng chưa dùng được: ứng dụng chưa có đơn vị, chưa
@@ -23,9 +26,9 @@ chung.
 - Mỗi đơn vị có **một link chung** để gửi qua Zalo. Người mở link đăng nhập Google: nếu email đã
   có trong **danh sách email** do người quản lý nhập sẵn thì vào ngay; nếu không thì gửi **yêu cầu
   tham gia** và chờ duyệt (PO). Chỉ vào đơn vị có sẵn được qua link; trang đầu không gợi ý đơn vị
-  nào (đề xuất, để đơn vị giả không tự hiện ra trước Huynh trưởng thật).
+  nào, để đơn vị giả không tự hiện ra trước Huynh trưởng thật (PO, 06/12/2026).
 - **Người quản lý** = Thường vụ và Quản trị viên (PO). Họ duyệt yêu cầu, gán chức vụ, phụ trách
-  Đoàn, quyền Quản trị viên, đổi trạng thái hoặc xóa Huynh trưởng (Câu hỏi mở 5).
+  Đoàn, quyền Quản trị viên, đổi trạng thái hoặc xóa Huynh trưởng.
 - Mọi Huynh trưởng đang sinh hoạt của đơn vị (kể cả không chức vụ, Tập sự) đăng nhập được; Đoàn
   sinh, phụ huynh thì không.
 - Không ai thấy hoặc vào được đơn vị khác (ADR 0006).
@@ -33,19 +36,19 @@ chung.
 ### Đơn vị
 | Thông tin | Bắt buộc | Dùng để |
 |---|---|---|
-| Tỉnh / thành phố | Có | Phân biệt các đơn vị trùng tên (PO); chọn từ danh sách (đề xuất, Câu hỏi mở 4) |
-| Phường / xã | Có | Như trên (PO); nhập tay (đề xuất, Câu hỏi mở 4) |
+| Tỉnh / thành phố | Có | Phân biệt các đơn vị trùng tên; chọn từ danh sách hành chính 2 cấp mới nhất (PO) |
+| Phường / xã | Có | Như trên, chọn trong tỉnh/thành đã chọn (PO) |
 | Tên đơn vị (vd. "GĐPT Chánh Pháp") | Có | Hiện trong ứng dụng; tên Chùa / Niệm Phật đường / đơn vị (`NQ III.15`) |
 
-Hai đơn vị trùng cả ba thông tin vẫn tạo được (đề xuất, Câu hỏi mở 4).
+Ba thông tin này chỉ để phân biệt, không chặn trùng: hai đơn vị trùng cả ba vẫn tạo được (PO).
 
 ### Huynh trưởng
 | Thông tin | Bắt buộc | Dùng để |
 |---|---|---|
 | Họ và tên | Có | Nhận diện trong đơn vị |
 | Pháp danh | Không | Nhận diện |
-| Email (tài khoản Google) | Có | Đăng nhập; chỉ chính người đó và người quản lý thấy |
-| Trạng thái: Đang sinh hoạt / Đã nghỉ | Có (mặc định Đang sinh hoạt) | Chỉ Đang sinh hoạt mới đăng nhập được; giữ hồ sơ khi nghỉ để đưa lại được (đề xuất, Câu hỏi mở 5) |
+| Email (tài khoản Google) | Có | Đăng nhập; mọi Huynh trưởng đang sinh hoạt của đơn vị thấy (PO, Câu hỏi mở 2) |
+| Trạng thái: Đang sinh hoạt / Đã nghỉ | Có (mặc định Đang sinh hoạt) | Chỉ Đang sinh hoạt mới đăng nhập được; giữ hồ sơ khi nghỉ để đưa lại được (PO) |
 
 Không lưu thêm gì (sách tịch, cấp, bậc học thuộc spec sau; `docs/constitution.md` VI).
 
@@ -53,12 +56,12 @@ Mỗi email xuất hiện tối đa một lần trong một đơn vị (Huynh tr
 tham gia). Một tài khoản Google, tại một thời điểm, chỉ ở một trong các trường hợp: đang sinh hoạt
 ở đúng một đơn vị, **hoặc** có đúng một yêu cầu tham gia đang chờ, **hoặc** không cả hai (ADR 0006).
 Hồ sơ Đã nghỉ ở đơn vị khác không ngăn họ vào đơn vị mới. Người đã đăng nhập mà chưa thuộc đơn vị
-nào và chưa gửi yêu cầu nào thì ứng dụng không lưu gì về họ (đề xuất).
+nào và chưa gửi yêu cầu nào thì ứng dụng không lưu gì về họ.
 
 ### Quản trị viên, chức vụ, phụ trách Đoàn
 **Quản trị viên** là quyền quản lý ứng dụng của đơn vị, không phải chức vụ trong Nội quy (PO). Một
 đơn vị có thể có nhiều Quản trị viên; Quản trị viên có hoặc không giữ chức vụ. Quản trị viên có
-quyền như Thường vụ trong spec 001 (đề xuất, Câu hỏi mở 1).
+mọi quyền của Thường vụ trong spec 001, kể cả chuyển Đoàn (PO, 06/12/2026).
 
 | Chức vụ | Theo | Mỗi đơn vị có (PO) |
 |---|---|---|
@@ -73,7 +76,7 @@ quyền như Thường vụ trong spec 001 (đề xuất, Câu hỏi mở 1).
 - Năm chức vụ đầu là **Thường vụ** (`NQ III.15.4.c`). Một Huynh trưởng giữ được nhiều chức vụ (PO).
 - Huynh trưởng **phụ trách** Đoàn X nếu là Đoàn trưởng, Đoàn phó của Đoàn X, hoặc được người quản
   lý **giao tạm** Đoàn X dù không giữ chức vụ ở Đoàn đó (spec 001). Giao tạm không có ngày kết
-  thúc; người quản lý gỡ khi xong (đề xuất, Câu hỏi mở 2). Một người phụ trách được nhiều Đoàn.
+  thúc; người quản lý gỡ khi xong (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn.
 - Đoàn do Thường vụ tạo ở spec 001; spec này chỉ gán người vào Đoàn đã có.
 
 ### Quyền
@@ -118,13 +121,18 @@ quyền như Thường vụ trong spec 001 (đề xuất, Câu hỏi mở 1).
 Tạo đơn vị
 - [ ] KHI người đã đăng nhập, không đang sinh hoạt ở đơn vị nào và không có yêu cầu đang chờ, chọn "Tạo đơn vị mới", chọn tỉnh/
   thành, phường/xã, nhập tên đơn vị, họ tên, pháp danh (không bắt buộc), và chọn chức vụ của mình
-  (không bắt buộc) THÌ đơn vị được tạo; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các
+  (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu THÌ đơn vị được tạo; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các
   chức vụ đã chọn, và vào thẳng đơn vị.
-- [ ] KHI tạo đơn vị thiếu thông tin bắt buộc THÌ không tạo được và thấy rõ ô nào thiếu.
+- [ ] KHI tạo đơn vị thiếu thông tin bắt buộc hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy
+  rõ ô nào thiếu. Điều khoản mở xem được ngay từ trang tạo đơn vị.
+- [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
+  có ở phường/xã đó, kèm tháng/năm tạo, và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
+  của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).
+  Danh sách không có nút vào hay gửi yêu cầu, không hiện gì khác của các đơn vị đó.
 - [ ] KHI người đang sinh hoạt ở một đơn vị hoặc có yêu cầu đang chờ thử tạo đơn vị mới THÌ không
   được và được báo lý do (hủy yêu cầu trước thì tạo được).
 - [ ] KHI tạo đơn vị trùng tỉnh/thành, phường/xã và tên với một đơn vị khác THÌ vẫn tạo được, và
-  không thấy gì của đơn vị kia (đề xuất, Câu hỏi mở 4).
+  không thấy gì của đơn vị kia ngoài tên, tháng/năm tạo ở danh sách trên.
 - [ ] KHI đơn vị mới được tạo THÌ chưa có Đoàn, Đoàn sinh, Huynh trưởng nào khác; link đơn vị đã
   có sẵn.
 
@@ -167,7 +175,7 @@ Chức vụ, Quản trị viên, phụ trách Đoàn
   có quyền Thường vụ của spec 001 (Gia trưởng, Liên Đoàn trưởng, Thư ký có thêm quyền chuyển Đoàn)
   và là người quản lý.
 - [ ] KHI người quản lý gán quyền Quản trị viên cho Huynh trưởng THÌ từ yêu cầu kế tiếp người đó là
-  người quản lý (và có quyền ở spec 001 theo Câu hỏi mở 1).
+  người quản lý và có mọi quyền Thường vụ ở spec 001, kể cả chuyển Đoàn.
 - [ ] KHI gán chức vụ đã có người giữ mà chức vụ đó chỉ có tối đa 1 người (hoặc Đoàn đã đủ 2 Đoàn
   phó) THÌ không gán được và được báo ai đang giữ; gỡ người cũ trước rồi gán lại.
 - [ ] KHI gán một người vừa làm Đoàn trưởng vừa làm Đoàn phó của cùng một Đoàn THÌ không được.
@@ -191,7 +199,7 @@ Chức vụ, Quản trị viên, phụ trách Đoàn
 Danh sách Huynh trưởng, trạng thái, xóa
 - [ ] KHI Huynh trưởng mở danh sách Huynh trưởng THÌ thấy mọi Huynh trưởng đang sinh hoạt của đơn
   vị, xếp theo tên rồi họ (như spec 001), mỗi người kèm pháp danh, chức vụ, Quản trị viên hay
-  không, các Đoàn đang phụ trách. Chỉ người quản lý thấy email.
+  không, các Đoàn đang phụ trách, và email.
 - [ ] KHI người quản lý mở danh sách "Đã nghỉ" THÌ thấy các Huynh trưởng đó và đưa lại
   về "Đang sinh hoạt" được (nếu người đó không đang sinh hoạt và không có yêu cầu đang chờ ở đơn vị khác); khi đưa lại, họ là
   Huynh trưởng không chức vụ.
@@ -210,9 +218,10 @@ Cách ly (ADR 0006)
   dẫn hoặc gửi mã Huynh trưởng, yêu cầu tham gia, email, Đoàn, đơn vị của đơn vị B) THÌ không xem,
   gán, gỡ, sửa được gì của đơn vị B; phản hồi với mã thuộc đơn vị B giống hệt phản hồi với mã không
   tồn tại.
-- [ ] Không trang nào liệt kê, tìm kiếm hay gợi ý các đơn vị khác. Tên một đơn vị chỉ hiện cho người
-  mở link còn hiệu lực của đơn vị đó, cho người có yêu cầu đang chờ ở đơn vị đó, và cho Huynh
-  trưởng đang sinh hoạt của đơn vị đó.
+- [ ] Ngoài danh sách ở trang tạo đơn vị (chỉ tên, tháng/năm tạo, theo một phường/xã đã chọn), không
+  trang nào liệt kê, tìm kiếm hay gợi ý các đơn vị khác. Tên một đơn vị chỉ hiện ở danh sách đó,
+  cho người mở link còn hiệu lực của đơn vị đó, cho người có yêu cầu đang chờ ở đơn vị đó, và cho
+  Huynh trưởng đang sinh hoạt của đơn vị đó.
 
 Giao diện
 - [ ] Mọi chữ trên giao diện bằng tiếng Việt; dùng được trên màn hình rộng 360px; mọi nút,
@@ -222,7 +231,8 @@ Giao diện
 - Duyệt đơn vị mới trước khi dùng (PO: chưa cần; sau này có thể duyệt bằng hình ảnh sinh hoạt hoặc
   giấy tờ). Người vận hành khóa đơn vị giả mạo bằng tay khi có báo cáo.
 - Trang giới thiệu ứng dụng, kể cả dòng "ứng dụng cộng đồng, không chính thức" (`docs/constitution.md`
-  IV) — đề xuất spec riêng, Câu hỏi mở 6.
+  IV), và nội dung điều khoản dữ liệu — spec riêng, phải xong trước khi dùng thật (PO, 06/12/2026).
+  Claude soạn điều khoản theo mẫu có sẵn hoặc mẫu của Nhà nước; PO duyệt.
 - Đăng nhập bằng cách khác ngoài Google.
 - Sách tịch, cấp, bậc học, trại huấn luyện, thâm niên của Huynh trưởng.
 - Nhiệm kỳ Ban Huynh trưởng (5 năm, `NQ III.15.4.b`), lịch sử ai từng giữ chức vụ gì, quyết định
@@ -234,65 +244,34 @@ Giao diện
 - Huynh trưởng tự rời đơn vị (người quản lý làm giúp).
 - Màn hình, công cụ cho người vận hành; người vận hành không có tài khoản trong đơn vị nào. Khôi
   phục người quản lý cho đơn vị mất hết người quản lý: người vận hành làm tay sau khi xác minh (PO:
-  đồng ý đề xuất); quy trình xác minh viết cùng Câu hỏi mở 3.
+  đồng ý đề xuất); quy trình xác minh viết cùng điều khoản dữ liệu.
 - Đoàn sinh, phụ huynh, Phân ban cấp Tỉnh/Huyện đăng nhập.
 - Tạo, đổi tên, xóa Đoàn (spec 001).
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Đã trả lời (PO, 06/12/2026): đăng nhập Google; một link chung cho đơn vị, email nhập sẵn thì vào
-ngay, không có thì chờ duyệt; Huynh trưởng ngoài Thường vụ tạo được đơn vị và là Quản trị viên;
-chưa cần duyệt đơn vị; người quản lý là Thường vụ và Quản trị viên; số người mỗi chức vụ; thông tin
-đơn vị là tỉnh/thành, phường/xã, tên; giữ đăng nhập 30 ngày; nhắc gán thêm người quản lý và người
-vận hành khôi phục bằng tay; người quản lý sửa tên Huynh trưởng và thông tin đơn vị.
+Đã trả lời (PO, 06/12/2026):
+- Đăng nhập Google; luồng giống Slack: đăng nhập trước, vào đơn vị có sẵn chỉ qua link chung của
+  đơn vị (email nhập sẵn thì vào ngay, không thì chờ duyệt), hoặc tạo đơn vị mới; trang đầu không
+  gợi ý đơn vị.
+- Huynh trưởng ngoài Thường vụ tạo được đơn vị và là Quản trị viên; người quản lý là Thường vụ và
+  Quản trị viên; Quản trị viên có mọi quyền của Thường vụ ở spec 001, kể cả chuyển Đoàn.
+- Giữ "giao tạm", không có ngày hết hạn. Số người mỗi chức vụ như bảng trên.
+- Chưa cần duyệt đơn vị. Tỉnh/thành, phường/xã chọn từ danh sách 2 cấp mới nhất, chỉ để phân biệt;
+  trang tạo đơn vị hiện danh sách đơn vị đã có ở phường/xã đã chọn.
+- Huynh trưởng có trạng thái Đang sinh hoạt / Đã nghỉ; xóa hẳn chỉ cho nhập nhầm.
+- Giữ đăng nhập 30 ngày; nhắc gán thêm người quản lý; người vận hành khôi phục bằng tay.
+- Người quản lý sửa tên Huynh trưởng và thông tin đơn vị.
+- Dữ liệu cá nhân: mỗi đơn vị là bên kiểm soát, dự án là bên xử lý (Luật 91/2025/QH15, Nghị định
+  356/2025/NĐ-CP); người tạo đơn vị đồng ý điều khoản; Claude soạn điều khoản theo mẫu, PO duyệt.
+  Xóa toàn bộ dữ liệu một đơn vị: spec riêng. Nên nhờ người hiểu luật đọc lại trước khi dùng thật.
+- Trang giới thiệu (dòng "không chính thức", điều khoản): spec riêng, xong trước khi dùng thật.
 
-1. **Quản trị viên có quyền với dữ liệu Đoàn sinh không?** Người tạo đơn vị dùng thử một mình cần
-   tạo Đoàn và nhập Đoàn sinh, mà spec 001 chỉ cho Thường vụ làm việc đó. Đề xuất: Quản trị viên có
-   mọi quyền của Thường vụ ở spec 001, kể cả chuyển Đoàn. **Việc này sửa spec 001 (đã duyệt)**:
-   spec 001 cố ý chỉ cho Gia trưởng, Liên Đoàn trưởng, Thư ký chuyển Đoàn, "kể cả Liên Đoàn phó, Thủ
-   quỹ" không được; và chỉ Thường vụ giao tạm. Nếu PO đồng ý, tôi sẽ mở PR sửa spec 001 riêng để PO
-   duyệt. Phương án khác: Quản trị viên chỉ quản lý Huynh trưởng; muốn nhập Đoàn sinh thì phải tự
-   gán chức vụ Thường vụ (dễ dẫn tới gán sai chức vụ chỉ để có quyền).
-2. **"Giao tạm" là gì?** Là cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó của Đoàn X được sửa
-   Đoàn sinh của Đoàn X (spec 001), vd. khi Đoàn trưởng bận lâu ngày hoặc Đoàn thiếu người. Chữ này
-   có trong issue 4 và spec 001 (đã duyệt). Spec này đang viết: giao tạm **không có ngày tự hết
-   hạn**, người quản lý gỡ khi xong — đơn giản hơn. Có thể đổi tên cho dễ hiểu (vd. "giao phụ
-   trách"). Phương án khác: bỏ hẳn, chỉ Đoàn trưởng, Đoàn phó phụ trách Đoàn — cũng là sửa spec 001.
-3. **Dữ liệu cá nhân — giải thích thêm.** Nghị định 13/2023/NĐ-CP mà issue 4 nhắc đã được thay bằng
-   **Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15** và **Nghị định 356/2025/NĐ-CP**, hiệu lực từ
-   01/01/2026. Ứng dụng giữ dữ liệu trẻ em (Oanh Vũ 6–12 tuổi, ngành Thiếu dưới 18), nên cần chốt
-   trước khi có dữ liệu thật:
-   - **Ai là "bên kiểm soát" dữ liệu** (quyết định thu gì, để làm gì, chịu trách nhiệm chính), ai
-     là "bên xử lý" (chỉ lưu, xử lý theo yêu cầu). Đề xuất: **mỗi đơn vị là bên kiểm soát** dữ liệu
-     của mình; **dự án cộng đồng là bên xử lý** — khớp ADR 0006 (người vận hành không đọc dữ liệu
-     đơn vị).
-   - **Sự đồng ý:** Đoàn sinh dưới 18 tuổi có đơn gia nhập do cha mẹ ký (`NQ IV.20.1`). Đơn vị cần
-     sự đồng ý của phụ huynh (và có thể của chính em từ một độ tuổi nhất định) cho việc lưu dữ liệu
-     trên ứng dụng. Đề xuất: khi tạo đơn vị, người tạo đánh dấu đồng ý một đoạn điều khoản ngắn
-     (đơn vị cam kết đã có sự đồng ý đó; dự án chỉ lưu, không dùng vào việc khác).
-   - **Quyền xóa:** phụ huynh có thể yêu cầu xóa dữ liệu của con (spec 001 đã có xóa hẳn Đoàn
-     sinh); đơn vị cần xóa được toàn bộ dữ liệu của mình — đề xuất spec riêng.
-   - Luật có thể có nghĩa vụ khác (đánh giá tác động, thông báo khi lộ dữ liệu). Tôi không phải
-     luật sư; đề xuất PO nhờ người hiểu luật đọc lại trước khi có dữ liệu thật. Cần PO quyết: đồng
-     ý hướng "đơn vị kiểm soát, dự án xử lý"? Ai viết đoạn điều khoản?
-4. **Tỉnh/thành, phường/xã, tên "để tránh trùng lặp"** — nghĩa là chặn đơn vị trùng, hay chỉ để phân
-   biệt? Nếu chặn: người tạo biết đơn vị kia tồn tại (trái ADR 0006), và kẻ giả mạo tạo trước sẽ
-   chặn được đơn vị thật. Đề xuất: không chặn, chỉ để phân biệt khi người vận hành hỗ trợ. Cách nhập:
-   đề xuất tỉnh/thành chọn từ danh sách (34 tỉnh/thành), phường/xã nhập tay — danh sách khoảng 3.300
-   phường/xã phải cập nhật mỗi khi sáp nhập.
-5. **"A ok. Tách bạch giữa việc xoá và đổi trạng thái"** — hai cách hiểu trái nhau:
-   - a) Đồng ý xóa hẳn Huynh trưởng khi gỡ (như bản trước), chỉ lưu ý xóa khác đổi trạng thái;
-   - b) Ngoài xóa hẳn (cho nhập nhầm), cần thêm trạng thái "Đã nghỉ": mất quyền vào nhưng còn hồ sơ
-     (họ tên, pháp danh, email) để đưa lại được, giống Đoàn sinh ở spec 001.
-   Spec đang viết theo b). b) giữ dữ liệu người đã nghỉ khi chưa có tính năng nào dùng
-   (`docs/constitution.md` VI), nhưng tiện khi họ quay lại. Có cần thêm "Đã chuyển đi" như Đoàn sinh
-   không? Đề xuất: không.
-6. **Trang giới thiệu, dòng "không chính thức":** đúng là nên làm spec riêng. Vì nguyên tắc IV đòi
-   ghi rõ trên giao diện, đề xuất: spec trang giới thiệu phải xong trước khi đơn vị thật dùng ứng
-   dụng (cùng điều kiện với câu 3).
-7. **Kiểm tra cách tôi hiểu luồng "giống Slack":** đăng nhập Google trước; vào đơn vị có sẵn chỉ qua
-   link đơn vị (email nhập sẵn thì vào ngay, không thì chờ duyệt); hoặc tạo đơn vị mới. Tôi bỏ việc
-   trang đầu tự gợi ý đơn vị theo email: đơn vị giả (ai cũng tạo được, câu 4) có thể nhập email của
-   Huynh trưởng thật để hiện ra trước mặt họ. Rủi ro còn lại: đơn vị giả gửi link của nó cho Huynh
-   trưởng thật — giảm bằng cách hướng dẫn chỉ mở link từ người mình biết. Đúng ý không?
-8. **Chỉ người quản lý thấy email** của Huynh trưởng; Huynh trưởng khác chỉ thấy họ tên, pháp danh,
-   chức vụ. Được không?
+Còn lại:
+1. **Hai đơn vị trùng tên ở cùng phường/xã thì phân biệt thế nào?** Trong ứng dụng, trùng tên không
+   làm hỏng gì: mỗi đơn vị có link riêng và không thấy nhau. Chỉ gây nhầm ở danh sách trang tạo
+   đơn vị và khi người vận hành hỗ trợ. Đề xuất: danh sách hiện thêm tháng/năm tạo (spec đang viết
+   vậy); người vận hành phân biệt bằng mã đơn vị nội bộ. Không thêm trường mới (vd. tên Gia trưởng
+   sẽ lộ dữ liệu cá nhân cho người ngoài). Đồng ý không?
+2. **"BHT đều thấy của nhau":** spec viết là **mọi Huynh trưởng đang sinh hoạt** của đơn vị thấy
+   email của nhau, kể cả không chức vụ, Tập sự. Hay chỉ những người giữ chức vụ trong Ban Huynh
+   trưởng (`NQ III.15.4.b`)?

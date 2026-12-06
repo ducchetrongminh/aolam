@@ -29,7 +29,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
 | Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
 | Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
-| Giao tạm (phụ trách Đoàn) | `TroopAssignment` | Người quản lý cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó phụ trách một Đoàn (spec 001). Không có ngày hết hạn, có thể đổi tên cho dễ hiểu (đề xuất, spec 002). |
+| Giao tạm (phụ trách Đoàn) | `TroopAssignment` | Người quản lý cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó phụ trách một Đoàn (spec 001). Không có ngày hết hạn (PO, 06/12/2026; spec 002). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
 | Cố vấn giáo hạnh | `SpiritualAdvisor` | Vị tu sĩ được thỉnh mời làm cố vấn cho đơn vị (`NQ III.15.4.d`). |
 | Ban Bảo trợ | `Sponsors` | Các đạo hữu hỗ trợ đơn vị (`NQ III.15.4.d`). |
@@ -78,6 +78,6 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Link đơn vị | `Unit.joinLink` | Một link chung của mỗi đơn vị, gửi qua Zalo; người quản lý đổi được khi bị lộ (PO, spec 002). |
 | Danh sách email | `AllowedEmail` | Email người quản lý nhập sẵn; mở link đơn vị và đăng nhập bằng email này thì vào ngay, không chờ duyệt (PO, spec 002). |
 | Yêu cầu tham gia | `JoinRequest` | Người mở link đơn vị mà email không có trong danh sách email; chờ người quản lý duyệt (PO, spec 002). |
-| Quản trị viên | `Admin` | Quyền quản lý ứng dụng của đơn vị, không phải chức vụ trong Nội quy; người tạo đơn vị là Quản trị viên đầu tiên (PO, spec 002). |
+| Quản trị viên | `Admin` | Quyền quản lý ứng dụng của đơn vị, không phải chức vụ trong Nội quy; người tạo đơn vị là Quản trị viên đầu tiên; có mọi quyền của Thường vụ ở spec 001 (PO, spec 002). |
 | Người quản lý | `isManager` | Thường vụ hoặc Quản trị viên: duyệt người vào, gán chức vụ, phụ trách Đoàn (PO, spec 002). |
-| Trạng thái Huynh trưởng | `Leader.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (đề xuất, spec 002). |
+| Trạng thái Huynh trưởng | `Leader.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (PO, spec 002). |

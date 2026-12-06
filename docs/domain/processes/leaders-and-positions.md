@@ -33,4 +33,4 @@ ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
 3. Người quản lý ghi lại chức vụ theo kết quả bình chọn, ghi Đoàn trưởng, Đoàn phó từng Đoàn, giao
    tạm Đoàn khi cần, và giao quyền Quản trị viên.
 4. Huynh trưởng nghỉ hoặc chuyển đi: người quản lý đổi trạng thái sang Đã nghỉ (mất quyền vào,
-   còn hồ sơ; đề xuất); đơn vị mới nhận họ qua link đơn vị.
+   còn hồ sơ); đơn vị mới nhận họ qua link đơn vị.
