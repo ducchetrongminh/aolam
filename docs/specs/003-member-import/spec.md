@@ -1,7 +1,7 @@
 # Spec 003: Import members from Excel/Google Sheets (Nhập danh sách Đoàn sinh từ Excel/Google Sheets)
 
-Trạng thái: Draft
-Phê duyệt: —
+Trạng thái: Approved
+Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/7
 Liên quan: https://github.com/ducchetrongminh/aolam/issues/5; spec 001 (hồ sơ Đoàn sinh,
 quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `docs/constitution.md` VI.
