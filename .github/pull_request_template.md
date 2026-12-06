@@ -1,0 +1,16 @@
+## What & why
+<!-- One or two lines. -->
+
+## Traces to
+<!-- Spec / task / issue / ADR this PR serves. -->
+- Spec: docs/specs/NNN-name/spec.md — task T?
+- Closes #
+
+## Evidence
+<!-- Test command + output; screenshots for UI changes (fake data only). -->
+
+## Checklist
+- [ ] Follows `docs/constitution.md`
+- [ ] Tests added/updated and passing
+- [ ] UI text in Vietnamese
+- [ ] Docs updated (spec status, tasks ticked, glossary/domain, ADRs)
