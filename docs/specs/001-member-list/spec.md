@@ -38,7 +38,8 @@ khác.
 | Trạng thái: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi | Có (mặc định Đang sinh hoạt) | Giữ hồ sơ khi Đoàn sinh nghỉ hoặc chuyển sinh hoạt (`NQ IV.20.4`) |
 
 ### Quá trình tu học
-Mỗi Đoàn sinh có hai danh sách, Huynh trưởng ghi tay (chưa có tính năng tổ chức thi):
+Mỗi Đoàn sinh có hai danh sách, Huynh trưởng ghi tay (chưa có tính năng tổ chức thi). Bậc
+học theo yêu cầu PO (06/12/2026); trại huấn luyện là đề xuất (câu hỏi 6).
 
 | Danh sách | Mỗi dòng gồm | Theo |
 |---|---|---|
@@ -55,17 +56,19 @@ Mỗi Đoàn có tên và thuộc một ngành (Đồng, Thiếu, Thanh). Ngành
 Đoàn họ đang ở. Nhóm nhỏ trong Đoàn ngành Đồng là Đàn; trong Đoàn ngành Thiếu, Thanh, nhóm
 của nam là Đội, của nữ là Chúng (PO, 06/12/2026).
 
-### Quyền (PO, 06/12/2026)
+### Quyền
+PO (06/12/2026): Thường vụ thêm, sửa, xóa; Đoàn trưởng, Đoàn phó chỉ sửa Đoàn mình; có lúc
+Đoàn trưởng được giao tạm quản Đoàn khác. Phần **in nghiêng** là đề xuất (câu hỏi 2, 3).
 Chức vụ và việc gán Huynh trưởng phụ trách Đoàn được quản lý ở spec 002.
 
 | Ai | Được làm |
 |---|---|
-| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) | Xem tất cả; thêm, sửa, xóa mọi Đoàn sinh; tạo, đổi tên, xóa Đoàn và Đội/Chúng/Đàn |
-| Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được Thường vụ giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; xếp họ vào Đội/Chúng/Đàn của Đoàn đó |
-| Huynh trưởng khác | Chỉ xem (đề xuất — câu hỏi 3) |
+| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) | Xem tất cả; thêm, sửa, xóa mọi Đoàn sinh; *tạo, đổi tên, xóa Đoàn và Đội/Chúng/Đàn* |
+| Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được Thường vụ giao tạm) | *Xem tất cả;* sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; xếp họ vào Đội/Chúng/Đàn của Đoàn đó; *không chuyển họ sang Đoàn khác* |
+| Huynh trưởng khác (nếu được đăng nhập — câu hỏi 3) | *Chỉ xem* |
 
-"Giao tạm" (đề xuất): Thường vụ gán thêm một Huynh trưởng phụ trách một Đoàn, có thể đặt ngày
-kết thúc; hết ngày thì quyền tự mất. Một Huynh trưởng có thể phụ trách nhiều Đoàn.
+"Giao tạm": Thường vụ gán thêm một Huynh trưởng phụ trách một Đoàn; một Huynh trưởng có thể
+phụ trách nhiều Đoàn. Cách gán, gỡ (và có ngày tự hết hạn hay không) thuộc spec 002.
 
 ## User stories
 - Là thành viên Ban Huynh trưởng, tôi muốn xem danh sách Đoàn sinh đang sinh hoạt theo từng
@@ -83,7 +86,7 @@ kết thúc; hết ngày thì quyền tự mất. Một Huynh trưởng có th�
 Truy cập, cách ly, quyền
 - [ ] KHI người chưa đăng nhập mở bất kỳ trang nào của danh sách THÌ không thấy dữ liệu
   Đoàn sinh nào và được đưa tới trang đăng nhập (spec 002).
-- [ ] KHI thành viên Ban Huynh trưởng đơn vị A dùng bất kỳ trang hoặc thao tác nào (kể cả
+- [ ] KHI bất kỳ người dùng đã đăng nhập nào của đơn vị A dùng bất kỳ trang hoặc thao tác nào (kể cả
   sửa đường dẫn hoặc gửi mã của Đoàn sinh, Đoàn, Đội/Chúng/Đàn thuộc đơn vị B) THÌ không xem,
   sửa, xóa được dữ liệu nào của đơn vị B (ADR 0006).
 - [ ] KHI người không thuộc Thường vụ thử thêm, xóa Đoàn sinh, chuyển Đoàn sinh sang Đoàn
@@ -91,9 +94,9 @@ Truy cập, cách ly, quyền
   tiếp không qua giao diện; giao diện không hiện các nút đó cho họ.
 - [ ] KHI Huynh trưởng phụ trách Đoàn X sửa Đoàn sinh của Đoàn X THÌ được; KHI sửa Đoàn sinh
   của Đoàn Y mình không phụ trách THÌ bị từ chối.
-- [ ] KHI quyền phụ trách tạm của một Huynh trưởng đã quá ngày kết thúc THÌ họ không sửa được
-  Đoàn sinh của Đoàn đó nữa.
-- [ ] KHI Huynh trưởng khác (không Thường vụ, không phụ trách Đoàn nào) mở danh sách THÌ chỉ
+- [ ] KHI một Huynh trưởng thôi phụ trách Đoàn X (gỡ ở spec 002) THÌ từ đó họ không sửa được
+  Đoàn sinh của Đoàn X nữa.
+- [ ] KHI người dùng không thuộc Thường vụ và không phụ trách Đoàn nào mở danh sách THÌ chỉ
   xem được, không có nút sửa.
 
 Xem, tìm
@@ -104,7 +107,7 @@ Xem, tìm
 - [ ] KHI gõ một phần họ tên hoặc pháp danh THÌ chỉ còn các Đoàn sinh khớp, không phân biệt
   hoa thường và có dấu hay không (gõ "duc" tìm được "Đức").
 - [ ] KHI lọc theo một Đoàn THÌ chỉ thấy Đoàn sinh của Đoàn đó.
-- [ ] KHI mở một Đoàn sinh THÌ thấy đủ hồ sơ, tuổi, ngành kèm giới tính (vd. "Thiếu Nữ",
+- [ ] KHI mở một Đoàn sinh THÌ thấy đủ hồ sơ, tuổi (cùng cách tính với cảnh báo bên dưới), ngành kèm giới tính (vd. "Thiếu Nữ",
   "Nam Oanh Vũ"), đã là Đoàn sinh chính thức hay chưa, bậc hiện tại, và quá trình tu học
   xếp theo thời gian.
 - [ ] KHI Đoàn sinh đã gia nhập từ 3 tháng trở lên mà chưa có ngày phát nguyện THÌ trang chi
@@ -115,21 +118,27 @@ Thêm, sửa
 - [ ] KHI thêm Đoàn sinh thiếu một thông tin bắt buộc THÌ không lưu được và thấy rõ ô nào
   thiếu.
 - [ ] KHI nhập ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc hoặc ngày trúng cách
-  ở tương lai THÌ không lưu được.
+  ở tương lai, hoặc năm của trại huấn luyện sau năm hiện tại, THÌ không lưu được.
+- [ ] KHI một ngày trong hồ sơ hoặc quá trình tu học trước ngày sinh, ngày phát nguyện trước
+  ngày gia nhập, hoặc ngày trúng cách trước ngày lên bậc của chính dòng đó THÌ không lưu được.
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (đề xuất — câu hỏi 4).
 - [ ] KHI sửa và lưu THÌ danh sách và trang chi tiết hiện thông tin mới.
 - [ ] KHI xếp Đoàn sinh vào nhóm trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
   nam, Chúng nếu là nữ.
+- [ ] KHI sửa giới tính của Đoàn sinh đang ở Đội hoặc Chúng THÌ thấy báo trước rằng họ sẽ về
+  mục "Chưa xếp" và mất vai trò trưởng/phó; lưu thì đúng như vậy.
 - [ ] KHI chuyển Đoàn sinh sang Đoàn khác hoặc sang Đội/Chúng/Đàn khác THÌ vai trò trưởng/phó
   cũ bị bỏ; khi sang Đoàn khác thì Đoàn sinh về mục "Chưa xếp" của Đoàn mới nếu không chọn
   nhóm mới.
 
 Quá trình tu học
-- [ ] KHI thêm một dòng bậc học THÌ chỉ chọn được các bậc của ngành của Đoàn sinh; bậc hiện
+- [ ] KHI thêm hoặc sửa một dòng bậc học THÌ chọn được bậc của bất kỳ ngành nào (để ghi lại
+  quá trình từ ngành trước), các bậc nhóm theo ngành và ngành hiện tại ở trên cùng; bậc hiện
   tại đổi theo dòng có ngày lên bậc gần nhất.
-- [ ] KHI thêm một dòng trại huấn luyện THÌ chỉ chọn được trại của ngành của Đoàn sinh.
+- [ ] KHI thêm hoặc sửa một dòng trại huấn luyện THÌ chọn được trại của bất kỳ ngành nào,
+  nhóm như trên.
 - [ ] KHI Đoàn sinh chuyển sang Đoàn ngành khác THÌ quá trình tu học cũ vẫn giữ nguyên.
 - [ ] KHI sửa hoặc xóa một dòng trong quá trình tu học THÌ bậc hiện tại tính lại đúng.
 
@@ -173,11 +182,19 @@ Giao diện
    đang dùng. Các trường hay gặp, cần PO chọn có giữ không: ngày quy y (`NQ I.5.1`),
    bổn sư, địa chỉ, trường học, số điện thoại của chính Đoàn sinh ngành Thanh. Đề xuất: chỉ
    thêm trường nào có việc dùng tới (`docs/constitution.md` VI).
-2. Huynh trưởng phụ trách Đoàn có được **tạo, đổi tên Đội/Chúng/Đàn trong Đoàn mình** không?
-   Spec này đang để chỉ Thường vụ làm.
-3. **Huynh trưởng không giữ chức vụ** (kể cả Tập sự): đăng nhập được (PO: "có?"). Đề xuất
-   họ chỉ xem. Có cần cho họ xem cả số điện thoại phụ huynh không?
+2. Với Huynh trưởng phụ trách Đoàn (Đoàn trưởng, Đoàn phó, người được giao tạm):
+   - Có được **tạo, đổi tên Đội/Chúng/Đàn trong Đoàn mình** không? Spec đang để chỉ Thường vụ.
+   - Có được **chuyển Đoàn sinh của mình sang Đoàn khác** không? Spec đang để chỉ Thường vụ.
+   - Có được **xem Đoàn sinh (kể cả số điện thoại phụ huynh) của các Đoàn khác** không? Đề
+     xuất: có, vì Ban Huynh trưởng cùng lo cho cả Gia đình. Nếu muốn chặt hơn: chỉ xem Đoàn
+     mình.
+3. **Huynh trưởng không giữ chức vụ** (kể cả Tập sự) có được đăng nhập không? PO trả lời
+   "có?" — xin xác nhận. Nếu có, đề xuất họ chỉ xem; có cho xem số điện thoại phụ huynh
+   không?
 4. **Tính tuổi:** đề xuất lấy năm hiện tại trừ năm sinh (Đoàn sinh sinh năm 2014 là 12 tuổi
    suốt năm 2026). Đơn giản, không đổi giữa năm, và chỉ dùng để cảnh báo nên sai lệch không
    hại. Nếu đơn vị tính khác (tuổi tròn theo sinh nhật, hoặc tuổi ta) thì PO cho biết.
 5. Ngành Đồng: Đàn có tách nam / nữ như Đội / Chúng không?
+6. Có cần ghi **trại / khóa huấn luyện Đoàn sinh** (Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ
+   Xá Khư, `NQ V.25`) trong quá trình tu học không? Đề xuất: có, vì trại đào tạo Đội, Chúng
+   trưởng và Đầu đàn. Nếu không, bỏ danh sách này.

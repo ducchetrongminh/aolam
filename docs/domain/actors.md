@@ -4,7 +4,8 @@ Những người và vai trò sử dụng hoặc chịu ảnh hưởng bởi ứ
 `processes/` ghi rõ các tác nhân tham gia. Thuật ngữ xem [glossary.md](glossary.md).
 
 Ứng dụng dùng chung cho mọi đơn vị cơ sở, do dự án cộng đồng vận hành; các đơn vị không
-thấy dữ liệu của nhau (ADR 0006, đề xuất). Ban Huynh trưởng tự tạo đơn vị của mình (PO). **Chỉ Ban Huynh trưởng đăng nhập** (PO, 06/12/2026). Cột "Là ai" lấy
+thấy dữ liệu của nhau (ADR 0006, đề xuất). Ban Huynh trưởng tự tạo đơn vị của mình (PO). **Chỉ Ban Huynh trưởng đăng nhập** (PO, 06/12/2026); Huynh trưởng không giữ chức vụ có đăng
+nhập không đang chờ PO xác nhận (spec 001, câu hỏi 3). Cột "Là ai" lấy
 từ Nội quy; cột "Cần gì từ ứng dụng" ghi theo các spec đã có.
 
 | Tác nhân | Tên trong mã (English) | Là ai | Cần gì từ ứng dụng |
