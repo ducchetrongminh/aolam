@@ -147,13 +147,14 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 Tạo đơn vị
 - [ ] KHI người đã đăng nhập chọn "Tạo đơn vị mới", chọn tỉnh/thành, phường/xã, nhập tên đơn vị,
   địa chỉ tự viện, các Đoàn của đơn vị (mỗi Đoàn: tên và ngành Đồng / Thiếu / Thanh; ít nhất một
-  Đoàn — đề xuất, chờ PO chốt ở câu hỏi của spec 003), họ tên, pháp danh (không bắt buộc), chọn chức vụ Thường vụ của mình (không bắt buộc), và
-  đánh dấu đồng ý điều khoản dữ liệu THÌ đơn vị được tạo cùng các Đoàn đó; họ là Huynh trưởng đầu
-  tiên, là Quản trị viên, giữ các chức vụ đã chọn, và vào thẳng đơn vị mới. Người đang thuộc đơn vị khác cũng tạo được (PO, 06/12/2026).
+  Đoàn — đề xuất, chờ PO chốt ở câu hỏi của spec 003), họ tên, pháp danh (không bắt buộc), chọn
+  chức vụ Thường vụ của mình (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu THÌ đơn vị
+  được tạo cùng các Đoàn đó; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã
+  chọn, và vào thẳng đơn vị mới. Người đang thuộc đơn vị khác cũng tạo được (PO, 06/12/2026).
 - [ ] KHI tạo đơn vị thiếu thông tin bắt buộc, chưa có Đoàn nào, có Đoàn chưa có tên hoặc chưa
   chọn ngành, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng trắng thừa, vd. "Đoàn 1"
-  và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không tạo được và
-  thấy rõ ô nào sai. Điều khoản mở xem được ngay từ trang tạo đơn vị.
+  và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy rõ ô nào sai. Điều khoản
+  mở xem được ngay từ trang tạo đơn vị.
 - [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
   có ở phường/xã đó, kèm địa chỉ tự viện và tháng/năm tạo, và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
   của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).
