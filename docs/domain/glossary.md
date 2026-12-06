@@ -66,4 +66,5 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Họp Ban Huynh trưởng | `CouncilMeeting` | Mỗi tháng một lần (`NQ III.17.4.c`); họp bất thường khi có Phật sự đặc biệt (`NQ III.18`). |
 | Sinh hoạt phí | `Fund` | Đóng góp của Huynh trưởng, Đoàn sinh; tiền tự tạo; tiền hỗ trợ (`NQ III.19`). |
 | Chuyển sinh hoạt | `Transfer` | Huynh trưởng, Đoàn sinh chuyển sang đơn vị khác; báo cho cả hai đơn vị (`NQ IV.20.4`). |
+| Nhập danh sách Đoàn sinh | `MemberImport` | Thêm nhiều Đoàn sinh cùng lúc từ file Excel / Google Sheets của đơn vị; chỉ thêm người mới (đề xuất, spec 003). |
 | Khen thưởng, Kỷ luật | `Commendation`, `Discipline` | `NQ VIII.42`, `NQ VIII.43`. |
