@@ -13,7 +13,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Phân ban GĐPT cấp Tỉnh / cấp Huyện, Ban Điều hành cấp Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên của đơn vị cơ sở (`NQ III.15`). Phân ban cấp Tỉnh công nhận Ban Huynh trưởng (`NQ III.15.4.b`); đơn vị báo cáo lên cấp Tỉnh, cấp Huyện (`NQ III.16.4.b`). |
 | Ngành | `Branch` | Nhóm theo tuổi: ngành Đồng (Oanh vũ, 6–12 tuổi), ngành Thiếu (13–18), ngành Thanh (19–50) (`NQ III.15.4.e`). |
 | Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn. |
-| Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội (nam), Chúng (nữ) ở ngành Thanh, Thiếu (nam/nữ: PO, 06/12/2026); Đàn ở ngành Đồng (`NQ III.15.4.a`). |
+| Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội (nam), Chúng (nữ) ở ngành Thanh, Thiếu (nam/nữ: PO, 06/12/2026); Đàn ở ngành Đồng, cả nam và nữ (`NQ III.15.4.a`). |
 | Đội trưởng, Chúng trưởng, Đầu đàn / Đội phó, Chúng phó, Thứ đàn | `SquadLeader` / `AssistantSquadLeader` | Đoàn sinh điều khiển Đội/Chúng/Đàn (`NQ III.15.4.a`). |
 
 ## Người
