@@ -7,6 +7,8 @@ quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn
 `docs/constitution.md` VI.
 Phụ thuộc: spec 001 (Approved) và spec 002 (đơn vị, đăng nhập, chức vụ — chưa viết). Các Đoàn
 của đơn vị được lập khi tạo đơn vị (PO, 06/12/2026; thuộc spec 002), nên lúc nhập Đoàn đã có.
+Không đưa dữ liệu thật vào trước khi chốt ai chịu trách nhiệm dữ liệu cá nhân theo Nghị định
+13/2023/NĐ-CP (ADR 0006, phần Consequences) — nhập file là lúc dữ liệu trẻ em vào nhiều nhất.
 
 ## Tại sao
 Các đơn vị đang giữ danh sách Đoàn sinh trên giấy, Excel hoặc Google Sheets (PO, 06/12/2026).
@@ -20,9 +22,9 @@ thêm, dòng nào bị lỗi và vì sao; người dùng xác nhận thì Đoàn
 vị, kèm quá trình tu học, theo đúng các quy tắc của spec 001. Đội/Chúng/Đàn chưa có thì được
 tạo khi nhập. Có thể nhập nhiều lần: người đã có trong ứng dụng thì bỏ qua (PO, 06/12/2026).
 
-Vì sao dùng file mẫu: mỗi đơn vị đặt tên cột khác nhau, đoán tên cột thì dễ sai. Dùng file
-mẫu là cách thông dụng và đơn giản; việc chuyển cột làm trong Excel/Google Sheets, công cụ
-Huynh trưởng đã quen (PO, 06/12/2026).
+Vì sao dùng file mẫu: mỗi đơn vị đặt tên cột khác nhau, và PO yêu cầu không đoán tên cột, giữ
+đơn giản và thông dụng (PO, 06/12/2026). File mẫu thay cho việc tự ghép cột ở bản nháp trước
+(câu hỏi 4).
 
 ### File mẫu
 Một file `.xlsx`, trang tính "Đoàn sinh" có dòng 1 là tên cột, mỗi dòng sau là một Đoàn sinh;
@@ -59,28 +61,42 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
   thể có địa chỉ, CCCD… mà spec 001 không cho lưu, `docs/constitution.md` VI); bản xem trước
   ghi tên các cột bị bỏ qua.
 
+### So sánh
+- **So lỏng** (tên cột; giá trị Nam/Nữ, Có/Không): không phân biệt hoa thường, có dấu hay
+  không, khoảng trắng thừa.
+- **So tên** (họ tên Đoàn sinh, tên Đoàn, tên Đội/Chúng/Đàn): không phân biệt hoa thường và
+  khoảng trắng thừa, **có phân biệt dấu** ("Đức" khác "Duc", "Hoa" khác "Hòa"); chữ được chuẩn
+  hóa trước khi so, để cùng một chữ gõ trên máy khác nhau (Unicode dựng sẵn / tổ hợp) hoặc
+  bỏ dấu kiểu cũ / mới ("Hoà" và "Hòa") vẫn là một.
+
 ### Đọc giá trị
 - **Ngày:** ô ngày của Excel, hoặc chữ dạng ngày/tháng/năm (`15/8/2012`, `15-08-2012`,
   `15.08.2012`) hay `2012-08-15`; năm đủ 4 chữ số. Dạng ngày/tháng/năm luôn hiểu là ngày
   trước, tháng sau. Bản xem trước ghi ngày bằng chữ ("15 tháng 8 năm 2012") để người dùng
   thấy nếu file ghi theo kiểu tháng trước.
 - **Giới tính:** "Nam" hoặc "Nữ", so lỏng.
-- **Đoàn:** so lỏng với các Đoàn của đơn vị; phải khớp đúng một Đoàn.
-- **Đội/Chúng/Đàn:** so lỏng với các nhóm trong Đoàn của dòng đó.
-  - Khớp đúng một nhóm và hợp giới tính (Đội nam, Chúng nữ, Đàn ai cũng được — spec 001) thì
+- **Đoàn:** so tên với các Đoàn của đơn vị; phải khớp một Đoàn.
+- **Đội/Chúng/Đàn:** so tên với các nhóm trong Đoàn của dòng đó.
+  - Khớp một nhóm và hợp giới tính (Đội nam, Chúng nữ, Đàn ai cũng được — spec 001) thì
     xếp vào nhóm đó.
   - Không khớp nhóm nào thì **tạo nhóm mới** (PO, 06/12/2026), tên lấy như ở dòng đầu tiên
-    ghi nhóm đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu mọi dòng ghi
-    nhóm đó là nam, Chúng nếu mọi dòng là nữ.
-  - Còn lại (khớp nhiều nhóm, không hợp giới tính, nhóm mới có cả nam và nữ ở ngành Thiếu,
-    Thanh) thì Đoàn sinh vẫn được thêm, vào mục "Chưa xếp", kèm cảnh báo.
+    ghi nhóm đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu mọi dòng "Sẽ thêm"
+    ghi nhóm đó là nam, Chúng nếu đều là nữ. Chỉ tính các dòng "Sẽ thêm"; nhóm không có dòng
+    "Sẽ thêm" nào thì không tạo.
+  - Còn lại (không hợp giới tính, nhóm mới có cả nam và nữ ở ngành Thiếu, Thanh) thì Đoàn
+    sinh vẫn được thêm, vào mục "Chưa xếp", kèm cảnh báo.
 - **Số điện thoại phụ huynh:** bỏ khoảng trắng, dấu chấm, gạch; 9 chữ số không có số 0 ở đầu
   (Excel hay làm mất số 0) thì thêm số 0; `+84…` đổi thành `0…`. Kết quả phải là 10 chữ số
   bắt đầu bằng 0; không thì bỏ trống số này, kèm cảnh báo.
-- **Bậc, trại:** mỗi ô có giá trị thành một dòng trong quá trình tu học (spec 001). Ô đọc
-  không được hoặc phạm quy tắc của spec 001 (ngày ở tương lai, trước năm sinh, năm trại sau
-  năm hiện tại, giá trị trúng cách lạ) thì **bỏ dòng tu học đó**, kèm cảnh báo; Đoàn sinh vẫn
-  được thêm.
+- **Bậc, trại:** mỗi ô có giá trị thành một dòng trong quá trình tu học (spec 001). Ô "…
+  trúng cách" ghi "Có" mà ô năm của trại đó trống thì không có dòng trại, kèm cảnh báo.
+- **Cột bắt buộc** (Họ và tên, Ngày sinh, Giới tính, Đoàn) trống, đọc không được hoặc phạm
+  quy tắc của spec 001 thì **dòng lỗi**.
+- **Cột không bắt buộc** (ngày gia nhập, ngày phát nguyện, số điện thoại, bậc, trại…) đọc
+  không được hoặc phạm quy tắc của spec 001 (ngày ở tương lai, trước ngày sinh, năm trại sau
+  năm hiện tại, giá trị trúng cách lạ) thì **bỏ giá trị đó** (với bậc, trại: bỏ dòng tu học
+  đó), kèm cảnh báo nêu ô nào; Đoàn sinh vẫn được thêm. Ngày phát nguyện trước ngày gia nhập
+  thì bỏ cả hai ngày.
 - Dòng mà mọi cột trong file mẫu đều trống thì bỏ qua, không tính là lỗi.
 
 ### Chỉ biết năm sinh (đổi spec 001)
@@ -97,20 +113,26 @@ sửa và lưu lại được:
 ### Xem trước, lỗi, trùng
 Trước khi lưu, ứng dụng hiện từng dòng với giá trị đã đọc được và xếp mỗi dòng vào một
 trong ba nhóm:
-- **Sẽ thêm**, có thể kèm cảnh báo (tuổi ngoài độ tuổi ngành, "Chưa xếp", số điện thoại bỏ
-  trống, dòng tu học bị bỏ);
+- **Sẽ thêm**, có thể kèm cảnh báo (tuổi ngoài độ tuổi ngành, "Chưa xếp", giá trị không bắt
+  buộc bị bỏ);
 - **Đã có, bỏ qua:** đơn vị đã có Đoàn sinh cùng họ tên và ngày sinh, kể cả người đã nghỉ,
   đã chuyển đi. Không cập nhật hồ sơ cũ;
 - **Lỗi, không thêm:** kèm số dòng trong file và lý do dễ hiểu (vd. "Dòng 12: thiếu ngày
-  sinh"). Lỗi là mọi điều spec 001 không cho lưu ở hồ sơ (thiếu thông tin bắt buộc, ngày ở
-  tương lai, ngày sai thứ tự…), cộng giá trị đọc không được, Đoàn không khớp đúng một Đoàn,
-  và các dòng trùng nhau trong cùng file: mọi dòng trùng đều lỗi, vì không biết dòng nào đúng.
+  sinh"): lỗi ở cột bắt buộc, và các dòng trùng nhau trong cùng file — mọi dòng trùng đều
+  lỗi, vì không biết dòng nào đúng.
+
+Mỗi dòng vào đúng một nhóm, xét theo thứ tự: (1) họ tên hoặc ngày sinh trống, đọc không được
+→ Lỗi; (2) trùng một Đoàn sinh đã có → Đã có; (3) trùng một dòng khác trong file mà dòng đó
+chưa vào "Đã có" → Lỗi; (4) lỗi khác ở cột bắt buộc → Lỗi; (5) còn lại → Sẽ thêm.
 
 Bản xem trước cũng liệt kê các Đội/Chúng/Đàn sẽ được tạo.
 
-**Trùng** (PO, 06/12/2026): cùng họ tên (không phân biệt hoa thường và khoảng trắng thừa, có
-phân biệt dấu: "Đức" khác "Duc") và cùng ngày sinh; nếu một bên chỉ biết năm sinh thì so
-cùng năm sinh.
+**Dòng đã thêm kèm cảnh báo** (vd. bỏ một ô bậc, "Chưa xếp") thì nhập lại file đã sửa sẽ
+không sửa được, vì người đó đã "Đã có". Phần còn thiếu phải sửa trong ứng dụng (spec 001);
+màn hình kết quả nói rõ điều này.
+
+**Trùng** (PO, 06/12/2026): cùng họ tên (so tên) và cùng ngày sinh; nếu một bên chỉ biết năm
+sinh thì so cùng năm sinh.
 
 ### Quyền
 Chỉ Thường vụ được nhập (giống quyền thêm Đoàn sinh, tạo Đội/Chúng/Đàn ở spec 001). Đoàn
@@ -161,26 +183,32 @@ File mẫu, file
   THÌ đọc là 15 tháng 8 năm 2012 và bản xem trước ghi "15 tháng 8 năm 2012"; KHI là chữ dạng
   khác hoặc năm 2 chữ số THÌ giá trị đó đọc không được.
 - [ ] KHI giới tính là "nam", "NỮ", "nu" THÌ đọc đúng; giá trị khác THÌ dòng đó lỗi.
-- [ ] KHI tên Đoàn so lỏng khớp đúng một Đoàn của đơn vị THÌ ghép vào Đoàn đó; KHI không khớp
-  hoặc khớp nhiều Đoàn THÌ dòng đó lỗi và nêu tên Đoàn trong file.
+- [ ] KHI tên Đoàn so tên khớp một Đoàn của đơn vị (vd. "oanh vũ" với "Oanh Vũ") THÌ ghép vào
+  Đoàn đó; KHI không khớp (kể cả "Oanh Vu" khi Đoàn tên "Oanh Vũ") THÌ dòng đó lỗi và nêu tên
+  Đoàn trong file.
 - [ ] KHI ô số điện thoại là 912345678, `0912 345 678` hoặc `+84912345678` THÌ lưu là
   `0912345678`; KHI ô ghi hai số hoặc không ra 10 chữ số bắt đầu bằng 0 THÌ Đoàn sinh vẫn
   được thêm, số điện thoại để trống, có cảnh báo.
-- [ ] KHI một dòng vi phạm quy tắc lưu hồ sơ của spec 001 (thiếu thông tin bắt buộc, ngày ở
-  tương lai, ngày trước ngày sinh, ngày phát nguyện trước ngày gia nhập) THÌ dòng đó lỗi,
-  kèm số dòng và lý do; tuổi ngoài độ tuổi ngành THÌ chỉ cảnh báo, vẫn thêm.
+- [ ] KHI cột bắt buộc trống, đọc không được hoặc phạm quy tắc lưu của spec 001 (vd. ngày sinh
+  ở tương lai) THÌ dòng đó lỗi, kèm số dòng và lý do; tuổi ngoài độ tuổi ngành THÌ chỉ cảnh
+  báo, vẫn thêm.
+- [ ] KHI ngày gia nhập hoặc ngày phát nguyện đọc không được, ở tương lai hoặc trước ngày sinh
+  THÌ Đoàn sinh vẫn được thêm, không có ngày đó, kèm cảnh báo; KHI ngày phát nguyện trước ngày
+  gia nhập THÌ không có cả hai ngày, kèm cảnh báo.
 - [ ] KHI dòng có mọi cột đều trống THÌ bị bỏ qua, không hiện là lỗi.
 
 Đội / Chúng / Đàn
-- [ ] KHI tên nhóm so lỏng khớp đúng một nhóm trong Đoàn (vd. "đội 1" với "Đội 1") và hợp giới
-  tính THÌ xếp vào nhóm đó, không tạo nhóm mới.
+- [ ] KHI tên nhóm so tên khớp một nhóm trong Đoàn (vd. "đội 1" với "Đội 1") và hợp giới tính
+  THÌ xếp vào nhóm đó, không tạo nhóm mới; KHI file có "Đàn Hoa" và "Đàn Hòa" chưa có THÌ hai
+  Đàn được tạo.
 - [ ] KHI tên nhóm chưa có trong một Đoàn ngành Đồng THÌ khi xác nhận, một Đàn tên đó được tạo
   và mọi dòng ghi nhóm đó được xếp vào.
-- [ ] KHI tên nhóm chưa có trong một Đoàn ngành Thiếu hay Thanh VÀ mọi dòng ghi nhóm đó là nam
-  (nữ) THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo và các dòng đó được xếp vào; KHI có
-  cả nam và nữ THÌ không tạo nhóm, các dòng đó vào "Chưa xếp" có cảnh báo.
-- [ ] KHI tên nhóm khớp một nhóm có sẵn nhưng không hợp giới tính, hoặc khớp nhiều nhóm THÌ
-  Đoàn sinh vào "Chưa xếp" có cảnh báo.
+- [ ] KHI tên nhóm chưa có trong một Đoàn ngành Thiếu hay Thanh VÀ mọi dòng "Sẽ thêm" ghi nhóm
+  đó là nam (nữ) THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo và các dòng đó được xếp
+  vào; dòng lỗi hoặc "Đã có" không được tính; KHI các dòng "Sẽ thêm" có cả nam và nữ THÌ không
+  tạo nhóm, các dòng đó vào "Chưa xếp" có cảnh báo.
+- [ ] KHI tên nhóm khớp một nhóm có sẵn nhưng không hợp giới tính THÌ Đoàn sinh vào "Chưa xếp"
+  có cảnh báo.
 - [ ] KHI xem trước THÌ thấy danh sách nhóm sẽ được tạo; KHI hủy THÌ không nhóm nào được tạo.
 
 Quá trình tu học
@@ -188,8 +216,9 @@ Quá trình tu học
   đó; bậc hiện tại là bậc có ngày gần nhất (spec 001).
 - [ ] KHI ô trại (vd. "Tuyết Sơn") có năm THÌ Đoàn sinh có dòng trại đó với năm đó; trúng
   cách khi ô "… trúng cách" là "Có" (so lỏng), không trúng cách khi trống hoặc "Không".
-- [ ] KHI ô bậc hoặc trại đọc không được hoặc phạm quy tắc spec 001 THÌ dòng tu học đó không
-  được thêm, Đoàn sinh vẫn được thêm, và bản xem trước có cảnh báo nêu ô nào.
+- [ ] KHI ô bậc hoặc trại đọc không được hoặc phạm quy tắc spec 001 (vd. ngày lên bậc trước
+  ngày sinh), hoặc ô "… trúng cách" là "Có" mà ô năm trống THÌ dòng tu học đó không được thêm,
+  Đoàn sinh vẫn được thêm, và bản xem trước có cảnh báo nêu ô nào.
 
 Chỉ biết năm sinh (đổi spec 001)
 - [ ] KHI ô ngày sinh là năm từ 1900 đến năm hiện tại (ô số hoặc chữ, vd. `2012`) THÌ Đoàn sinh
@@ -206,7 +235,10 @@ Trùng
   và cùng ngày sinh — hoặc cùng năm sinh nếu một bên chỉ biết năm sinh — kể cả đã nghỉ, đã
   chuyển đi THÌ dòng đó vào nhóm "Đã có, bỏ qua" và hồ sơ cũ không đổi.
 - [ ] KHI "Đức" có trong ứng dụng và file có "Duc" cùng ngày sinh THÌ "Duc" không bị coi là
-  trùng.
+  trùng; KHI "Nguyễn Thị Hoà" có trong ứng dụng và file có "Nguyễn Thị Hòa" (hoặc cùng chữ
+  nhưng gõ bằng Unicode tổ hợp) cùng ngày sinh THÌ là trùng.
+- [ ] KHI một dòng vừa trùng một Đoàn sinh đã có vừa trùng một dòng khác trong file THÌ cả hai
+  dòng vào "Đã có"; mỗi dòng chỉ được tính ở một nhóm (thứ tự ở "Xem trước, lỗi, trùng").
 - [ ] KHI hai dòng trở lên trong file trùng nhau (theo cách trên) THÌ mọi dòng đó lỗi "Trùng
   với dòng …".
 
@@ -216,8 +248,14 @@ Xem trước, xác nhận, hủy
 - [ ] KHI xác nhận THÌ mọi dòng "Sẽ thêm", quá trình tu học của họ và các nhóm mới được thêm
   cùng lúc và hiện trong danh sách Đoàn sinh (spec 001) với trạng thái "Đang sinh hoạt"; nếu
   có trục trặc giữa chừng THÌ không gì được thêm và người dùng được báo.
-- [ ] KHI xác nhận xong THÌ thấy "Đã thêm N Đoàn sinh" và danh sách các dòng không được thêm
-  kèm lý do; rời màn hình này thì danh sách đó không còn.
+- [ ] KHI xác nhận xong THÌ thấy "Đã thêm N Đoàn sinh", danh sách các dòng không được thêm
+  kèm lý do, danh sách các dòng đã thêm kèm cảnh báo, và lời nhắc rằng phần bị bỏ của các
+  dòng đã thêm phải sửa trong ứng dụng, nhập lại file sẽ không sửa được; rời màn hình này thì
+  các danh sách đó không còn.
+- [ ] KHI giữa lúc xem trước và lúc xác nhận dữ liệu của đơn vị đổi (vd. Thường vụ khác thêm
+  đúng người đó, tạo nhóm cùng tên, đổi tên hoặc xóa Đoàn, hoặc cùng file được nhập ở thẻ
+  khác) THÌ khi xác nhận, ứng dụng kiểm tra lại; nếu kết quả khác bản xem trước THÌ không gì
+  được thêm và người dùng thấy bản xem trước mới.
 - [ ] KHI bấm xác nhận hai lần, hoặc nhập lại đúng file đó THÌ không có Đoàn sinh, dòng tu
   học hay nhóm nào bị thêm trùng.
 - [ ] KHI hủy ở bất kỳ bước nào THÌ không gì được thêm và dữ liệu của lần nhập bị xóa ngay.
@@ -251,13 +289,21 @@ Giao diện
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
 Các tiêu chí trên đang viết theo đề xuất.
 
-1. **Chỉ biết năm sinh:** đề xuất lưu 01/01 của năm kèm dấu "chỉ biết năm sinh", hiện là
-   "2012", và cho chọn như vậy cả khi thêm, sửa tay (đổi spec 001; nếu không, hồ sơ nhập vào
-   sẽ không sửa lưu được). PO đồng ý?
+1. **Chỉ biết năm sinh** (đổi spec 001; nếu không, hồ sơ nhập vào sẽ không sửa, lưu được):
+   - (a) Đề xuất: lưu 01/01 của năm kèm dấu "chỉ biết năm sinh", hiện là "2012". Vẫn một ô
+     ngày sinh, nên so ngày, sắp xếp, tính tuổi như cũ; chỉ chỗ hiện và chỗ so "trước ngày
+     sinh" phải xem dấu.
+   - (b) Thêm một ô "năm sinh" riêng, ngày sinh để trống. Rõ nghĩa hơn, nhưng mọi chỗ dùng
+     ngày sinh (tuổi, sắp xếp, so trùng, so ngày) phải xử lý hai trường hợp.
+   PO chọn (a) hay (b)? Khi PO duyệt, spec 001 được sửa theo trong cùng PR.
 2. **Quá trình tu học trong file mẫu:** đề xuất mỗi Đoàn sinh một dòng, mỗi bậc một cột (ghi
    ngày lên bậc), mỗi trại hai cột (năm, trúng cách Có/Không) — 28 cột, phần lớn để trống.
    Phương án khác: một trang tính riêng "Tu học", mỗi bậc/trại một dòng (gọn hơn nhưng phải
-   ghi lại họ tên, ngày sinh để nối với Đoàn sinh — khó hơn với người ít dùng Excel). Ngày lên
-   bậc chỉ có năm thì bỏ dòng đó kèm cảnh báo; có cần nhận cả năm như ngày sinh không?
+   ghi lại họ tên, ngày sinh để nối với Đoàn sinh — khó hơn với người ít dùng Excel).
+   Ngày lên bậc, ngày gia nhập, ngày phát nguyện chỉ có năm thì đang bị bỏ kèm cảnh báo; có cần
+   nhận cả năm như ngày sinh không?
 3. **`.xls`:** PO trả lời "Maybe". Đề xuất chưa nhận, chỉ hướng dẫn lưu lại thành `.xlsx`
    (Excel nào cũng làm được); nhận thêm nếu đơn vị phàn nàn. Được không?
+4. **File mẫu thay cho tự ghép cột?** Ở câu 2 PO đồng ý "tự ghép theo tên cột, người dùng sửa";
+   ở câu 11 PO đề xuất file mẫu, không đoán tên cột. Spec này đang chỉ dùng file mẫu (đơn giản
+   hơn), tự ghép cột để sau. PO xác nhận?

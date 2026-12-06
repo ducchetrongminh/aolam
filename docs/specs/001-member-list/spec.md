@@ -5,6 +5,7 @@ Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ — chưa viết). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
+Thay đổi đề xuất (chưa duyệt): spec 003 cho phép ngày sinh chỉ biết năm.
 
 ## Tại sao
 Ban Huynh trưởng cần biết đơn vị có những Đoàn sinh nào, thuộc ngành, Đoàn, Đội/Chúng/Đàn
