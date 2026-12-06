@@ -39,15 +39,16 @@ chung.
 | Tỉnh / thành phố | Có | Phân biệt các đơn vị trùng tên; chọn từ danh sách hành chính 2 cấp mới nhất (PO) |
 | Phường / xã | Có | Như trên, chọn trong tỉnh/thành đã chọn (PO) |
 | Tên đơn vị (vd. "GĐPT Chánh Pháp") | Có | Hiện trong ứng dụng; tên Chùa / Niệm Phật đường / đơn vị (`NQ III.15`) |
+| Địa chỉ tự viện (số nhà, tên đường) | Có | Phân biệt hai đơn vị trùng tên trong cùng phường/xã (PO, 06/12/2026) |
 
-Ba thông tin này chỉ để phân biệt, không chặn trùng: hai đơn vị trùng cả ba vẫn tạo được (PO).
+Các thông tin này chỉ để phân biệt, không chặn trùng: hai đơn vị trùng hết vẫn tạo được (PO).
 
 ### Huynh trưởng
 | Thông tin | Bắt buộc | Dùng để |
 |---|---|---|
 | Họ và tên | Có | Nhận diện trong đơn vị |
 | Pháp danh | Không | Nhận diện |
-| Email (tài khoản Google) | Có | Đăng nhập; mọi Huynh trưởng đang sinh hoạt của đơn vị thấy (PO, Câu hỏi mở 2) |
+| Email (tài khoản Google) | Có | Đăng nhập; mọi Huynh trưởng đang sinh hoạt của đơn vị thấy — đã được nhận vào đơn vị là được tin cậy (PO, 06/12/2026) |
 | Trạng thái: Đang sinh hoạt / Đã nghỉ | Có (mặc định Đang sinh hoạt) | Chỉ Đang sinh hoạt mới đăng nhập được; giữ hồ sơ khi nghỉ để đưa lại được (PO) |
 
 Không lưu thêm gì (sách tịch, cấp, bậc học thuộc spec sau; `docs/constitution.md` VI).
@@ -122,20 +123,21 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 - [ ] KHI bấm "Đăng xuất" THÌ trên máy đó phải đăng nhập lại mới xem được dữ liệu.
 
 Tạo đơn vị
-- [ ] KHI người đã đăng nhập, không đang sinh hoạt ở đơn vị nào và không có yêu cầu đang chờ, chọn "Tạo đơn vị mới", chọn tỉnh/
-  thành, phường/xã, nhập tên đơn vị, họ tên, pháp danh (không bắt buộc), và chọn chức vụ của mình
-  (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu THÌ đơn vị được tạo; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các
-  chức vụ đã chọn, và vào thẳng đơn vị.
+- [ ] KHI người đã đăng nhập, không đang sinh hoạt ở đơn vị nào và không có yêu cầu đang chờ, chọn
+  "Tạo đơn vị mới", chọn tỉnh/thành, phường/xã, nhập tên đơn vị, địa chỉ tự viện, họ tên, pháp danh
+  (không bắt buộc), chọn chức vụ của mình (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu
+  THÌ đơn vị được tạo; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã chọn, và
+  vào thẳng đơn vị.
 - [ ] KHI tạo đơn vị thiếu thông tin bắt buộc hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy
   rõ ô nào thiếu. Điều khoản mở xem được ngay từ trang tạo đơn vị.
 - [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
-  có ở phường/xã đó, kèm tháng/năm tạo, và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
+  có ở phường/xã đó, kèm địa chỉ tự viện và tháng/năm tạo, và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
   của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).
   Danh sách không có nút vào hay gửi yêu cầu, không hiện gì khác của các đơn vị đó.
 - [ ] KHI người đang sinh hoạt ở một đơn vị hoặc có yêu cầu đang chờ thử tạo đơn vị mới THÌ không
   được và được báo lý do (hủy yêu cầu trước thì tạo được).
-- [ ] KHI tạo đơn vị trùng tỉnh/thành, phường/xã và tên với một đơn vị khác THÌ vẫn tạo được, và
-  không thấy gì của đơn vị kia ngoài tên, tháng/năm tạo ở danh sách trên.
+- [ ] KHI tạo đơn vị trùng tỉnh/thành, phường/xã, tên, địa chỉ với một đơn vị khác THÌ vẫn tạo được,
+  và không thấy gì của đơn vị kia ngoài tên, địa chỉ, tháng/năm tạo ở danh sách trên.
 - [ ] KHI đơn vị mới được tạo THÌ chưa có Đoàn, Đoàn sinh, Huynh trưởng nào khác; link đơn vị đã
   có sẵn.
 
@@ -221,7 +223,7 @@ Cách ly (ADR 0006)
   dẫn hoặc gửi mã Huynh trưởng, yêu cầu tham gia, email, Đoàn, đơn vị của đơn vị B) THÌ không xem,
   gán, gỡ, sửa được gì của đơn vị B; phản hồi với mã thuộc đơn vị B giống hệt phản hồi với mã không
   tồn tại.
-- [ ] Ngoài danh sách ở trang tạo đơn vị (chỉ tên, tháng/năm tạo, theo một phường/xã đã chọn), không
+- [ ] Ngoài danh sách ở trang tạo đơn vị (chỉ tên, địa chỉ tự viện, tháng/năm tạo, theo một phường/xã đã chọn), không
   trang nào liệt kê, tìm kiếm hay gợi ý các đơn vị khác. Tên một đơn vị chỉ hiện ở danh sách đó,
   cho người mở link còn hiệu lực của đơn vị đó, cho người có yêu cầu đang chờ ở đơn vị đó, và cho
   Huynh trưởng đang sinh hoạt của đơn vị đó.
@@ -268,13 +270,8 @@ Giao diện
   356/2025/NĐ-CP); người tạo đơn vị đồng ý điều khoản; Claude soạn điều khoản theo mẫu, PO duyệt.
   Xóa toàn bộ dữ liệu một đơn vị: spec riêng. Nên nhờ người hiểu luật đọc lại trước khi dùng thật.
 - Trang giới thiệu (dòng "không chính thức", điều khoản): spec riêng, xong trước khi dùng thật.
+- Hai đơn vị trùng tên cùng phường/xã: phân biệt bằng địa chỉ tự viện (số nhà, tên đường), bắt
+  buộc khi tạo đơn vị và hiện ở danh sách trang tạo đơn vị.
+- Mọi Huynh trưởng đang sinh hoạt của đơn vị thấy email của nhau.
 
-Còn lại:
-1. **Hai đơn vị trùng tên ở cùng phường/xã thì phân biệt thế nào?** Trong ứng dụng, trùng tên không
-   làm hỏng gì: mỗi đơn vị có link riêng và không thấy nhau. Chỉ gây nhầm ở danh sách trang tạo
-   đơn vị và khi người vận hành hỗ trợ. Đề xuất: danh sách hiện thêm tháng/năm tạo (spec đang viết
-   vậy); người vận hành phân biệt bằng mã đơn vị nội bộ. Không thêm trường mới (vd. tên Gia trưởng
-   sẽ lộ dữ liệu cá nhân cho người ngoài). Đồng ý không?
-2. **"BHT đều thấy của nhau":** spec viết là **mọi Huynh trưởng đang sinh hoạt** của đơn vị thấy
-   email của nhau, kể cả không chức vụ, Tập sự. Hay chỉ những người giữ chức vụ trong Ban Huynh
-   trưởng (`NQ III.15.4.b`)?
+Còn lại: không.

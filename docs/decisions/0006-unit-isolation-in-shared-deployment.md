@@ -36,8 +36,8 @@ Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - Before a user is in a unit, only two narrow lookups cross units, both outside any
   unit's data: by the user's own email (to find their active unit or their own pending
   join request) and by a unit join-link token (returning only that unit's name and
-  location). One listing is allowed: while creating a unit, the names and creation
-  month of units already in the chosen ward, so two leaders of one unit don't both
+  location). One listing is allowed: while creating a unit, the names, temple address
+  and creation month of units already in the chosen ward, so two leaders of one unit don't both
   create it (PO, 2026-12-06). No other screen lists or searches units.
 - The database itself enforces the unit filter (e.g. row-level security), so a query
   that forgets it returns nothing instead of another unit's data. Exact mechanism
