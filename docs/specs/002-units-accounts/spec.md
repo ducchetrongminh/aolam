@@ -2,8 +2,9 @@
 
 Trạng thái: Approved
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/6
-Sửa đổi: trang tạo đơn vị hỏi luôn các Đoàn (điền sẵn 6 Đoàn) và cho người tạo chọn mình làm Đoàn
-trưởng hoặc Đoàn phó của một Đoàn (PO, 06/12/2026, trả lời câu hỏi của spec 003).
+Sửa đổi: trang tạo đơn vị hỏi luôn các Đoàn, mỗi Đoàn có giới tính (điền sẵn 6 Đoàn) và cho người
+tạo chọn mình làm Đoàn trưởng hoặc Đoàn phó của một Đoàn (PO, 06/12/2026, trả lời câu hỏi của
+spec 003).
 Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/7.
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/4; ADR 0006 (cách ly dữ liệu
 giữa các đơn vị); spec 001 (phần Quyền); quy trình `docs/domain/processes/leaders-and-positions.md`;
@@ -89,7 +90,7 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
   lý **giao tạm** Đoàn X dù không giữ chức vụ ở Đoàn đó (spec 001). Giao tạm không có ngày kết
   thúc; người quản lý gỡ khi xong (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn.
 - Các Đoàn đầu tiên được nhập ngay khi tạo đơn vị (PO, 06/12/2026). Trang tạo đơn vị điền sẵn 6
-  Đoàn, người tạo sửa tên, ngành, bỏ hoặc thêm được, miễn còn ít nhất một (PO):
+  Đoàn, người tạo sửa tên, ngành, giới tính, bỏ hoặc thêm được, miễn còn ít nhất một (PO):
 
   | Đoàn điền sẵn | Ngành | Giới tính (spec 001) |
   |---|---|---|
@@ -164,7 +165,7 @@ Tạo đơn vị
   chọn (Đoàn trưởng, Đoàn phó thì phụ trách Đoàn đó), và vào thẳng đơn vị mới. Người đang thuộc
   đơn vị khác cũng tạo được (PO, 06/12/2026).
 - [ ] KHI mở trang tạo đơn vị THÌ phần Đoàn có sẵn 6 Đoàn như bảng ở "Quản trị viên, chức vụ,
-  phụ trách Đoàn"; sửa tên, ngành, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
+  phụ trách Đoàn"; sửa tên, ngành, giới tính, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
   đúng 6 Đoàn đó.
 - [ ] KHI ở trang tạo đơn vị chọn cho mình hơn một chức vụ Đoàn (vd. Đoàn trưởng của hai Đoàn,
   hoặc cả Đoàn trưởng và Đoàn phó) THÌ không được; chức vụ Đoàn khác do người quản lý khác gán

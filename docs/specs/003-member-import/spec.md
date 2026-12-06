@@ -85,7 +85,7 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
     xếp vào nhóm đó.
   - Không khớp nhóm nào thì **tạo nhóm mới** (PO, 06/12/2026), tên lấy như ở dòng đầu tiên
     ghi nhóm đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu Đoàn Nam, Chúng
-    nếu Đoàn Nữ; Đoàn Chung thì tạo Đội nếu mọi dòng "Sẽ thêm" ghi nhóm đó là nam, Chúng nếu
+    nếu Đoàn Nữ (chỉ khi có ít nhất một dòng "Sẽ thêm" hợp giới tính); Đoàn Chung thì tạo Đội nếu mọi dòng "Sẽ thêm" ghi nhóm đó là nam, Chúng nếu
     đều là nữ. Chỉ tính các dòng "Sẽ thêm"; nhóm không có dòng "Sẽ thêm" nào thì không tạo.
   - Còn lại (khớp nhiều nhóm, không hợp giới tính, nhóm mới có cả nam và nữ ở Đoàn Chung ngành
     Thiếu, Thanh) thì Đoàn sinh vẫn được thêm, vào mục "Chưa xếp", kèm cảnh báo.
@@ -115,8 +115,8 @@ lưu lại được. Quy tắc nằm ở spec 001 ("Ngày chỉ biết năm").
 ### Xem trước, lỗi, trùng
 Trước khi lưu, ứng dụng hiện từng dòng với giá trị đã đọc được và xếp mỗi dòng vào một
 trong ba nhóm:
-- **Sẽ thêm**, có thể kèm cảnh báo (tuổi ngoài độ tuổi ngành, "Chưa xếp", giá trị không bắt
-  buộc bị bỏ);
+- **Sẽ thêm**, có thể kèm cảnh báo (tuổi ngoài độ tuổi ngành, giới tính khác Đoàn, "Chưa
+  xếp", giá trị không bắt buộc bị bỏ);
 - **Đã có, bỏ qua:** đơn vị đã có Đoàn sinh cùng họ tên và ngày sinh, kể cả người đã nghỉ,
   đã chuyển đi. Không cập nhật hồ sơ cũ;
 - **Lỗi, không thêm:** kèm số dòng trong file và lý do dễ hiểu (vd. "Dòng 12: thiếu ngày
@@ -221,9 +221,10 @@ File mẫu, file
   Đàn được tạo.
 - [ ] KHI tên nhóm chưa có trong một Đoàn ngành Đồng THÌ khi xác nhận, một Đàn tên đó được tạo
   và mọi dòng ghi nhóm đó được xếp vào.
-- [ ] KHI tên nhóm chưa có trong một Đoàn Nam (Nữ) ngành Thiếu hay Thanh THÌ khi xác nhận, một
-  Đội (Chúng) tên đó được tạo; dòng nam (nữ) được xếp vào, dòng khác giới tính vào "Chưa xếp" có
-  cảnh báo.
+- [ ] KHI tên nhóm chưa có trong một Đoàn Nam (Nữ) ngành Thiếu hay Thanh VÀ có ít nhất một dòng
+  "Sẽ thêm" nam (nữ) ghi nhóm đó THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo; dòng nam
+  (nữ) được xếp vào, dòng khác giới tính vào "Chưa xếp" có cảnh báo. KHI mọi dòng đều khác giới
+  tính THÌ không tạo nhóm, các dòng vào "Chưa xếp" có cảnh báo.
 - [ ] KHI tên nhóm chưa có trong một Đoàn Chung ngành Thiếu hay Thanh VÀ mọi dòng "Sẽ thêm" ghi
   nhóm đó là nam (nữ) THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo và các dòng đó được xếp
   vào; dòng lỗi hoặc "Đã có" không được tính; KHI các dòng "Sẽ thêm" có cả nam và nữ THÌ không
@@ -311,7 +312,13 @@ Giao diện
 - Nhập Huynh trưởng; xuất file.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Không còn.
+1. **Giới tính của Đoàn, chi tiết.** PO: "Đoàn có giới tính, kiểm tra Đoàn sinh". Ba điểm Claude
+   đang đề xuất (spec 001, 002, 003 viết theo đề xuất):
+   - (a) Có thêm "Chung" (Đoàn cả nam và nữ), ngoài Nam, Nữ — cho đơn vị chưa tách Đoàn.
+   - (b) Bắt buộc chọn giới tính khi tạo Đoàn (có "Chung" thì không cần để trống).
+   - (c) Đoàn sinh khác giới tính với Đoàn: **cảnh báo nhưng vẫn lưu** (như cảnh báo tuổi), không
+     chặn — để không kẹt khi nhập sai hoặc đơn vị sinh hoạt khác thường. Phương án khác: chặn,
+     không lưu được.
 
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
@@ -319,4 +326,4 @@ nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu;
 5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
 Đoàn nhập ngay khi tạo đơn vị, điền sẵn 6 Đoàn, ít nhất một; người tạo
 chọn được Đoàn trưởng hoặc Đoàn phó của một Đoàn lúc tạo (sửa spec 002 trong PR này); Đoàn
-có giới tính Nam / Nữ / Chung, Đoàn sinh khác giới tính thì cảnh báo (sửa spec 001).
+có giới tính (sửa spec 001, 002; chi tiết ở câu hỏi 1).

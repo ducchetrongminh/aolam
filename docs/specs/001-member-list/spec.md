@@ -69,9 +69,10 @@ ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là b�
 "Ngày chỉ biết năm"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
-Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính: Nam, Nữ hoặc Chung (cả
-nam và nữ) (PO, 06/12/2026). Ngành của Đoàn sinh là ngành của Đoàn họ đang ở. Đoàn sinh khác
-giới tính với Đoàn Nam hoặc Nữ thì được cảnh báo, như cảnh báo tuổi. Nhóm nhỏ trong Đoàn ngành
+Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính (PO, 06/12/2026): Nam, Nữ
+hoặc Chung (cả nam và nữ). Ngành của Đoàn sinh là ngành của Đoàn họ đang ở. Đoàn sinh khác giới
+tính với Đoàn Nam hoặc Nữ thì được cảnh báo, như cảnh báo tuổi. (Có "Chung", bắt buộc chọn, và
+cảnh báo thay vì chặn là đề xuất của Claude, chờ PO chốt — câu hỏi ở spec 003.) Nhóm nhỏ trong Đoàn ngành
 Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu, Thanh, nhóm của nam là Đội, của nữ là Chúng
 (PO, 06/12/2026).
 
@@ -82,7 +83,7 @@ Chức vụ và việc gán Huynh trưởng phụ trách Đoàn được quản 
 
 | Ai | Được làm |
 |---|---|
-| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) và Quản trị viên (spec 002) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn |
+| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) và Quản trị viên (spec 002) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, đổi giới tính, xóa mọi Đoàn; tạo, đổi tên, xóa mọi Đội/Chúng/Đàn |
 | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên | Thêm nữa: chuyển Đoàn sinh sang Đoàn khác (thường sau khi có quyết định lên Đoàn). Không ai khác chuyển Đoàn được, kể cả Liên Đoàn phó, Thủ quỹ |
 | Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được người quản lý giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
 | Huynh trưởng khác (kể cả Tập sự) | Chỉ xem, kể cả số điện thoại phụ huynh |
@@ -192,7 +193,10 @@ Nghỉ, chuyển đi, xóa
 
 Đoàn, Đội/Chúng/Đàn
 - [ ] KHI tạo Đoàn THÌ phải chọn ngành và giới tính (Nam / Nữ / Chung); tên Đoàn không trùng
-  trong đơn vị. Đổi giới tính của Đoàn thì được; Đoàn sinh khác giới tính khi đó chỉ bị cảnh báo.
+  trong đơn vị.
+- [ ] KHI Thường vụ, Quản trị viên đổi giới tính của Đoàn THÌ được, sau khi thấy "N Đoàn sinh sẽ
+  khác giới tính với Đoàn"; Đội/Chúng/Đàn có sẵn của Đoàn giữ nguyên; các Đoàn sinh khác giới tính
+  có cảnh báo ở trang chi tiết. Người khác đổi THÌ bị từ chối.
 - [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ là
   Đội nếu Đoàn Nam, Chúng nếu Đoàn Nữ, và phải chọn Đội (nam) hoặc Chúng (nữ) nếu Đoàn Chung.
   Tên nhóm không trùng trong Đoàn.
