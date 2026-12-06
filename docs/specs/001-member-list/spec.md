@@ -6,7 +6,8 @@ Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quy�
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
 người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
 https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
-Sửa đổi: ngày chỉ biết năm (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa đổi: khi PO merge
+Sửa đổi: ngày chỉ biết năm; Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
+đổi: khi PO merge
 https://github.com/ducchetrongminh/aolam/pull/7.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
@@ -68,9 +69,11 @@ ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là b�
 "Ngày chỉ biết năm"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
-Mỗi Đoàn có tên và thuộc một ngành (Đồng, Thiếu, Thanh). Ngành của Đoàn sinh là ngành của
-Đoàn họ đang ở. Nhóm nhỏ trong Đoàn ngành Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu,
-Thanh, nhóm của nam là Đội, của nữ là Chúng (PO, 06/12/2026).
+Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính: Nam, Nữ hoặc Chung (cả
+nam và nữ) (PO, 06/12/2026). Ngành của Đoàn sinh là ngành của Đoàn họ đang ở. Đoàn sinh khác
+giới tính với Đoàn Nam hoặc Nữ thì được cảnh báo, như cảnh báo tuổi. Nhóm nhỏ trong Đoàn ngành
+Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu, Thanh, nhóm của nam là Đội, của nữ là Chúng
+(PO, 06/12/2026).
 
 ### Quyền
 Theo PO (06/12/2026). Mọi Huynh trưởng của
@@ -159,6 +162,9 @@ Thêm, sửa
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (PO, 06/12/2026).
+- [ ] KHI thêm, sửa, chuyển Đoàn sinh mà giới tính khác giới tính của Đoàn (nữ ở Đoàn Nam, nam ở
+  Đoàn Nữ) THÌ thấy cảnh báo nhưng vẫn lưu được; trang chi tiết của Đoàn sinh đó hiện cảnh báo.
+  Đoàn Chung thì không cảnh báo.
 - [ ] KHI sửa và lưu THÌ danh sách và trang chi tiết hiện thông tin mới.
 - [ ] KHI xếp Đoàn sinh vào nhóm trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
   nam, Chúng nếu là nữ; trong Đoàn ngành Đồng THÌ xếp vào Đàn nào cũng được.
@@ -185,9 +191,11 @@ Nghỉ, chuyển đi, xóa
   đó không còn dữ liệu nào của người đó trong ứng dụng, kể cả quá trình tu học.
 
 Đoàn, Đội/Chúng/Đàn
-- [ ] KHI tạo Đoàn THÌ phải chọn ngành; tên Đoàn không trùng trong đơn vị.
-- [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ
-  phải chọn Đội (nam) hoặc Chúng (nữ). Tên nhóm không trùng trong Đoàn.
+- [ ] KHI tạo Đoàn THÌ phải chọn ngành và giới tính (Nam / Nữ / Chung); tên Đoàn không trùng
+  trong đơn vị. Đổi giới tính của Đoàn thì được; Đoàn sinh khác giới tính khi đó chỉ bị cảnh báo.
+- [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ là
+  Đội nếu Đoàn Nam, Chúng nếu Đoàn Nữ, và phải chọn Đội (nam) hoặc Chúng (nữ) nếu Đoàn Chung.
+  Tên nhóm không trùng trong Đoàn.
 - [ ] KHI xóa một Đoàn hoặc Đội/Chúng/Đàn còn Đoàn sinh (kể cả Đoàn sinh đã nghỉ, đã chuyển
   đi) THÌ không xóa được và được báo lý do; đổi tên thì luôn được.
 

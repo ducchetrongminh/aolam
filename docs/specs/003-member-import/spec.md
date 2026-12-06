@@ -84,12 +84,13 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
   - Khớp một nhóm và hợp giới tính (Đội nam, Chúng nữ, Đàn ai cũng được — spec 001) thì
     xếp vào nhóm đó.
   - Không khớp nhóm nào thì **tạo nhóm mới** (PO, 06/12/2026), tên lấy như ở dòng đầu tiên
-    ghi nhóm đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu mọi dòng "Sẽ thêm"
-    ghi nhóm đó là nam, Chúng nếu đều là nữ. Chỉ tính các dòng "Sẽ thêm"; nhóm không có dòng
-    "Sẽ thêm" nào thì không tạo.
-  - Còn lại (khớp nhiều nhóm, không hợp giới tính, nhóm mới có cả nam và nữ ở ngành Thiếu,
-    Thanh) thì Đoàn
-    sinh vẫn được thêm, vào mục "Chưa xếp", kèm cảnh báo.
+    ghi nhóm đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu Đoàn Nam, Chúng
+    nếu Đoàn Nữ; Đoàn Chung thì tạo Đội nếu mọi dòng "Sẽ thêm" ghi nhóm đó là nam, Chúng nếu
+    đều là nữ. Chỉ tính các dòng "Sẽ thêm"; nhóm không có dòng "Sẽ thêm" nào thì không tạo.
+  - Còn lại (khớp nhiều nhóm, không hợp giới tính, nhóm mới có cả nam và nữ ở Đoàn Chung ngành
+    Thiếu, Thanh) thì Đoàn sinh vẫn được thêm, vào mục "Chưa xếp", kèm cảnh báo.
+- **Giới tính khác Đoàn** (nữ ở Đoàn Nam, nam ở Đoàn Nữ — spec 001): Đoàn sinh vẫn được thêm,
+  kèm cảnh báo.
 - **Số điện thoại phụ huynh:** bỏ khoảng trắng, dấu chấm, gạch; 9 chữ số không có số 0 ở đầu
   (Excel hay làm mất số 0) thì thêm số 0; `+84…` đổi thành `0…`. Kết quả phải là 10 chữ số
   bắt đầu bằng 0; không thì bỏ trống số này, kèm cảnh báo.
@@ -199,9 +200,9 @@ File mẫu, file
   THÌ đọc là 15 tháng 8 năm 2012 và bản xem trước ghi "15 tháng 8 năm 2012"; KHI là chữ dạng
   khác hoặc năm 2 chữ số THÌ giá trị đó đọc không được.
 - [ ] KHI giới tính là "nam", "NỮ", "nu" THÌ đọc đúng; giá trị khác THÌ dòng đó lỗi.
-- [ ] KHI tên Đoàn so tên khớp một Đoàn của đơn vị (vd. "nam oanh vũ" với "Nam Oanh Vũ") THÌ
-  ghép vào Đoàn đó; KHI không khớp (kể cả "Nam Oanh Vu" hay "Oanh Vũ Nam" khi Đoàn tên "Nam Oanh
-  Vũ") THÌ dòng đó lỗi, nêu tên Đoàn trong file và liệt kê tên các Đoàn của
+- [ ] KHI tên Đoàn so tên khớp một Đoàn của đơn vị (vd. "oanh vũ nam" với "Oanh Vũ Nam") THÌ
+  ghép vào Đoàn đó; KHI không khớp (kể cả "Oanh Vu Nam" hay "Nam Oanh Vũ" khi Đoàn tên "Oanh Vũ
+  Nam") THÌ dòng đó lỗi, nêu tên Đoàn trong file và liệt kê tên các Đoàn của
   đơn vị để sửa.
 - [ ] KHI ô số điện thoại là 912345678, `0912 345 678` hoặc `+84912345678` THÌ lưu là
   `0912345678`; KHI ô ghi hai số hoặc không ra 10 chữ số bắt đầu bằng 0 THÌ Đoàn sinh vẫn
@@ -220,10 +221,15 @@ File mẫu, file
   Đàn được tạo.
 - [ ] KHI tên nhóm chưa có trong một Đoàn ngành Đồng THÌ khi xác nhận, một Đàn tên đó được tạo
   và mọi dòng ghi nhóm đó được xếp vào.
-- [ ] KHI tên nhóm chưa có trong một Đoàn ngành Thiếu hay Thanh VÀ mọi dòng "Sẽ thêm" ghi nhóm
-  đó là nam (nữ) THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo và các dòng đó được xếp
+- [ ] KHI tên nhóm chưa có trong một Đoàn Nam (Nữ) ngành Thiếu hay Thanh THÌ khi xác nhận, một
+  Đội (Chúng) tên đó được tạo; dòng nam (nữ) được xếp vào, dòng khác giới tính vào "Chưa xếp" có
+  cảnh báo.
+- [ ] KHI tên nhóm chưa có trong một Đoàn Chung ngành Thiếu hay Thanh VÀ mọi dòng "Sẽ thêm" ghi
+  nhóm đó là nam (nữ) THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo và các dòng đó được xếp
   vào; dòng lỗi hoặc "Đã có" không được tính; KHI các dòng "Sẽ thêm" có cả nam và nữ THÌ không
   tạo nhóm, các dòng đó vào "Chưa xếp" có cảnh báo.
+- [ ] KHI dòng là nữ mà Đoàn là Đoàn Nam (hoặc nam ở Đoàn Nữ) THÌ Đoàn sinh vẫn được thêm, có
+  cảnh báo; Đoàn Chung thì không cảnh báo.
 - [ ] KHI tên nhóm khớp một nhóm có sẵn nhưng không hợp giới tính THÌ Đoàn sinh vào "Chưa xếp"
   có cảnh báo.
 - [ ] KHI xem trước THÌ thấy danh sách nhóm sẽ được tạo; KHI hủy THÌ không nhóm nào được tạo.
@@ -305,17 +311,12 @@ Giao diện
 - Nhập Huynh trưởng; xuất file.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. **Đoàn có giới tính không?** 6 Đoàn điền sẵn (spec 002) chia Nam / Nữ, nhưng spec 001 không
-   cho Đoàn giới tính: Đoàn "Thiếu Nam" vẫn nhận Đoàn sinh nữ và tạo được Chúng, không cảnh báo
-   (kể cả khi nhập file). Phương án:
-   - (a) Đề xuất: Đoàn có thêm ô giới tính Nam / Nữ / Chung (không bắt buộc; 6 Đoàn điền sẵn có
-     sẵn Nam, Nữ). Đoàn sinh khác giới tính với Đoàn thì cảnh báo nhưng vẫn lưu, như cảnh báo
-     tuổi (sửa spec 001, 002, 003).
-   - (b) Tên Đoàn chỉ là tên; không kiểm tra gì thêm.
+Không còn.
 
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
 nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn tác; giới hạn
 5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
 Đoàn nhập ngay khi tạo đơn vị, điền sẵn 6 Đoàn, ít nhất một; người tạo
-chọn được Đoàn trưởng, Đoàn phó của mình lúc tạo (sửa spec 002 trong PR này).
+chọn được Đoàn trưởng hoặc Đoàn phó của một Đoàn lúc tạo (sửa spec 002 trong PR này); Đoàn
+có giới tính Nam / Nữ / Chung, Đoàn sinh khác giới tính thì cảnh báo (sửa spec 001).
