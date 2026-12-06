@@ -91,9 +91,9 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 ### Quyền
 | Ai | Được làm |
 |---|---|
-| Người quản lý: Thường vụ, Quản trị viên (PO) | Xem, sao chép, đổi link đơn vị; thêm, xóa email trong danh sách email; duyệt, từ chối yêu cầu tham gia; gán, gỡ chức vụ, quyền Quản trị viên, giao tạm Đoàn (trừ các việc ở dòng dưới); sửa họ tên, pháp danh của mọi Huynh trưởng; đổi trạng thái, xóa Huynh trưởng; sửa thông tin đơn vị |
+| Người quản lý: Thường vụ, Quản trị viên (PO) | Xem, sao chép, đổi link đơn vị; thêm, xóa email trong danh sách email; duyệt, từ chối yêu cầu tham gia; gán, gỡ chức vụ, quyền Quản trị viên, giao tạm Đoàn (trừ các việc ở dòng dưới); sửa họ tên, pháp danh của mọi Huynh trưởng; đổi trạng thái, xóa Huynh trưởng; sửa thông tin đơn vị; xóa đơn vị chưa có Đoàn sinh nào |
 | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên (PO, 06/12/2026) | Thêm nữa: gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên. Không ai tự gán chức vụ hay quyền Quản trị viên cho chính mình (trừ lúc tạo đơn vị) |
-| Mọi Huynh trưởng đang sinh hoạt | Xem danh sách Huynh trưởng kèm pháp danh, email, chức vụ, Quản trị viên hay không, Đoàn phụ trách; sửa họ tên, pháp danh của chính mình; đăng xuất |
+| Mọi Huynh trưởng đang sinh hoạt | Xem danh sách Huynh trưởng kèm pháp danh, email, chức vụ, Quản trị viên hay không, Đoàn phụ trách; sửa họ tên, pháp danh của chính mình; tự rời đơn vị; đăng xuất |
 
 Đơn vị luôn phải còn ít nhất một người quản lý đang sinh hoạt, để đơn vị không tự khóa mình.
 
@@ -241,6 +241,18 @@ Danh sách Huynh trưởng, trạng thái, xóa
   như đổi trạng thái ở trên, và sau đó không còn dữ liệu nào của người đó trong đơn vị. Dữ liệu
   Đoàn sinh không bị ảnh hưởng.
 
+Rời đơn vị, xóa đơn vị thử (PO, 06/12/2026)
+- [ ] KHI Huynh trưởng bấm "Rời đơn vị" và xác nhận THÌ họ thành Đã nghỉ ở đơn vị đó, như khi người
+  quản lý đổi trạng thái; đơn vị biến khỏi "Đơn vị của tôi" của họ; các đơn vị khác không bị ảnh
+  hưởng. KHI họ là người quản lý đang sinh hoạt cuối cùng THÌ không rời được và được báo gán người
+  quản lý khác trước, hoặc xóa đơn vị nếu đơn vị chưa có Đoàn sinh.
+- [ ] KHI người quản lý bấm "Xóa đơn vị" ở đơn vị chưa có Đoàn sinh nào (kể cả Đã nghỉ) THÌ phải xác
+  nhận hai lần (lần hai gõ lại tên đơn vị); sau đó không còn dữ liệu nào của đơn vị: Huynh trưởng,
+  chức vụ, Đoàn, Đội/Chúng/Đàn, danh sách email, yêu cầu, link; đơn vị biến khỏi "Đơn vị của tôi"
+  của mọi người và khỏi danh sách ở trang tạo đơn vị; link cũ báo không dùng được.
+- [ ] KHI đơn vị đã có Đoàn sinh THÌ không có nút "Xóa đơn vị" và yêu cầu xóa gửi thẳng bị từ chối
+  (xóa đơn vị có dữ liệu thuộc spec riêng).
+
 Cách ly (ADR 0006)
 - [ ] KHI người dùng đang mở đơn vị A dùng bất kỳ trang hoặc thao tác nào của spec này (kể cả sửa
   đường dẫn hoặc gửi mã Huynh trưởng, yêu cầu tham gia, email, Đoàn của đơn vị B) THÌ không xem,
@@ -271,8 +283,8 @@ Giao diện
 - Nhiệm kỳ Ban Huynh trưởng (5 năm, `NQ III.15.4.b`), lịch sử ai từng giữ chức vụ gì, quyết định
   công nhận của Phân ban cấp Tỉnh.
 - Nhật ký ai đã gán, gỡ, duyệt gì.
-- Giới hạn số đơn vị một người tạo (PO: không quản được việc tạo đơn vị thử). Rời hoặc xóa đơn vị
-  thử: xem câu hỏi còn lại 1.
+- Giới hạn số đơn vị một người tạo (PO: không quản được việc tạo đơn vị thử).
+- Xóa đơn vị đã có Đoàn sinh, cùng toàn bộ dữ liệu (spec riêng).
 - Chuyển Huynh trưởng sang đơn vị khác kèm hồ sơ (`NQ IV.20.4`); ở đây đơn vị cũ đổi trạng thái,
   đơn vị mới nhận qua link.
 - Màn hình, công cụ cho người vận hành; người vận hành không có tài khoản trong đơn vị nào. Khôi
@@ -307,12 +319,7 @@ Giao diện
 - Chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên gán, gỡ chức vụ Gia trưởng, Liên Đoàn
   trưởng, Thư ký và quyền Quản trị viên; không ai tự gán cho chính mình (trừ lúc tạo đơn vị).
 
-Còn lại:
-1. **Đơn vị dùng thử bị bỏ thì sao?** Vì ai cũng tạo được đơn vị, sẽ có nhiều đơn vị thử. Hiện chúng
-   nằm mãi trong "Đơn vị của tôi" của người tạo, và trong danh sách đơn vị ở trang tạo đơn vị theo
-   phường/xã, làm danh sách đó kém tác dụng (danh sách dùng để tránh tạo trùng). Người quản lý duy
-   nhất cũng không tự rời được (đơn vị phải còn người quản lý). Đề xuất, đơn giản:
-   - a) Huynh trưởng tự rời một đơn vị (thành Đã nghỉ ở đó), trừ khi là người quản lý cuối cùng;
-   - b) người quản lý xóa hẳn được đơn vị khi đơn vị **chưa có Đoàn sinh nào** (đơn vị thử), phải
-     xác nhận hai lần; đơn vị đã có Đoàn sinh thì xóa theo spec xóa dữ liệu riêng (đã thống nhất).
-   Đồng ý cả a) và b)?
+- Huynh trưởng tự rời được đơn vị (trừ người quản lý cuối cùng); người quản lý xóa hẳn được đơn vị
+  chưa có Đoàn sinh nào (đơn vị thử).
+
+Còn lại: không.
