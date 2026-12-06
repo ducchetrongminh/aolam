@@ -47,8 +47,9 @@ Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - One deployment to run, upgrade and back up; units need no technical skills.
 - The community project becomes the custodian of many units' personal data,
   including children's (ngành Oanh Vũ, 6–12 tuổi). That brings legal duties under
-  Vietnam's personal data rules (Nghị định 13/2023/NĐ-CP): consent, security,
-  breach notification. Who is responsible, and on what terms units hand over data,
+  Vietnam's personal data rules (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 and Nghị
+  định 356/2025/NĐ-CP, in force since 2026-01-01, replacing Nghị định 13/2023/NĐ-CP):
+  consent, security, breach notification. Who is responsible, and on what terms units hand over data,
   must be decided before real data goes in.
 - One bug or breach can expose every unit at once; the isolation tests and access to
   the production database matter more than in option 1.

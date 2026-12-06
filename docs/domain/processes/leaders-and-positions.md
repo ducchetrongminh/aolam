@@ -18,15 +18,18 @@ ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
 3. **Gia trưởng.** Huynh trưởng có cấp, trên 40 tuổi, do Ban Huynh trưởng mời, được Trú trì hoặc
    Trưởng ban Ban Hộ tự chấp thuận (`NQ III.15.4.b`).
 4. **Đoàn.** Mỗi Đoàn có một Đoàn trưởng, một hoặc hai Đoàn phó (`NQ III.15.4.a`).
-5. **Giao tạm.** Thường vụ có thể giao thêm một Huynh trưởng phụ trách một Đoàn; một Huynh trưởng
+5. **Giao phụ trách (spec 001 gọi là giao tạm).** Thường vụ có thể giao thêm một Huynh trưởng phụ trách một Đoàn; một Huynh trưởng
    phụ trách được nhiều Đoàn (PO, 06/12/2026; không có trong Nội quy).
 6. **Chuyển sinh hoạt.** Huynh trưởng chuyển sang đơn vị khác phải báo cả hai đơn vị và chuyển
    sách tịch (`NQ IV.20.4`).
 
 ## Trong ứng dụng (spec 002, Draft)
-1. Một Huynh trưởng của Ban Huynh trưởng tạo đơn vị và chọn chức vụ Thường vụ của mình.
-2. Thường vụ gửi link mời cho từng Huynh trưởng (thường qua Zalo); họ mở link, đăng nhập, vào
-   đơn vị.
-3. Thường vụ ghi lại chức vụ theo kết quả bình chọn, ghi Đoàn trưởng, Đoàn phó từng Đoàn, và
-   giao tạm khi cần.
-4. Huynh trưởng nghỉ hoặc chuyển đi: Thường vụ gỡ khỏi đơn vị; đơn vị mới gửi link mời mới.
+1. Một Huynh trưởng bất kỳ (Thường vụ hoặc không) đăng nhập Google, tạo đơn vị và là Quản trị
+   viên đầu tiên.
+2. Người quản lý (Thường vụ, Quản trị viên) nhập sẵn email các Huynh trưởng đã biết và gửi link
+   chung của đơn vị vào nhóm Zalo. Ai có email trong danh sách thì vào ngay; người khác gửi yêu cầu
+   và chờ người quản lý duyệt.
+3. Người quản lý ghi lại chức vụ theo kết quả bình chọn, ghi Đoàn trưởng, Đoàn phó từng Đoàn, giao
+   phụ trách Đoàn khi cần, và giao quyền Quản trị viên.
+4. Huynh trưởng nghỉ hoặc chuyển đi: người quản lý đổi trạng thái (mất quyền vào, còn hồ sơ); đơn
+   vị mới nhận họ qua link đơn vị.
