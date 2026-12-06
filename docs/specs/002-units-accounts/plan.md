@@ -224,8 +224,7 @@ nothing in B.
 
 ## Decisions
 - ADR 0006: unit isolation (Proposed; needs acceptance).
-- ADR 0007: TypeScript, Next.js, Drizzle, PostgreSQL with row-level security (Proposed;
-  needs the PO to amend constitution VIII first).
+- ADR 0007: TypeScript, Next.js, Drizzle, PostgreSQL with row-level security (Proposed).
 - ADR 0008: Google login with openid-client, own sessions, no user table (Proposed).
 - ADR 0009: hosting on a server in Vietnam (Proposed; blocks only T12).
 

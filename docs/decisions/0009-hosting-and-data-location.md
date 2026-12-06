@@ -14,8 +14,8 @@
   database outside Vietnam would most likely count as such a transfer. This is our reading,
   not legal advice; the PO has already been advised to get a legal review before real use.
 - Load is tiny: about 50 people per unit, a few leaders active at once, forms and lists.
-- Constitution VIII (proposed): it must stay simple to run; the PO expects whoever runs it
-  to work with AI agents (ADR 0007). A lost database means lost records for every unit,
+- Constitution VIII (proposed): a volunteer working with an AI agent must be able to run
+  it. A lost database means lost records for every unit,
   so backups are not optional.
 - ADR 0007 (Proposed) makes the app one Next.js container plus PostgreSQL, so
   any host that runs a container works and moving later is cheap.

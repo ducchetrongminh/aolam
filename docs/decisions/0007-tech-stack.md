@@ -14,10 +14,9 @@ No app code exists yet; spec 001 and spec 002 are Approved. The stack must fit:
   as code; fast checks an agent can run itself (type check, tests, a headless browser);
   and mainstream tools with plenty of current examples, so the agent's knowledge is
   accurate. The PO wants a modern stack.
-- Constitution VIII (proposed) says: "Prefer mainstream, well-known tools and the fewest
-  dependencies. Volunteers with little time must be able to run and maintain it." The
-  constitution wins over ADRs, so this ADR can only be accepted together with an
-  amendment of VIII by the PO (see Consequences for proposed wording).
+- Constitution VIII (proposed), amended by the PO on 2026-12-06 for this decision:
+  "Prefer mainstream, well-typed tools that AI agents know well, and the fewest
+  dependencies. A volunteer working with an AI agent must be able to run and maintain it."
 - Constitution IX and the specs: phones first, users of all ages, 360px screens.
   Pages are forms and lists for about 50 people per unit; no real-time or offline need.
 - ADR 0006 (Proposed): one shared database; the database itself must enforce the unit
@@ -111,6 +110,3 @@ Drizzle schema:
 - Harder: more dependencies than Django's built-ins (Next.js, React, Drizzle, Zod,
   Tailwind, the login library of ADR 0008, plus dev tools). Each is mainstream and
   pinned; Dependabot or Renovate keeps them current.
-- Requires amending constitution VIII (only the PO changes it). Proposed wording: "Prefer
-  mainstream, well-typed tools that AI agents know well, and the fewest dependencies. A
-  volunteer working with an AI agent must be able to run and maintain it."
