@@ -43,8 +43,12 @@ Hai đơn vị trùng tên được phép: chúng không thấy nhau.
 | Pháp danh | Không | Nhận diện |
 | Thông tin đăng nhập (tùy cách đăng nhập được chọn) | Có | Đăng nhập; chỉ Huynh trưởng đó và người vận hành (khi hỗ trợ) thấy |
 
-Không lưu thêm gì (sách tịch, cấp, bậc học thuộc spec sau; `docs/constitution.md` VI). Một tài
-khoản thuộc đúng một đơn vị (ADR 0006).
+Không lưu thêm gì (sách tịch, cấp, bậc học thuộc spec sau; `docs/constitution.md` VI).
+
+Tài khoản là một Huynh trưởng trong một đơn vị, nên thuộc đúng một đơn vị (ADR 0006): tài khoản
+được tạo khi người đó tạo đơn vị hoặc nhận link mời, và bị xóa hẳn khi họ bị gỡ khỏi đơn vị.
+Người đã đăng nhập mà chưa vào đơn vị nào thì chưa có tài khoản, và ứng dụng không lưu gì về
+họ (đề xuất, Câu hỏi mở 12).
 
 ### Chức vụ và phụ trách Đoàn
 | Chức vụ | Theo | Mỗi đơn vị có (đề xuất) |
@@ -62,12 +66,13 @@ khoản thuộc đúng một đơn vị (ADR 0006).
 - Huynh trưởng **phụ trách** Đoàn X nếu là Đoàn trưởng hoặc Đoàn phó của Đoàn X, hoặc được
   Thường vụ **giao tạm** Đoàn X (PO, 06/12/2026). Giao tạm có thể có ngày kết thúc; qua ngày đó
   họ thôi phụ trách. Một người phụ trách được nhiều Đoàn.
+- Ngày giờ trong spec này tính theo giờ Việt Nam.
 - Đoàn do Thường vụ tạo ở spec 001; spec này chỉ gán người vào Đoàn đã có.
 
 ### Quyền
 | Ai | Được làm |
 |---|---|
-| Thường vụ | Mời Huynh trưởng, hủy link mời; gán, gỡ chức vụ; giao tạm, gỡ phụ trách Đoàn; gỡ Huynh trưởng khỏi đơn vị; sửa tên, tỉnh/thành của đơn vị (đề xuất) |
+| Thường vụ (đề xuất, Câu hỏi mở 5) | Mời Huynh trưởng, hủy link mời; gán, gỡ chức vụ; giao tạm, sửa ngày kết thúc, gỡ phụ trách Đoàn; sửa họ tên, pháp danh của mọi Huynh trưởng; gỡ Huynh trưởng khỏi đơn vị; sửa tên, tỉnh/thành của đơn vị |
 | Mọi Huynh trưởng của đơn vị | Xem danh sách Huynh trưởng, chức vụ, Đoàn phụ trách; sửa họ tên, pháp danh của chính mình; đăng xuất |
 
 Đơn vị luôn phải còn ít nhất một Thường vụ, để không ai bị khóa ngoài đơn vị của mình.
@@ -89,7 +94,8 @@ khoản thuộc đúng một đơn vị (ADR 0006).
 
 ## Tiêu chí chấp nhận
 Tạo đơn vị
-- [ ] KHI người chưa có tài khoản chọn "Tạo đơn vị mới", đăng nhập, điền tên đơn vị, tỉnh/thành,
+- [ ] KHI người chưa có tài khoản (kể cả người vừa bị gỡ khỏi một đơn vị) chọn "Tạo đơn vị
+  mới", đăng nhập, điền tên đơn vị, tỉnh/thành,
   họ tên, pháp danh (không bắt buộc) và chọn ít nhất một chức vụ Thường vụ của mình THÌ đơn vị
   được tạo, họ là Huynh trưởng đầu tiên với các chức vụ đó và vào thẳng đơn vị.
 - [ ] KHI tạo đơn vị thiếu thông tin bắt buộc hoặc không chọn chức vụ Thường vụ nào THÌ không
@@ -101,9 +107,13 @@ Tạo đơn vị
 - [ ] KHI đơn vị mới được tạo THÌ chưa có Đoàn, Đoàn sinh, Huynh trưởng nào khác.
 
 Mời Huynh trưởng
-- [ ] KHI Thường vụ tạo link mời THÌ có nút chia sẻ (qua Zalo hoặc ứng dụng khác trên điện thoại)
-  và nút sao chép link; link ghi kèm một tên gợi nhớ do Thường vụ nhập (vd. "anh Minh").
-- [ ] KHI người chưa có tài khoản mở link mời còn hiệu lực, đăng nhập, điền họ tên, pháp danh
+- [ ] KHI Thường vụ tạo link mời THÌ phải nhập tên gợi nhớ của người được mời (vd. "anh Minh"),
+  rồi có nút chia sẻ (qua Zalo hoặc ứng dụng khác trên điện thoại) và nút sao chép link.
+- [ ] KHI người chưa đăng nhập mở link mời còn hiệu lực THÌ thấy "Bạn được mời vào <tên đơn vị>"
+  và nút đăng nhập; không thấy dữ liệu nào khác của đơn vị. KHI link không còn hiệu lực THÌ chỉ
+  thấy báo link không dùng được, không thấy tên đơn vị.
+- [ ] KHI người chưa có tài khoản (kể cả người vừa bị gỡ khỏi một đơn vị) mở link mời còn hiệu
+  lực, đăng nhập, điền họ tên, pháp danh
   (không bắt buộc) THÌ họ vào đơn vị đó với tư cách Huynh trưởng không chức vụ.
 - [ ] Mỗi link mời dùng được cho đúng một người: KHI link đã được dùng, đã quá 7 ngày kể từ lúc
   tạo, hoặc đã bị Thường vụ hủy THÌ mở ra không vào được đơn vị và được báo nhờ Thường vụ gửi
@@ -113,7 +123,10 @@ Mời Huynh trưởng
 - [ ] KHI người đã thuộc đơn vị A mở link mời của chính đơn vị A THÌ vào đơn vị A như thường;
   link vẫn còn dùng được.
 - [ ] KHI Thường vụ mở danh sách link mời THÌ thấy các link chưa dùng, chưa hết hạn, kèm tên gợi
-  nhớ và ngày hết hạn, và hủy được từng link.
+  nhớ và ngày hết hạn, và hủy được từng link; và thấy các link đã dùng trong 30 ngày gần đây,
+  kèm tên gợi nhớ, họ tên người đã vào và lúc vào, để phát hiện link bị chuyển nhầm người.
+- [ ] KHI Thường vụ đã tạo link bị gỡ chức vụ hoặc gỡ khỏi đơn vị THÌ các link mời họ tạo vẫn
+  dùng được (link thuộc đơn vị, không thuộc người tạo); Thường vụ khác hủy được.
 
 Đăng nhập, đăng xuất
 - [ ] KHI người chưa đăng nhập mở bất kỳ trang nào của ứng dụng (trừ trang đăng nhập, trang mở
@@ -122,7 +135,8 @@ Mời Huynh trưởng
 - [ ] KHI người đăng nhập thành công mà chưa thuộc đơn vị nào THÌ không thấy dữ liệu của đơn vị
   nào, được báo cần link mời từ Thường vụ, hoặc chọn tạo đơn vị mới.
 - [ ] KHI Huynh trưởng đã đăng nhập trên một điện thoại và mở lại ứng dụng trong vòng 30 ngày kể
-  từ lần dùng gần nhất THÌ vào thẳng, không phải đăng nhập lại.
+  từ lần dùng gần nhất THÌ vào thẳng, không phải đăng nhập lại. KHI quá 30 ngày không dùng THÌ
+  phải đăng nhập lại.
 - [ ] KHI bấm "Đăng xuất" THÌ trên máy đó phải đăng nhập lại mới xem được dữ liệu.
 - [ ] Không có tính năng tự đăng ký vào một đơn vị có sẵn: chỉ vào được bằng link mời hoặc bằng
   cách tạo đơn vị mới.
@@ -133,10 +147,15 @@ Chức vụ, phụ trách Đoàn
   Đoàn).
 - [ ] KHI Thường vụ gán chức vụ đã có người giữ mà chức vụ đó chỉ có tối đa 1 người (hoặc Đoàn
   đã đủ 2 Đoàn phó) THÌ không gán được và được báo ai đang giữ; gỡ người cũ trước rồi gán lại.
+- [ ] KHI gán một người vừa làm Đoàn trưởng vừa làm Đoàn phó của cùng một Đoàn THÌ không được.
 - [ ] KHI Thường vụ gán Huynh trưởng làm Đoàn trưởng hoặc Đoàn phó của Đoàn X THÌ người đó phụ
   trách Đoàn X theo spec 001.
 - [ ] KHI Thường vụ giao tạm Đoàn X cho một Huynh trưởng, có hoặc không có ngày kết thúc, THÌ người
-  đó phụ trách Đoàn X; ngày kết thúc không được trước hôm nay.
+  đó phụ trách Đoàn X; ngày kết thúc không được trước hôm nay. KHI người đó đã phụ trách Đoàn X
+  (là Đoàn trưởng, Đoàn phó hoặc đang được giao tạm Đoàn X) THÌ không giao tạm thêm được và được
+  báo lý do.
+- [ ] KHI Thường vụ sửa, thêm hoặc bỏ ngày kết thúc của một lần giao tạm còn hiệu lực THÌ được,
+  với cùng điều kiện ngày kết thúc như trên.
 - [ ] KHI qua hết ngày kết thúc của một lần giao tạm THÌ người đó thôi phụ trách Đoàn X (trừ khi
   họ vẫn là Đoàn trưởng, Đoàn phó của Đoàn X), không ai phải gỡ tay.
 - [ ] KHI Thường vụ gỡ chức vụ hoặc phụ trách của một Huynh trưởng THÌ từ yêu cầu kế tiếp của
@@ -153,17 +172,19 @@ Danh sách Huynh trưởng, gỡ khỏi đơn vị
 - [ ] KHI Huynh trưởng mở danh sách Huynh trưởng THÌ thấy mọi Huynh trưởng của đơn vị, xếp theo
   tên rồi họ (như spec 001), mỗi người kèm pháp danh, chức vụ, các Đoàn đang phụ trách (giao
   tạm thì kèm ngày kết thúc nếu có). Không ai thấy thông tin đăng nhập của người khác.
-- [ ] KHI Huynh trưởng sửa họ tên, pháp danh của chính mình THÌ được; sửa của người khác THÌ bị
-  từ chối (Thường vụ cũng vậy).
+- [ ] KHI Huynh trưởng sửa họ tên, pháp danh của chính mình THÌ được; Thường vụ sửa được của mọi
+  Huynh trưởng trong đơn vị; người khác sửa của người khác THÌ bị từ chối.
 - [ ] KHI Thường vụ gỡ một Huynh trưởng khỏi đơn vị (phải xác nhận một lần nữa) THÌ từ yêu cầu
-  kế tiếp người đó, kể cả trên máy đang đăng nhập sẵn, không xem được gì của đơn vị; không còn
-  dữ liệu nào của người đó trong đơn vị; dữ liệu Đoàn sinh không bị ảnh hưởng. Sau đó họ vào
-  được đơn vị khác bằng link mời, hoặc vào lại đơn vị cũ bằng link mời mới.
+  kế tiếp người đó, kể cả trên máy đang đăng nhập sẵn, không xem được gì của đơn vị; tài khoản
+  của họ bị xóa hẳn, cùng chức vụ và phụ trách Đoàn; dữ liệu Đoàn sinh không bị ảnh hưởng. Sau
+  đó họ là người chưa có tài khoản: vào được đơn vị khác hoặc vào lại đơn vị cũ bằng link mời
+  mới, hoặc tạo đơn vị mới.
 
 Cách ly (ADR 0006)
 - [ ] KHI người dùng của đơn vị A dùng bất kỳ trang hoặc thao tác nào của spec này (kể cả sửa
   đường dẫn hoặc gửi mã Huynh trưởng, link mời, Đoàn, đơn vị của đơn vị B) THÌ không xem, gán,
-  gỡ, sửa được gì của đơn vị B, và không biết được đơn vị B có tồn tại hay không.
+  gỡ, sửa được gì của đơn vị B; phản hồi với mã thuộc đơn vị B giống hệt phản hồi với mã không
+  tồn tại.
 - [ ] Không trang nào liệt kê, tìm kiếm hay gợi ý các đơn vị khác.
 
 Giao diện
@@ -185,22 +206,30 @@ Giao diện
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
 1. **Đăng nhập bằng gì?** Ảnh hưởng tới chi phí và ADR công nghệ.
-   - a) Tài khoản Google: miễn phí, không phải nhớ mật khẩu, điện thoại Android hầu như đều có;
-     người dùng iPhone hoặc không nhớ tài khoản Google sẽ khó.
+   - a) Tài khoản Google: miễn phí, không phải nhớ mật khẩu, điện thoại Android hầu như đều có
+     sẵn (iPhone cũng dùng được qua trình duyệt); người không có hoặc quên tài khoản Google sẽ
+     khó.
    - b) Số điện thoại + mã OTP qua SMS: quen nhất với người lớn tuổi; dự án tốn tiền SMS mỗi lần
      đăng nhập và phải chống người lạ spam gửi mã.
    - c) Zalo: ai cũng có; phải đăng ký ứng dụng với Zalo, phụ thuộc một công ty.
    - d) Email + mật khẩu: không tốn tiền; người lớn tuổi hay quên mật khẩu, phải làm thêm "quên
      mật khẩu".
    - **Đề xuất: a) Google**, vì miễn phí và không có mật khẩu để quên; cho phép thêm b) sau nếu
-     có đơn vị không dùng được. Huynh trưởng mất tài khoản đăng nhập thì Thường vụ gỡ và mời lại.
+     có đơn vị không dùng được. Huynh trưởng mất tài khoản đăng nhập thì Thường vụ gỡ và mời lại
+     (trừ khi người đó là Thường vụ duy nhất — xem câu 11).
 2. **Mời bằng link** (đề xuất trong issue) — spec viết theo hướng này: mỗi link cho một người,
-   hết hạn sau 7 ngày, hủy được. Không có tự đăng ký rồi chờ duyệt. Đồng ý? Có muốn thay bằng một
-   link chung cho cả đơn vị (tiện hơn, nhưng ai có link cũng vào được) không?
+   hết hạn sau 7 ngày, hủy được. Không có tự đăng ký rồi chờ duyệt. Rủi ro còn lại: link gửi qua
+   Zalo dễ bị chuyển tiếp, ai mở trước thì vào và thấy cả số điện thoại phụ huynh; spec chỉ cho
+   Thường vụ thấy ai đã vào bằng link nào để gỡ kịp. Đồng ý? Có muốn thêm bước Thường vụ duyệt
+   người vừa vào (an toàn hơn, chậm hơn), hoặc thay bằng một link chung cho cả đơn vị (tiện hơn,
+   nhưng ai có link cũng vào được) không?
 3. **Đơn vị mới có cần ai duyệt không?** Đề xuất: không, đúng ý "không cần người vận hành"; khi có
    báo cáo đơn vị giả mạo hoặc lạm dụng, người vận hành khóa đơn vị đó (làm tay, ngoài ứng dụng).
-   Rủi ro: ai cũng tạo được một đơn vị mang tên đơn vị thật — nhưng không thấy được dữ liệu của
-   đơn vị thật, vì dữ liệu chỉ thuộc về đơn vị đã nhập nó.
+   Rủi ro: ai cũng tạo được một đơn vị mang tên đơn vị thật. Kẻ đó không thấy dữ liệu của đơn vị
+   thật, nhưng có thể gửi link mời giả cho Huynh trưởng thật, dụ họ nhập dữ liệu trẻ em vào đơn
+   vị giả; đơn vị thật không phát hiện được vì các đơn vị không thấy nhau. Giảm rủi ro bằng cách
+   hướng dẫn Huynh trưởng chỉ nhận link từ Thường vụ mình biết; duyệt từng đơn vị thì chặn được
+   hơn nhưng cần người vận hành và cách xác minh đơn vị thật.
 4. **Giao tạm phụ trách Đoàn có ngày tự hết hạn không?** Spec viết: ngày kết thúc không bắt
    buộc; có thì tự hết hạn sau ngày đó.
 5. **Ai quản lý tài khoản, chức vụ?** Spec viết: mọi Thường vụ (cả Thủ quỹ, Liên Đoàn phó) đều
@@ -221,6 +250,18 @@ Giao diện
    riêng không?
 9. **Thời gian giữ đăng nhập:** spec viết 30 ngày kể từ lần dùng gần nhất. Dài hơn tiện cho người
    lớn tuổi nhưng rủi ro hơn nếu mất điện thoại (Thường vụ gỡ người đó là chặn được ngay).
-10. **Dòng "ứng dụng cộng đồng, không chính thức"** (`docs/constitution.md` IV, chưa chốt): trang
-    tạo đơn vị và đăng nhập là trang đầu tiên ai cũng thấy. Đề xuất hiện dòng này ở đó trong spec
-    này, nếu PO chốt nguyên tắc IV.
+10. **Dòng "ứng dụng cộng đồng, không chính thức"** (`docs/constitution.md` IV, chưa chốt): spec
+    001 để việc này cho toàn ứng dụng. Đề xuất làm phần chung đó trong spec này, vì trang đăng
+    nhập, tạo đơn vị, mở link mời là các trang đầu tiên ai cũng thấy, nếu PO chốt nguyên tắc IV.
+11. **Đơn vị bị khóa ngoài:** đơn vị mới chỉ có một Thường vụ. Nếu người đó mất tài khoản đăng
+    nhập (mất điện thoại, quên tài khoản — chuyện thường gặp với người lớn tuổi), không ai trong
+    đơn vị gán lại được chức vụ, và người vận hành không có tài khoản trong đơn vị. Phương án:
+    a) nhắc rõ trên màn hình chính khi đơn vị chỉ có một Thường vụ, đề nghị gán thêm người;
+    b) người vận hành khôi phục bằng tay sau khi xác minh (rủi ro bị lừa giả danh; cần quy trình
+    xác minh); c) cả hai. Đề xuất c), quy trình xác minh làm cùng câu 7.
+12. **Giả định khác cần PO xác nhận:**
+    - Người đăng nhập mà chưa vào đơn vị nào thì ứng dụng không lưu gì về họ.
+    - Huynh trưởng bị gỡ thì xóa hẳn, không giữ trạng thái "đã nghỉ" như Đoàn sinh (spec 001),
+      vì chưa có tính năng nào cần hồ sơ Huynh trưởng cũ (`docs/constitution.md` VI).
+    - Thường vụ sửa được họ tên, pháp danh của mọi Huynh trưởng (giúp người gõ nhầm).
+    - Thường vụ sửa được tên, tỉnh/thành của đơn vị.

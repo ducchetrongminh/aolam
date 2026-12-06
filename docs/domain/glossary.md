@@ -29,7 +29,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
 | Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
 | Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được Thường vụ giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
-| Giao tạm (phụ trách Đoàn) | `TroopAssignment.endDate` | Thường vụ gán thêm một Huynh trưởng phụ trách một Đoàn, có thể có ngày kết thúc (đề xuất, spec 002). |
+| Giao tạm (phụ trách Đoàn) | `TroopAssignment` (loại `temporary`) | Thường vụ gán thêm một Huynh trưởng phụ trách một Đoàn, có thể có ngày kết thúc (đề xuất, spec 002). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
 | Cố vấn giáo hạnh | `SpiritualAdvisor` | Vị tu sĩ được thỉnh mời làm cố vấn cho đơn vị (`NQ III.15.4.d`). |
 | Ban Bảo trợ | `Sponsors` | Các đạo hữu hỗ trợ đơn vị (`NQ III.15.4.d`). |
@@ -74,5 +74,5 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Tài khoản | `User` | Một Huynh trưởng đăng nhập được vào ứng dụng; thuộc đúng một đơn vị (ADR 0006, spec 002). |
+| Tài khoản | `User` | Một Huynh trưởng trong một đơn vị, đăng nhập được vào ứng dụng; tạo khi vào đơn vị, xóa khi bị gỡ (ADR 0006; đề xuất, spec 002). |
 | Link mời | `Invitation` | Đường dẫn Thường vụ gửi cho một Huynh trưởng để vào đơn vị; dùng một lần, có hạn (đề xuất, spec 002). |
