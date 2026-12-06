@@ -9,8 +9,8 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
 | Gia đình Phật tử (GĐPT) | — | Tổ chức giáo dục đạo đức cho thanh, thiếu, đồng niên tin Phật (`NQ I.1`). |
-| Đơn vị cơ sở / Gia đình | `Unit` | Một đơn vị GĐPT sinh hoạt tại một Chùa hoặc Niệm Phật đường (`NQ III.15`, `NQ III.15.4`). Mỗi đơn vị dùng một bản cài đặt riêng của ứng dụng (ADR 0006). |
-| Phân ban GĐPT cấp Tỉnh / cấp Huyện, Ban Điều hành cấp Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên của đơn vị cơ sở; công nhận Ban Huynh trưởng, nhận báo cáo (`NQ III.15.2–3`, `NQ III.16.2–3`). Nằm ngoài ứng dụng. |
+| Đơn vị cơ sở / Gia đình | `Unit` | Một đơn vị GĐPT, mang tên Chùa / Niệm Phật đường / tên đơn vị (`NQ III.15`), sinh hoạt tại Chùa hoặc Niệm Phật đường (`NQ III.17.4.a`). Mỗi đơn vị dùng một bản cài đặt riêng của ứng dụng (ADR 0006, đề xuất). |
+| Phân ban GĐPT cấp Tỉnh / cấp Huyện, Ban Điều hành cấp Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên của đơn vị cơ sở (`NQ III.15`). Phân ban cấp Tỉnh công nhận Ban Huynh trưởng (`NQ III.15.4.b`); đơn vị báo cáo lên cấp Tỉnh, cấp Huyện (`NQ III.16.4.b`). |
 | Ngành | `Branch` | Nhóm theo tuổi: ngành Đồng (Oanh vũ, 6–12 tuổi), ngành Thiếu (13–18), ngành Thanh (19–50) (`NQ III.15.4.e`). |
 | Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn. |
 | Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội, Chúng ở ngành Thanh, Thiếu; Đàn ở ngành Đồng (`NQ III.15.4.a`). |
@@ -20,7 +20,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Huynh trưởng | `Leader` | Người hướng dẫn Đoàn sinh; thành viên Ban Huynh trưởng (`NQ III.15.4.b`). |
+| Huynh trưởng | `Leader` | Người hướng dẫn Đoàn sinh. Gồm Huynh trưởng Tập sự và Huynh trưởng có cấp (`NQ VI.30`); không phải ai cũng thuộc Ban Huynh trưởng. |
 | Huynh trưởng Tập sự | `TraineeLeader` | Huynh trưởng chưa xếp cấp (`NQ VI.30.2`). |
 | Đoàn sinh | `Member` | Thanh, thiếu, đồng niên sinh hoạt trong Đoàn (`NQ III.15.4.e`). |
 | Đoàn sinh chính thức | `Member.isSworn` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). |
@@ -35,7 +35,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Gia trưởng | `UnitHead` | Huynh trưởng có cấp, trên 40 tuổi; thu nhận Huynh trưởng, Đoàn sinh; triệu tập họp; đại diện về hành chính, tài chính, đối ngoại. |
+| Gia trưởng | `UnitHead` | Huynh trưởng có cấp, trên 40 tuổi (`NQ III.15.4.b`); thu nhận Huynh trưởng, Đoàn sinh; triệu tập họp; đại diện về hành chính, tài chính, đối ngoại. |
 | Liên Đoàn trưởng | `HeadLeader` | Điều hành chuyên môn; lập kế hoạch sinh hoạt, tu học tháng/quý/năm. |
 | Liên Đoàn phó | `DeputyHeadLeader` | Phụ tá Liên Đoàn trưởng. |
 | Thư ký | `Secretary` | Hành chính, quản lý hồ sơ Gia đình, lập báo cáo. |

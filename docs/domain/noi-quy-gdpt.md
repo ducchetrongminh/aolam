@@ -18,6 +18,9 @@ bỏ bớt các cấp không cần. Số Điều là số chung của toàn văn
 | `NQ I.6.3.a` | Chương I, Điều 6, khoản 3, điểm a |
 | `NQ III.15.4.e` | Chương III, Điều 15, khoản 4, điểm e (tuổi các ngành) |
 | `NQ VIII.43.2.b.3` | Chương VIII, Điều 43, khoản 2, điểm b, tiết 3 |
+| `NQ III.19.c` | Chương III, Điều 19, điểm c (Điều không chia khoản) |
+
+Gạch đầu dòng không đánh ký hiệu thì trích dẫn tới cấp chứa nó (vd. danh sách đầu Điều 15 → `NQ III.15`).
 
 ---
 

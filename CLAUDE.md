@@ -1,8 +1,8 @@
 # aolam — agent guide
 
 Community (unofficial) web app for running the operations of one local unit
-("đơn vị cơ sở") of Gia Đình Phật Tử (GĐPT). One isolated instance per unit (ADR 0006):
-code models exactly one unit, no cross-unit data.
+("đơn vị cơ sở") of Gia Đình Phật Tử (GĐPT). PO decision: one isolated instance per unit,
+units share no data and can't see each other (details: ADR 0006, Proposed).
 
 ## Roles (ADR 0005)
 
