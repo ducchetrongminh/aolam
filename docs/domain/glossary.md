@@ -81,3 +81,5 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Quản trị viên | `Admin` | Quyền quản lý ứng dụng của đơn vị, không phải chức vụ trong Nội quy; người tạo đơn vị là Quản trị viên đầu tiên; có mọi quyền của Thường vụ ở spec 001 (PO, spec 002). |
 | Người quản lý | `isManager` | Thường vụ hoặc Quản trị viên: duyệt người vào, gán chức vụ, phụ trách Đoàn (PO, spec 002). |
 | Trạng thái Huynh trưởng | `Leader.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (PO, spec 002). |
+| Đơn vị của tôi | `MyUnits` | Trang liệt kê các đơn vị mình đang sinh hoạt và yêu cầu đang chờ; chuyển đơn vị như Slack (PO, spec 002). |
+| Đơn vị đang mở | `currentUnit` | Đơn vị mà trang đang hiện; mỗi trang ghi rõ đơn vị của nó, không lấy từ trang khác (spec 002). |

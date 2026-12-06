@@ -119,19 +119,23 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
   thấy dữ liệu nào của đơn vị nào và được đưa tới đăng nhập; đăng nhập xong thì về đúng trang đã
   mở.
 - [ ] KHI đăng nhập Google từ trang đầu (không qua link đơn vị) THÌ, xét theo thứ tự:
-  1. đang sinh hoạt ở đúng một đơn vị → vào thẳng đơn vị đó; ở nhiều đơn vị → vào đơn vị dùng gần
-     nhất, lần đầu thì chọn từ danh sách các đơn vị của mình;
-  2. không sinh hoạt ở đơn vị nào nhưng có yêu cầu đang chờ → thấy "Đang chờ duyệt ở <tên đơn vị>"
-     cho từng yêu cầu, mỗi cái có nút hủy;
-  3. còn lại (kể cả người có hồ sơ Đã nghỉ ở đơn vị nào đó, kể cả email đã có trong danh sách
-     email của đơn vị nào đó) → thấy hướng dẫn "Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi"
-     và nút "Tạo đơn vị mới"; không thấy tên đơn vị nào.
-- [ ] KHI Huynh trưởng mở mục "Đơn vị của tôi" THÌ thấy các đơn vị mình đang sinh hoạt, các yêu cầu
-  đang chờ (hủy được), và nút "Tạo đơn vị mới"; chọn một đơn vị thì từ đó mọi trang chỉ hiện dữ
-  liệu và quyền của đơn vị đó.
+  1. trên máy này đã từng mở một đơn vị mà họ vẫn đang sinh hoạt (kể cả đơn vị vừa được duyệt yêu
+     cầu gửi từ máy này) → vào thẳng đơn vị mở gần nhất trên máy này;
+  2. còn lại, nếu đang sinh hoạt ở đúng một đơn vị → vào thẳng đơn vị đó;
+  3. còn lại → trang "Đơn vị của tôi".
+- [ ] KHI mở trang "Đơn vị của tôi" (có ở menu của mọi trang) THÌ thấy tên các đơn vị mình đang sinh
+  hoạt, các yêu cầu đang chờ (mỗi cái có nút hủy), và nút "Tạo đơn vị mới". KHI không có đơn vị và
+  yêu cầu nào (kể cả người có hồ sơ Đã nghỉ ở đơn vị nào đó, hoặc có email trong danh sách email
+  của đơn vị nào đó) THÌ thấy hướng dẫn "Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi" và nút
+  "Tạo đơn vị mới"; không thấy tên đơn vị nào khác.
+- [ ] KHI chọn một đơn vị THÌ trang mở ra chỉ hiện dữ liệu và quyền của đơn vị đó; tên đơn vị đang mở
+  luôn hiện ở đầu trang. Đơn vị đang mở là đơn vị ghi trên chính trang đó, không phụ thuộc trang
+  khác: KHI một trang của đơn vị A đang mở (vd. ở tab khác) mà người dùng chuyển sang đơn vị B ở
+  nơi khác, rồi quay lại lưu trên trang của A THÌ dữ liệu vào A (nếu họ vẫn đang sinh hoạt ở A),
+  không bao giờ vào B.
 - [ ] KHI Huynh trưởng đang làm việc trong đơn vị A mà bị đổi sang "Đã nghỉ" hoặc bị xóa ở A THÌ từ
-  yêu cầu kế tiếp không xem được gì của A và được đưa về "Đơn vị của tôi"; các đơn vị khác của họ
-  không bị ảnh hưởng.
+  yêu cầu kế tiếp không xem, không lưu được gì của A và được đưa về "Đơn vị của tôi"; các đơn vị
+  khác của họ không bị ảnh hưởng.
 - [ ] KHI Huynh trưởng đã đăng nhập trên một điện thoại và mở lại ứng dụng trong vòng 30 ngày kể từ
   lần dùng gần nhất THÌ vào thẳng (PO). KHI quá 30 ngày không dùng THÌ phải đăng nhập lại.
 - [ ] KHI bấm "Đăng xuất" THÌ trên máy đó phải đăng nhập lại mới xem được dữ liệu.
@@ -172,8 +176,8 @@ Link đơn vị, danh sách email, yêu cầu tham gia
   hoạt ở đơn vị A mở link đơn vị B THÌ vào B hoặc gửi yêu cầu vào B như mọi người khác; đơn vị A
   không bị ảnh hưởng.
 - [ ] KHI người quản lý mở danh sách yêu cầu THÌ thấy họ tên, pháp danh, email, lúc gửi của mỗi yêu
-  cầu. Duyệt THÌ người đó vào đơn vị với tư cách Huynh trưởng không chức vụ, và lần mở ứng dụng kế
-  tiếp vào thẳng. Từ chối THÌ yêu cầu bị xóa hẳn; người đó gửi lại được (người quản lý đổi link nếu
+  cầu. Duyệt THÌ người đó vào đơn vị với tư cách Huynh trưởng không chức vụ; đơn vị hiện trong "Đơn
+  vị của tôi" của họ. Từ chối THÌ yêu cầu bị xóa hẳn; người đó gửi lại được (người quản lý đổi link nếu
   bị làm phiền).
 - [ ] KHI người gửi hủy yêu cầu, hoặc yêu cầu đã chờ quá 30 ngày THÌ yêu cầu bị xóa hẳn.
 - [ ] KHI hai người quản lý cùng duyệt hoặc từ chối một yêu cầu THÌ chỉ lần đầu có hiệu lực, đơn vị
@@ -238,10 +242,12 @@ Danh sách Huynh trưởng, trạng thái, xóa
   Đoàn sinh không bị ảnh hưởng.
 
 Cách ly (ADR 0006)
-- [ ] KHI người dùng của đơn vị A dùng bất kỳ trang hoặc thao tác nào của spec này (kể cả sửa đường
-  dẫn hoặc gửi mã Huynh trưởng, yêu cầu tham gia, email, Đoàn, đơn vị của đơn vị B) THÌ không xem,
-  gán, gỡ, sửa được gì của đơn vị B; phản hồi với mã thuộc đơn vị B giống hệt phản hồi với mã không
-  tồn tại.
+- [ ] KHI người dùng đang mở đơn vị A dùng bất kỳ trang hoặc thao tác nào của spec này (kể cả sửa
+  đường dẫn hoặc gửi mã Huynh trưởng, yêu cầu tham gia, email, Đoàn của đơn vị B) THÌ không xem,
+  gán, gỡ, sửa được gì của đơn vị B qua trang của A; phản hồi với mã thuộc đơn vị B giống hệt phản
+  hồi với mã không tồn tại — kể cả khi chính họ cũng là Huynh trưởng của B.
+- [ ] KHI người dùng sửa đường dẫn để mở đơn vị B mà họ không đang sinh hoạt ở B THÌ phản hồi giống
+  hệt như với đơn vị không tồn tại.
 - [ ] KHI một người là Huynh trưởng ở cả đơn vị A và B THÌ trang nào cũng chỉ hiện dữ liệu của đơn
   vị đang chọn; Huynh trưởng khác của A không thấy người đó còn ở B. Chỉ chính người đó thấy danh
   sách các đơn vị của mình.
@@ -265,11 +271,10 @@ Giao diện
 - Nhiệm kỳ Ban Huynh trưởng (5 năm, `NQ III.15.4.b`), lịch sử ai từng giữ chức vụ gì, quyết định
   công nhận của Phân ban cấp Tỉnh.
 - Nhật ký ai đã gán, gỡ, duyệt gì.
-- Giới hạn số đơn vị một người tạo, dọn đơn vị dùng thử bị bỏ (PO: không quản được việc tạo đơn vị
-  thử; xóa đơn vị là spec riêng).
+- Giới hạn số đơn vị một người tạo (PO: không quản được việc tạo đơn vị thử). Rời hoặc xóa đơn vị
+  thử: xem câu hỏi còn lại 1.
 - Chuyển Huynh trưởng sang đơn vị khác kèm hồ sơ (`NQ IV.20.4`); ở đây đơn vị cũ đổi trạng thái,
   đơn vị mới nhận qua link.
-- Huynh trưởng tự rời đơn vị (người quản lý làm giúp).
 - Màn hình, công cụ cho người vận hành; người vận hành không có tài khoản trong đơn vị nào. Khôi
   phục người quản lý cho đơn vị mất hết người quản lý: người vận hành làm tay sau khi xác minh (PO,
   06/12/2026); quy trình xác minh viết cùng điều khoản dữ liệu.
@@ -302,4 +307,12 @@ Giao diện
 - Chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên gán, gỡ chức vụ Gia trưởng, Liên Đoàn
   trưởng, Thư ký và quyền Quản trị viên; không ai tự gán cho chính mình (trừ lúc tạo đơn vị).
 
-Còn lại: không.
+Còn lại:
+1. **Đơn vị dùng thử bị bỏ thì sao?** Vì ai cũng tạo được đơn vị, sẽ có nhiều đơn vị thử. Hiện chúng
+   nằm mãi trong "Đơn vị của tôi" của người tạo, và trong danh sách đơn vị ở trang tạo đơn vị theo
+   phường/xã, làm danh sách đó kém tác dụng (danh sách dùng để tránh tạo trùng). Người quản lý duy
+   nhất cũng không tự rời được (đơn vị phải còn người quản lý). Đề xuất, đơn giản:
+   - a) Huynh trưởng tự rời một đơn vị (thành Đã nghỉ ở đó), trừ khi là người quản lý cuối cùng;
+   - b) người quản lý xóa hẳn được đơn vị khi đơn vị **chưa có Đoàn sinh nào** (đơn vị thử), phải
+     xác nhận hai lần; đơn vị đã có Đoàn sinh thì xóa theo spec xóa dữ liệu riêng (đã thống nhất).
+   Đồng ý cả a) và b)?

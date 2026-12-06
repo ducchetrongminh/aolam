@@ -30,9 +30,12 @@ A unit has about 50 people (Đoàn sinh + Huynh trưởng).
 Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - Every table holding unit data has a non-null unit id.
 - A user (Google account) may belong to several units (PO, 2026-12-06), with a
-  separate leader record in each, and works in one selected unit at a time. The unit id
-  comes from the server-side session (the selected unit, checked on every request to be
-  one where the user is active), never from the URL, form or any other client input.
+  separate leader record in each, and works in one unit at a time. Each page carries the
+  unit it shows (e.g. in its URL), so a page of unit A can only ever act on unit A even
+  if the user opened unit B elsewhere. The server never trusts that unit id: on every
+  request it checks the logged-in user is an active leader of that unit, and answers as
+  for a missing unit otherwise. A session-wide "selected unit" is not used: an old tab
+  would then write into the wrong unit.
 - A few narrow checks cross units: by the user's own email (their own units and
   pending requests), by a unit's join link, and the list of unit names in a ward when
   creating a unit. None returns another unit's data.
@@ -41,10 +44,12 @@ Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - The database itself enforces the unit filter (e.g. row-level security), so a query
   that forgets it returns nothing instead of another unit's data. Exact mechanism
   goes in the tech stack ADR.
-- Automated tests prove that a user of unit A cannot read, change or delete any row
-  of unit B, through every screen and API. These tests are required for every feature
+- Automated tests prove that, through every screen and API, a page or request for
+  unit A cannot read, change or delete any row of unit B, including when the user is
+  also a leader of B, and that a user cannot open a unit they are not active in. These tests are required for every feature
   that touches unit data.
-- No screen shows data from more than one unit.
+- No screen shows data from more than one unit. The one exception is the user's own
+  list of their units and pending requests (names only).
 - Any Huynh trưởng of a unit, with or without a position, can create the unit
   (PO, 2026-12-06); the operator does not have to. Whoever creates the unit gets its
   first account and manages it (spec 002). A new unit needs no check
