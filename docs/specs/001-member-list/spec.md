@@ -1,7 +1,7 @@
 # Spec 001: Member list (Danh sách Đoàn sinh)
 
-Trạng thái: Draft
-Phê duyệt: <ngày, link PR>
+Trạng thái: Approved
+Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ — chưa viết). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
@@ -57,13 +57,13 @@ Mỗi Đoàn có tên và thuộc một ngành (Đồng, Thiếu, Thanh). Ngành
 Thanh, nhóm của nam là Đội, của nữ là Chúng (PO, 06/12/2026).
 
 ### Quyền
-Theo PO (06/12/2026), trừ phần **in nghiêng** là đề xuất (câu hỏi 1). Mọi Huynh trưởng của
+Theo PO (06/12/2026). Mọi Huynh trưởng của
 đơn vị đăng nhập được.
 Chức vụ và việc gán Huynh trưởng phụ trách Đoàn được quản lý ở spec 002.
 
 | Ai | Được làm |
 |---|---|
-| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; *tạo, đổi tên, xóa Đoàn và Đội/Chúng/Đàn* |
+| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn |
 | Gia trưởng, Liên Đoàn trưởng, Thư ký | Thêm nữa: chuyển Đoàn sinh sang Đoàn khác (thường sau khi có quyết định lên Đoàn). Không ai khác chuyển Đoàn được, kể cả Liên Đoàn phó, Thủ quỹ |
 | Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được Thường vụ giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
 | Huynh trưởng khác (kể cả Tập sự) | Chỉ xem, kể cả số điện thoại phụ huynh |
@@ -187,5 +187,4 @@ Giao diện
   chốt) — làm một lần cho toàn ứng dụng, không riêng spec này.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. **Thường vụ có được tạo, đổi tên, xóa mọi Đoàn và mọi Đội/Chúng/Đàn không?** Đề xuất: có.
-   Người phụ trách Đoàn thì chỉ tạo, đổi tên nhóm trong Đoàn mình (PO), không xóa.
+Không còn. Thường vụ tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn (PO, 06/12/2026).
