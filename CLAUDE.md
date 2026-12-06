@@ -4,11 +4,11 @@ Community (unofficial) web app for running the operations of one local unit
 ("đơn vị cơ sở") of Gia Đình Phật Tử (GĐPT). The community project hosts one shared
 deployment for all units; units share no data and can't see each other (ADR 0006,
 Proposed: unit id on every row, isolation enforced by the database and by tests).
-Only a unit's Ban Huynh trưởng log in.
+Only a unit's Huynh trưởng log in (Đoàn sinh and parents don't).
 
 PO decisions so far (2026-12-06): app for every unit, not one specific unit; one shared
-deployment run by the project (HT can't self-host); users are the Ban Huynh trưởng
-only; first feature is the Đoàn sinh list; units have ~50 people and keep records on
+deployment run by the project (HT can't self-host); users are the unit's Huynh trưởng
+(all of them, not only office-holders); units create themselves; first feature is the Đoàn sinh list; units have ~50 people and keep records on
 paper, Excel or Google Sheets, which will be migrated.
 
 ## Roles (ADR 0005)
