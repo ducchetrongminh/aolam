@@ -37,8 +37,11 @@ Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - Automated tests prove that a user of unit A cannot read, change or delete any row
   of unit B, through every screen and API. These tests are required for every feature
   that touches unit data.
-- No screen shows data from more than one unit. Cross-unit admin work (creating a
-  unit) is done by the project operator only.
+- No screen shows data from more than one unit.
+- A unit's Ban Huynh trưởng create their unit themselves (PO); the operator does not
+  have to. Whoever creates the unit gets its first account. Whether a new unit needs
+  any check before it holds data (anyone could claim to be a real unit) is open; the
+  operator only steps in for support or abuse, never as a cross-unit user.
 
 ## Consequences
 - One deployment to run, upgrade and back up; units need no technical skills.
@@ -49,7 +52,8 @@ Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
   must be decided before real data goes in.
 - One bug or breach can expose every unit at once; the isolation tests and access to
   the production database matter more than in option 1.
-- A new actor exists: the project operator, who creates units and their first account.
+- A new actor exists: the project operator, who runs the deployment but does not
+  normally create units or read their data.
 - Data leaves a unit only by an explicit export (a file or printout), never by a
   shared view. Under the Nội quy this is routine, not an edge case, and it carries
   member data (constitution VI):
