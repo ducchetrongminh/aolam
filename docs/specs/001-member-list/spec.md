@@ -15,7 +15,7 @@ giấy, Excel hoặc Google Sheets. Đây là dữ liệu nền cho các tính n
 vượt bậc, báo cáo).
 
 ## Cái gì
-Ban Huynh trưởng xem, tìm, thêm, sửa hồ sơ Đoàn sinh của đơn vị mình, sắp họ vào Đoàn,
+Huynh trưởng xem, tìm, thêm, sửa hồ sơ Đoàn sinh của đơn vị mình, sắp họ vào Đoàn,
 Đội/Chúng/Đàn, và ghi quá trình tu học (bậc học, trại huấn luyện), trên điện thoại. Đoàn
 sinh nghỉ hoặc chuyển đi vẫn được giữ để tra cứu. Không ai thấy được Đoàn sinh của đơn vị
 khác.
@@ -96,7 +96,8 @@ Truy cập, cách ly, quyền
 - [ ] KHI người không phải Gia trưởng, Liên Đoàn trưởng hay Thư ký thử chuyển Đoàn sinh sang
   Đoàn khác THÌ bị từ chối như trên.
 - [ ] KHI Huynh trưởng phụ trách Đoàn X tạo hoặc đổi tên Đội/Chúng/Đàn trong Đoàn X THÌ được;
-  trong Đoàn khác THÌ bị từ chối.
+  trong Đoàn khác THÌ bị từ chối. KHI người không thuộc Thường vụ và không phụ trách Đoàn nào
+  tạo hoặc đổi tên Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp.
 - [ ] KHI Huynh trưởng phụ trách Đoàn X sửa Đoàn sinh của Đoàn X THÌ được; KHI sửa Đoàn sinh
   của Đoàn Y mình không phụ trách THÌ bị từ chối.
 - [ ] KHI một Huynh trưởng thôi phụ trách Đoàn X (gỡ ở spec 002) THÌ từ đó họ không sửa được
@@ -180,10 +181,11 @@ Giao diện
 - Tự động chuyển Đoàn khi Đoàn sinh lên tuổi ngành khác.
 - Cho mỗi đơn vị tự chỉnh ai được xem gì (PO: trước mắt ai cũng xem được, nhận góp ý sau).
 - Ghi số, ngày quyết định lên Đoàn.
-- Các trường hồ sơ khác: ngày quy y, bổn sư, địa chỉ, trường học (PO: để sau).
+- Các trường hồ sơ khác: ngày quy y, bổn sư… (PO: để sau); địa chỉ, trường học, số điện
+  thoại của chính Đoàn sinh (chưa có việc dùng, `docs/constitution.md` VI).
 - Dòng ghi chú "ứng dụng cộng đồng, không chính thức" (`docs/constitution.md` IV, chưa
   chốt) — làm một lần cho toàn ứng dụng, không riêng spec này.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. **Ai tạo, đổi tên, xóa Đoàn, và xóa Đội/Chúng/Đàn?** Đề xuất: Thường vụ (người phụ trách
-   Đoàn chỉ tạo, đổi tên nhóm trong Đoàn mình, theo PO).
+1. **Thường vụ có được tạo, đổi tên, xóa mọi Đoàn và mọi Đội/Chúng/Đàn không?** Đề xuất: có.
+   Người phụ trách Đoàn thì chỉ tạo, đổi tên nhóm trong Đoàn mình (PO), không xóa.
