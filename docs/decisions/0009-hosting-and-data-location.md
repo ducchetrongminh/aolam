@@ -14,9 +14,9 @@
   database outside Vietnam would most likely count as such a transfer. This is our reading,
   not legal advice; the PO has already been advised to get a legal review before real use.
 - Load is tiny: about 50 people per unit, a few leaders active at once, forms and lists.
-- Constitution VIII: volunteers with little time must be able to run it. A lost database
+- Few people run it, working with AI agents (PO, 2026-12-06; ADR 0007). A lost database
   means lost records for every unit, so backups are not optional.
-- ADR 0007 (Proposed) makes the app one container (or Python process) plus PostgreSQL, so
+- ADR 0007 (Proposed) makes the app one Next.js container plus PostgreSQL, so
   any host that runs a container works and moving later is cheap.
 
 ## Options
@@ -29,9 +29,9 @@
    Cons: we patch the server, watch the disk and run backups ourselves; no automatic
    failover (a few hours of downtime is tolerable for this app).
 2. **Managed services in Singapore** (e.g. Google Cloud Run + Cloud SQL, or a platform
-   such as Render or Fly with managed PostgreSQL).
+   such as Vercel, Render or Fly with managed PostgreSQL).
    Pros: the provider patches, backs up and restores the database (point-in-time
-   recovery); least work for volunteers.
+   recovery); least operations work.
    Cons: data leaves Vietnam, with the cross-border duties above; higher cost (roughly
    US$15–40 a month); billing in USD with a card.
 3. **Managed PostgreSQL and app hosting from a Vietnamese cloud** (e.g. VNG Cloud or Viettel

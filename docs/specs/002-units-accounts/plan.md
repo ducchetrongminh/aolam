@@ -5,17 +5,19 @@ and 0009 (hosting), all Proposed. Acceptance criteria are referred to by the IDs
 "Testing" below, in spec order.
 
 ## Approach
-A Django app with server-rendered pages and PostgreSQL (ADR 0007). Every page and form is
-plain HTML that works without JavaScript; small scripts only for "Chia sẻ" (Web Share API)
-and "Sao chép" (Clipboard API), with a visible link as fallback.
+A Next.js app in TypeScript with Drizzle and PostgreSQL (ADR 0007). Pages are Server
+Components; every write is a Server Action validated with Zod, so forms work before
+JavaScript loads. Client components only for "Chia sẻ" (Web Share API) and "Sao chép"
+(Clipboard API), with a visible link as fallback.
 
-**Identity and sessions (ADR 0008).** Google OpenID Connect through Authlib; the session
-holds only the verified, lowercased email. There is no user table: a person exists in the
+**Identity and sessions (ADR 0008).** Google login through Arctic, with our own
+`session` table; the session holds only the verified, lowercased email. There is no user table: a person exists in the
 data only as `Leader`, `AllowedEmail` or `JoinRequest` rows, each inside one unit.
 
 **Unit context and isolation (ADR 0006, ADR 0007).** Every unit page lives under
 `/u/<unit_id>/…`, so the unit comes from the page itself, never from a session-wide
-"selected unit" (AC L4). One view decorator, used by every unit page:
+"selected unit" (AC L4). One function, `withUnit(unitId, fn)`, called by every unit page and every unit Server
+Action (a layout does not protect the actions under it):
 1. requires a session (otherwise redirect to login with `next`);
 2. opens a transaction and sets `app.unit_id` to the URL's unit (transaction-local);
 3. loads the active `Leader` with the session's email. If there is none (unit missing,
@@ -51,7 +53,7 @@ request is sent from this device). After login: the first unit in the cookie whe
 email is an active leader → that unit; else if exactly one active unit → it; else "Đơn
 vị của tôi". The cookie grants nothing by itself.
 
-**Expiry jobs.** A daily management command deletes join requests older than 30 days
+**Expiry jobs.** A daily job (`pnpm jobs:daily`, run by cron) deletes join requests older than 30 days
 (AC J9) and expired sessions. Pages and functions also treat requests older than 30 days
 as absent, so the result is exact even if the job runs late.
 
@@ -86,7 +88,7 @@ with the policy `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uui
 | `Troop` (spec 001) | `id`, `unit_id`, `name`, `branch` | Created in T9, screens in plan 001 |
 | `AllowedEmail` | `id`, `unit_id`, `email`*, `created_at` | Unique (`unit_id`, `email`) |
 | `JoinRequest` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `created_at` | Unique (`unit_id`, `email`); deleted on approve, reject, cancel, or after 30 days |
-| Django sessions | session key, email*, expiry | No unit; deleted at logout or expiry |
+| `Session` | `token_hash`, `email`*, `expires_at` | No unit, no row-level security; the app reads only the row matching its cookie. Deleted at logout or expiry (ADR 0008) |
 
 "Email at most once per unit" across `Leader`, `AllowedEmail` and `JoinRequest` is checked
 in code under the unit lock; each table's own unique index is the backstop.
@@ -130,8 +132,10 @@ Paths are Vietnamese without diacritics because users see them in Zalo; code nam
 English (ADR 0004).
 
 ## Testing
-Django's test runner against PostgreSQL, queries running as the app role. "Int" = an
-integration test through the Django test client (real views, database, permissions).
+Vitest against a real PostgreSQL, queries running as the app role. "Int" = an
+integration test that calls the real page loaders and Server Actions with a test session
+(real database, row-level security, permissions); Playwright end-to-end tests cover each
+flow once through the browser.
 "DB" = a test of SQL functions and policies directly. "UI" = a Playwright check in CI at
 360px: no horizontal scroll, every link and button at least 44×44px, on every screen of the
 task (run once per task, extended as screens are added). Google is mocked in tests; one
@@ -180,7 +184,7 @@ nothing in B.
 | P8 | Change that leaves no active manager → refused with reason | Int | T7, T8 |
 | P9 | Only one active manager → reminder on their home page | Int | T8 |
 | P10 | Deleting a Đoàn removes its positions and giao tạm | DB (cascade) | T9 |
-| P11 | Non-manager denied every manager action, also by direct request; buttons hidden | Int (each manager route, direct POST) | T5–T10 |
+| P11 | Non-manager denied every manager action, also by direct request; buttons hidden | Int (each manager Server Action called directly without rights) | T5–T10 |
 | R1 | Leaders list: active, sorted by given name then family name, with details | Int | T7 |
 | R2 | Đã nghỉ list (managers); reactivating gives no positions | Int | T7 |
 | R3 | Edit own name; managers edit anyone's; others refused | Int | T7 |
@@ -197,8 +201,8 @@ nothing in B.
 
 ## Decisions
 - ADR 0006: unit isolation (Proposed; needs acceptance).
-- ADR 0007: Django + PostgreSQL with row-level security (Proposed).
-- ADR 0008: Google login with Authlib, sessions, no user table (Proposed).
+- ADR 0007: TypeScript, Next.js, Drizzle, PostgreSQL with row-level security (Proposed).
+- ADR 0008: Google login with Arctic, own sessions, no user table (Proposed).
 - ADR 0009: hosting on a server in Vietnam (Proposed; blocks only T12).
 
 ## Risks

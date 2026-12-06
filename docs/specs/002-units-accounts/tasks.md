@@ -4,18 +4,19 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the 
 "Testing" table. T1–T11 need ADRs 0006, 0007 and 0008 Accepted; T12 also needs ADR 0009.
 Each task updates `docs/domain/glossary.md` with the code names it introduces.
 
-- [ ] T1 Project skeleton: Django project, settings from environment variables, PostgreSQL
-  with owner and app roles, test runner running as the app role, catalog test for
-  row-level security and the app role's rights, shared Vietnamese mobile layout,
-  Playwright phone-layout check, GitHub Actions CI (tests + lint), `docker compose` for
-  local PostgreSQL. Update `CLAUDE.md` (stack, build/test/run commands; close the "Open
+- [ ] T1 Project skeleton: Next.js + TypeScript strict, Drizzle, Tailwind, Biome, Vitest,
+  Playwright; environment variables validated with Zod; PostgreSQL with owner and app
+  roles, tests running as the app role, `withUnit`, catalog test for row-level security
+  and the app role's rights; shared Vietnamese mobile layout; Playwright phone-layout
+  check; GitHub Actions CI (type check, lint, tests, build); `docker compose` for local
+  PostgreSQL. Update `CLAUDE.md` (stack, build/test/run commands; close the "Open
   decisions" item) — covers I4 (catalog test), G1 (layout)
-- [ ] T2 Google login (Authlib), 30-day sliding sessions, logout, return to the page
-  first asked for, in-app-browser help on the login page, dev-only fake login —
-  covers L1, L6, L7
+- [ ] T2 Google login (Arctic), `Session` table, 30-day sliding sessions, logout, return
+  to the page first asked for, in-app-browser help on the login page, dev-only fake
+  login — covers L1, L6, L7
 - [ ] T3 `Unit`, `Leader`, `Position` (Thường vụ kinds) tables with row-level security;
-  unit page decorator (unit from URL, active-leader check, role flags); unit home page;
-  `my_units` (units part); "Đơn vị của tôi"; landing rule and `recent_units` cookie —
+  `withUnit` guard on unit pages and actions (unit from URL, active-leader check, role
+  flags); unit home page; `my_units` (units part); "Đơn vị của tôi"; landing rule and `recent_units` cookie —
   covers L1–L5, I1–I4
 - [ ] T4 Province/commune reference data (official 2025 list, source cited);
   `units_in_commune`; terms placeholder page; "Tạo đơn vị" — covers C1–C5, I1, I4
