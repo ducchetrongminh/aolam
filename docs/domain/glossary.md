@@ -23,8 +23,8 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Huynh trưởng | `Leader` | Người hướng dẫn Đoàn sinh. Gồm Huynh trưởng Tập sự và Huynh trưởng có cấp (`NQ VI.30`); không phải ai cũng thuộc Ban Huynh trưởng. |
 | Huynh trưởng Tập sự | `TraineeLeader` | Huynh trưởng chưa xếp cấp (`NQ VI.30.2`). |
 | Đoàn sinh | `Member` | Thanh, thiếu, đồng niên sinh hoạt trong Đoàn (`NQ III.15.4.e`). |
-| Đoàn sinh chính thức, ngày phát nguyện | `Member.vowDate` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Có ngày phát nguyện = Đoàn sinh chính thức (spec 001). |
-| Trạng thái sinh hoạt | `Member.status` | Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (spec 001; chuyển đi: `NQ IV.20.4`). |
+| Đoàn sinh chính thức, ngày phát nguyện | `Member.vowDate` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Đề xuất (spec 001, Draft): có ngày phát nguyện = Đoàn sinh chính thức. |
+| Trạng thái sinh hoạt | `Member.status` | Đề xuất (spec 001, Draft): Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
 | Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
