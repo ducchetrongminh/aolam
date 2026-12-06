@@ -24,7 +24,7 @@ ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
 6. **Chuyển sinh hoạt.** Huynh trưởng chuyển sang đơn vị khác phải báo cả hai đơn vị và chuyển
    sách tịch (`NQ IV.20.4`).
 
-## Trong ứng dụng (spec 002, Draft)
+## Trong ứng dụng (spec 002)
 1. Một Huynh trưởng bất kỳ (Thường vụ hoặc không) đăng nhập Google, tạo đơn vị và là Quản trị
    viên đầu tiên.
 2. Người quản lý (Thường vụ, Quản trị viên) nhập sẵn email các Huynh trưởng đã biết và gửi link

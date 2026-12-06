@@ -1,7 +1,7 @@
 # Spec 002: Units, accounts, login, roles (Tạo đơn vị, tài khoản, đăng nhập, chức vụ)
 
-Trạng thái: Draft
-Phê duyệt: <chưa>
+Trạng thái: Approved
+Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/6
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/4; ADR 0006 (cách ly dữ liệu
 giữa các đơn vị); spec 001 (phần Quyền); quy trình `docs/domain/processes/leaders-and-positions.md`;
 `NQ III.15.4.b–c`, `NQ III.16.4`, `NQ VI.30.2`.
