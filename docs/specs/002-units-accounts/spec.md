@@ -90,7 +90,7 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 | Ai | Được làm |
 |---|---|
 | Người quản lý: Thường vụ, Quản trị viên (PO) | Xem, sao chép, đổi link đơn vị; thêm, xóa email trong danh sách email; duyệt, từ chối yêu cầu tham gia; gán, gỡ chức vụ, quyền Quản trị viên, giao tạm Đoàn (trừ các việc ở dòng dưới); sửa họ tên, pháp danh của mọi Huynh trưởng; đổi trạng thái, xóa Huynh trưởng; sửa thông tin đơn vị |
-| Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên (đề xuất, Câu hỏi mở 1) | Thêm nữa: gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên. Không ai tự gán chức vụ hay quyền Quản trị viên cho chính mình (trừ lúc tạo đơn vị) |
+| Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên (PO, 06/12/2026) | Thêm nữa: gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên. Không ai tự gán chức vụ hay quyền Quản trị viên cho chính mình (trừ lúc tạo đơn vị) |
 | Mọi Huynh trưởng đang sinh hoạt | Xem danh sách Huynh trưởng kèm pháp danh, email, chức vụ, Quản trị viên hay không, Đoàn phụ trách; sửa họ tên, pháp danh của chính mình; đăng xuất |
 
 Đơn vị luôn phải còn ít nhất một người quản lý đang sinh hoạt, để đơn vị không tự khóa mình.
@@ -195,7 +195,7 @@ Chức vụ, Quản trị viên, phụ trách Đoàn
   người quản lý và có mọi quyền Thường vụ ở spec 001, kể cả chuyển Đoàn.
 - [ ] KHI Liên Đoàn phó hoặc Thủ quỹ (không là Quản trị viên) thử gán, gỡ chức vụ Gia trưởng, Liên
   Đoàn trưởng, Thư ký hoặc quyền Quản trị viên THÌ bị từ chối. KHI bất kỳ ai thử tự gán chức vụ
-  hoặc quyền Quản trị viên cho chính mình THÌ bị từ chối (đề xuất, Câu hỏi mở 1).
+  hoặc quyền Quản trị viên cho chính mình THÌ bị từ chối (PO, 06/12/2026).
 - [ ] KHI gán chức vụ đã có người giữ mà chức vụ đó chỉ có tối đa 1 người (hoặc Đoàn đã đủ 2 Đoàn
   phó) THÌ không gán được và được báo ai đang giữ; gỡ người cũ trước rồi gán lại.
 - [ ] KHI gán một người vừa làm Đoàn trưởng vừa làm Đoàn phó của cùng một Đoàn THÌ không được.
@@ -290,12 +290,7 @@ Giao diện
   buộc khi tạo đơn vị và hiện ở danh sách trang tạo đơn vị.
 - Mọi Huynh trưởng đang sinh hoạt của đơn vị thấy email của nhau.
 
-Còn lại:
-1. **Ai được trao quyền Quản trị viên và các chức vụ có quyền chuyển Đoàn?** Hiện mọi người quản lý
-   gán được mọi chức vụ và quyền Quản trị viên, kể cả cho chính mình. Như vậy Liên Đoàn phó, Thủ quỹ
-   tự gán Quản trị viên là có quyền chuyển Đoàn, trái với spec 001 ("không ai khác chuyển Đoàn
-   được, kể cả Liên Đoàn phó, Thủ quỹ"); một Quản trị viên trẻ cũng tự gán mình làm Gia trưởng được.
-   Đề xuất (spec đang viết theo): chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên mới gán,
-   gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên; không ai tự gán cho chính
-   mình (trừ lúc tạo đơn vị). Phương án khác: giữ như cũ, chấp nhận rằng mọi Thường vụ thực chất có
-   quyền chuyển Đoàn (khi đó sửa lại spec 001).
+- Chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên gán, gỡ chức vụ Gia trưởng, Liên Đoàn
+  trưởng, Thư ký và quyền Quản trị viên; không ai tự gán cho chính mình (trừ lúc tạo đơn vị).
+
+Còn lại: không.
