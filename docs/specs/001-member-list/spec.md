@@ -3,6 +3,7 @@
 Trạng thái: Approved
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quyền Thường vụ, kể cả chuyển Đoàn;
+một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
 người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
 https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
@@ -91,9 +92,10 @@ spec 002.
 Truy cập, cách ly, quyền
 - [ ] KHI người chưa đăng nhập mở bất kỳ trang nào của danh sách THÌ không thấy dữ liệu
   Đoàn sinh nào và được đưa tới trang đăng nhập (spec 002).
-- [ ] KHI bất kỳ người dùng đã đăng nhập nào của đơn vị A dùng bất kỳ trang hoặc thao tác nào (kể cả
-  sửa đường dẫn hoặc gửi mã của Đoàn sinh, Đoàn, Đội/Chúng/Đàn thuộc đơn vị B) THÌ không xem,
-  sửa, xóa được dữ liệu nào của đơn vị B (ADR 0006).
+- [ ] KHI bất kỳ người dùng nào đang mở đơn vị A dùng bất kỳ trang hoặc thao tác nào (kể cả sửa
+  đường dẫn hoặc gửi mã của Đoàn sinh, Đoàn, Đội/Chúng/Đàn thuộc đơn vị B) THÌ không xem, sửa,
+  xóa được dữ liệu nào của đơn vị B qua trang của A, kể cả khi chính họ cũng là Huynh trưởng của
+  B (ADR 0006; một người thuộc được nhiều đơn vị, spec 002).
 - [ ] KHI người không thuộc Thường vụ, không phải Quản trị viên thử thêm, xóa Đoàn sinh, tạo,
   sửa, xóa Đoàn, hoặc xóa Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp không qua giao diện; giao
   diện không hiện các nút đó cho họ.
