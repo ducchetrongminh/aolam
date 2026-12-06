@@ -304,7 +304,16 @@ Giao diện
 - Nhập Huynh trưởng; xuất file.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Không còn.
+Hai câu về phần sửa spec 002 (nhập Đoàn khi tạo đơn vị):
+1. **Ít nhất mấy Đoàn khi tạo đơn vị?** Đề xuất: ít nhất 1 (đang viết trong spec 002). Nội quy
+   ghi đơn vị có ít nhất 2 Đoàn (`NQ III.15.4.a`), nhưng đơn vị thử hoặc đơn vị nhỏ có thể chưa
+   đủ; ứng dụng không giữ mức tối thiểu này sau khi tạo (spec 001 cho xóa Đoàn). Phương án
+   khác: ít nhất 2, theo Nội quy.
+2. **Người tạo đơn vị tự nhận Đoàn trưởng / Đoàn phó?** Spec 002 chỉ cho người tạo chọn chức vụ
+   Thường vụ của mình; sau đó không ai tự gán chức vụ cho mình. Người tạo thật sự là Đoàn trưởng
+   một Đoàn vừa nhập thì phải chờ người quản lý thứ hai gán. Đề xuất: lúc tạo đơn vị cho chọn
+   thêm Đoàn trưởng / Đoàn phó của một Đoàn vừa nhập (cùng ngoại lệ "trừ lúc tạo đơn vị").
+   Quyền không đổi (người tạo là Quản trị viên); chỉ để danh sách Huynh trưởng ghi đúng.
 
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
