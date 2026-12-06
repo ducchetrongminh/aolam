@@ -5,7 +5,8 @@ Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ — chưa viết). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
-Sửa đổi: ngày chỉ biết năm (PO, 06/12/2026; đi cùng spec 003, nhập từ danh sách cũ).
+Sửa đổi: ngày chỉ biết năm (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa đổi: khi PO merge
+https://github.com/ducchetrongminh/aolam/pull/7.
 
 ## Tại sao
 Ban Huynh trưởng cần biết đơn vị có những Đoàn sinh nào, thuộc ngành, Đoàn, Đội/Chúng/Đàn
@@ -40,9 +41,12 @@ PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y
 
 **Ngày chỉ biết năm** (PO, 06/12/2026): danh sách cũ có thể chỉ ghi năm. Ngày sinh, ngày gia
 nhập, ngày phát nguyện, ngày lên bậc có thể là ngày chỉ biết năm (1900 đến năm hiện tại):
-lưu 01/01 của năm đó kèm dấu "chỉ biết năm", hiện là "2012", không hiện "01/01/2012". Mọi
-phép tính (tuổi, nhắc 3 tháng, bậc hiện tại) dùng ngày 01/01 đó; so thứ tự hai ngày mà một
-bên chỉ biết năm thì so theo năm.
+lưu 01/01 của năm đó kèm dấu "chỉ biết năm", hiện là "2012", không hiện "01/01/2012".
+- So thứ tự hai ngày (kiểm tra khi lưu, bậc hiện tại, xếp quá trình tu học theo thời gian) mà
+  một bên chỉ biết năm, hoặc là năm của trại, thì **so theo năm**; cùng năm coi như cùng ngày.
+- Tuổi vẫn là năm hiện tại trừ năm sinh, không đổi.
+- Nhắc "Đủ 3 tháng, chưa phát nguyện" tính từ 01/01 của năm gia nhập, nhưng không nhắc khi
+  ngày gia nhập chỉ biết năm và là năm hiện tại (chưa biết đủ 3 tháng chưa).
 
 ### Quá trình tu học
 Mỗi Đoàn sinh có hai danh sách, Huynh trưởng ghi tay (chưa có tính năng tổ chức thi). Cả hai
@@ -56,8 +60,8 @@ danh sách theo yêu cầu PO (06/12/2026).
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất; cùng
-ngày thì lấy bậc đứng sau trong danh sách trên.
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so như ở
+"Ngày chỉ biết năm"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
 Mỗi Đoàn có tên và thuộc một ngành (Đồng, Thiếu, Thanh). Ngành của Đoàn sinh là ngành của
@@ -135,13 +139,17 @@ Thêm, sửa
   ở tương lai, hoặc năm của trại huấn luyện sau năm hiện tại, THÌ không lưu được.
 - [ ] KHI một ngày trong hồ sơ hoặc quá trình tu học trước ngày sinh, ngày phát nguyện trước
   ngày gia nhập, hoặc ngày trúng cách trước ngày lên bậc của chính dòng đó THÌ không lưu được.
-  KHI một trong hai ngày đem so chỉ biết năm THÌ chỉ không lưu được khi năm nhỏ hơn.
+  KHI một trong hai ngày đem so chỉ biết năm, hoặc là năm của trại huấn luyện, THÌ chỉ không
+  lưu được khi năm nhỏ hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
 - [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc THÌ chọn được
   "chỉ biết năm" và chỉ nhập năm (1900 đến năm hiện tại); mọi nơi hiện ngày đó ghi năm, vd.
   "2012"; hồ sơ có ngày chỉ biết năm sửa và lưu được mà không phải nhập đủ ngày, và đổi sang
   ngày đủ được.
-- [ ] KHI hai dòng bậc học có cùng ngày lên bậc (vd. cùng chỉ biết năm 2019) THÌ bậc hiện tại
-  là bậc đứng sau trong danh sách bậc.
+- [ ] KHI hai dòng bậc học có cùng ngày lên bậc, hoặc cùng năm khi một bên chỉ biết năm (vd.
+  Hướng Thiện 15/08/2019 và Sơ Thiện "2019") THÌ bậc hiện tại là bậc đứng sau trong danh sách
+  bậc (Sơ Thiện).
+- [ ] KHI ngày gia nhập chỉ biết năm và là năm hiện tại THÌ không nhắc "Đủ 3 tháng, chưa phát
+  nguyện"; năm trước đó THÌ nhắc như thường (nếu chưa có ngày phát nguyện).
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (PO, 06/12/2026).

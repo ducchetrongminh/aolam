@@ -73,7 +73,9 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
   `15.08.2012`) hay `2012-08-15`; năm đủ 4 chữ số. Dạng ngày/tháng/năm luôn hiểu là ngày
   trước, tháng sau. Bản xem trước ghi ngày bằng chữ ("15 tháng 8 năm 2012") để người dùng
   thấy nếu file ghi theo kiểu tháng trước. Ô (số hoặc chữ, không phải ô ngày của Excel) chỉ
-  ghi một năm từ 1900 đến năm hiện tại, vd. `2012`, là **ngày chỉ biết năm**.
+  ghi một năm từ 1900 đến năm hiện tại, vd. `2012`, là **ngày chỉ biết năm**. Ô ngày của Excel
+  trước năm 1910 thì coi là đọc không được: gõ `2012` vào ô định dạng ngày, Excel lưu thành
+  04/07/1905. Các cột ngày, bậc trong file mẫu để định dạng chữ (Text) để tránh việc này.
 - **Giới tính:** "Nam" hoặc "Nữ", so lỏng.
 - **Đoàn:** so tên với các Đoàn của đơn vị; phải khớp một Đoàn.
 - **Đội/Chúng/Đàn:** so tên với các nhóm trong Đoàn của dòng đó.
@@ -222,7 +224,9 @@ Ngày chỉ biết năm (đổi spec 001)
   tại (ô số hoặc chữ, vd. `2012`) THÌ giá trị đó được lưu là ngày chỉ biết năm, và mọi nơi hiện
   ngày đó ghi "2012", không ghi ngày, tháng; KHI là năm ngoài khoảng đó THÌ giá trị đó đọc
   không được (ngày sinh: dòng lỗi; ngày khác: bỏ, kèm cảnh báo).
-- [ ] KHI ô ngày của Excel (vd. 15/08/2012) THÌ vẫn là ngày đủ, không bị coi là năm.
+- [ ] KHI ô ngày của Excel (vd. 15/08/2012) THÌ vẫn là ngày đủ, không bị coi là năm; KHI ô ngày
+  của Excel trước năm 1910 (vd. 04/07/1905) THÌ giá trị đó đọc không được.
+- [ ] KHI mở file mẫu THÌ các cột ngày và bậc có định dạng chữ (Text), gõ `2012` vẫn là `2012`.
 
 Trùng
 - [ ] KHI đơn vị đã có Đoàn sinh cùng họ tên (không phân biệt hoa thường, khoảng trắng thừa)
