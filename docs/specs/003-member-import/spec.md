@@ -5,8 +5,8 @@ Phê duyệt: —
 Liên quan: https://github.com/ducchetrongminh/aolam/issues/5; spec 001 (hồ sơ Đoàn sinh,
 quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `docs/constitution.md` VI.
-Phụ thuộc: spec 001 và spec 002 (Approved). Đơn vị mới chưa có Đoàn (spec 002); Đoàn được tạo
-bằng spec 001 trước khi nhập. Như spec 002, không dùng với dữ liệu thật trước khi spec trang giới
+Phụ thuộc: spec 001 và spec 002 (Approved). Các Đoàn được nhập ngay khi tạo đơn vị (spec 002,
+sửa đổi trong PR này; PO, 06/12/2026), tạo thêm bằng spec 001. Như spec 002, không dùng với dữ liệu thật trước khi spec trang giới
 thiệu và điều khoản dữ liệu xong (đơn vị là bên kiểm soát dữ liệu theo Luật 91/2025/QH15, Nghị
 định 356/2025/NĐ-CP — ADR 0006) — nhập file là lúc dữ liệu trẻ em vào nhiều nhất.
 
@@ -174,7 +174,7 @@ Quyền, cách ly
   từ chối, không gì được thêm (spec 002).
 
 File mẫu, file
-- [ ] KHI đơn vị chưa có Đoàn nào và người quản lý mở chức năng nhập THÌ thấy lời nhắc tạo các
+- [ ] KHI đơn vị không còn Đoàn nào (vd. đã xóa hết ở spec 001) và người quản lý mở chức năng nhập THÌ thấy lời nhắc tạo các
   Đoàn trước (spec 001), kèm nút tới trang tạo Đoàn.
 - [ ] KHI bấm tải file mẫu THÌ nhận file `.xlsx` có đúng các cột của bảng "File mẫu" ở dòng 1
   và trang tính "Hướng dẫn"; nhập lại chính file mẫu đó, đã điền, thì không có lỗi về cột.
@@ -298,19 +298,16 @@ Giao diện
 - Cập nhật hồ sơ đã có từ file (chỉ thêm người mới).
 - Ngày trúng cách thi khảo sát; một trại dự nhiều lần (file mẫu có một cột cho mỗi trại;
   thêm tay bằng spec 001); vai trò trưởng/phó; trạng thái nghỉ/chuyển đi.
-- Tạo Đoàn khi nhập (Đoàn tạo bằng spec 001).
+- Tạo Đoàn khi nhập (Đoàn có từ lúc tạo đơn vị, spec 002; tạo thêm bằng spec 001).
 - Sửa từng dòng lỗi ngay trên màn hình xem trước (sửa file rồi nhập lại, hoặc thêm tay).
 - Hoàn tác cả một lần nhập (PO, 06/12/2026: không làm).
 - Nhập Huynh trưởng; xuất file.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Còn một câu, vì spec 002 được duyệt sau câu trả lời của PO:
-1. **Đoàn lập lúc nào?** PO trả lời câu 6: "Đoàn nên được lập khi tạo đơn vị". Spec 002 (Approved)
-   lại tạo đơn vị chưa có Đoàn; Đoàn tạo bằng spec 001. Đề xuất: giữ như spec 002, màn hình nhập
-   nhắc tạo Đoàn trước khi đơn vị chưa có Đoàn (tiêu chí ở trên). Phương án khác: sửa spec 002 để
-   trang tạo đơn vị hỏi luôn các Đoàn.
+Không còn.
 
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
 nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn tác; giới hạn
-5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved).
+5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
+Đoàn nhập ngay khi tạo đơn vị (sửa spec 002 trong PR này).
