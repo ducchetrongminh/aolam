@@ -78,7 +78,8 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
   trước năm 1910 thì coi là đọc không được: gõ `2012` vào ô định dạng ngày, Excel lưu thành
   04/07/1905. Các cột ngày, bậc trong file mẫu để định dạng chữ (Text) để tránh việc này.
 - **Giới tính:** "Nam" hoặc "Nữ", so lỏng.
-- **Đoàn:** so tên với các Đoàn của đơn vị; phải khớp một Đoàn.
+- **Đoàn:** so tên với các Đoàn của đơn vị; phải khớp đúng một Đoàn (không khớp, hoặc khớp nhiều
+  Đoàn như "Đoàn 1" và "đoàn 1", thì dòng lỗi).
 - **Đội/Chúng/Đàn:** so tên với các nhóm trong Đoàn của dòng đó.
   - Khớp một nhóm và hợp giới tính (Đội nam, Chúng nữ, Đàn ai cũng được — spec 001) thì
     xếp vào nhóm đó.
@@ -86,7 +87,8 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
     ghi nhóm đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu mọi dòng "Sẽ thêm"
     ghi nhóm đó là nam, Chúng nếu đều là nữ. Chỉ tính các dòng "Sẽ thêm"; nhóm không có dòng
     "Sẽ thêm" nào thì không tạo.
-  - Còn lại (không hợp giới tính, nhóm mới có cả nam và nữ ở ngành Thiếu, Thanh) thì Đoàn
+  - Còn lại (khớp nhiều nhóm, không hợp giới tính, nhóm mới có cả nam và nữ ở ngành Thiếu,
+    Thanh) thì Đoàn
     sinh vẫn được thêm, vào mục "Chưa xếp", kèm cảnh báo.
 - **Số điện thoại phụ huynh:** bỏ khoảng trắng, dấu chấm, gạch; 9 chữ số không có số 0 ở đầu
   (Excel hay làm mất số 0) thì thêm số 0; `+84…` đổi thành `0…`. Kết quả phải là 10 chữ số
@@ -163,10 +165,13 @@ Quyền, cách ly
 - [ ] KHI người không đang sinh hoạt ở đơn vị A (kể cả người quản lý của đơn vị B) thử mở bản xem
   trước hoặc xác nhận một lần nhập của đơn vị A (vd. sửa đường dẫn) THÌ phản hồi giống hệt như với
   lần nhập không tồn tại.
+- [ ] KHI một người quản lý khác của cùng đơn vị A thử mở hoặc xác nhận lần nhập do người khác
+  bắt đầu THÌ phản hồi như với lần nhập không tồn tại: mỗi lần nhập chỉ người bắt đầu thấy.
 - [ ] KHI người quản lý bắt đầu nhập ở đơn vị A, rồi mở đơn vị B ở thẻ khác, rồi quay lại xác nhận
   ở trang của A THÌ Đoàn sinh vào A, không bao giờ vào B (spec 002).
 - [ ] KHI người nhập bị đổi sang "Đã nghỉ", bị gỡ chức vụ Thường vụ hoặc quyền Quản trị viên giữa
-  lúc xem trước và lúc xác nhận THÌ xác nhận bị từ chối, không gì được thêm (spec 002).
+  lúc xem trước và lúc xác nhận, để không còn là Thường vụ hay Quản trị viên, THÌ xác nhận bị
+  từ chối, không gì được thêm (spec 002).
 
 File mẫu, file
 - [ ] KHI đơn vị chưa có Đoàn nào và người quản lý mở chức năng nhập THÌ thấy lời nhắc tạo các
@@ -247,8 +252,10 @@ Trùng
 - [ ] KHI "Đức" có trong ứng dụng và file có "Duc" cùng ngày sinh THÌ "Duc" không bị coi là
   trùng; KHI "Nguyễn Thị Hoà" có trong ứng dụng và file có "Nguyễn Thị Hòa" (hoặc cùng chữ
   nhưng gõ bằng Unicode tổ hợp) cùng ngày sinh THÌ là trùng.
-- [ ] KHI một dòng vừa trùng một Đoàn sinh đã có vừa trùng một dòng khác trong file THÌ cả hai
-  dòng vào "Đã có"; mỗi dòng chỉ được tính ở một nhóm (thứ tự ở "Xem trước, lỗi, trùng").
+- [ ] KHI dòng X trùng một Đoàn sinh đã có và cũng trùng dòng Y trong file THÌ X vào "Đã có";
+  Y chỉ vào "Đã có" nếu chính Y trùng một Đoàn sinh đã có, không thì Y được xét tiếp như thường
+  (vd. đã có A sinh 15/08/2012; X sinh "2012", Y sinh 01/03/2012: X "Đã có", Y "Sẽ thêm"). Mỗi
+  dòng chỉ được tính ở một nhóm (thứ tự ở "Xem trước, lỗi, trùng").
 - [ ] KHI hai dòng trở lên trong file trùng nhau (theo cách trên) THÌ mọi dòng đó lỗi "Trùng
   với dòng …".
 
@@ -297,13 +304,13 @@ Giao diện
 - Nhập Huynh trưởng; xuất file.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Không còn. PO trả lời 06/12/2026: nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá
-trình tu học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn
-tạo khi nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn
-tác; giới hạn 5 MB, 1.000 dòng, 24 giờ. Phê duyệt sau spec 002 (spec 002 đã Approved).
-
-Còn một câu, do spec 002 được duyệt sau câu trả lời của PO:
+Còn một câu, vì spec 002 được duyệt sau câu trả lời của PO:
 1. **Đoàn lập lúc nào?** PO trả lời câu 6: "Đoàn nên được lập khi tạo đơn vị". Spec 002 (Approved)
    lại tạo đơn vị chưa có Đoàn; Đoàn tạo bằng spec 001. Đề xuất: giữ như spec 002, màn hình nhập
    nhắc tạo Đoàn trước khi đơn vị chưa có Đoàn (tiêu chí ở trên). Phương án khác: sửa spec 002 để
    trang tạo đơn vị hỏi luôn các Đoàn.
+
+Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
+học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
+nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn tác; giới hạn
+5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved).
