@@ -29,8 +29,14 @@ A unit has about 50 people (Đoàn sinh + Huynh trưởng).
 ## Decision
 Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - Every table holding unit data has a non-null unit id.
-- A user belongs to exactly one unit. The unit id comes from the logged-in session on
-  the server, never from the URL, form or any other client input.
+- A user (Google account) is an active member of at most one unit at a time; inactive
+  records or one pending join request elsewhere don't count (spec 002). The unit id
+  comes from the logged-in session on the server, never from the URL, form or any other
+  client input.
+- Before a user is in a unit, only two narrow lookups cross units, both outside any
+  unit's data: by the user's own email (to find their active unit or their own pending
+  join request) and by a unit join-link token (returning only that unit's name and
+  location). Neither lists or searches units.
 - The database itself enforces the unit filter (e.g. row-level security), so a query
   that forgets it returns nothing instead of another unit's data. Exact mechanism
   goes in the tech stack ADR.
@@ -39,9 +45,9 @@ Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
   that touches unit data.
 - No screen shows data from more than one unit.
 - A unit's Ban Huynh trưởng create their unit themselves (PO); the operator does not
-  have to. Whoever creates the unit gets its first account. Whether a new unit needs
-  any check before it holds data (anyone could claim to be a real unit) is open; the
-  operator only steps in for support or abuse, never as a cross-unit user.
+  have to. Whoever creates the unit gets its first account. A new unit needs no check
+  before it holds data for now (PO, 2026-12-06; anyone could claim to be a real unit);
+  the operator only steps in for support or abuse, never as a cross-unit user.
 
 ## Consequences
 - One deployment to run, upgrade and back up; units need no technical skills.

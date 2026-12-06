@@ -28,8 +28,8 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
 | Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
-| Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được giao phụ trách (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
-| Giao phụ trách Đoàn | `TroopAssignment` | Người quản lý cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó phụ trách một Đoàn; spec 001 gọi là "giao tạm". Không có ngày hết hạn (đề xuất, spec 002). |
+| Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
+| Giao tạm (phụ trách Đoàn) | `TroopAssignment` | Người quản lý cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó phụ trách một Đoàn (spec 001). Không có ngày hết hạn, có thể đổi tên cho dễ hiểu (đề xuất, spec 002). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
 | Cố vấn giáo hạnh | `SpiritualAdvisor` | Vị tu sĩ được thỉnh mời làm cố vấn cho đơn vị (`NQ III.15.4.d`). |
 | Ban Bảo trợ | `Sponsors` | Các đạo hữu hỗ trợ đơn vị (`NQ III.15.4.d`). |
@@ -74,10 +74,10 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Tài khoản Google, email | `User.email` | Huynh trưởng đăng nhập bằng tài khoản Google (PO, 06/12/2026); đang sinh hoạt ở tối đa một đơn vị (ADR 0006). |
+| Tài khoản Google, email | `Leader.email` | Huynh trưởng đăng nhập bằng tài khoản Google (PO, 06/12/2026); đang sinh hoạt ở tối đa một đơn vị (ADR 0006). |
 | Link đơn vị | `Unit.joinLink` | Một link chung của mỗi đơn vị, gửi qua Zalo; người quản lý đổi được khi bị lộ (PO, spec 002). |
-| Danh sách email | `AllowedEmail` | Email người quản lý nhập sẵn; đăng nhập bằng email này thì vào đơn vị ngay, không chờ duyệt (PO, spec 002). |
+| Danh sách email | `AllowedEmail` | Email người quản lý nhập sẵn; mở link đơn vị và đăng nhập bằng email này thì vào ngay, không chờ duyệt (PO, spec 002). |
 | Yêu cầu tham gia | `JoinRequest` | Người mở link đơn vị mà email không có trong danh sách email; chờ người quản lý duyệt (PO, spec 002). |
 | Quản trị viên | `Admin` | Quyền quản lý ứng dụng của đơn vị, không phải chức vụ trong Nội quy; người tạo đơn vị là Quản trị viên đầu tiên (PO, spec 002). |
 | Người quản lý | `isManager` | Thường vụ hoặc Quản trị viên: duyệt người vào, gán chức vụ, phụ trách Đoàn (PO, spec 002). |
-| Trạng thái Huynh trưởng | `Leader.status` | Đang sinh hoạt / Đã nghỉ / Đã chuyển đi; chỉ Đang sinh hoạt mới đăng nhập được (PO, spec 002). |
+| Trạng thái Huynh trưởng | `Leader.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (đề xuất, spec 002). |
