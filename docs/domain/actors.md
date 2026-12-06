@@ -1,8 +1,8 @@
-# Actors
+# Actors (Tác nhân)
 
-People and roles that use or are affected by the app. Each process in `processes/`
-names which actors take part.
+Những người và vai trò sử dụng hoặc chịu ảnh hưởng bởi ứng dụng. Mỗi quy trình trong
+`processes/` ghi rõ các tác nhân tham gia.
 
-| Actor (VN) | Role (code) | Who they are | What they need from the app |
+| Tác nhân | Tên trong mã (English) | Là ai | Cần gì từ ứng dụng |
 |---|---|---|---|
 | | | | |

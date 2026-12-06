@@ -1,7 +1,7 @@
-# Glossary
+# Glossary (Thuật ngữ)
 
-Domain terms. UI uses the Vietnamese term; code uses the English identifier.
+Các thuật ngữ nghiệp vụ của tổ chức. Giao diện dùng thuật ngữ tiếng Việt; mã nguồn dùng tên tiếng Anh.
 
-| Vietnamese (UI) | English (code) | Meaning |
+| Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
 | | | |

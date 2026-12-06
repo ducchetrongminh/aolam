@@ -1,24 +1,24 @@
-# Spec NNN: <feature name>
+# Spec NNN: <tên tính năng>
 
-Status: Draft | Approved | Implemented
-Owner approval: <date, PR link>
-Related: <issues, ADRs, processes in docs/domain/processes/>
+Trạng thái: Draft | Approved | Implemented
+Phê duyệt: <ngày, link PR>
+Liên quan: <issue, ADR, quy trình trong docs/domain/processes/>
 
-## Why
-Problem in the org's operations this solves, and for whom.
+## Tại sao
+Vấn đề trong hoạt động của tổ chức mà tính năng này giải quyết, và cho ai.
 
-## What
-What the user can do after this ships. Behavior only — no tech choices.
+## Cái gì
+Người dùng làm được gì sau khi tính năng ra mắt. Chỉ mô tả hành vi — không chọn công nghệ.
 
 ## User stories
-- As a <actor from actors.md>, I want <action> so that <outcome>.
+- Là <tác nhân trong actors.md>, tôi muốn <hành động> để <kết quả>.
 
-## Acceptance criteria
-Each one must be testable.
-- [ ] GIVEN <context> WHEN <action> THEN <result>
+## Tiêu chí chấp nhận
+Mỗi tiêu chí phải kiểm thử được.
+- [ ] KHI <bối cảnh> VÀ <hành động> THÌ <kết quả>
 
-## Out of scope
+## Ngoài phạm vi
 -
 
-## Open questions (owner answers before approval)
+## Câu hỏi mở (chủ dự án trả lời trước khi phê duyệt)
 -

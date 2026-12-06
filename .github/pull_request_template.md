@@ -12,5 +12,5 @@
 ## Checklist
 - [ ] Follows `docs/constitution.md`
 - [ ] Tests added/updated and passing
-- [ ] UI text in Vietnamese
+- [ ] Language per ADR 0004 (UI + operation docs Vietnamese, technical English)
 - [ ] Docs updated (spec status, tasks ticked, glossary/domain, ADRs)
