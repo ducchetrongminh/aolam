@@ -2,8 +2,10 @@
 
 Trạng thái: Approved
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
+Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quyền Thường vụ, kể cả chuyển Đoàn;
+người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002).
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
-Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ — chưa viết). Spec 001
+Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
 
 ## Tại sao
@@ -63,13 +65,14 @@ Chức vụ và việc gán Huynh trưởng phụ trách Đoàn được quản 
 
 | Ai | Được làm |
 |---|---|
-| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn |
-| Gia trưởng, Liên Đoàn trưởng, Thư ký | Thêm nữa: chuyển Đoàn sinh sang Đoàn khác (thường sau khi có quyết định lên Đoàn). Không ai khác chuyển Đoàn được, kể cả Liên Đoàn phó, Thủ quỹ |
-| Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được Thường vụ giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
+| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) và Quản trị viên (spec 002) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn |
+| Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên | Thêm nữa: chuyển Đoàn sinh sang Đoàn khác (thường sau khi có quyết định lên Đoàn). Không ai khác chuyển Đoàn được, kể cả Liên Đoàn phó, Thủ quỹ |
+| Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được người quản lý giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
 | Huynh trưởng khác (kể cả Tập sự) | Chỉ xem, kể cả số điện thoại phụ huynh |
 
-"Giao tạm": Thường vụ gán thêm một Huynh trưởng phụ trách một Đoàn; một Huynh trưởng có thể
-phụ trách nhiều Đoàn. Cách gán, gỡ (và có ngày tự hết hạn hay không) thuộc spec 002.
+"Giao tạm": người quản lý (Thường vụ, Quản trị viên — spec 002) gán thêm một Huynh trưởng phụ
+trách một Đoàn; một Huynh trưởng có thể phụ trách nhiều Đoàn. Không có ngày tự hết hạn; gán, gỡ ở
+spec 002.
 
 ## User stories
 - Là Huynh trưởng, tôi muốn xem danh sách Đoàn sinh đang sinh hoạt theo từng
@@ -90,20 +93,20 @@ Truy cập, cách ly, quyền
 - [ ] KHI bất kỳ người dùng đã đăng nhập nào của đơn vị A dùng bất kỳ trang hoặc thao tác nào (kể cả
   sửa đường dẫn hoặc gửi mã của Đoàn sinh, Đoàn, Đội/Chúng/Đàn thuộc đơn vị B) THÌ không xem,
   sửa, xóa được dữ liệu nào của đơn vị B (ADR 0006).
-- [ ] KHI người không thuộc Thường vụ thử thêm, xóa Đoàn sinh, tạo, sửa, xóa Đoàn, hoặc xóa
-  Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp không qua giao diện; giao
+- [ ] KHI người không thuộc Thường vụ, không phải Quản trị viên thử thêm, xóa Đoàn sinh, tạo,
+  sửa, xóa Đoàn, hoặc xóa Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp không qua giao diện; giao
   diện không hiện các nút đó cho họ.
-- [ ] KHI người không phải Gia trưởng, Liên Đoàn trưởng hay Thư ký thử chuyển Đoàn sinh sang
-  Đoàn khác THÌ bị từ chối như trên.
+- [ ] KHI người không phải Gia trưởng, Liên Đoàn trưởng, Thư ký hay Quản trị viên thử chuyển Đoàn
+  sinh sang Đoàn khác THÌ bị từ chối như trên.
 - [ ] KHI Huynh trưởng phụ trách Đoàn X tạo hoặc đổi tên Đội/Chúng/Đàn trong Đoàn X THÌ được;
-  trong Đoàn khác THÌ bị từ chối. KHI người không thuộc Thường vụ và không phụ trách Đoàn nào
-  tạo hoặc đổi tên Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp.
+  trong Đoàn khác THÌ bị từ chối. KHI người không thuộc Thường vụ, không phải Quản trị viên và
+  không phụ trách Đoàn nào tạo hoặc đổi tên Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp.
 - [ ] KHI Huynh trưởng phụ trách Đoàn X sửa Đoàn sinh của Đoàn X THÌ được; KHI sửa Đoàn sinh
   của Đoàn Y mình không phụ trách THÌ bị từ chối.
 - [ ] KHI một Huynh trưởng thôi phụ trách Đoàn X (gỡ ở spec 002) THÌ từ đó họ không sửa được
   Đoàn sinh của Đoàn X nữa.
-- [ ] KHI người dùng không thuộc Thường vụ và không phụ trách Đoàn nào mở danh sách THÌ xem
-  được mọi Đoàn sinh, kể cả số điện thoại phụ huynh, nhưng không có nút sửa.
+- [ ] KHI người dùng không thuộc Thường vụ, không phải Quản trị viên và không phụ trách Đoàn nào mở
+  danh sách THÌ xem được mọi Đoàn sinh, kể cả số điện thoại phụ huynh, nhưng không có nút sửa.
 
 Xem, tìm
 - [ ] KHI mở danh sách THÌ thấy Đoàn sinh đang sinh hoạt, nhóm theo Đoàn rồi theo
@@ -151,7 +154,7 @@ Quá trình tu học
 Nghỉ, chuyển đi, xóa
 - [ ] KHI đánh dấu Đoàn sinh "Đã nghỉ" hoặc "Đã chuyển đi" THÌ họ không còn trong danh sách
   đang sinh hoạt, nhưng vẫn xem được trong danh sách "Đã nghỉ / chuyển đi" và đưa lại về
-  "Đang sinh hoạt" được. Hồ sơ được giữ đến khi Thường vụ xóa hẳn (PO, 06/12/2026).
+  "Đang sinh hoạt" được. Hồ sơ được giữ đến khi Thường vụ hoặc Quản trị viên xóa hẳn (PO, 06/12/2026).
 - [ ] KHI xóa hẳn một Đoàn sinh (dùng cho nhập nhầm) THÌ phải xác nhận một lần nữa, và sau
   đó không còn dữ liệu nào của người đó trong ứng dụng, kể cả quá trình tu học.
 
