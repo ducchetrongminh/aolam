@@ -305,7 +305,13 @@ Giao diện
 - Nhập Huynh trưởng; xuất file.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Không còn.
+1. **Đoàn có giới tính không?** 6 Đoàn điền sẵn (spec 002) chia Nam / Nữ, nhưng spec 001 không
+   cho Đoàn giới tính: Đoàn "Thiếu Nam" vẫn nhận Đoàn sinh nữ và tạo được Chúng, không cảnh báo
+   (kể cả khi nhập file). Phương án:
+   - (a) Đề xuất: Đoàn có thêm ô giới tính Nam / Nữ / Chung (không bắt buộc; 6 Đoàn điền sẵn có
+     sẵn Nam, Nữ). Đoàn sinh khác giới tính với Đoàn thì cảnh báo nhưng vẫn lưu, như cảnh báo
+     tuổi (sửa spec 001, 002, 003).
+   - (b) Tên Đoàn chỉ là tên; không kiểm tra gì thêm.
 
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
