@@ -174,8 +174,8 @@ Quyền, cách ly
   từ chối, không gì được thêm (spec 002).
 
 File mẫu, file
-- [ ] KHI đơn vị không còn Đoàn nào (vd. đã xóa hết ở spec 001) và người quản lý mở chức năng nhập THÌ thấy lời nhắc tạo các
-  Đoàn trước (spec 001), kèm nút tới trang tạo Đoàn.
+- [ ] KHI đơn vị không còn Đoàn nào (vd. đã xóa hết ở spec 001) và người quản lý mở chức năng
+  nhập THÌ thấy lời nhắc tạo các Đoàn trước (spec 001), kèm nút tới trang tạo Đoàn.
 - [ ] KHI bấm tải file mẫu THÌ nhận file `.xlsx` có đúng các cột của bảng "File mẫu" ở dòng 1
   và trang tính "Hướng dẫn"; nhập lại chính file mẫu đó, đã điền, thì không có lỗi về cột.
 - [ ] KHI chọn file `.xlsx`, hoặc `.csv` UTF-8 ngăn bằng dấu phẩy hay chấm phẩy, có chữ có
