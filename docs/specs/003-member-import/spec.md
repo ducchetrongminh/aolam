@@ -199,9 +199,10 @@ File mẫu, file
   THÌ đọc là 15 tháng 8 năm 2012 và bản xem trước ghi "15 tháng 8 năm 2012"; KHI là chữ dạng
   khác hoặc năm 2 chữ số THÌ giá trị đó đọc không được.
 - [ ] KHI giới tính là "nam", "NỮ", "nu" THÌ đọc đúng; giá trị khác THÌ dòng đó lỗi.
-- [ ] KHI tên Đoàn so tên khớp một Đoàn của đơn vị (vd. "oanh vũ" với "Oanh Vũ") THÌ ghép vào
-  Đoàn đó; KHI không khớp (kể cả "Oanh Vu" khi Đoàn tên "Oanh Vũ") THÌ dòng đó lỗi và nêu tên
-  Đoàn trong file.
+- [ ] KHI tên Đoàn so tên khớp một Đoàn của đơn vị (vd. "nam oanh vũ" với "Nam Oanh Vũ") THÌ
+  ghép vào Đoàn đó; KHI không khớp (kể cả "Nam Oanh Vu" hay "Oanh Vũ Nam" khi Đoàn tên "Nam Oanh
+  Vũ") THÌ dòng đó lỗi, nêu tên Đoàn trong file và liệt kê tên các Đoàn của
+  đơn vị để sửa.
 - [ ] KHI ô số điện thoại là 912345678, `0912 345 678` hoặc `+84912345678` THÌ lưu là
   `0912345678`; KHI ô ghi hai số hoặc không ra 10 chữ số bắt đầu bằng 0 THÌ Đoàn sinh vẫn
   được thêm, số điện thoại để trống, có cảnh báo.
