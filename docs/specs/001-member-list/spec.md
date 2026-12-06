@@ -6,6 +6,9 @@ Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quy�
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
 người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
 https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
+Sửa đổi: ngày chỉ biết năm; Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
+đổi: khi PO merge
+https://github.com/ducchetrongminh/aolam/pull/7.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
@@ -31,7 +34,7 @@ PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y
 |---|---|---|
 | Họ và tên | Có | Nhận diện, tìm kiếm |
 | Pháp danh | Không | Nhận diện, tìm kiếm (PO, 06/12/2026) |
-| Ngày sinh | Có | Tính tuổi, cảnh báo tuổi không hợp ngành (`NQ III.15.4.e`) |
+| Ngày sinh (ngày, hoặc chỉ năm) | Có | Tính tuổi, cảnh báo tuổi không hợp ngành (`NQ III.15.4.e`) |
 | Giới tính (Nam / Nữ) | Có | Ghi rõ Nam/Nữ Oanh Vũ, Thiếu Nam/Nữ, Thanh Nam/Nữ (`NQ III.15.4.e`); Đội là nam, Chúng là nữ |
 | Đoàn | Có | `NQ III.15.4.a` |
 | Đội / Chúng / Đàn | Không | `NQ III.15.4.a` |
@@ -40,6 +43,15 @@ PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y
 | Ngày phát nguyện | Không | Có ngày này = Đoàn sinh chính thức (`NQ IV.20.3`; PO, 06/12/2026) |
 | Họ tên và số điện thoại phụ huynh | Không | Liên hệ phụ huynh (`NQ VIII.43.1`) |
 | Trạng thái: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi | Có (mặc định Đang sinh hoạt) | Giữ hồ sơ khi Đoàn sinh nghỉ hoặc chuyển sinh hoạt (`NQ IV.20.4`) |
+
+**Ngày chỉ biết năm** (PO, 06/12/2026): danh sách cũ có thể chỉ ghi năm. Ngày sinh, ngày gia
+nhập, ngày phát nguyện, ngày lên bậc có thể là ngày chỉ biết năm (1900 đến năm hiện tại):
+lưu 01/01 của năm đó kèm dấu "chỉ biết năm", hiện là "2012", không hiện "01/01/2012".
+- So thứ tự hai ngày (kiểm tra khi lưu, bậc hiện tại, xếp quá trình tu học theo thời gian) mà
+  một bên chỉ biết năm, hoặc là năm của trại, thì **so theo năm**; cùng năm coi như cùng ngày.
+- Tuổi vẫn là năm hiện tại trừ năm sinh, không đổi.
+- Nhắc "Đủ 3 tháng, chưa phát nguyện" tính từ 01/01 của năm gia nhập, nhưng không nhắc khi
+  ngày gia nhập chỉ biết năm và là năm hiện tại (chưa biết đủ 3 tháng chưa).
 
 ### Quá trình tu học
 Mỗi Đoàn sinh có hai danh sách, Huynh trưởng ghi tay (chưa có tính năng tổ chức thi). Cả hai
@@ -53,12 +65,16 @@ danh sách theo yêu cầu PO (06/12/2026).
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất.
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so như ở
+"Ngày chỉ biết năm"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
-Mỗi Đoàn có tên và thuộc một ngành (Đồng, Thiếu, Thanh). Ngành của Đoàn sinh là ngành của
-Đoàn họ đang ở. Nhóm nhỏ trong Đoàn ngành Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu,
-Thanh, nhóm của nam là Đội, của nữ là Chúng (PO, 06/12/2026).
+Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính (PO, 06/12/2026): Nam, Nữ
+hoặc Chung (cả nam và nữ). Ngành của Đoàn sinh là ngành của Đoàn họ đang ở. Đoàn sinh khác giới
+tính với Đoàn Nam hoặc Nữ thì được cảnh báo nhưng vẫn lưu được, như cảnh báo tuổi; giới tính của
+Đoàn bắt buộc chọn (PO, 06/12/2026). Nhóm nhỏ trong Đoàn ngành
+Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu, Thanh, nhóm của nam là Đội, của nữ là Chúng
+(PO, 06/12/2026).
 
 ### Quyền
 Theo PO (06/12/2026). Mọi Huynh trưởng của
@@ -67,7 +83,7 @@ Chức vụ và việc gán Huynh trưởng phụ trách Đoàn được quản 
 
 | Ai | Được làm |
 |---|---|
-| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) và Quản trị viên (spec 002) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn |
+| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) và Quản trị viên (spec 002) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, đổi giới tính, xóa mọi Đoàn; tạo, đổi tên, xóa mọi Đội/Chúng/Đàn |
 | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên | Thêm nữa: chuyển Đoàn sinh sang Đoàn khác (thường sau khi có quyết định lên Đoàn). Không ai khác chuyển Đoàn được, kể cả Liên Đoàn phó, Thủ quỹ |
 | Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được người quản lý giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
 | Huynh trưởng khác (kể cả Tập sự) | Chỉ xem, kể cả số điện thoại phụ huynh |
@@ -133,9 +149,23 @@ Thêm, sửa
   ở tương lai, hoặc năm của trại huấn luyện sau năm hiện tại, THÌ không lưu được.
 - [ ] KHI một ngày trong hồ sơ hoặc quá trình tu học trước ngày sinh, ngày phát nguyện trước
   ngày gia nhập, hoặc ngày trúng cách trước ngày lên bậc của chính dòng đó THÌ không lưu được.
+  KHI một trong hai ngày đem so chỉ biết năm, hoặc là năm của trại huấn luyện, THÌ chỉ không
+  lưu được khi năm nhỏ hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
+- [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc THÌ chọn được
+  "chỉ biết năm" và chỉ nhập năm (1900 đến năm hiện tại); mọi nơi hiện ngày đó ghi năm, vd.
+  "2012"; hồ sơ có ngày chỉ biết năm sửa và lưu được mà không phải nhập đủ ngày, và đổi sang
+  ngày đủ được.
+- [ ] KHI hai dòng bậc học có cùng ngày lên bậc, hoặc cùng năm khi một bên chỉ biết năm (vd.
+  Hướng Thiện 15/08/2019 và Sơ Thiện "2019") THÌ bậc hiện tại là bậc đứng sau trong danh sách
+  bậc (Sơ Thiện).
+- [ ] KHI ngày gia nhập chỉ biết năm và là năm hiện tại THÌ không nhắc "Đủ 3 tháng, chưa phát
+  nguyện"; năm trước đó THÌ nhắc như thường (nếu chưa có ngày phát nguyện).
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (PO, 06/12/2026).
+- [ ] KHI thêm, sửa, chuyển Đoàn sinh mà giới tính khác giới tính của Đoàn (nữ ở Đoàn Nam, nam ở
+  Đoàn Nữ) THÌ thấy cảnh báo nhưng vẫn lưu được; trang chi tiết của Đoàn sinh đó hiện cảnh báo.
+  Đoàn Chung thì không cảnh báo.
 - [ ] KHI sửa và lưu THÌ danh sách và trang chi tiết hiện thông tin mới.
 - [ ] KHI xếp Đoàn sinh vào nhóm trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
   nam, Chúng nếu là nữ; trong Đoàn ngành Đồng THÌ xếp vào Đàn nào cũng được.
@@ -162,9 +192,14 @@ Nghỉ, chuyển đi, xóa
   đó không còn dữ liệu nào của người đó trong ứng dụng, kể cả quá trình tu học.
 
 Đoàn, Đội/Chúng/Đàn
-- [ ] KHI tạo Đoàn THÌ phải chọn ngành; tên Đoàn không trùng trong đơn vị.
-- [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ
-  phải chọn Đội (nam) hoặc Chúng (nữ). Tên nhóm không trùng trong Đoàn.
+- [ ] KHI tạo Đoàn THÌ phải chọn ngành và giới tính (Nam / Nữ / Chung); tên Đoàn không trùng
+  trong đơn vị.
+- [ ] KHI Thường vụ, Quản trị viên đổi giới tính của Đoàn THÌ được, sau khi thấy "N Đoàn sinh sẽ
+  khác giới tính với Đoàn"; Đội/Chúng/Đàn có sẵn của Đoàn giữ nguyên; các Đoàn sinh khác giới tính
+  có cảnh báo ở trang chi tiết. Người khác đổi THÌ bị từ chối.
+- [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ là
+  Đội nếu Đoàn Nam, Chúng nếu Đoàn Nữ, và phải chọn Đội (nam) hoặc Chúng (nữ) nếu Đoàn Chung.
+  Tên nhóm không trùng trong Đoàn.
 - [ ] KHI xóa một Đoàn hoặc Đội/Chúng/Đàn còn Đoàn sinh (kể cả Đoàn sinh đã nghỉ, đã chuyển
   đi) THÌ không xóa được và được báo lý do; đổi tên thì luôn được.
 

@@ -26,14 +26,15 @@ ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
 
 ## Trong ứng dụng (spec 002)
 1. Một Huynh trưởng bất kỳ (Thường vụ hoặc không) đăng nhập Google, tạo đơn vị và là Quản trị
-   viên đầu tiên.
+   viên đầu tiên. Lúc tạo, họ nhập các Đoàn (điền sẵn 6 Đoàn) và chức vụ của chính mình.
 2. Người quản lý (Thường vụ, Quản trị viên) nhập sẵn email các Huynh trưởng đã biết và gửi link
    chung của đơn vị vào nhóm Zalo. Ai có email trong danh sách thì vào ngay; người khác gửi yêu cầu
    và chờ người quản lý duyệt.
 3. Người quản lý ghi lại ai đang giữ chức vụ gì — chức vụ do Huynh trưởng bình chọn ở ngoài đời
    (bước 2 ở trên); ứng dụng không tổ chức bỏ phiếu. Họ ghi Đoàn trưởng, Đoàn phó từng Đoàn, giao
    tạm Đoàn khi cần. Riêng chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên thì
-   chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên gán được; không ai tự gán cho mình.
+   chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên gán được; không ai tự gán cho mình (trừ
+   lúc tạo đơn vị, bước 1).
 4. Huynh trưởng nghỉ hoặc chuyển đi: người quản lý đổi trạng thái sang Đã nghỉ (mất quyền vào,
    còn hồ sơ); đơn vị mới nhận họ qua link đơn vị.
 5. Một Huynh trưởng có thể ở nhiều đơn vị cùng lúc (vd. sinh hoạt ở đơn vị A, thực tập ở đơn vị B);
