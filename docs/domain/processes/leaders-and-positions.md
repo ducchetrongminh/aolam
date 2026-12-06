@@ -26,7 +26,7 @@ ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
 
 ## Trong ứng dụng (spec 002)
 1. Một Huynh trưởng bất kỳ (Thường vụ hoặc không) đăng nhập Google, tạo đơn vị và là Quản trị
-   viên đầu tiên.
+   viên đầu tiên. Lúc tạo, họ nhập các Đoàn (điền sẵn 6 Đoàn) và chức vụ của chính mình.
 2. Người quản lý (Thường vụ, Quản trị viên) nhập sẵn email các Huynh trưởng đã biết và gửi link
    chung của đơn vị vào nhóm Zalo. Ai có email trong danh sách thì vào ngay; người khác gửi yêu cầu
    và chờ người quản lý duyệt.

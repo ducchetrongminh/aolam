@@ -2,7 +2,8 @@
 
 Trạng thái: Approved
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/6
-Sửa đổi: trang tạo đơn vị hỏi luôn các Đoàn (PO, 06/12/2026, trả lời câu hỏi của spec 003).
+Sửa đổi: trang tạo đơn vị hỏi luôn các Đoàn (điền sẵn 6 Đoàn) và cho người tạo chọn Đoàn trưởng,
+Đoàn phó của mình (PO, 06/12/2026, trả lời câu hỏi của spec 003).
 Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/7.
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/4; ADR 0006 (cách ly dữ liệu
 giữa các đơn vị); spec 001 (phần Quyền); quy trình `docs/domain/processes/leaders-and-positions.md`;
@@ -87,7 +88,16 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 - Huynh trưởng **phụ trách** Đoàn X nếu là Đoàn trưởng, Đoàn phó của Đoàn X, hoặc được người quản
   lý **giao tạm** Đoàn X dù không giữ chức vụ ở Đoàn đó (spec 001). Giao tạm không có ngày kết
   thúc; người quản lý gỡ khi xong (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn.
-- Các Đoàn đầu tiên được nhập ngay khi tạo đơn vị (PO, 06/12/2026), để đơn vị dùng được ngay, vd.
+- Các Đoàn đầu tiên được nhập ngay khi tạo đơn vị (PO, 06/12/2026). Trang tạo đơn vị điền sẵn 6
+  Đoàn, người tạo sửa tên, ngành, bỏ hoặc thêm được, miễn còn ít nhất một (PO):
+
+  | Đoàn điền sẵn | Ngành |
+  |---|---|
+  | Nam Oanh Vũ, Nữ Oanh Vũ | Đồng |
+  | Thiếu Nam, Thiếu Nữ | Thiếu |
+  | Thanh Nam, Thanh Nữ | Thanh |
+
+  Mục đích: đơn vị dùng được ngay, vd.
   nhập danh sách Đoàn sinh (spec 003). Sau đó Thường vụ, Quản trị viên tạo thêm, đổi tên, xóa
   Đoàn ở spec 001 (sửa đổi tại https://github.com/ducchetrongminh/aolam/pull/8). Spec này gán
   người vào Đoàn đã có.
@@ -147,10 +157,16 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 Tạo đơn vị
 - [ ] KHI người đã đăng nhập chọn "Tạo đơn vị mới", chọn tỉnh/thành, phường/xã, nhập tên đơn vị,
   địa chỉ tự viện, các Đoàn của đơn vị (mỗi Đoàn: tên và ngành Đồng / Thiếu / Thanh; ít nhất một
-  Đoàn — đề xuất, chờ PO chốt ở câu hỏi của spec 003), họ tên, pháp danh (không bắt buộc), chọn
-  chức vụ Thường vụ của mình (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu THÌ đơn vị
-  được tạo cùng các Đoàn đó; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã
-  chọn, và vào thẳng đơn vị mới. Người đang thuộc đơn vị khác cũng tạo được (PO, 06/12/2026).
+  Đoàn), họ tên, pháp danh (không bắt buộc), chọn chức vụ Thường vụ của mình và Đoàn trưởng hoặc
+  Đoàn phó của các Đoàn vừa nhập (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu THÌ đơn
+  vị được tạo cùng các Đoàn đó; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã
+  chọn (Đoàn trưởng, Đoàn phó thì phụ trách Đoàn đó), và vào thẳng đơn vị mới. Người đang thuộc đơn vị khác cũng tạo được (PO, 06/12/2026).
+- [ ] KHI mở trang tạo đơn vị THÌ phần Đoàn có sẵn 6 Đoàn như bảng ở "Quản trị viên, chức vụ,
+  phụ trách Đoàn"; sửa tên, ngành, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
+  đúng 6 Đoàn đó.
+- [ ] KHI ở trang tạo đơn vị chọn mình làm cả Đoàn trưởng và Đoàn phó của cùng một Đoàn THÌ không
+  được (như khi gán sau); KHI bỏ một Đoàn đã chọn mình làm Đoàn trưởng, Đoàn phó THÌ chức vụ đó
+  bỏ theo.
 - [ ] KHI tạo đơn vị thiếu thông tin bắt buộc, chưa có Đoàn nào, có Đoàn chưa có tên hoặc chưa
   chọn ngành, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng trắng thừa, vd. "Đoàn 1"
   và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy rõ ô nào sai. Điều khoản
@@ -331,6 +347,8 @@ Giao diện
 - Huynh trưởng tự rời được đơn vị (trừ người quản lý cuối cùng); người quản lý xóa hẳn được đơn vị
   chưa có Đoàn sinh nào (đơn vị thử).
 
-- Các Đoàn được nhập ngay khi tạo đơn vị (PO, 06/12/2026, trả lời câu hỏi của spec 003).
+- Các Đoàn được nhập ngay khi tạo đơn vị, điền sẵn 6 Đoàn (Oanh Vũ, Thiếu, Thanh × Nam, Nữ), ít
+  nhất một; người tạo chọn được Đoàn trưởng, Đoàn phó của mình lúc tạo (PO, 06/12/2026, trả lời
+  câu hỏi của spec 003).
 
 Còn lại: không.
