@@ -1,0 +1,66 @@
+# 0006. Unit isolation in one shared deployment
+
+- Status: Proposed
+- Date: 2026-12-06
+- Decider: product owner
+
+## Context
+The app serves the Gia Đình Phật Tử (GĐPT) organization. GĐPT has four levels:
+central, province, district and the local unit, "đơn vị cơ sở" (`NQ III.15`, see
+`docs/domain/noi-quy-gdpt.md`). The app runs the operations of local units: any GĐPT
+unit can use it, and only a unit's Ban Huynh trưởng log in.
+
+The PO's requirements:
+- Units share no data and cannot see each other, like separate GCP projects.
+- Most Huynh trưởng are not technical and cannot deploy or run software. The
+  community project deploys and runs the app; units only use it.
+
+A unit has about 50 people (Đoàn sinh + Huynh trưởng).
+
+## Options
+1. **Separate deployment per unit** (own app + own database). Strongest isolation. Each
+   unit needs someone to deploy and run it — ruled out by the PO: units can't.
+2. **One deployment, one database per unit.** Isolation at the data layer, but the
+   operator must create, migrate and back up one database per unit.
+3. **One deployment, one shared database, a unit id on every row** (multi-tenant).
+   One thing to run, upgrade and back up. A missed filter in code would leak one
+   unit's data to another, so isolation must not rest on code review alone.
+
+## Decision
+Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
+- Every table holding unit data has a non-null unit id.
+- A user belongs to exactly one unit. The unit id comes from the logged-in session on
+  the server, never from the URL, form or any other client input.
+- The database itself enforces the unit filter (e.g. row-level security), so a query
+  that forgets it returns nothing instead of another unit's data. Exact mechanism
+  goes in the tech stack ADR.
+- Automated tests prove that a user of unit A cannot read, change or delete any row
+  of unit B, through every screen and API. These tests are required for every feature
+  that touches unit data.
+- No screen shows data from more than one unit. Cross-unit admin work (creating a
+  unit) is done by the project operator only.
+
+## Consequences
+- One deployment to run, upgrade and back up; units need no technical skills.
+- The community project becomes the custodian of many units' personal data,
+  including children's (ngành Oanh Vũ, 6–12 tuổi). That brings legal duties under
+  Vietnam's personal data rules (Nghị định 13/2023/NĐ-CP): consent, security,
+  breach notification. Who is responsible, and on what terms units hand over data,
+  must be decided before real data goes in.
+- One bug or breach can expose every unit at once; the isolation tests and access to
+  the production database matter more than in option 1.
+- A new actor exists: the project operator, who creates units and their first account.
+- Data leaves a unit only by an explicit export (a file or printout), never by a
+  shared view. Under the Nội quy this is routine, not an edge case, and it carries
+  member data (constitution VI):
+  - reports to the district and province boards (`NQ III.16.4.b`);
+  - lists of Huynh trưởng and Đoàn sinh kept by the district (`NQ III.16.3`);
+  - Đoàn sinh sent to district exams and camps, certificates coming back
+    (`NQ V.24.6–7`, `NQ V.25.6–7`);
+  - rank reviews: proposal, sách tịch and minutes to the province (`NQ VI.32.1.b`,
+    `NQ VI.34.1`);
+  - discipline cases referred to the province (`NQ VIII.43.2.c`);
+  - transfer of a Huynh trưởng (with sách tịch) or Đoàn sinh to another unit
+    (`NQ IV.20.4`). Even with a shared database, a transfer copies data on purpose; it
+    never makes one unit's rows visible to another.
+- Whether the boards themselves use the app is not decided.
