@@ -1,6 +1,15 @@
 # aolam — agent guide
 
-Community (unofficial) web app for running the operations of a non-profit org.
+Community (unofficial) web app for running the operations of one local unit
+("đơn vị cơ sở") of Gia Đình Phật Tử (GĐPT). The community project hosts one shared
+deployment for all units; units share no data and can't see each other (ADR 0006,
+Proposed: unit id on every row, isolation enforced by the database and by tests).
+Only a unit's Huynh trưởng log in (Đoàn sinh and parents don't).
+
+PO decisions so far (2026-12-06): app for every unit, not one specific unit; one shared
+deployment run by the project (HT can't self-host); users are the unit's Huynh trưởng
+(all of them, not only office-holders); units create themselves; first feature is the Đoàn sinh list; units have ~50 people and keep records on
+paper, Excel or Google Sheets, which will be migrated.
 
 ## Roles (ADR 0005)
 
@@ -37,6 +46,7 @@ Community (unofficial) web app for running the operations of a non-profit org.
 |---|---|
 | Non-negotiable principles | `docs/constitution.md` |
 | How the org operates (business analysis) | `docs/domain/` — `glossary.md`, `actors.md`, `processes/<name>.md` |
+| GĐPT rules (Nội quy), the domain's source of truth | `docs/domain/noi-quy-gdpt.md` — cite as `NQ Chương.Điều.Khoản.Điểm`, e.g. `NQ III.15.4.e` |
 | Decisions | `docs/decisions/NNNN-title.md` (MADR, numbered, immutable once accepted) |
 | Feature specs | `docs/specs/NNN-feature/` — `spec.md`, `plan.md`, `tasks.md` |
 | Templates | `docs/templates/` |
@@ -56,4 +66,5 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 
 - Tech stack, hosting, database, auth → will become an ADR. Until then, no app code,
   no CI. When it is decided, add build/test/run commands to this file.
-- Org details (name, activities, members) — fill `docs/domain/` as the PO shares them.
+- Which unit-level operations come after the Đoàn sinh list; whether boards (Phân ban)
+  need exports — fill `docs/domain/` as the PO shares them.

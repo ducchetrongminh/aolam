@@ -1,7 +1,66 @@
 # Glossary (Thuật ngữ)
 
 Các thuật ngữ nghiệp vụ của tổ chức. Giao diện dùng thuật ngữ tiếng Việt; mã nguồn dùng tên tiếng Anh.
+Nguồn chính: [Nội quy GĐPT](noi-quy-gdpt.md), trích dẫn dạng `NQ Chương.Điều.Khoản.Điểm`.
+Tên trong mã là đề xuất, chốt khi viết mã.
+
+## Tổ chức
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| | | |
+| Gia đình Phật tử (GĐPT) | — | Tổ chức giáo dục đạo đức cho thanh, thiếu, đồng niên tin Phật (`NQ I.1`). |
+| Đơn vị cơ sở / Gia đình | `Unit` | Một đơn vị GĐPT, mang tên Chùa / Niệm Phật đường / tên đơn vị (`NQ III.15`), sinh hoạt tại Chùa hoặc Niệm Phật đường (`NQ III.17.4.a`). Các đơn vị dùng chung một ứng dụng nhưng không thấy dữ liệu của nhau (ADR 0006, đề xuất). |
+| Phân ban GĐPT cấp Tỉnh / cấp Huyện, Ban Điều hành cấp Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên của đơn vị cơ sở (`NQ III.15`). Phân ban cấp Tỉnh công nhận Ban Huynh trưởng (`NQ III.15.4.b`); đơn vị báo cáo lên cấp Tỉnh, cấp Huyện (`NQ III.16.4.b`). |
+| Ngành | `Branch` | Nhóm theo tuổi: ngành Đồng (Oanh vũ, 6–12 tuổi), ngành Thiếu (13–18), ngành Thanh (19–50) (`NQ III.15.4.e`). |
+| Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn. |
+| Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội, Chúng ở ngành Thanh, Thiếu; Đàn ở ngành Đồng (`NQ III.15.4.a`). |
+| Đội trưởng, Chúng trưởng, Đầu đàn / Đội phó, Chúng phó, Thứ đàn | `SquadLeader` / `AssistantSquadLeader` | Đoàn sinh điều khiển Đội/Chúng/Đàn (`NQ III.15.4.a`). |
+
+## Người
+
+| Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
+|---|---|---|
+| Huynh trưởng | `Leader` | Người hướng dẫn Đoàn sinh. Gồm Huynh trưởng Tập sự và Huynh trưởng có cấp (`NQ VI.30`); không phải ai cũng thuộc Ban Huynh trưởng. |
+| Huynh trưởng Tập sự | `TraineeLeader` | Huynh trưởng chưa xếp cấp (`NQ VI.30.2`). |
+| Đoàn sinh | `Member` | Thanh, thiếu, đồng niên sinh hoạt trong Đoàn (`NQ III.15.4.e`). |
+| Đoàn sinh chính thức | `Member.isSworn` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). |
+| Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
+| Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
+| Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
+| Cố vấn giáo hạnh | `SpiritualAdvisor` | Vị tu sĩ được thỉnh mời làm cố vấn cho đơn vị (`NQ III.15.4.d`). |
+| Ban Bảo trợ | `Sponsors` | Các đạo hữu hỗ trợ đơn vị (`NQ III.15.4.d`). |
+| Trú trì, Ban Hộ tự | `Abbot`, `TempleCommittee` | Của Chùa / Niệm Phật đường nơi đơn vị sinh hoạt; chấp thuận Gia trưởng (`NQ III.15.4.b`). |
+
+## Chức vụ trong Ban Huynh trưởng (`NQ III.16.4`)
+
+| Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
+|---|---|---|
+| Gia trưởng | `UnitHead` | Huynh trưởng có cấp, trên 40 tuổi (`NQ III.15.4.b`); thu nhận Huynh trưởng, Đoàn sinh; triệu tập họp; đại diện về hành chính, tài chính, đối ngoại. |
+| Liên Đoàn trưởng | `HeadLeader` | Điều hành chuyên môn; lập kế hoạch sinh hoạt, tu học tháng/quý/năm. |
+| Liên Đoàn phó | `DeputyHeadLeader` | Phụ tá Liên Đoàn trưởng. |
+| Thư ký | `Secretary` | Hành chính, quản lý hồ sơ Gia đình, lập báo cáo. |
+| Thủ quỹ | `Treasurer` | Thu chi, sổ sách kế toán, tài sản; báo cáo tài chính hằng tháng. |
+| Đoàn trưởng, Đoàn phó | `TroopLeader`, `AssistantTroopLeader` | Lên chương trình và điều khiển sinh hoạt Đoàn hằng tuần. |
+
+## Tu học, cấp bậc
+
+| Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
+|---|---|---|
+| Bậc học (Đoàn sinh) | `MemberLevel` | Ngành Đồng: Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành Thiếu: Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện (mỗi bậc 1 năm); ngành Thanh: Hòa, Minh, Kiến, Trực (mỗi bậc 3 năm) (`NQ V.24`). |
+| Thi khảo sát / thi vượt bậc, trúng cách | `LevelExam`, `passed` | Thi sau mỗi bậc học; trúng cách được cấp chứng chỉ để học bậc trên (`NQ V.24.4`). |
+| Bậc học (Huynh trưởng) | `LeaderLevel` | Kiên (1 năm), Trì (2), Định (3), Lực (4) (`NQ V.26.2`). |
+| Trại huấn luyện | `TrainingCamp` | Đoàn sinh: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư (`NQ V.25`). Huynh trưởng: Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh (`NQ V.28.1`). |
+| Cấp (Huynh trưởng) | `LeaderRank` | Tập, Tín, Tấn, Dũng; điều kiện tuổi, thâm niên, bậc học, trại tại `NQ VI.31`. |
+| Xét, xếp cấp / Thọ cấp | `RankReview` / `RankConferral` | Xét hồ sơ lên cấp (`NQ VI.32`); lễ nhận cấp, sau đó mới mang cấp hiệu mới (`NQ VI.35.3`). |
+| Sách tịch | `LeaderRecord` | Hồ sơ cá nhân của Huynh trưởng; chuyển theo khi chuyển sinh hoạt (`NQ IV.20.4`, `NQ VI.32`). |
+| Thâm niên | `tenure` | Số năm sinh hoạt liên tục làm Huynh trưởng / ở một cấp (`NQ VI.31`). |
+
+## Sinh hoạt
+
+| Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
+|---|---|---|
+| Sinh hoạt | `Meeting` | Buổi sinh hoạt, tu học: Chủ nhật, ngày lễ, Sóc Vọng, vía Phật, vía Bồ tát, kỷ niệm Chu niên (`NQ III.17.4.b`). |
+| Họp Ban Huynh trưởng | `CouncilMeeting` | Mỗi tháng một lần (`NQ III.17.4.c`); họp bất thường khi có Phật sự đặc biệt (`NQ III.18`). |
+| Sinh hoạt phí | `Fund` | Đóng góp của Huynh trưởng, Đoàn sinh; tiền tự tạo; tiền hỗ trợ (`NQ III.19`). |
+| Chuyển sinh hoạt | `Transfer` | Huynh trưởng, Đoàn sinh chuyển sang đơn vị khác; báo cho cả hai đơn vị (`NQ IV.20.4`). |
+| Khen thưởng, Kỷ luật | `Commendation`, `Discipline` | `NQ VIII.42`, `NQ VIII.43`. |
