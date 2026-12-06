@@ -4,8 +4,9 @@ Những người và vai trò sử dụng hoặc chịu ảnh hưởng bởi ứ
 `processes/` ghi rõ các tác nhân tham gia. Thuật ngữ xem [glossary.md](glossary.md).
 
 Ứng dụng dùng chung cho mọi đơn vị cơ sở, do dự án cộng đồng vận hành; các đơn vị không
-thấy dữ liệu của nhau (ADR 0006, đề xuất). Ban Huynh trưởng tự tạo đơn vị của mình (PO). **Mọi Huynh trưởng của đơn vị đăng nhập
-được, kể cả không giữ chức vụ; Đoàn sinh, phụ huynh thì không** (PO, 06/12/2026). Cột "Là ai" lấy
+thấy dữ liệu của nhau (ADR 0006, đề xuất). Huynh trưởng tự tạo đơn vị của mình, không chỉ Ban Huynh trưởng (PO). **Mọi Huynh trưởng đang sinh
+hoạt của đơn vị đăng nhập được, kể cả không giữ chức vụ; Đoàn sinh, phụ huynh thì không** (PO,
+06/12/2026). Cột "Là ai" lấy
 từ Nội quy; cột "Cần gì từ ứng dụng" ghi theo các spec đã có.
 
 | Tác nhân | Tên trong mã (English) | Là ai | Cần gì từ ứng dụng |
@@ -19,5 +20,5 @@ từ Nội quy; cột "Cần gì từ ứng dụng" ghi theo các spec đã có.
 | Quản trị viên | `Admin` | Huynh trưởng (có hoặc không chức vụ) được giao quản lý ứng dụng của đơn vị, vd. Huynh trưởng trẻ; người tạo đơn vị là Quản trị viên đầu tiên (PO, 06/12/2026) | Người quản lý như Thường vụ (spec 002, Draft) |
 | Đoàn sinh | `Member` | 6–50 tuổi, thuộc một ngành, một Đoàn, có thể thuộc một Đội/Chúng/Đàn (`NQ III.15.4.a`, `NQ III.15.4.e`) | Không đăng nhập; là dữ liệu do Huynh trưởng quản lý (spec 001) |
 | Phụ huynh | `Guardian` | Cha mẹ / người đỡ đầu của Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`) | Không đăng nhập |
-| Người vận hành (dự án cộng đồng) | `Operator` | Người triển khai, vận hành ứng dụng cho mọi đơn vị (PO, 06/12/2026) | Vận hành, hỗ trợ; không tạo đơn vị thay Ban Huynh trưởng, không có tài khoản trong đơn vị nào (ADR 0006, spec 002) |
+| Người vận hành (dự án cộng đồng) | `Operator` | Người triển khai, vận hành ứng dụng cho mọi đơn vị (PO, 06/12/2026) | Vận hành, hỗ trợ; không tạo đơn vị thay Huynh trưởng, không có tài khoản trong đơn vị nào (ADR 0006, spec 002) |
 | Phân ban GĐPT cấp Tỉnh / Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên; nhận báo cáo, hồ sơ của đơn vị (`NQ III.16.4.b`, `NQ VI.34.1`) | Không đăng nhập; có cần file xuất không: chưa xác định |

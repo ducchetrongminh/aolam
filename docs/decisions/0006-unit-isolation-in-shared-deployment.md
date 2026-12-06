@@ -29,16 +29,19 @@ A unit has about 50 people (Đoàn sinh + Huynh trưởng).
 ## Decision
 Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - Every table holding unit data has a non-null unit id.
-- A user (Google account) is an active member of at most one unit at a time; inactive
-  records or one pending join request elsewhere don't count (spec 002). The unit id
+- A user (Google account) is, at any time, in exactly one of three states: active in
+  exactly one unit; or with exactly one pending join request and active nowhere; or
+  neither. Inactive (Đã nghỉ) records in other units don't count (spec 002). The unit id
   comes from the logged-in session on the server, never from the URL, form or any other
   client input.
-- Before a user is in a unit, only two narrow lookups cross units, both outside any
+- Before a user is in a unit, only these narrow lookups cross units, both outside any
   unit's data: by the user's own email (to find their active unit or their own pending
   join request) and by a unit join-link token (returning only that unit's name and
-  location). One listing is allowed: while creating a unit, the names, temple address
-  and creation month of units already in the chosen ward, so two leaders of one unit don't both
-  create it (PO, 2026-12-06). No other screen lists or searches units.
+  location). To keep the three states exclusive, joining, approving or reactivating
+  also checks whether an email is active or pending anywhere; the answer is used only to
+  refuse, with a message that does not say where. One listing is allowed: while
+  creating a unit, the names, temple address and creation month of units already in
+  the chosen ward, so two leaders of one unit don't both create it (PO, 2026-12-06). No other screen lists or searches units.
 - The database itself enforces the unit filter (e.g. row-level security), so a query
   that forgets it returns nothing instead of another unit's data. Exact mechanism
   goes in the tech stack ADR.

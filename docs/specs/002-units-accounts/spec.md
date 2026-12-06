@@ -43,6 +43,9 @@ chung.
 
 Các thông tin này chỉ để phân biệt, không chặn trùng: hai đơn vị trùng hết vẫn tạo được (PO).
 
+Khi tạo đơn vị, ứng dụng ghi lại ai đã đồng ý điều khoản dữ liệu, phiên bản điều khoản nào, lúc nào
+— làm bằng cho việc đơn vị là bên kiểm soát dữ liệu (PO, 06/12/2026).
+
 ### Huynh trưởng
 | Thông tin | Bắt buộc | Dùng để |
 |---|---|---|
@@ -86,8 +89,9 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 ### Quyền
 | Ai | Được làm |
 |---|---|
-| Người quản lý: Thường vụ, Quản trị viên (PO) | Xem, sao chép, đổi link đơn vị; thêm, xóa email trong danh sách email; duyệt, từ chối yêu cầu tham gia; gán, gỡ chức vụ, quyền Quản trị viên, giao tạm Đoàn; sửa họ tên, pháp danh của mọi Huynh trưởng; đổi trạng thái, xóa Huynh trưởng; sửa thông tin đơn vị |
-| Mọi Huynh trưởng đang sinh hoạt | Xem danh sách Huynh trưởng, chức vụ, Đoàn phụ trách; sửa họ tên, pháp danh của chính mình; đăng xuất |
+| Người quản lý: Thường vụ, Quản trị viên (PO) | Xem, sao chép, đổi link đơn vị; thêm, xóa email trong danh sách email; duyệt, từ chối yêu cầu tham gia; gán, gỡ chức vụ, quyền Quản trị viên, giao tạm Đoàn (trừ các việc ở dòng dưới); sửa họ tên, pháp danh của mọi Huynh trưởng; đổi trạng thái, xóa Huynh trưởng; sửa thông tin đơn vị |
+| Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên (đề xuất, Câu hỏi mở 1) | Thêm nữa: gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên. Không ai tự gán chức vụ hay quyền Quản trị viên cho chính mình (trừ lúc tạo đơn vị) |
+| Mọi Huynh trưởng đang sinh hoạt | Xem danh sách Huynh trưởng kèm pháp danh, email, chức vụ, Quản trị viên hay không, Đoàn phụ trách; sửa họ tên, pháp danh của chính mình; đăng xuất |
 
 Đơn vị luôn phải còn ít nhất một người quản lý đang sinh hoạt, để đơn vị không tự khóa mình.
 
@@ -125,7 +129,7 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 Tạo đơn vị
 - [ ] KHI người đã đăng nhập, không đang sinh hoạt ở đơn vị nào và không có yêu cầu đang chờ, chọn
   "Tạo đơn vị mới", chọn tỉnh/thành, phường/xã, nhập tên đơn vị, địa chỉ tự viện, họ tên, pháp danh
-  (không bắt buộc), chọn chức vụ của mình (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu
+  (không bắt buộc), chọn chức vụ Thường vụ của mình (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu
   THÌ đơn vị được tạo; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã chọn, và
   vào thẳng đơn vị.
 - [ ] KHI tạo đơn vị thiếu thông tin bắt buộc hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy
@@ -153,6 +157,8 @@ Link đơn vị, danh sách email, yêu cầu tham gia
 - [ ] KHI mở link đơn vị và đăng nhập bằng email không có trong danh sách, không phải Huynh trưởng
   của đơn vị đó THÌ điền họ tên, pháp danh (không bắt buộc) để gửi yêu cầu tham gia, rồi thấy "Đang
   chờ duyệt"; chưa xem được gì của đơn vị.
+- [ ] KHI người có yêu cầu đang chờ ở đơn vị A mở link đơn vị A THÌ thấy "Đang chờ duyệt", không
+  gửi thêm yêu cầu.
 - [ ] KHI người có hồ sơ Đã nghỉ ở đơn vị A mở link đơn vị A THÌ không gửi yêu cầu mới, được báo nhờ
   người quản lý đưa họ về "Đang sinh hoạt".
 - [ ] KHI người đang sinh hoạt ở đơn vị A mở link đơn vị A THÌ vào đơn vị A như thường. KHI người
@@ -165,7 +171,8 @@ Link đơn vị, danh sách email, yêu cầu tham gia
   bị làm phiền).
 - [ ] KHI người gửi hủy yêu cầu, hoặc yêu cầu đã chờ quá 30 ngày THÌ yêu cầu bị xóa hẳn.
 - [ ] KHI hai người quản lý cùng duyệt một yêu cầu, hoặc duyệt khi người gửi vừa vào đơn vị khác
-  THÌ người đó vẫn chỉ đang sinh hoạt ở một đơn vị; lần duyệt không hợp lệ báo lỗi rõ ràng.
+  THÌ người đó vẫn chỉ đang sinh hoạt ở một đơn vị; lần duyệt không hợp lệ báo "Không duyệt được
+  yêu cầu này nữa", không nói người đó ở đơn vị nào.
 - [ ] KHI trang chính của người quản lý được mở mà đơn vị có yêu cầu chờ duyệt THÌ thấy số yêu cầu
   đang chờ.
 - [ ] KHI người quản lý thêm email vào danh sách email THÌ email phải đúng dạng, và chưa có trong đơn
@@ -175,12 +182,20 @@ Link đơn vị, danh sách email, yêu cầu tham gia
 - [ ] KHI người quản lý bấm "Đổi link" (vd. khi link bị lộ) và xác nhận THÌ link cũ không dùng được
   nữa; yêu cầu đang chờ và danh sách email giữ nguyên.
 
+Thông tin đơn vị
+- [ ] KHI người quản lý sửa tên đơn vị, tỉnh/thành, phường/xã hoặc địa chỉ tự viện THÌ phải đủ các
+  ô bắt buộc như khi tạo; lưu xong thì tên mới hiện trong ứng dụng, ở trang link đơn vị, và đơn vị
+  hiện ở danh sách trang tạo đơn vị theo phường/xã mới.
+
 Chức vụ, Quản trị viên, phụ trách Đoàn
 - [ ] KHI người quản lý gán một chức vụ Thường vụ cho Huynh trưởng THÌ từ yêu cầu kế tiếp người đó
   có quyền Thường vụ của spec 001 (Gia trưởng, Liên Đoàn trưởng, Thư ký có thêm quyền chuyển Đoàn)
   và là người quản lý.
 - [ ] KHI người quản lý gán quyền Quản trị viên cho Huynh trưởng THÌ từ yêu cầu kế tiếp người đó là
   người quản lý và có mọi quyền Thường vụ ở spec 001, kể cả chuyển Đoàn.
+- [ ] KHI Liên Đoàn phó hoặc Thủ quỹ (không là Quản trị viên) thử gán, gỡ chức vụ Gia trưởng, Liên
+  Đoàn trưởng, Thư ký hoặc quyền Quản trị viên THÌ bị từ chối. KHI bất kỳ ai thử tự gán chức vụ
+  hoặc quyền Quản trị viên cho chính mình THÌ bị từ chối (đề xuất, Câu hỏi mở 1).
 - [ ] KHI gán chức vụ đã có người giữ mà chức vụ đó chỉ có tối đa 1 người (hoặc Đoàn đã đủ 2 Đoàn
   phó) THÌ không gán được và được báo ai đang giữ; gỡ người cũ trước rồi gán lại.
 - [ ] KHI gán một người vừa làm Đoàn trưởng vừa làm Đoàn phó của cùng một Đoàn THÌ không được.
@@ -194,7 +209,7 @@ Chức vụ, Quản trị viên, phụ trách Đoàn
   báo lý do.
 - [ ] KHI đơn vị chỉ có một người quản lý đang sinh hoạt THÌ trang chính của người đó nhắc: "Đơn vị
   chỉ có một người quản lý. Nếu bạn mất tài khoản Google, đơn vị sẽ không ai quản lý được. Hãy gán
-  thêm một người." (PO: đồng ý đề xuất, 06/12/2026).
+  thêm một người." (PO, 06/12/2026).
 - [ ] KHI xóa một Đoàn (spec 001) THÌ các chức vụ Đoàn trưởng, Đoàn phó và giao tạm của Đoàn
   đó bị gỡ theo.
 - [ ] KHI người không phải người quản lý thử làm bất kỳ việc nào của người quản lý ở bảng Quyền THÌ
@@ -206,8 +221,9 @@ Danh sách Huynh trưởng, trạng thái, xóa
   vị, xếp theo tên rồi họ (như spec 001), mỗi người kèm pháp danh, chức vụ, Quản trị viên hay
   không, các Đoàn đang phụ trách, và email.
 - [ ] KHI người quản lý mở danh sách "Đã nghỉ" THÌ thấy các Huynh trưởng đó và đưa lại
-  về "Đang sinh hoạt" được (nếu người đó không đang sinh hoạt và không có yêu cầu đang chờ ở đơn vị khác); khi đưa lại, họ là
-  Huynh trưởng không chức vụ.
+  về "Đang sinh hoạt" được; khi đưa lại, họ là Huynh trưởng không chức vụ. KHI người đó đang sinh
+  hoạt hoặc có yêu cầu đang chờ ở nơi khác THÌ không đưa lại được, báo "Người này hiện không vào
+  được đơn vị", không nói nơi nào.
 - [ ] KHI Huynh trưởng sửa họ tên, pháp danh của chính mình THÌ được; người quản lý sửa được của mọi
   Huynh trưởng trong đơn vị; người khác sửa của người khác THÌ bị từ chối.
 - [ ] KHI người quản lý đổi trạng thái một Huynh trưởng sang "Đã nghỉ" THÌ từ yêu
@@ -248,8 +264,8 @@ Giao diện
   đơn vị mới nhận qua link.
 - Huynh trưởng tự rời đơn vị (người quản lý làm giúp).
 - Màn hình, công cụ cho người vận hành; người vận hành không có tài khoản trong đơn vị nào. Khôi
-  phục người quản lý cho đơn vị mất hết người quản lý: người vận hành làm tay sau khi xác minh (PO:
-  đồng ý đề xuất); quy trình xác minh viết cùng điều khoản dữ liệu.
+  phục người quản lý cho đơn vị mất hết người quản lý: người vận hành làm tay sau khi xác minh (PO,
+  06/12/2026); quy trình xác minh viết cùng điều khoản dữ liệu.
 - Đoàn sinh, phụ huynh, Phân ban cấp Tỉnh/Huyện đăng nhập.
 - Tạo, đổi tên, xóa Đoàn (spec 001).
 
@@ -274,4 +290,12 @@ Giao diện
   buộc khi tạo đơn vị và hiện ở danh sách trang tạo đơn vị.
 - Mọi Huynh trưởng đang sinh hoạt của đơn vị thấy email của nhau.
 
-Còn lại: không.
+Còn lại:
+1. **Ai được trao quyền Quản trị viên và các chức vụ có quyền chuyển Đoàn?** Hiện mọi người quản lý
+   gán được mọi chức vụ và quyền Quản trị viên, kể cả cho chính mình. Như vậy Liên Đoàn phó, Thủ quỹ
+   tự gán Quản trị viên là có quyền chuyển Đoàn, trái với spec 001 ("không ai khác chuyển Đoàn
+   được, kể cả Liên Đoàn phó, Thủ quỹ"); một Quản trị viên trẻ cũng tự gán mình làm Gia trưởng được.
+   Đề xuất (spec đang viết theo): chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên mới gán,
+   gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên; không ai tự gán cho chính
+   mình (trừ lúc tạo đơn vị). Phương án khác: giữ như cũ, chấp nhận rằng mọi Thường vụ thực chất có
+   quyền chuyển Đoàn (khi đó sửa lại spec 001).

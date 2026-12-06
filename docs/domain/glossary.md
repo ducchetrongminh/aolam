@@ -39,7 +39,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Chức vụ | `Position` | Vai trò của Huynh trưởng trong Ban Huynh trưởng (các dòng dưới). Một Huynh trưởng có thể không giữ, hoặc giữ nhiều chức vụ (đề xuất, spec 002). |
+| Chức vụ | `Position` | Vai trò của Huynh trưởng trong Ban Huynh trưởng (các dòng dưới). Một Huynh trưởng có thể không giữ, hoặc giữ nhiều chức vụ (PO, spec 002). |
 | Gia trưởng | `UnitHead` | Huynh trưởng có cấp, trên 40 tuổi (`NQ III.15.4.b`); thu nhận Huynh trưởng, Đoàn sinh; triệu tập họp; đại diện về hành chính, tài chính, đối ngoại. |
 | Liên Đoàn trưởng | `HeadLeader` | Điều hành chuyên môn; lập kế hoạch sinh hoạt, tu học tháng/quý/năm. |
 | Liên Đoàn phó | `DeputyHeadLeader` | Phụ tá Liên Đoàn trưởng. |
