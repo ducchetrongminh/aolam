@@ -2,7 +2,11 @@
 
 Community (unofficial) web app for running the operations of one local unit
 ("đơn vị cơ sở") of Gia Đình Phật Tử (GĐPT). PO decision: one isolated instance per unit,
-units share no data and can't see each other (details: ADR 0006, Proposed).
+units share no data and can't see each other (details: ADR 0006, Proposed). The app is
+generic: any GĐPT unit can run it. Only the unit's Ban Huynh trưởng log in.
+
+PO decisions so far (2026-12-06): app for every unit, not one specific unit; users are
+the Ban Huynh trưởng only; first feature is the Đoàn sinh list.
 
 ## Roles (ADR 0005)
 
@@ -59,5 +63,5 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 
 - Tech stack, hosting, database, auth → will become an ADR. Until then, no app code,
   no CI. When it is decided, add build/test/run commands to this file.
-- Which unit-level operations the app covers, who uses it (Huynh trưởng only? Đoàn sinh,
-  phụ huynh?) — fill `docs/domain/` as the PO shares them.
+- Which unit-level operations come after the Đoàn sinh list; whether boards (Phân ban)
+  need exports — fill `docs/domain/` as the PO shares them.

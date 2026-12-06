@@ -3,8 +3,9 @@
 Những người và vai trò sử dụng hoặc chịu ảnh hưởng bởi ứng dụng. Mỗi quy trình trong
 `processes/` ghi rõ các tác nhân tham gia. Thuật ngữ xem [glossary.md](glossary.md).
 
-Ứng dụng phục vụ **một đơn vị cơ sở** (ADR 0006, đề xuất). Cột "Là ai" lấy từ Nội quy; cột "Cần gì
-từ ứng dụng" để trống cho đến khi PO xác nhận ai sẽ dùng ứng dụng và để làm gì.
+Ứng dụng dùng được cho mọi đơn vị cơ sở; mỗi bản cài đặt phục vụ **một đơn vị**
+(ADR 0006, đề xuất). **Chỉ Ban Huynh trưởng đăng nhập** (PO, 06/12/2026). Cột "Là ai" lấy
+từ Nội quy; cột "Cần gì từ ứng dụng" ghi theo các spec đã có.
 
 | Tác nhân | Tên trong mã (English) | Là ai | Cần gì từ ứng dụng |
 |---|---|---|---|
@@ -14,6 +15,6 @@ từ ứng dụng" để trống cho đến khi PO xác nhận ai sẽ dùng ứ
 | Thủ quỹ | `Treasurer` | Thu chi, sổ sách, tài sản; báo cáo tài chính hằng tháng (`NQ III.16.4.e`) | Chưa xác định |
 | Đoàn trưởng, Đoàn phó | `TroopLeader`, `AssistantTroopLeader` | Lên chương trình và điều khiển sinh hoạt Đoàn hằng tuần (`NQ III.16.4.g`) | Chưa xác định |
 | Huynh trưởng khác | `Leader` | Huynh trưởng không giữ chức vụ trên, kể cả Huynh trưởng Tập sự | Chưa xác định |
-| Đoàn sinh | `Member` | 6–50 tuổi, thuộc một ngành, một Đoàn, một Đội/Chúng/Đàn (`NQ III.15.4.e`) | Chưa xác định |
-| Phụ huynh | `Guardian` | Cha mẹ / người đỡ đầu của Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`) | Chưa xác định |
-| Phân ban GĐPT cấp Tỉnh / Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên; nhận báo cáo, hồ sơ của đơn vị (`NQ III.16.4.b`, `NQ VI.34.1`) | Chưa xác định |
+| Đoàn sinh | `Member` | 6–50 tuổi, thuộc một ngành, một Đoàn, một Đội/Chúng/Đàn (`NQ III.15.4.e`) | Không đăng nhập; là dữ liệu do Ban Huynh trưởng quản lý |
+| Phụ huynh | `Guardian` | Cha mẹ / người đỡ đầu của Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`) | Không đăng nhập |
+| Phân ban GĐPT cấp Tỉnh / Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên; nhận báo cáo, hồ sơ của đơn vị (`NQ III.16.4.b`, `NQ VI.34.1`) | Không đăng nhập; có cần file xuất không: chưa xác định |

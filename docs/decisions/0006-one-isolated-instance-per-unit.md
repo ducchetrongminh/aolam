@@ -10,7 +10,8 @@ central, province, district and the local unit, "đơn vị cơ sở" (`NQ III.1
 `docs/domain/noi-quy-gdpt.md`). The app runs the operations of one local unit.
 
 The PO decided: each unit gets its own instance, like a GCP project or an AWS
-account. Instances share no data and cannot see each other.
+account. Instances share no data and cannot see each other. The app is for any GĐPT
+unit, not one specific unit, and only the unit's Ban Huynh trưởng log in.
 
 ## Options
 1. **Separate deployment per unit** (own app + own database). Strongest isolation, no
