@@ -10,20 +10,32 @@ Components; every write is a Server Action validated with Zod, so forms work bef
 JavaScript loads. Client components only for "Chia sẻ" (Web Share API) and "Sao chép"
 (Clipboard API), with a visible link as fallback.
 
-**Identity and sessions (ADR 0008).** Google login through Arctic, with our own
-`session` table; the session holds only the verified, lowercased email. There is no user table: a person exists in the
-data only as `Leader`, `AllowedEmail` or `JoinRequest` rows, each inside one unit.
+**Identity and sessions (ADR 0008).** Google login through openid-client, with our own
+`Session` table; a session holds only the verified, lowercased email. There is no user
+table: a person exists in the data only as `Leader`, `AllowedEmail` or `JoinRequest`
+rows, each inside one unit. The app role cannot read `Session` directly; it goes through
+the session functions under Data, keyed by the hash of the cookie's token.
+
+**Cookies.** Server Components cannot set cookies, so the Next.js middleware (`proxy.ts`
+since Next.js 16) does it on every page request: it renews the session cookie's 30-day
+lifetime (AC L6) and puts the unit of a `/u/<unit_id>/…` path first in `recent_units`.
+The session row's expiry is extended in the database when the session is read.
+
+**Code shape (for testing).** Each page and Server Action is a thin Next.js wrapper:
+it reads the session cookie, then calls a plain function `(session, input)` that holds
+all the logic. Integration tests call those plain functions directly; anything that
+depends on cookies, redirects or Next.js itself is tested end to end with Playwright.
 
 **Unit context and isolation (ADR 0006, ADR 0007).** Every unit page lives under
 `/u/<unit_id>/…`, so the unit comes from the page itself, never from a session-wide
-"selected unit" (AC L4). One function, `withUnit(unitId, fn)`, called by every unit page and every unit Server
-Action (a layout does not protect the actions under it):
+"selected unit" (AC L4). One function, `withUnit(session, unitId, fn)`, called by every unit page and every unit
+Server Action (a layout does not protect the actions under it):
 1. requires a session (otherwise redirect to login with `next`);
 2. opens a transaction and sets `app.unit_id` to the URL's unit (transaction-local);
 3. loads the active `Leader` with the session's email. If there is none (unit missing,
    never a member, Đã nghỉ, deleted), it rolls back and redirects to "Đơn vị của tôi"
    with one generic message. The response is the same for all of those cases (AC I2, L5);
-4. computes roles from the database and attaches them to the request. Nothing about
+4. computes roles from the database and passes them, with the transaction, to `fn`. Nothing about
    roles is cached in the session, so changes apply on the next request (AC P1, P2, P7,
    R4). These are the only role checks; plan 001 must reuse them, not recompute them:
    - `is_manager`: Thường vụ position or admin. Spec 002's manager actions and spec 001's
@@ -53,8 +65,10 @@ request is sent from this device). After login: the first unit in the cookie whe
 email is an active leader → that unit; else if exactly one active unit → it; else "Đơn
 vị của tôi". The cookie grants nothing by itself.
 
-**Expiry jobs.** A daily job (`pnpm jobs:daily`, run by cron) deletes join requests older than 30 days
-(AC J9) and expired sessions. Pages and functions also treat requests older than 30 days
+**Expiry jobs.** `purge_expired()` (an owner function, see Data) deletes join requests
+older than 30 days (AC J9) and expired sessions in every unit; run as the app role
+without it, the policies would hide every row. The server's cron calls it daily with
+`psql`, so no Node tooling is needed in the deployed image (T12). Pages and functions also treat requests older than 30 days
 as absent, so the result is exact even if the job runs late.
 
 **Terms (AC C1–C2).** The terms text is a separate spec that must be done before real use.
@@ -88,25 +102,33 @@ with the policy `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uui
 | `Troop` (spec 001) | `id`, `unit_id`, `name`, `branch` | Created in T9, screens in plan 001 |
 | `AllowedEmail` | `id`, `unit_id`, `email`*, `created_at` | Unique (`unit_id`, `email`) |
 | `JoinRequest` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `created_at` | Unique (`unit_id`, `email`); deleted on approve, reject, cancel, or after 30 days |
-| `Session` | `token_hash`, `email`*, `expires_at` | No unit, no row-level security; the app reads only the row matching its cookie. Deleted at logout or expiry (ADR 0008) |
+| `Session` | `token_hash`, `email`*, `expires_at` | No unit. The app role has no rights on it; only the session functions below touch it. Deleted at logout or expiry (ADR 0008) |
 
 "Email at most once per unit" across `Leader`, `AllowedEmail` and `JoinRequest` is checked
 in code under the unit lock; each table's own unique index is the backstop.
 
-Cross-unit SQL functions (`SECURITY DEFINER`, owner role; the email argument always comes
-from the session):
+Owner functions (`SECURITY DEFINER`, owned by the owner role, written in custom SQL
+migrations because Drizzle cannot declare functions). Each has `SET search_path =
+pg_catalog, public`, `EXECUTE` revoked from `PUBLIC` and granted to the app role only.
+None takes an email: they take `token_hash` (the hash of the session cookie's token) and
+look the email up themselves, so even code that passes a wrong argument cannot act as
+someone else.
 
 | Function | Returns / does | Used by |
 |---|---|---|
-| `my_units(email)` | Id and name of units where the email is an active leader; id, unit name of own pending requests | "Đơn vị của tôi", landing (L2, L3) |
-| `unit_by_token(token, email)` | Id, name, province, commune of the unit with that join token, or nothing; plus the caller's status there when logged in: none, allowlisted, pending, inactive, active. Lets the page skip the name form for pending, inactive and active people | Join link page (J2–J7) |
+| `session_create(token_hash, email)` | Creates a 30-day session. The only function that takes an email: called right after Google's ID token is checked | Login (L1, L6) |
+| `session_email(token_hash)` | The session's email, extending its expiry; nothing if expired | Every request |
+| `session_delete(token_hash)` | Deletes the session | Logout (L7) |
+| `purge_expired()` | Deletes expired sessions and join requests older than 30 days | Daily cron (J9) |
+| `my_units(token_hash)` | Id and name of units where the email is an active leader; id, unit name of own pending requests | "Đơn vị của tôi", landing (L2, L3) |
+| `unit_by_token(join_token, token_hash)` | Id, name, province, commune of the unit with that join token, or nothing; plus the caller's status there when logged in: none, allowlisted, pending, inactive, active. Lets the page skip the name form for pending, inactive and active people | Join link page (J2–J7) |
 | `units_in_commune(code)` | Name, temple address, month/year created | Create unit page (C3, C4) |
-| `join_unit(token, email, full_name, dharma_name)` | One of: joined (allowlist matched, leader created, allowlist row removed), requested, already_pending, inactive, already_member; or invalid link | Join flow (J3–J7) |
-| `cancel_my_request(request_id, email)` | Deletes the request only if it is the caller's | "Đơn vị của tôi" (J9) |
+| `join_unit(join_token, token_hash, full_name, dharma_name)` | One of: joined (allowlist matched, leader created, allowlist row removed), requested, already_pending, inactive, already_member; or invalid link | Join flow (J3–J7) |
+| `cancel_my_request(request_id, token_hash)` | Deletes the request only if it is the caller's | "Đơn vị của tôi" (J9) |
 
-Creating a unit needs no function: the app generates the unit id, sets `app.unit_id` to
-it, and inserts `Unit`, the first `Leader` (admin) and the chosen positions in one
-transaction.
+Creating a unit needs no function. `createUnit` is the only code besides `withUnit` that
+sets `app.unit_id`: it generates the new unit's id, sets it, and inserts `Unit`, the first
+`Leader` (admin) and the chosen positions in one transaction.
 
 ## Screens / routes
 Vietnamese UI (ADR 0002); one shared layout: unit name at the top of every unit page, a
@@ -133,9 +155,10 @@ English (ADR 0004).
 
 ## Testing
 Vitest against a real PostgreSQL, queries running as the app role. "Int" = an
-integration test that calls the real page loaders and Server Actions with a test session
-(real database, row-level security, permissions); Playwright end-to-end tests cover each
-flow once through the browser.
+integration test that calls the plain function behind a page or Server Action with a test
+session (real database, row-level security, permissions). "E2E" = Playwright against the
+production build, logging in through the test login of ADR 0008; it covers cookies,
+redirects and each flow once through the browser.
 "DB" = a test of SQL functions and policies directly. "UI" = a Playwright check in CI at
 360px: no horizontal scroll, every link and button at least 44×44px, on every screen of the
 task (run once per task, extended as screens are added). Google is mocked in tests; one
@@ -148,13 +171,13 @@ nothing in B.
 
 | AC | Spec criterion (short) | Test | Task |
 |---|---|---|---|
-| L1 | Not logged in → login, then back to the page | Int | T2, T3 |
+| L1 | Not logged in → login, then back to the page | E2E, Int (`withUnit` without session) | T2, T3 |
 | L2 | Landing order: most recent unit on device still active in → only unit → Đơn vị của tôi | Int | T3 |
 | L3 | Đơn vị của tôi: units, pending requests with cancel, create; empty-state hint, no other names | Int, DB | T3, T5 |
 | L4 | Page acts on its own unit; old tab of A saves into A | Int | T3 |
 | L5 | Đã nghỉ / deleted mid-work → next request blocked, back to Đơn vị của tôi; other units fine | Int | T3, T7 |
-| L6 | Login lasts 30 days from last use | Int (session expiry, renewal) | T2 |
-| L7 | Logout ends the session on that device | Int | T2 |
+| L6 | Login lasts 30 days from last use | DB (`session_email` expiry, renewal), E2E (cookie renewed) | T2 |
+| L7 | Logout ends the session on that device | E2E, DB | T2 |
 | C1 | Create unit with all fields → first leader, admin, chosen positions, enters unit | Int | T4 |
 | C2 | Missing field / terms not accepted → error per field; terms viewable | Int | T4 |
 | C3 | Existing units in the chosen commune, with reminder, no buttons | Int, DB | T4 |
@@ -201,8 +224,9 @@ nothing in B.
 
 ## Decisions
 - ADR 0006: unit isolation (Proposed; needs acceptance).
-- ADR 0007: TypeScript, Next.js, Drizzle, PostgreSQL with row-level security (Proposed).
-- ADR 0008: Google login with Arctic, own sessions, no user table (Proposed).
+- ADR 0007: TypeScript, Next.js, Drizzle, PostgreSQL with row-level security (Proposed;
+  needs the PO to amend constitution VIII first).
+- ADR 0008: Google login with openid-client, own sessions, no user table (Proposed).
 - ADR 0009: hosting on a server in Vietnam (Proposed; blocks only T12).
 
 ## Risks

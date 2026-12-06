@@ -7,13 +7,14 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
 - [ ] T1 Project skeleton: Next.js + TypeScript strict, Drizzle, Tailwind, Biome, Vitest,
   Playwright; environment variables validated with Zod; PostgreSQL with owner and app
   roles, tests running as the app role, `withUnit`, catalog test for row-level security
-  and the app role's rights; shared Vietnamese mobile layout; Playwright phone-layout
+  and the app role's rights (no ownership, membership, superuser or bypass); shared Vietnamese mobile layout; Playwright phone-layout
   check; GitHub Actions CI (type check, lint, tests, build); `docker compose` for local
   PostgreSQL. Update `CLAUDE.md` (stack, build/test/run commands; close the "Open
   decisions" item) — covers I4 (catalog test), G1 (layout)
-- [ ] T2 Google login (Arctic), `Session` table, 30-day sliding sessions, logout, return
-  to the page first asked for, in-app-browser help on the login page, dev-only fake
-  login — covers L1, L6, L7
+- [ ] T2 Google login (openid-client), `Session` table and session functions, middleware
+  (cookie renewal, `recent_units`), 30-day sliding sessions, logout, return to the page
+  first asked for, in-app-browser help on the login page, test login for E2E — covers
+  L1, L6, L7
 - [ ] T3 `Unit`, `Leader`, `Position` (Thường vụ kinds) tables with row-level security;
   `withUnit` guard on unit pages and actions (unit from URL, active-leader check, role
   flags); unit home page; `my_units` (units part); "Đơn vị của tôi"; landing rule and `recent_units` cookie —
@@ -25,7 +26,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   "Đơn vị của tôi"; "Mời Huynh trưởng" (share, copy, Đổi link, allowlist add/remove) —
   covers L3 (requests), J1–J7, J9 (cancel), J12, J13, P11, I1, I4
 - [ ] T6 Join requests for managers: list, approve, reject, pending count on unit home,
-  daily expiry job — covers J8, J9 (expiry), J10, J11, P11, I1
+  `purge_expired()` — covers J8, J9 (expiry), J10, J11, P11, I1
 - [ ] T7 Leaders list, Đã nghỉ list, edit names, set status, delete leader, leave unit,
   edit unit info, last-manager guard; terms record on leader delete as the PO decides
   (plan, Risks) — covers R1–R5, D1, U1, L5, P8, P11, I1, I3

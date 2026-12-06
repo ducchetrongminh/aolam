@@ -13,8 +13,11 @@ No app code exists yet; spec 001 and spec 002 are Approved. The stack must fit:
   compile time instead of in production; schema, security policies and input validation
   as code; fast checks an agent can run itself (type check, tests, a headless browser);
   and mainstream tools with plenty of current examples, so the agent's knowledge is
-  accurate. The PO wants a modern stack. Constitution VIII (proposed) still says
-  "volunteers with little time must be able to run and maintain it"; see Consequences.
+  accurate. The PO wants a modern stack.
+- Constitution VIII (proposed) says: "Prefer mainstream, well-known tools and the fewest
+  dependencies. Volunteers with little time must be able to run and maintain it." The
+  constitution wins over ADRs, so this ADR can only be accepted together with an
+  amendment of VIII by the PO (see Consequences for proposed wording).
 - Constitution IX and the specs: phones first, users of all ages, 360px screens.
   Pages are forms and lists for about 50 people per unit; no real-time or offline need.
 - ADR 0006 (Proposed): one shared database; the database itself must enforce the unit
@@ -74,19 +77,25 @@ Drizzle schema:
 - Every table with unit data has a non-null `unit_id`, row-level security enabled, and
   one policy: `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uuid`. With no
   unit set the expression is NULL, so every unit table looks empty to the app role.
-- One function, `withUnit(unitId, fn)`, is the only code that sets `app.unit_id`. It opens
-  a transaction, sets the value for that transaction only, and first checks that the
-  logged-in user is an active leader of that unit. Every unit page and every Server
-  Action calls it; one that forgets sees an empty database instead of another unit's data.
+- Only two functions set `app.unit_id`, each for one transaction only. `withUnit` first
+  checks that the logged-in user is an active leader of the unit; every unit page and
+  every Server Action calls it, and one that forgets sees an empty database instead of
+  another unit's data. `createUnit` sets the id of the unit it is creating, because the
+  creator is not a leader there yet.
 - The narrow cross-unit checks of ADR 0006 are not done with ordinary queries. Each is one
   small SQL function owned by the owner role (`SECURITY DEFINER`, so it sees across units),
-  taking the logged-in user's email from the server session, never from the request, and
   returning only the columns spec 002 allows: own units and pending requests, a unit and
   the caller's status in it by join link, units in a ward, joining through a link,
-  cancelling one's own request. Code review only has to look at this short, fixed list.
+  cancelling one's own request; plus the session functions of ADR 0008 and a daily purge.
+  They take the hash of the caller's session token, never an email, and look the email up
+  themselves, so app code cannot act as someone else. Each has a fixed `search_path`,
+  `EXECUTE` revoked from `PUBLIC` and granted only to the app role. Drizzle cannot
+  declare functions, so they live in hand-written SQL migrations; code review only has to
+  look at this short, fixed list.
 - A test reads the PostgreSQL catalog and fails if any table with a `unit_id` column lacks
-  row-level security and its policy, or if the app role owns any table or can bypass the
-  policies, so a new table cannot silently skip it.
+  row-level security and its policy, or if the app role owns any table, is a member of the
+  owner role, is a superuser or has `BYPASSRLS`, or can call a function not on the list.
+  A new table or a careless grant cannot silently switch isolation off.
 - Tests run their queries as the app role, so every test exercises the policies.
 
 ## Consequences
@@ -102,8 +111,6 @@ Drizzle schema:
 - Harder: more dependencies than Django's built-ins (Next.js, React, Drizzle, Zod,
   Tailwind, the login library of ADR 0008, plus dev tools). Each is mainstream and
   pinned; Dependabot or Renovate keeps them current.
-- Constitution VIII (proposed) says "Volunteers with little time must be able to run and
-  maintain it." With an AI-maintained repo, the PO may want it to read: "Prefer
+- Requires amending constitution VIII (only the PO changes it). Proposed wording: "Prefer
   mainstream, well-typed tools that AI agents know well, and the fewest dependencies. A
-  volunteer working with an AI agent must be able to run and maintain it." Only the PO
-  changes the constitution.
+  volunteer working with an AI agent must be able to run and maintain it."

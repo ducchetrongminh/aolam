@@ -17,34 +17,46 @@ browsers ("disallowed_useragent"), which may include Zalo's; users then have to 
 link in Chrome or Safari.
 
 ## Options
-1. **A full auth library (Auth.js or Better Auth) with its database adapter.**
-   Pros: the most used login libraries for Next.js; configuration only. Cons: they create
-   a user row (and an account row) for everyone who ever logs in, which conflicts with
-   "store nothing" unless we purge them; they bring flows we don't need (passwords,
-   email links, account linking) that we must switch off and keep switched off.
-2. **Arctic (a small, widely used OAuth 2.0 client library) for the Google flow + our own
-   session table; the verified email is the identity; no user table.** Pros: nothing is
-   stored about a person except their session row, which expires and is deleted at
-   logout; the leader record per unit (`Leader.email`) is the only profile, as the spec
-   describes. Arctic handles the authorization URL, PKCE and the code exchange; we check
-   state and the ID token's claims. Cons: we own about 100 lines of login, session and
-   logout code, so they need careful tests and `/security-review`.
-3. **Google Identity Services button (browser script posts an ID token; the server
+1. **Better Auth, or Auth.js with a database adapter.** Pros: the most used login
+   libraries for Next.js; configuration only. Cons: they create a user row (and an
+   account row) for everyone who ever logs in, which conflicts with "store nothing"
+   unless we purge them; they bring flows we don't need (passwords, email links, account
+   linking) that must stay switched off.
+2. **Auth.js without a database adapter (sessions in an encrypted cookie).** Pros:
+   configuration only; stores nothing on the server at all. Cons: logout only clears the
+   cookie on that device (enough for AC L7), but a copied cookie stays valid until it
+   expires and cannot be revoked; a role change still has to be read from the database
+   anyway. Auth.js v5 stayed in beta for years and its team has since joined Better
+   Auth, so its future is uncertain.
+3. **openid-client (a certified OpenID Connect client library) for the Google flow + our
+   own session table; the verified email is the identity; no user table.** Pros: nothing
+   is stored about a person except their session row, which expires, can be revoked, and
+   is deleted at logout; the leader record per unit (`Leader.email`) is the only profile,
+   as the spec describes. The library checks state, nonce, PKCE and the whole ID token
+   (signature, issuer, audience, expiry), so we write no token checks ourselves. Cons:
+   we own the session code (about 60 lines plus the session functions of ADR 0007), so it
+   needs careful tests and `/security-review`.
+4. **Arctic (a smaller OAuth 2.0 client) + our own session table.** Same as option 3,
+   but Arctic does not check the ID token: we would hand-write the claim checks.
+5. **Google Identity Services button (browser script posts an ID token; the server
    verifies it).** Pros: no redirect. Cons: depends on Google's JavaScript and
    third-party cookies; One Tap behaves badly in in-app browsers; the server still needs
-   the same session code as option 2.
+   the same session code as option 3.
 
 ## Decision
-Option 2 (proposed).
+Option 3 (proposed).
 - Scopes `openid email` only (no name, no photo: constitution VI). Accept only tokens with
   `email_verified`; store the email lowercased.
-- Authorization code flow with PKCE and a `state` cookie. The ID token comes straight
-  from Google's token endpoint over TLS; we still check its issuer, audience, expiry and
-  `email_verified`.
-- Server-side sessions in a `session` table: the cookie holds a random 256-bit token, the
+- Authorization code flow with PKCE, `state` and `nonce`, all checked by openid-client.
+  Google issues the issuer as either `https://accounts.google.com` or
+  `accounts.google.com`; both are accepted (a test covers each).
+- Server-side sessions in a `Session` table: the cookie holds a random 256-bit token, the
   table stores only its SHA-256 hash, the email and the expiry. Cookie `Secure`,
-  `HttpOnly`, `SameSite=Lax`; 30-day expiry renewed on use; logout deletes the row. A
-  daily job removes expired sessions.
+  `HttpOnly`, `SameSite=Lax`; logout deletes the row. 30 days from last use: the database
+  expiry is extended when the session is read, and the Next.js middleware re-sets the
+  cookie's lifetime on page requests (Server Components cannot set cookies). The app role
+  reaches the table only through owner functions (ADR 0007); a daily purge removes
+  expired rows.
 - The session holds only the email (no user table). Unit access and roles are read from the database on
   every request, so a revoked role or a "Đã nghỉ" status takes effect on the next request.
 - After login the user returns to the page they first asked for (same-site paths only).
@@ -54,9 +66,10 @@ Option 2 (proposed).
 - When the browser looks like an in-app browser (Zalo, Facebook and similar), the login
   page explains in Vietnamese how to open the link in Chrome or Safari, and on Android
   offers a button that opens Chrome directly.
-- A development-only fake login (no Google) exists for local runs and screenshots. It is
-  only active when `NODE_ENV` is not `production` and an explicit environment flag is
-  set; a test checks that it is absent in a production build.
+- A test login (no Google) exists for local runs, screenshots and end-to-end tests, which
+  run against the production build. It is active only when `TEST_LOGIN=1` is set, and
+  the app refuses to start when that flag is set together with the production address
+  (`APP_URL`). A test checks both.
 
 ## Consequences
 - Easier: no user table to protect or purge; no password flows; identity is exactly the
