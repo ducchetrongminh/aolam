@@ -77,7 +77,8 @@ mọi quyền của Thường vụ trong spec 001, kể cả chuyển Đoàn (PO
 - Huynh trưởng **phụ trách** Đoàn X nếu là Đoàn trưởng, Đoàn phó của Đoàn X, hoặc được người quản
   lý **giao tạm** Đoàn X dù không giữ chức vụ ở Đoàn đó (spec 001). Giao tạm không có ngày kết
   thúc; người quản lý gỡ khi xong (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn.
-- Đoàn do Thường vụ tạo ở spec 001; spec này chỉ gán người vào Đoàn đã có.
+- Đoàn do Thường vụ, Quản trị viên tạo ở spec 001 (sửa đổi tại https://github.com/ducchetrongminh/aolam/pull/8); spec này chỉ gán
+  người vào Đoàn đã có.
 
 ### Quyền
 | Ai | Được làm |
