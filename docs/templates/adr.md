@@ -2,7 +2,7 @@
 
 - Status: Proposed | Accepted | Rejected | Superseded by NNNN
 - Date: YYYY-MM-DD
-- Decider: owner
+- Decider: product owner
 
 ## Context
 The problem and the forces at play.

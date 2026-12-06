@@ -1,13 +1,14 @@
 # Constitution
 
-Non-negotiable principles. Only the owner changes this file. Specs, plans and code
+Non-negotiable principles. Only the product owner (PO) changes this file. Specs, plans and code
 that conflict with it are wrong, not the constitution.
 
-Status: **Draft** — items marked *(proposed)* await owner confirmation.
+Status: **Draft** — items marked *(proposed)* await PO confirmation.
 
-## I. Owner decides
-The agent proposes, the owner approves. Every requirement, design choice and merge
-traces back to an owner decision recorded in this repo (spec, ADR, or issue).
+## I. PO decides, Claude owns the engineering
+The PO decides what to build and approves every requirement, design choice and merge;
+each traces back to a PO decision recorded in this repo (spec, ADR, or issue).
+Claude owns the codebase and is accountable for its quality (ADR 0005).
 
 ## II. Spec before code
 No feature code without an approved spec. Every PR links the spec or issue it serves.

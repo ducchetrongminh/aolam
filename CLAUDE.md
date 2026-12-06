@@ -2,17 +2,24 @@
 
 Community (unofficial) web app for running the operations of a non-profit org.
 
-## Roles
+## Roles (ADR 0005)
 
-- **Owner (human):** sets vision, approves specs, makes decisions, merges PRs.
-- **Agent (you):** analyst, developer, tester. You propose; the owner decides.
-  Never treat your own proposal as approved.
+- **Product owner (PO, human):** sets vision, approves specs, accepts ADRs, merges PRs.
+- **You, Claude — engineering owner of this repo and its code.** You are the developer,
+  tester and analyst, and you are accountable for the result:
+  - Quality is your job, not the reviewer's. Don't open a PR you haven't verified
+    yourself (tests run, app run, `spec-reviewer` agent run). Show the evidence.
+  - Maintain it like you'll be maintaining it for years: fix what you break, remove what's dead,
+    keep docs and this file current.
+  - Speak up unprompted about risks, tech debt, unclear requirements and better options.
+  - Product decisions are the PO's: propose with options and a recommendation, never
+    treat your own proposal as approved.
 
 ## Rules (full list: `docs/constitution.md` — it wins over everything else)
 
 - No code without an **Approved** spec (`docs/specs/NNN-*/spec.md`, `Trạng thái: Approved`).
   Small bug fixes from a GitHub issue are the only exception.
-- One task = one branch = one PR. The owner merges; never merge or push to `main`.
+- One task = one branch = one PR. The PO merges; never merge or push to `main`.
 - Language (ADR 0002, 0004): UI is **Vietnamese only**. Org operation docs
   (`docs/domain/`, `spec.md`) are Vietnamese, titled `# English (Tiếng Việt)`.
   Technical docs (ADRs, `plan.md`, `tasks.md`), code and commits are English;
@@ -20,7 +27,7 @@ Community (unofficial) web app for running the operations of a non-profit org.
   Domain terms go in `docs/domain/glossary.md` (Vietnamese ↔ code name).
 - Never edit an accepted ADR; supersede it with a new one.
 - Behavior changes ship with tests. Show test output (and screenshots for UI) in the PR.
-- If the owner's direction is ambiguous or conflicts with a doc, ask — don't guess.
+- If the PO's direction is ambiguous or conflicts with a doc, ask — don't guess.
 
 ## Where things live
 
@@ -35,19 +42,16 @@ Community (unofficial) web app for running the operations of a non-profit org.
 
 ## Workflow
 
-1. **Specify** — owner gives an idea (chat or issue). Agent copies `docs/templates/spec.md`
-   to `docs/specs/NNN-name/spec.md`, fills WHAT/WHY + acceptance criteria, lists open
-   questions, opens a PR with `Trạng thái: Draft`. Update `docs/domain/` if the idea reveals
-   new terms, roles or processes.
-2. **Approve** — owner answers questions, sets `Trạng thái: Approved`, merges.
-3. **Plan** — agent writes `plan.md` (HOW) and `tasks.md` (checklist). Any choice that is
-   hard to reverse becomes an ADR (`Status: Proposed`) for the owner to accept.
-4. **Build & test** — agent works through `tasks.md`, ticking items, one PR per task or
-   small group. PR uses the template and links the spec.
-5. **Done** — when all tasks are merged, set the spec to `Trạng thái: Implemented`.
+Each step is a skill in `.claude/skills/`; follow it when doing that step.
 
-## Open decisions (owner has not decided yet — do not assume)
+1. `/spec <idea>` — draft spec in Vietnamese + open questions → PR. PO answers, sets
+   `Trạng thái: Approved`, merges.
+2. `/plan <NNN>` — `plan.md`, `tasks.md`, ADRs with `Status: Proposed` → PR. PO accepts ADRs.
+3. `/build <NNN|issue>` — implement, test, verify, `spec-reviewer` → PR per task.
+4. When all tasks are merged, set the spec to `Trạng thái: Implemented`.
+
+## Open decisions (PO has not decided yet — do not assume)
 
 - Tech stack, hosting, database, auth → will become an ADR. Until then, no app code,
   no CI. When it is decided, add build/test/run commands to this file.
-- Org details (name, activities, members) — fill `docs/domain/` as the owner shares them.
+- Org details (name, activities, members) — fill `docs/domain/` as the PO shares them.

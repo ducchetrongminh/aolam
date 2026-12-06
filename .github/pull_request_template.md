@@ -11,6 +11,7 @@
 
 ## Checklist
 - [ ] Follows `docs/constitution.md`
-- [ ] Tests added/updated and passing
+- [ ] Tests added/updated and passing; verified by running them (output above)
+- [ ] `spec-reviewer` agent run; real findings fixed
 - [ ] Language per ADR 0004 (UI + operation docs Vietnamese, technical English)
 - [ ] Docs updated (spec status, tasks ticked, glossary/domain, ADRs)

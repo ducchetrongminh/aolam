@@ -20,5 +20,5 @@ Mỗi tiêu chí phải kiểm thử được.
 ## Ngoài phạm vi
 -
 
-## Câu hỏi mở (chủ dự án trả lời trước khi phê duyệt)
+## Câu hỏi mở (PO trả lời trước khi phê duyệt)
 -
