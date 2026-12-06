@@ -5,7 +5,7 @@ Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ — chưa viết). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
-Thay đổi đề xuất (chưa duyệt): spec 003 cho phép ngày sinh chỉ biết năm.
+Sửa đổi: ngày chỉ biết năm (PO, 06/12/2026; đi cùng spec 003, nhập từ danh sách cũ).
 
 ## Tại sao
 Ban Huynh trưởng cần biết đơn vị có những Đoàn sinh nào, thuộc ngành, Đoàn, Đội/Chúng/Đàn
@@ -28,7 +28,7 @@ PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y
 |---|---|---|
 | Họ và tên | Có | Nhận diện, tìm kiếm |
 | Pháp danh | Không | Nhận diện, tìm kiếm (PO, 06/12/2026) |
-| Ngày sinh | Có | Tính tuổi, cảnh báo tuổi không hợp ngành (`NQ III.15.4.e`) |
+| Ngày sinh (ngày, hoặc chỉ năm) | Có | Tính tuổi, cảnh báo tuổi không hợp ngành (`NQ III.15.4.e`) |
 | Giới tính (Nam / Nữ) | Có | Ghi rõ Nam/Nữ Oanh Vũ, Thiếu Nam/Nữ, Thanh Nam/Nữ (`NQ III.15.4.e`); Đội là nam, Chúng là nữ |
 | Đoàn | Có | `NQ III.15.4.a` |
 | Đội / Chúng / Đàn | Không | `NQ III.15.4.a` |
@@ -37,6 +37,12 @@ PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y
 | Ngày phát nguyện | Không | Có ngày này = Đoàn sinh chính thức (`NQ IV.20.3`; PO, 06/12/2026) |
 | Họ tên và số điện thoại phụ huynh | Không | Liên hệ phụ huynh (`NQ VIII.43.1`) |
 | Trạng thái: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi | Có (mặc định Đang sinh hoạt) | Giữ hồ sơ khi Đoàn sinh nghỉ hoặc chuyển sinh hoạt (`NQ IV.20.4`) |
+
+**Ngày chỉ biết năm** (PO, 06/12/2026): danh sách cũ có thể chỉ ghi năm. Ngày sinh, ngày gia
+nhập, ngày phát nguyện, ngày lên bậc có thể là ngày chỉ biết năm (1900 đến năm hiện tại):
+lưu 01/01 của năm đó kèm dấu "chỉ biết năm", hiện là "2012", không hiện "01/01/2012". Mọi
+phép tính (tuổi, nhắc 3 tháng, bậc hiện tại) dùng ngày 01/01 đó; so thứ tự hai ngày mà một
+bên chỉ biết năm thì so theo năm.
 
 ### Quá trình tu học
 Mỗi Đoàn sinh có hai danh sách, Huynh trưởng ghi tay (chưa có tính năng tổ chức thi). Cả hai
@@ -50,7 +56,8 @@ danh sách theo yêu cầu PO (06/12/2026).
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất.
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất; cùng
+ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
 Mỗi Đoàn có tên và thuộc một ngành (Đồng, Thiếu, Thanh). Ngành của Đoàn sinh là ngành của
@@ -128,6 +135,13 @@ Thêm, sửa
   ở tương lai, hoặc năm của trại huấn luyện sau năm hiện tại, THÌ không lưu được.
 - [ ] KHI một ngày trong hồ sơ hoặc quá trình tu học trước ngày sinh, ngày phát nguyện trước
   ngày gia nhập, hoặc ngày trúng cách trước ngày lên bậc của chính dòng đó THÌ không lưu được.
+  KHI một trong hai ngày đem so chỉ biết năm THÌ chỉ không lưu được khi năm nhỏ hơn.
+- [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc THÌ chọn được
+  "chỉ biết năm" và chỉ nhập năm (1900 đến năm hiện tại); mọi nơi hiện ngày đó ghi năm, vd.
+  "2012"; hồ sơ có ngày chỉ biết năm sửa và lưu được mà không phải nhập đủ ngày, và đổi sang
+  ngày đủ được.
+- [ ] KHI hai dòng bậc học có cùng ngày lên bậc (vd. cùng chỉ biết năm 2019) THÌ bậc hiện tại
+  là bậc đứng sau trong danh sách bậc.
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (PO, 06/12/2026).
