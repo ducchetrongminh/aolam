@@ -62,6 +62,8 @@ nào và chưa gửi yêu cầu nào thì ứng dụng không lưu gì về họ
 **Quản trị viên** là quyền quản lý ứng dụng của đơn vị, không phải chức vụ trong Nội quy (PO). Một
 đơn vị có thể có nhiều Quản trị viên; Quản trị viên có hoặc không giữ chức vụ. Quản trị viên có
 mọi quyền của Thường vụ trong spec 001, kể cả chuyển Đoàn (PO, 06/12/2026).
+Vì vậy Gia trưởng, Liên Đoàn trưởng, Thư ký đã có đủ quyền như Quản trị viên ngay khi được gán
+chức vụ, không cần gán thêm quyền Quản trị viên.
 
 | Chức vụ | Theo | Mỗi đơn vị có (PO) |
 |---|---|---|
