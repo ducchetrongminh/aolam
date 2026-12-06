@@ -312,13 +312,7 @@ Giao diện
 - Nhập Huynh trưởng; xuất file.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. **Giới tính của Đoàn, chi tiết.** PO: "Đoàn có giới tính, kiểm tra Đoàn sinh". Ba điểm Claude
-   đang đề xuất (spec 001, 002, 003 viết theo đề xuất):
-   - (a) Có thêm "Chung" (Đoàn cả nam và nữ), ngoài Nam, Nữ — cho đơn vị chưa tách Đoàn.
-   - (b) Bắt buộc chọn giới tính khi tạo Đoàn (có "Chung" thì không cần để trống).
-   - (c) Đoàn sinh khác giới tính với Đoàn: **cảnh báo nhưng vẫn lưu** (như cảnh báo tuổi), không
-     chặn — để không kẹt khi nhập sai hoặc đơn vị sinh hoạt khác thường. Phương án khác: chặn,
-     không lưu được.
+Không còn.
 
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
@@ -326,4 +320,5 @@ nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu;
 5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
 Đoàn nhập ngay khi tạo đơn vị, điền sẵn 6 Đoàn, ít nhất một; người tạo
 chọn được Đoàn trưởng hoặc Đoàn phó của một Đoàn lúc tạo (sửa spec 002 trong PR này); Đoàn
-có giới tính (sửa spec 001, 002; chi tiết ở câu hỏi 1).
+có giới tính Nam / Nữ / Chung, bắt buộc chọn; Đoàn sinh khác giới tính thì cảnh báo, vẫn lưu
+(sửa spec 001, 002).

@@ -12,7 +12,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Đơn vị cơ sở / Gia đình | `Unit` | Một đơn vị GĐPT, mang tên Chùa / Niệm Phật đường / tên đơn vị (`NQ III.15`), sinh hoạt tại Chùa hoặc Niệm Phật đường (`NQ III.17.4.a`). Các đơn vị dùng chung một ứng dụng nhưng không thấy dữ liệu của nhau (ADR 0006, đề xuất). |
 | Phân ban GĐPT cấp Tỉnh / cấp Huyện, Ban Điều hành cấp Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên của đơn vị cơ sở (`NQ III.15`). Phân ban cấp Tỉnh công nhận Ban Huynh trưởng (`NQ III.15.4.b`); đơn vị báo cáo lên cấp Tỉnh, cấp Huyện (`NQ III.16.4.b`). |
 | Ngành | `Branch` | Nhóm theo tuổi: ngành Đồng (Oanh vũ, 6–12 tuổi), ngành Thiếu (13–18), ngành Thanh (19–50) (`NQ III.15.4.e`). |
-| Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn (Nội quy; ứng dụng không bắt buộc). Trong ứng dụng, Đoàn có giới tính, vd. Đoàn "Oanh Vũ Nam", "Thiếu Nữ" (PO, 06/12/2026; spec 001); đề xuất: Nam / Nữ / Chung. |
+| Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn (Nội quy; ứng dụng không bắt buộc). Trong ứng dụng, Đoàn có giới tính, vd. Đoàn "Oanh Vũ Nam", "Thiếu Nữ" Nam / Nữ / Chung (PO, 06/12/2026; spec 001). |
 | Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội (nam), Chúng (nữ) ở ngành Thanh, Thiếu (nam/nữ: PO, 06/12/2026); Đàn ở ngành Đồng, cả nam và nữ (`NQ III.15.4.a`). |
 | Đội trưởng, Chúng trưởng, Đầu đàn / Đội phó, Chúng phó, Thứ đàn | `SquadLeader` / `AssistantSquadLeader` | Đoàn sinh điều khiển Đội/Chúng/Đàn (`NQ III.15.4.a`). |
 

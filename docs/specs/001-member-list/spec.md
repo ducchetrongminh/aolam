@@ -71,8 +71,8 @@ ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là b�
 ### Đoàn, Đội/Chúng/Đàn
 Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính (PO, 06/12/2026): Nam, Nữ
 hoặc Chung (cả nam và nữ). Ngành của Đoàn sinh là ngành của Đoàn họ đang ở. Đoàn sinh khác giới
-tính với Đoàn Nam hoặc Nữ thì được cảnh báo, như cảnh báo tuổi. (Có "Chung", bắt buộc chọn, và
-cảnh báo thay vì chặn là đề xuất của Claude, chờ PO chốt — câu hỏi ở spec 003.) Nhóm nhỏ trong Đoàn ngành
+tính với Đoàn Nam hoặc Nữ thì được cảnh báo nhưng vẫn lưu được, như cảnh báo tuổi; giới tính của
+Đoàn bắt buộc chọn (PO, 06/12/2026). Nhóm nhỏ trong Đoàn ngành
 Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu, Thanh, nhóm của nam là Đội, của nữ là Chúng
 (PO, 06/12/2026).
 
