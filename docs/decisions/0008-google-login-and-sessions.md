@@ -43,8 +43,9 @@ Option 2 (proposed).
 - The session holds only the email. Unit access and roles are read from the database on
   every request, so a revoked role or a "Đã nghỉ" status takes effect on the next request.
 - After login the user returns to the page they first asked for (same-site paths only).
-- A separate long-lived cookie remembers the last unit opened on the device (unit id
-  only) for spec 002's landing rule; it survives logout and grants nothing by itself.
+- A separate long-lived cookie remembers the units recently opened on the device (unit
+  ids only, newest first) for spec 002's landing rule; it survives logout and grants
+  nothing by itself.
 - When the browser looks like an in-app browser (Zalo, Facebook and similar), the login
   page explains in Vietnamese how to open the link in Chrome or Safari, and on Android
   offers a button that opens Chrome directly.

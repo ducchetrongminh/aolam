@@ -44,22 +44,25 @@ templates rendered on the server. JavaScript only where the browser needs it (sh
 copy buttons). No front-end build step, no CSS framework.
 
 Unit isolation (ADR 0006) is enforced by PostgreSQL row-level security:
-- Two database roles. The **owner** role owns the tables and runs migrations. The **app**
-  role, used by the running app, owns nothing, cannot bypass row-level security and is
-  granted only the table rights it needs.
-- Every table with unit data has a non-null `unit_id`, row-level security enabled and
-  forced, and one policy: `unit_id = current_setting('app.unit_id')`. The app sets
-  `app.unit_id` per transaction (`set_config(..., true)`), and only after checking that the
-  logged-in user is an active leader of the unit named in the URL. With no unit set, every
-  unit table looks empty.
+- Two database roles, neither a superuser. The **owner** role owns the tables and the
+  cross-unit functions and runs migrations; as table owner (row-level security not
+  forced) it is not subject to the policies. The **app** role, used by the running app,
+  owns nothing, has no `BYPASSRLS`, and is granted only the table rights it needs, so the
+  policies always apply to it.
+- Every table with unit data has a non-null `unit_id`, row-level security enabled, and
+  one policy: `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uuid`. The app
+  sets `app.unit_id` per transaction (`set_config(..., true)`), and only after checking
+  that the logged-in user is an active leader of the unit named in the URL. With no unit
+  set the expression is NULL, so every unit table looks empty to the app role.
 - The narrow cross-unit checks of ADR 0006 are not done with ordinary queries. Each is one
-  small SQL function owned by the owner role (`SECURITY DEFINER`), taking the logged-in
-  user's email from the server session, never from the request, and returning only the
-  columns spec 002 allows: own units and pending requests, unit by join link, units in a
-  ward, joining through a link, cancelling one's own request. Code review only has to
-  look at this short, fixed list.
+  small SQL function owned by the owner role (`SECURITY DEFINER`, so it sees across units),
+  taking the logged-in user's email from the server session, never from the request, and
+  returning only the columns spec 002 allows: own units and pending requests, a unit and
+  the caller's status in it by join link, units in a ward, joining through a link,
+  cancelling one's own request. Code review only has to look at this short, fixed list.
 - A test reads the PostgreSQL catalog and fails if any table with a `unit_id` column lacks
-  forced row-level security and its policy, so a new table cannot silently skip it.
+  row-level security and its policy, or if the app role owns any table or can bypass the
+  policies, so a new table cannot silently skip it.
 - Tests run their queries as the app role, so every test exercises the policies.
 
 ## Consequences
