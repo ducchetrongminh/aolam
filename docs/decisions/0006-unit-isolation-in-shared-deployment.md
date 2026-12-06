@@ -44,8 +44,9 @@ Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
   of unit B, through every screen and API. These tests are required for every feature
   that touches unit data.
 - No screen shows data from more than one unit.
-- A unit's Ban Huynh trưởng create their unit themselves (PO); the operator does not
-  have to. Whoever creates the unit gets its first account. A new unit needs no check
+- A unit's Huynh trưởng create their unit themselves, not only its Ban Huynh trưởng
+  (PO, 2026-12-06); the operator does not have to. Whoever creates the unit gets its
+  first account and manages it (spec 002). A new unit needs no check
   before it holds data for now (PO, 2026-12-06; anyone could claim to be a real unit);
   the operator only steps in for support or abuse, never as a cross-unit user.
 
