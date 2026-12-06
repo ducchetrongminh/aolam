@@ -29,27 +29,43 @@ A unit has about 50 people (Đoàn sinh + Huynh trưởng).
 ## Decision
 Option 3 (PO). Isolation is a hard requirement, enforced in depth (proposed):
 - Every table holding unit data has a non-null unit id.
-- A user belongs to exactly one unit. The unit id comes from the logged-in session on
-  the server, never from the URL, form or any other client input.
+- A user (Google account) may belong to several units (PO, 2026-12-06), with a
+  separate leader record in each, and works in one unit at a time. Each page carries the
+  unit it shows (e.g. in its URL), so a page of unit A can only ever act on unit A even
+  if the user opened unit B elsewhere. The server never trusts that unit id: on every
+  request it checks the logged-in user is an active leader of that unit, and answers as
+  for a missing unit otherwise. A session-wide "selected unit" is not used: an old tab
+  would then write into the wrong unit.
+- A few narrow checks cross units: by the user's own email (their own units and
+  pending requests), by a unit's join link, and the list of unit names in a ward when
+  creating a unit. None returns another unit's data.
+  The business rules (who may join where, what each check may show) are in spec 002, in
+  Vietnamese: sections "Huynh trưởng" and "Cách ly".
 - The database itself enforces the unit filter (e.g. row-level security), so a query
   that forgets it returns nothing instead of another unit's data. Exact mechanism
   goes in the tech stack ADR.
-- Automated tests prove that a user of unit A cannot read, change or delete any row
-  of unit B, through every screen and API. These tests are required for every feature
+- Automated tests prove that, through every screen and API, a page or request for
+  unit A cannot read, change or delete any row of unit B, including when the user is
+  also a leader of B, and that a user cannot open a unit they are not active in. These tests are required for every feature
   that touches unit data.
-- No screen shows data from more than one unit.
-- A unit's Ban Huynh trưởng create their unit themselves (PO); the operator does not
-  have to. Whoever creates the unit gets its first account. Whether a new unit needs
-  any check before it holds data (anyone could claim to be a real unit) is open; the
-  operator only steps in for support or abuse, never as a cross-unit user.
+- No screen shows data from more than one unit. The one exception is the user's own
+  list of their units and pending requests (names only).
+- Any Huynh trưởng of a unit, with or without a position, can create the unit
+  (PO, 2026-12-06); the operator does not have to. Whoever creates the unit gets its
+  first account and manages it (spec 002). A new unit needs no check
+  before it holds data for now (PO, 2026-12-06; anyone could claim to be a real unit);
+  the operator only steps in for support or abuse, never as a cross-unit user.
 
 ## Consequences
 - One deployment to run, upgrade and back up; units need no technical skills.
 - The community project becomes the custodian of many units' personal data,
   including children's (ngành Oanh Vũ, 6–12 tuổi). That brings legal duties under
-  Vietnam's personal data rules (Nghị định 13/2023/NĐ-CP): consent, security,
-  breach notification. Who is responsible, and on what terms units hand over data,
-  must be decided before real data goes in.
+  Vietnam's personal data rules (Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 and Nghị
+  định 356/2025/NĐ-CP, in force since 2026-01-01, replacing Nghị định 13/2023/NĐ-CP):
+  consent, security, breach notification. Who is responsible, and on what terms units hand over data,
+  must be decided before real data goes in. PO (2026-12-06): each unit is the data
+  controller for its own data and the project is the processor; whoever creates a unit
+  accepts terms saying so (spec 002). Legal review is still advised before real use.
 - One bug or breach can expose every unit at once; the isolation tests and access to
   the production database matter more than in option 1.
 - A new actor exists: the project operator, who runs the deployment but does not
