@@ -8,7 +8,7 @@
 The app serves the Gia Đình Phật Tử (GĐPT) organization. GĐPT has four levels:
 central, province, district and the local unit, "đơn vị cơ sở" (`NQ III.15`, see
 `docs/domain/noi-quy-gdpt.md`). The app runs the operations of local units: any GĐPT
-unit can use it, and only a unit's Ban Huynh trưởng log in.
+unit can use it, and only a unit's Huynh trưởng log in.
 
 The PO's requirements:
 - Units share no data and cannot see each other, like separate GCP projects.
