@@ -26,7 +26,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Đoàn sinh chính thức, ngày phát nguyện | `Member.vowDate` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Có ngày phát nguyện = Đoàn sinh chính thức (PO, 06/12/2026). |
 | Trạng thái sinh hoạt | `Member.status` | Spec 001: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
 | Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
-| Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
+| Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). Cách nói thường ngày (PO, 06/12/2026): "BHT" là mọi Huynh trưởng của đơn vị; tài liệu này viết "Huynh trưởng có chức vụ" khi muốn nói thành phần theo Nội quy. |
 | Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
 | Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
 | Giao tạm (phụ trách Đoàn) | `TroopAssignment` | Người quản lý cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó phụ trách một Đoàn (spec 001). Không có ngày hết hạn (PO, 06/12/2026; spec 002). |
