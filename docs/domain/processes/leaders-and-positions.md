@@ -18,8 +18,9 @@ ban Ban Hộ tự, Phân ban GĐPT cấp Tỉnh.
 3. **Gia trưởng.** Huynh trưởng có cấp, trên 40 tuổi, do Ban Huynh trưởng mời, được Trú trì hoặc
    Trưởng ban Ban Hộ tự chấp thuận (`NQ III.15.4.b`).
 4. **Đoàn.** Mỗi Đoàn có một Đoàn trưởng, một hoặc hai Đoàn phó (`NQ III.15.4.a`).
-5. **Giao phụ trách (spec 001 gọi là giao tạm).** Thường vụ có thể giao thêm một Huynh trưởng phụ trách một Đoàn; một Huynh trưởng
-   phụ trách được nhiều Đoàn (PO, 06/12/2026; không có trong Nội quy).
+5. **Giao phụ trách (spec 001 gọi là giao tạm).** Thường vụ có thể giao thêm một Huynh trưởng
+   phụ trách một Đoàn; một Huynh trưởng phụ trách được nhiều Đoàn (PO, 06/12/2026; không có
+   trong Nội quy).
 6. **Chuyển sinh hoạt.** Huynh trưởng chuyển sang đơn vị khác phải báo cả hai đơn vị và chuyển
    sách tịch (`NQ IV.20.4`).
 
