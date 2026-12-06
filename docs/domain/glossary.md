@@ -13,7 +13,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Phân ban GĐPT cấp Tỉnh / cấp Huyện, Ban Điều hành cấp Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên của đơn vị cơ sở (`NQ III.15`). Phân ban cấp Tỉnh công nhận Ban Huynh trưởng (`NQ III.15.4.b`); đơn vị báo cáo lên cấp Tỉnh, cấp Huyện (`NQ III.16.4.b`). |
 | Ngành | `Branch` | Nhóm theo tuổi: ngành Đồng (Oanh vũ, 6–12 tuổi), ngành Thiếu (13–18), ngành Thanh (19–50) (`NQ III.15.4.e`). |
 | Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn. |
-| Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội, Chúng ở ngành Thanh, Thiếu; Đàn ở ngành Đồng (`NQ III.15.4.a`). |
+| Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội (nam), Chúng (nữ) ở ngành Thanh, Thiếu (nam/nữ: PO, 06/12/2026); Đàn ở ngành Đồng, cả nam và nữ (`NQ III.15.4.a`). |
 | Đội trưởng, Chúng trưởng, Đầu đàn / Đội phó, Chúng phó, Thứ đàn | `SquadLeader` / `AssistantSquadLeader` | Đoàn sinh điều khiển Đội/Chúng/Đàn (`NQ III.15.4.a`). |
 
 ## Người
@@ -23,9 +23,12 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Huynh trưởng | `Leader` | Người hướng dẫn Đoàn sinh. Gồm Huynh trưởng Tập sự và Huynh trưởng có cấp (`NQ VI.30`); không phải ai cũng thuộc Ban Huynh trưởng. |
 | Huynh trưởng Tập sự | `TraineeLeader` | Huynh trưởng chưa xếp cấp (`NQ VI.30.2`). |
 | Đoàn sinh | `Member` | Thanh, thiếu, đồng niên sinh hoạt trong Đoàn (`NQ III.15.4.e`). |
-| Đoàn sinh chính thức | `Member.isSworn` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). |
+| Đoàn sinh chính thức, ngày phát nguyện | `Member.vowDate` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Có ngày phát nguyện = Đoàn sinh chính thức (PO, 06/12/2026). |
+| Trạng thái sinh hoạt | `Member.status` | Đề xuất (spec 001, Draft): Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
 | Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). |
+| Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
+| Phụ trách Đoàn | `TroopAssignment` | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn: Đoàn trưởng, Đoàn phó, hoặc được Thường vụ giao tạm, có thể có ngày kết thúc (đề xuất, spec 001). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
 | Cố vấn giáo hạnh | `SpiritualAdvisor` | Vị tu sĩ được thỉnh mời làm cố vấn cho đơn vị (`NQ III.15.4.d`). |
 | Ban Bảo trợ | `Sponsors` | Các đạo hữu hỗ trợ đơn vị (`NQ III.15.4.d`). |

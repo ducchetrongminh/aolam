@@ -1,0 +1,190 @@
+# Spec 001: Member list (Danh sách Đoàn sinh)
+
+Trạng thái: Approved
+Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
+Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
+Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ — chưa viết). Spec 001
+không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
+
+## Tại sao
+Ban Huynh trưởng cần biết đơn vị có những Đoàn sinh nào, thuộc ngành, Đoàn, Đội/Chúng/Đàn
+nào, đã học tới bậc nào, và liên lạc với phụ huynh ra sao. Thư ký quản lý hồ sơ Gia đình
+(`NQ III.16.4.d`); Đoàn trưởng điều khiển sinh hoạt Đoàn (`NQ III.16.4.g`) và liên hệ phụ
+huynh khi Đoàn sinh nghỉ không lý do (`NQ VIII.43.1.a`). Hiện các đơn vị giữ danh bộ trên
+giấy, Excel hoặc Google Sheets. Đây là dữ liệu nền cho các tính năng sau (điểm danh, thi
+vượt bậc, báo cáo).
+
+## Cái gì
+Huynh trưởng xem, tìm, thêm, sửa hồ sơ Đoàn sinh của đơn vị mình, sắp họ vào Đoàn,
+Đội/Chúng/Đàn, và ghi quá trình tu học (bậc học, trại huấn luyện), trên điện thoại. Đoàn
+sinh nghỉ hoặc chuyển đi vẫn được giữ để tra cứu. Không ai thấy được Đoàn sinh của đơn vị
+khác.
+
+### Hồ sơ một Đoàn sinh
+PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y, bổn sư…) để sau.
+
+| Thông tin | Bắt buộc | Dùng để |
+|---|---|---|
+| Họ và tên | Có | Nhận diện, tìm kiếm |
+| Pháp danh | Không | Nhận diện, tìm kiếm (PO, 06/12/2026) |
+| Ngày sinh | Có | Tính tuổi, cảnh báo tuổi không hợp ngành (`NQ III.15.4.e`) |
+| Giới tính (Nam / Nữ) | Có | Ghi rõ Nam/Nữ Oanh Vũ, Thiếu Nam/Nữ, Thanh Nam/Nữ (`NQ III.15.4.e`); Đội là nam, Chúng là nữ |
+| Đoàn | Có | `NQ III.15.4.a` |
+| Đội / Chúng / Đàn | Không | `NQ III.15.4.a` |
+| Vai trò: trưởng / phó Đội, Chúng, Đàn | Không | Đội trưởng, Chúng trưởng, Đầu đàn, Đội phó, Chúng phó, Thứ đàn (`NQ III.15.4.a`) |
+| Ngày gia nhập | Không | Nhắc khi đủ 3 tháng mà chưa phát nguyện (`NQ IV.20.3`) |
+| Ngày phát nguyện | Không | Có ngày này = Đoàn sinh chính thức (`NQ IV.20.3`; PO, 06/12/2026) |
+| Họ tên và số điện thoại phụ huynh | Không | Liên hệ phụ huynh (`NQ VIII.43.1`) |
+| Trạng thái: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi | Có (mặc định Đang sinh hoạt) | Giữ hồ sơ khi Đoàn sinh nghỉ hoặc chuyển sinh hoạt (`NQ IV.20.4`) |
+
+### Quá trình tu học
+Mỗi Đoàn sinh có hai danh sách, Huynh trưởng ghi tay (chưa có tính năng tổ chức thi). Cả hai
+danh sách theo yêu cầu PO (06/12/2026).
+
+| Danh sách | Mỗi dòng gồm | Theo |
+|---|---|---|
+| Bậc học | Bậc, ngày lên bậc (bắt buộc); ngày trúng cách thi khảo sát (không bắt buộc) | `NQ V.24` |
+| Trại / khóa huấn luyện | Tên trại, năm, trúng cách hay không | `NQ V.25` |
+
+Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
+Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
+Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất.
+
+### Đoàn, Đội/Chúng/Đàn
+Mỗi Đoàn có tên và thuộc một ngành (Đồng, Thiếu, Thanh). Ngành của Đoàn sinh là ngành của
+Đoàn họ đang ở. Nhóm nhỏ trong Đoàn ngành Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu,
+Thanh, nhóm của nam là Đội, của nữ là Chúng (PO, 06/12/2026).
+
+### Quyền
+Theo PO (06/12/2026). Mọi Huynh trưởng của
+đơn vị đăng nhập được.
+Chức vụ và việc gán Huynh trưởng phụ trách Đoàn được quản lý ở spec 002.
+
+| Ai | Được làm |
+|---|---|
+| Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn |
+| Gia trưởng, Liên Đoàn trưởng, Thư ký | Thêm nữa: chuyển Đoàn sinh sang Đoàn khác (thường sau khi có quyết định lên Đoàn). Không ai khác chuyển Đoàn được, kể cả Liên Đoàn phó, Thủ quỹ |
+| Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được Thường vụ giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
+| Huynh trưởng khác (kể cả Tập sự) | Chỉ xem, kể cả số điện thoại phụ huynh |
+
+"Giao tạm": Thường vụ gán thêm một Huynh trưởng phụ trách một Đoàn; một Huynh trưởng có thể
+phụ trách nhiều Đoàn. Cách gán, gỡ (và có ngày tự hết hạn hay không) thuộc spec 002.
+
+## User stories
+- Là Huynh trưởng, tôi muốn xem danh sách Đoàn sinh đang sinh hoạt theo từng
+  Đoàn và Đội/Chúng/Đàn, để biết Đoàn của mình có ai.
+- Là Huynh trưởng, tôi muốn tìm Đoàn sinh theo tên hoặc pháp danh, để mở
+  nhanh hồ sơ và số điện thoại phụ huynh.
+- Là Thư ký (Thường vụ), tôi muốn thêm Đoàn sinh mới và sửa hồ sơ, để danh bộ Gia đình đúng.
+- Là Đoàn trưởng, tôi muốn sửa hồ sơ, ghi lên bậc và xếp Đội/Chúng/Đàn cho Đoàn sinh trong
+  Đoàn mình, để hồ sơ khớp với thực tế.
+- Là Thư ký, tôi muốn đánh dấu Đoàn sinh đã nghỉ hoặc đã chuyển đi mà không mất hồ sơ, để
+  tra cứu lại khi cần.
+- Là Thư ký, tôi muốn tạo và đổi tên các Đoàn, Đội/Chúng/Đàn của đơn vị.
+
+## Tiêu chí chấp nhận
+Truy cập, cách ly, quyền
+- [ ] KHI người chưa đăng nhập mở bất kỳ trang nào của danh sách THÌ không thấy dữ liệu
+  Đoàn sinh nào và được đưa tới trang đăng nhập (spec 002).
+- [ ] KHI bất kỳ người dùng đã đăng nhập nào của đơn vị A dùng bất kỳ trang hoặc thao tác nào (kể cả
+  sửa đường dẫn hoặc gửi mã của Đoàn sinh, Đoàn, Đội/Chúng/Đàn thuộc đơn vị B) THÌ không xem,
+  sửa, xóa được dữ liệu nào của đơn vị B (ADR 0006).
+- [ ] KHI người không thuộc Thường vụ thử thêm, xóa Đoàn sinh, tạo, sửa, xóa Đoàn, hoặc xóa
+  Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp không qua giao diện; giao
+  diện không hiện các nút đó cho họ.
+- [ ] KHI người không phải Gia trưởng, Liên Đoàn trưởng hay Thư ký thử chuyển Đoàn sinh sang
+  Đoàn khác THÌ bị từ chối như trên.
+- [ ] KHI Huynh trưởng phụ trách Đoàn X tạo hoặc đổi tên Đội/Chúng/Đàn trong Đoàn X THÌ được;
+  trong Đoàn khác THÌ bị từ chối. KHI người không thuộc Thường vụ và không phụ trách Đoàn nào
+  tạo hoặc đổi tên Đội/Chúng/Đàn THÌ bị từ chối, kể cả khi gửi yêu cầu trực tiếp.
+- [ ] KHI Huynh trưởng phụ trách Đoàn X sửa Đoàn sinh của Đoàn X THÌ được; KHI sửa Đoàn sinh
+  của Đoàn Y mình không phụ trách THÌ bị từ chối.
+- [ ] KHI một Huynh trưởng thôi phụ trách Đoàn X (gỡ ở spec 002) THÌ từ đó họ không sửa được
+  Đoàn sinh của Đoàn X nữa.
+- [ ] KHI người dùng không thuộc Thường vụ và không phụ trách Đoàn nào mở danh sách THÌ xem
+  được mọi Đoàn sinh, kể cả số điện thoại phụ huynh, nhưng không có nút sửa.
+
+Xem, tìm
+- [ ] KHI mở danh sách THÌ thấy Đoàn sinh đang sinh hoạt, nhóm theo Đoàn rồi theo
+  Đội/Chúng/Đàn; Đoàn sinh chưa vào nhóm nào nằm ở mục "Chưa xếp" của Đoàn; mỗi nhóm hiện
+  số Đoàn sinh. Đoàn và nhóm xếp theo tên; Đoàn sinh xếp theo tên rồi họ (vd. "Nguyễn Văn An"
+  trước "Lê Thị Bình"). Mỗi dòng hiện họ tên, pháp danh, bậc hiện tại.
+- [ ] KHI gõ một phần họ tên hoặc pháp danh THÌ chỉ còn các Đoàn sinh khớp, không phân biệt
+  hoa thường và có dấu hay không (gõ "duc" tìm được "Đức").
+- [ ] KHI lọc theo một Đoàn THÌ chỉ thấy Đoàn sinh của Đoàn đó.
+- [ ] KHI mở một Đoàn sinh THÌ thấy đủ hồ sơ, tuổi (cùng cách tính với cảnh báo bên dưới), ngành kèm giới tính (vd. "Thiếu Nữ",
+  "Nam Oanh Vũ"), đã là Đoàn sinh chính thức hay chưa, bậc hiện tại, và quá trình tu học
+  xếp theo thời gian.
+- [ ] KHI Đoàn sinh đã gia nhập từ 3 tháng trở lên mà chưa có ngày phát nguyện THÌ trang chi
+  tiết và danh sách hiện nhắc "Đủ 3 tháng, chưa phát nguyện".
+- [ ] KHI bấm vào số điện thoại phụ huynh trên điện thoại THÌ máy mở cuộc gọi.
+
+Thêm, sửa
+- [ ] KHI thêm Đoàn sinh thiếu một thông tin bắt buộc THÌ không lưu được và thấy rõ ô nào
+  thiếu.
+- [ ] KHI nhập ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc hoặc ngày trúng cách
+  ở tương lai, hoặc năm của trại huấn luyện sau năm hiện tại, THÌ không lưu được.
+- [ ] KHI một ngày trong hồ sơ hoặc quá trình tu học trước ngày sinh, ngày phát nguyện trước
+  ngày gia nhập, hoặc ngày trúng cách trước ngày lên bậc của chính dòng đó THÌ không lưu được.
+- [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
+  Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
+  tại trừ năm sinh (PO, 06/12/2026).
+- [ ] KHI sửa và lưu THÌ danh sách và trang chi tiết hiện thông tin mới.
+- [ ] KHI xếp Đoàn sinh vào nhóm trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
+  nam, Chúng nếu là nữ; trong Đoàn ngành Đồng THÌ xếp vào Đàn nào cũng được.
+- [ ] KHI sửa giới tính của Đoàn sinh đang ở Đội hoặc Chúng THÌ thấy báo trước rằng họ sẽ về
+  mục "Chưa xếp" và mất vai trò trưởng/phó; lưu thì đúng như vậy.
+- [ ] KHI chuyển Đoàn sinh sang Đoàn khác hoặc sang Đội/Chúng/Đàn khác THÌ vai trò trưởng/phó
+  cũ bị bỏ; khi sang Đoàn khác thì Đoàn sinh về mục "Chưa xếp" của Đoàn mới nếu không chọn
+  nhóm mới.
+
+Quá trình tu học
+- [ ] KHI thêm hoặc sửa một dòng bậc học THÌ chọn được bậc của bất kỳ ngành nào (để ghi lại
+  quá trình từ ngành trước), các bậc nhóm theo ngành và ngành hiện tại ở trên cùng; bậc hiện
+  tại đổi theo dòng có ngày lên bậc gần nhất.
+- [ ] KHI thêm hoặc sửa một dòng trại huấn luyện THÌ chọn được trại của bất kỳ ngành nào,
+  nhóm như trên.
+- [ ] KHI Đoàn sinh chuyển sang Đoàn ngành khác THÌ quá trình tu học cũ vẫn giữ nguyên.
+- [ ] KHI sửa hoặc xóa một dòng trong quá trình tu học THÌ bậc hiện tại tính lại đúng.
+
+Nghỉ, chuyển đi, xóa
+- [ ] KHI đánh dấu Đoàn sinh "Đã nghỉ" hoặc "Đã chuyển đi" THÌ họ không còn trong danh sách
+  đang sinh hoạt, nhưng vẫn xem được trong danh sách "Đã nghỉ / chuyển đi" và đưa lại về
+  "Đang sinh hoạt" được. Hồ sơ được giữ đến khi Thường vụ xóa hẳn (PO, 06/12/2026).
+- [ ] KHI xóa hẳn một Đoàn sinh (dùng cho nhập nhầm) THÌ phải xác nhận một lần nữa, và sau
+  đó không còn dữ liệu nào của người đó trong ứng dụng, kể cả quá trình tu học.
+
+Đoàn, Đội/Chúng/Đàn
+- [ ] KHI tạo Đoàn THÌ phải chọn ngành; tên Đoàn không trùng trong đơn vị.
+- [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ
+  phải chọn Đội (nam) hoặc Chúng (nữ). Tên nhóm không trùng trong Đoàn.
+- [ ] KHI xóa một Đoàn hoặc Đội/Chúng/Đàn còn Đoàn sinh (kể cả Đoàn sinh đã nghỉ, đã chuyển
+  đi) THÌ không xóa được và được báo lý do; đổi tên thì luôn được.
+
+Giao diện
+- [ ] Mọi chữ trên giao diện bằng tiếng Việt; dùng được trên màn hình rộng 360px; mọi nút,
+  liên kết bấm được có vùng bấm ít nhất 44×44px.
+
+## Ngoài phạm vi
+- Tạo đơn vị, tài khoản, đăng nhập, gán chức vụ và phụ trách Đoàn (spec 002).
+- Chuyển dữ liệu cũ từ Excel/Google Sheets: PO xác nhận cần (06/12/2026); viết spec riêng
+  ngay sau spec này. Danh bộ trên giấy thì nhập tay qua tính năng này.
+- Tổ chức thi khảo sát, trại huấn luyện, cấp chứng chỉ; tự lên bậc.
+- Chuyển hồ sơ sang đơn vị khác, nhận Đoàn sinh từ đơn vị khác chuyển đến (ngoài thêm mới
+  bằng tay), báo cho đơn vị kia (`NQ IV.20.4`).
+- Điểm danh, khen thưởng, kỷ luật.
+- Huynh trưởng và sách tịch.
+- Xuất file, in danh bộ.
+- Ảnh Đoàn sinh, ghi chú tự do (dễ chứa thông tin nhạy cảm của trẻ em,
+  `docs/constitution.md` VI).
+- Tự động chuyển Đoàn khi Đoàn sinh lên tuổi ngành khác.
+- Cho mỗi đơn vị tự chỉnh ai được xem gì (PO: trước mắt ai cũng xem được, nhận góp ý sau).
+- Ghi số, ngày quyết định lên Đoàn.
+- Các trường hồ sơ khác: ngày quy y, bổn sư… (PO: để sau); địa chỉ, trường học, số điện
+  thoại của chính Đoàn sinh (chưa có việc dùng, `docs/constitution.md` VI).
+- Dòng ghi chú "ứng dụng cộng đồng, không chính thức" (`docs/constitution.md` IV, chưa
+  chốt) — làm một lần cho toàn ứng dụng, không riêng spec này.
+
+## Câu hỏi mở (PO trả lời trước khi phê duyệt)
+Không còn. Thường vụ tạo, đổi tên, xóa mọi Đoàn và Đội/Chúng/Đàn (PO, 06/12/2026).

@@ -1,4 +1,4 @@
-# Spec NNN: <tên tính năng>
+# Spec NNN: <English name> (<tên tính năng tiếng Việt>)
 
 Trạng thái: Draft | Approved | Implemented
 Phê duyệt: <ngày, link PR>
