@@ -1,0 +1,210 @@
+# Plan 002: Units, accounts, login, roles
+
+Spec: `./spec.md`. Depends on ADR 0006 (isolation), and on ADRs 0007 (stack), 0008 (login)
+and 0009 (hosting), all Proposed. Acceptance criteria are referred to by the IDs in
+"Testing" below, in spec order.
+
+## Approach
+A Django app with server-rendered pages and PostgreSQL (ADR 0007). Every page and form is
+plain HTML that works without JavaScript; small scripts only for "Chia sẻ" (Web Share API)
+and "Sao chép" (Clipboard API), with a visible link as fallback.
+
+**Identity and sessions (ADR 0008).** Google OpenID Connect through Authlib; the session
+holds only the verified, lowercased email. There is no user table: a person exists in the
+data only as `Leader`, `AllowedEmail` or `JoinRequest` rows, each inside one unit.
+
+**Unit context and isolation (ADR 0006, ADR 0007).** Every unit page lives under
+`/u/<unit_id>/…`, so the unit comes from the page itself, never from a session-wide
+"selected unit" (AC L4). One view decorator, used by every unit page:
+1. requires a session (otherwise redirect to login with `next`);
+2. opens a transaction and sets `app.unit_id` to the URL's unit (transaction-local);
+3. loads the active `Leader` with the session's email. If there is none (unit missing,
+   never a member, Đã nghỉ, deleted), it rolls back and redirects to "Đơn vị của tôi"
+   with one generic message. The response is the same for all of those cases (AC I2, L5);
+4. computes roles from the database (`is_manager`, `can_grant_key_roles`, troops in charge)
+   and attaches them to the request. Nothing about roles is cached in the session, so
+   changes apply on the next request (AC P1, P2, P7, R4).
+
+Records are looked up by id **within the unit** (row-level security makes other units'
+rows invisible), so an id from unit B under unit A's URL gives the same 404 as an id that
+does not exist (AC I1). Pages without a unit (home, login, "Đơn vị của tôi", create
+unit, join link) never set `app.unit_id` and read across units only through the SQL
+functions listed under Data.
+
+**Concurrency and invariants.** Writes that check a rule across rows lock the unit row
+first (`SELECT … FOR UPDATE` on `Unit`), so two managers cannot both pass a check:
+"email at most once per unit", "at most one holder", "at most 2 Đoàn phó", "at least one
+active manager". Approving or rejecting a request deletes it with `DELETE … RETURNING`;
+when no row comes back, the request was already handled (AC J10). Unique indexes back up
+the rules that can be written as indexes.
+
+**Landing after login (AC L2).** A long-lived cookie `last_unit` holds the id of the
+last unit opened on this device (also set when a join request is sent from it). After
+login: if the cookie's unit has an active leader with this email → that unit; else if
+exactly one active unit → it; else "Đơn vị của tôi".
+
+**Expiry jobs.** A daily management command deletes join requests older than 30 days
+(AC J9) and expired sessions. Pages and functions also treat requests older than 30 days
+as absent, so the result is exact even if the job runs late.
+
+**Terms (AC C1–C2).** The terms text is a separate spec that must be done before real use.
+Until then the terms page shows a placeholder and version `draft`; the unit still records
+who accepted which version and when, so nothing changes in code when real terms arrive
+except the text and version string.
+
+**Spec 001 overlap.** `Troop` (Đoàn) belongs to spec 001, but positions need it. T9
+creates the `Troop` table with spec 001's fields (name, branch, unique name per unit) and
+no screens; plan 001 adds the screens. Deleting a unit's last trace of Đoàn sinh (AC D3)
+needs spec 001's `Member` table, so T11 waits for it.
+
+## Data
+All ids are UUIDs (not guessable, and the app can create a unit's id before inserting it).
+`*` = personal data (constitution VI). Every table with `unit_id` has forced row-level
+security with the policy `unit_id = current_setting('app.unit_id')` (`Unit` uses `id`).
+
+| Table | Fields | Notes |
+|---|---|---|
+| `Province` | `code`, `name` | Reference data, no unit. Official 2-level administrative list (34 provinces), loaded by a data migration with its source cited |
+| `Commune` (Phường/xã) | `code`, `name`, `province` | Same; about 3,300 rows |
+| `Unit` | `id`, `name`, `commune`, `temple_address`, `join_token` (unique, random 128-bit), `created_at`, `terms_version`, `terms_accepted_at`, `terms_accepted_by_email`* | Spec "Đơn vị"; terms record per spec |
+| `Leader` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `status` (active / inactive), `is_admin`, `created_at` | Unique (`unit_id`, `email`) |
+| `Position` | `id`, `unit_id`, `leader`, `kind`, `troop` (null for Thường vụ) | `kind` ∈ unit_head, head_leader, deputy_head_leader, secretary, treasurer, troop_leader, assistant_troop_leader. Partial unique indexes: one per unit for unit_head, head_leader, secretary, treasurer; one troop_leader per troop; one row per (leader, troop) for troop positions (no one is both Đoàn trưởng and Đoàn phó). "At most 2 Đoàn phó" is checked under the unit lock. Cascade on `troop` delete (AC P10) |
+| `TroopAssignment` (giao tạm) | `id`, `unit_id`, `leader`, `troop` | Unique (`leader`, `troop`); cascade on `troop` delete |
+| `Troop` (spec 001) | `id`, `unit_id`, `name`, `branch` | Created in T9, screens in plan 001 |
+| `AllowedEmail` | `id`, `unit_id`, `email`*, `created_at` | Unique (`unit_id`, `email`) |
+| `JoinRequest` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `created_at` | Unique (`unit_id`, `email`); deleted on approve, reject, cancel, or after 30 days |
+| Django sessions | session key, email*, expiry | No unit; deleted at logout or expiry |
+
+"Email at most once per unit" across `Leader`, `AllowedEmail` and `JoinRequest` is checked
+in code under the unit lock; each table's own unique index is the backstop.
+
+Cross-unit SQL functions (`SECURITY DEFINER`, owner role; the email argument always comes
+from the session):
+
+| Function | Returns / does | Used by |
+|---|---|---|
+| `my_units(email)` | Id and name of units where the email is an active leader; id, unit name of own pending requests | "Đơn vị của tôi", landing (L2, L3) |
+| `unit_by_token(token)` | Id, name, province, commune of the unit with that join token, or nothing | Join link page (J2) |
+| `units_in_commune(code)` | Name, temple address, month/year created | Create unit page (C3, C4) |
+| `join_unit(token, email, full_name, dharma_name)` | One of: joined (allowlist matched, leader created, allowlist row removed), requested, already_pending, inactive, already_member; or invalid link | Join flow (J3–J7) |
+| `cancel_my_request(request_id, email)` | Deletes the request only if it is the caller's | "Đơn vị của tôi" (J9) |
+
+Creating a unit needs no function: the app generates the unit id, sets `app.unit_id` to
+it, and inserts `Unit`, the first `Leader` (admin) and the chosen positions in one
+transaction.
+
+## Screens / routes
+Vietnamese UI (ADR 0002); one shared layout: unit name at the top of every unit page, a
+menu with "Đơn vị của tôi" and "Đăng xuất", 360px wide, tap targets ≥ 44×44px.
+
+| Route | Screen | Who |
+|---|---|---|
+| `/` | Home: login button; logged-in users go to their landing unit | Anyone |
+| `/dang-nhap`, `/dang-nhap/google/callback`, `/dang-xuat` | Login (with in-app-browser help), callback, logout | Anyone |
+| `/don-vi-cua-toi` | Đơn vị của tôi: own units, pending requests (cancel), "Tạo đơn vị mới", or the "Mở link đơn vị…" hint | Logged in |
+| `/tao-don-vi` | Create unit: province → commune → existing units in that commune + reminder → form, terms checkbox | Logged in |
+| `/dieu-khoan` | Terms text (placeholder until its spec) | Anyone |
+| `/j/<token>` | Join link page: unit name, province, commune, login; then name form; "Đang chờ duyệt" / inactive / invalid link messages | Anyone |
+| `/u/<unit>/` | Unit home: pending request count and single-manager reminder for managers | Active leader |
+| `/u/<unit>/huynh-truong` | Leaders list (active); `?trang-thai=da-nghi` for managers | Active leader |
+| `/u/<unit>/huynh-truong/<id>` | Leader detail: edit name/dharma name; managers: positions, admin, giao tạm, status, delete | Leader (own) / managers |
+| `/u/<unit>/moi` | Mời Huynh trưởng: link, share, copy, "Đổi link"; allowlist add/remove | Managers |
+| `/u/<unit>/yeu-cau` | Join requests: approve / reject | Managers |
+| `/u/<unit>/thong-tin` | Unit info edit; "Xóa đơn vị" when no Đoàn sinh | Managers |
+| `/u/<unit>/roi-don-vi` | Leave unit (confirm) | Active leader |
+
+Paths are Vietnamese without diacritics because users see them in Zalo; code names stay
+English (ADR 0004).
+
+## Testing
+Django's test runner against PostgreSQL, queries running as the app role. "Int" = an
+integration test through the Django test client (real views, database, permissions).
+"DB" = a test of SQL functions and policies directly. "UI" = a Playwright check in CI at
+360px: no horizontal scroll, every link and button at least 44×44px, on every screen of the
+task (run once per task, extended as screens are added). Google is mocked in tests; one
+test covers the callback with a faked token response.
+
+Every task that touches unit data also adds isolation tests (ADR 0006): for each of its
+routes and actions, the same request with an id from unit B (where the user is also a
+leader) under unit A's URL gives the same response as a non-existent id, and changes
+nothing in B.
+
+| AC | Spec criterion (short) | Test | Task |
+|---|---|---|---|
+| L1 | Not logged in → login, then back to the page | Int | T2, T4 |
+| L2 | Landing order: last unit on device → only unit → Đơn vị của tôi | Int | T4 |
+| L3 | Đơn vị của tôi: units, pending requests with cancel, create; empty-state hint, no other names | Int, DB | T4 |
+| L4 | Page acts on its own unit; old tab of A saves into A | Int | T4 |
+| L5 | Đã nghỉ / deleted mid-work → next request blocked, back to Đơn vị của tôi; other units fine | Int | T4, T7 |
+| L6 | Login lasts 30 days from last use | Int (session expiry, renewal) | T2 |
+| L7 | Logout ends the session on that device | Int | T2 |
+| C1 | Create unit with all fields → first leader, admin, chosen positions, enters unit | Int | T3 |
+| C2 | Missing field / terms not accepted → error per field; terms viewable | Int | T3 |
+| C3 | Existing units in the chosen commune, with reminder, no buttons | Int, DB | T3 |
+| C4 | Exact duplicate allowed; nothing else of the other unit visible | Int, DB | T3 |
+| C5 | New unit empty, link exists | Int | T3 |
+| J1 | Mời Huynh trưởng: link, share, copy | Int, UI | T5 |
+| J2 | Valid link (logged out): name, province, commune, login only; old link: error only | Int | T5 |
+| J3 | Allowlisted email → name form → joins; leaves allowlist | Int, DB | T5 |
+| J4 | Other email → request → "Đang chờ duyệt"; sees nothing | Int, DB | T5 |
+| J5 | Pending person opens link → "Đang chờ duyệt", no second request | Int, DB | T5 |
+| J6 | Đã nghỉ person opens link → no request, told to ask a manager | Int, DB | T5 |
+| J7 | Active in A opens A → enters; opens B → normal flow, A unaffected | Int | T5 |
+| J8 | Manager sees requests (name, dharma name, email, time); approve / reject | Int | T6 |
+| J9 | Cancel own request; requests older than 30 days deleted | Int, DB (job) | T4, T6 |
+| J10 | Two managers handle one request → first wins, one leader record | Int (two sequential handlers on the same request; DB unique backstop) | T6 |
+| J11 | Manager home shows pending count | Int | T6 |
+| J12 | Allowlist add: valid format, not already in unit (with the right hint), case-insensitive; remove if not joined | Int | T5 |
+| J13 | Đổi link: old link dead; requests and allowlist kept | Int | T5 |
+| U1 | Edit unit info: required fields; new name shown everywhere; listed under new commune | Int, DB | T7 |
+| P1 | Assign Thường vụ position → rights from next request | Int | T8 |
+| P2 | Grant admin → manager with all Thường vụ rights | Int | T8 |
+| P3 | Liên Đoàn phó / Thủ quỹ cannot grant key positions or admin; no self-grant | Int | T8 |
+| P4 | Single-holder position taken → refused, holder named | Int, DB (index) | T8, T9 |
+| P5 | Not Đoàn trưởng and Đoàn phó of the same Đoàn | Int, DB (index) | T9 |
+| P6 | Đoàn positions or giao tạm → in charge; giao tạm to someone already in charge refused | Int | T9 |
+| P7 | Removing a position / admin / giao tạm → rights gone next request | Int | T8, T9 |
+| P8 | Change that leaves no active manager → refused with reason | Int | T7, T8 |
+| P9 | Only one active manager → reminder on their home page | Int | T8 |
+| P10 | Deleting a Đoàn removes its positions and giao tạm | DB (cascade) | T9 |
+| P11 | Non-manager denied every manager action, also by direct request; buttons hidden | Int (each manager route, direct POST) | T5–T10 |
+| R1 | Leaders list: active, sorted by given name then family name, with details | Int | T7 |
+| R2 | Đã nghỉ list (managers); reactivating gives no positions | Int | T7 |
+| R3 | Edit own name; managers edit anyone's; others refused | Int | T7 |
+| R4 | Set Đã nghỉ → no access next request, loses roles, profile kept; other units fine | Int | T7 |
+| R5 | Delete leader (confirm) → as R4 and no data of them left; Đoàn sinh untouched | Int, DB | T7 |
+| D1 | Leave unit → Đã nghỉ there; last manager can't leave | Int | T7 |
+| D2 | Delete unit without Đoàn sinh: two confirmations (type the name); nothing left; link dead | Int, DB (all tables empty for that unit) | T10 |
+| D3 | Unit with Đoàn sinh: no button; direct request refused | Int | T11 |
+| I1 | Ids of unit B under unit A's page = non-existent; also when a leader of both | Int (per task) | T3–T10 |
+| I2 | Opening unit B's URL without being active there = non-existent unit | Int | T4 |
+| I3 | Leader of A and B: only the open unit's data; A's leaders don't see B | Int | T4, T7 |
+| I4 | No page lists or suggests other units, except the allowed places | DB (each function returns only allowed columns), Int; catalog test that every `unit_id` table has forced row-level security | T1, T3, T4, T5 |
+| G1 | Vietnamese UI, 360px, 44×44px targets | UI, review | T1–T10 |
+
+## Decisions
+- ADR 0006: unit isolation (Proposed; needs acceptance).
+- ADR 0007: Django + PostgreSQL with row-level security (Proposed).
+- ADR 0008: Google login with Authlib, sessions, no user table (Proposed).
+- ADR 0009: hosting on a server in Vietnam (Proposed; blocks only T12).
+
+## Risks
+- **Zalo's in-app browser may block Google login.** Google refuses OAuth inside embedded
+  browsers. Most users arrive from a Zalo link. Mitigation in T2/T5: detect in-app
+  browsers and guide users to Chrome/Safari; must be tried on real Android and iOS phones
+  before launch. If it is worse than expected, the PO may need to reconsider the
+  login method (spec change).
+- **Row-level security is only as good as its setup.** Mitigations: app role without
+  ownership or bypass, forced policies, catalog test, tests running as the app role,
+  isolation tests per task, `/security-review` on every task touching data.
+- **Legal: personal data of children, processor role, data location.** No real data before
+  the legal review, the terms spec and a tested restore (ADR 0009).
+- **Administrative list changes.** The 2025 two-level list may still be amended; units
+  keep the code they chose, and a migration can rename or merge communes.
+- **Email as identity** (ADR 0008): an email change locks a leader out until a spec adds
+  a way to update it.
+- **Spec 001 coupling:** T9 creates `Troop` ahead of plan 001; plan 001 must reuse it,
+  not redefine it.
+- **"Store nothing" reading:** we treat the login session (email, expires, deleted on
+  logout) as not "storing something about them". If the PO reads the spec more strictly,
+  sessions would have to live in a signed cookie instead (weaker logout).
