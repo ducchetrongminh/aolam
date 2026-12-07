@@ -1,0 +1,315 @@
+import type pg from "pg";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { app } from "../src/app";
+import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+
+const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
+const call = (path: string, init: RequestInit = {}) =>
+  app.request(`http://localhost${path}`, init, env);
+
+let owner: pg.Client;
+beforeAll(async () => {
+  owner = await connect(OWNER_URL);
+});
+afterAll(() => owner.end());
+
+async function login(email: string): Promise<string> {
+  const res = await call(`/dang-nhap-thu-nghiem?email=${encodeURIComponent(email)}`);
+  return (
+    res.headers
+      .getSetCookie()
+      .find((c) => c.startsWith("session="))
+      ?.split(";")[0] ?? ""
+  );
+}
+const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
+const post = (path: string, cookie = "", form: Record<string, string> = {}) =>
+  call(path, {
+    method: "POST",
+    headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(form),
+  });
+
+let A: string;
+let B: string;
+let mgr: string; // admin of A and B
+let ann: string; // plain, active, in A
+const MGR = "manager@example.com";
+const ANN = "ann@example.com";
+const THAO = "thao@example.com"; // Thường vụ (secretary) in A
+const GONE = "gone@example.com"; // Đã nghỉ in A
+
+const row = async (id: string) =>
+  (await owner.query(`select * from leader where id = $1`, [id])).rows[0];
+const positions = async (id: string) =>
+  (await owner.query(`select kind from "position" where leader_id = $1`, [id])).rows.length;
+
+beforeEach(async () => {
+  await owner.query(`delete from session`);
+  await owner.query(`delete from unit`);
+  A = await seedUnit(owner, "Đơn vị A");
+  B = await seedUnit(owner, "Đơn vị B");
+  mgr = await seedLeader(owner, A, MGR, { name: "Lê Quản Lý", admin: true });
+  await seedLeader(owner, B, MGR, { name: "Quản Lý Ở B", admin: true });
+  ann = await seedLeader(owner, A, ANN, { name: "Trần Văn An" });
+  await seedLeader(owner, A, THAO, { name: "Nguyễn Thị Thảo", positions: ["secretary"] });
+  await seedLeader(owner, A, GONE, { name: "Phạm Đã Nghỉ", status: "inactive" });
+});
+
+describe("leaders list (R1, I3)", () => {
+  it("R1: active leaders only, by given name then family name, with details", async () => {
+    await owner.query(`update leader set dharma_name = 'Diệu An' where id = $1`, [ann]);
+    const html = await (await get(`/don-vi/${A}/huynh-truong`, await login(ANN))).text();
+    const at = (s: string) => html.indexOf(s);
+    // An < Quản Lý (Lý) < Thảo
+    expect(at("Trần Văn An")).toBeGreaterThan(-1);
+    expect(at("Trần Văn An")).toBeLessThan(at("Lê Quản Lý"));
+    expect(at("Lê Quản Lý")).toBeLessThan(at("Nguyễn Thị Thảo"));
+    for (const s of ["Diệu An", ANN, THAO, "Thư ký", "Quản trị viên"]) expect(html).toContain(s);
+    expect(html).not.toContain("Phạm Đã Nghỉ");
+    expect(html).not.toContain("Quản Lý Ở B"); // I3
+  });
+
+  it("buttons: a plain leader may edit only themselves, never see manager actions", async () => {
+    const html = await (await get(`/don-vi/${A}/huynh-truong`, await login(ANN))).text();
+    expect(html.match(/Sửa tên/g)?.length).toBe(1);
+    for (const s of ["Cho nghỉ", "Xóa", "Đã nghỉ"]) expect(html).not.toContain(s);
+  });
+});
+
+describe("names (R3)", () => {
+  it("own name, and a manager edits anyone's", async () => {
+    let res = await post(`/don-vi/${A}/huynh-truong/${ann}/sua`, await login(ANN), {
+      fullName: "  Trần   Văn  Bình ",
+      dharmaName: "Diệu Bình",
+    });
+    expect(res.status).toBe(303);
+    expect((await row(ann)).full_name).toBe("Trần Văn Bình");
+    expect((await row(ann)).dharma_name).toBe("Diệu Bình");
+    res = await post(`/don-vi/${A}/huynh-truong/${ann}/sua`, await login(MGR), {
+      fullName: "Trần Văn Cường",
+      dharmaName: "",
+    });
+    expect(res.status).toBe(303);
+    expect((await row(ann)).full_name).toBe("Trần Văn Cường");
+    expect((await row(ann)).dharma_name).toBeNull();
+  });
+
+  it("someone else's name by a non-manager is refused, page and post", async () => {
+    const cookie = await login(ANN);
+    expect((await get(`/don-vi/${A}/huynh-truong/${mgr}/sua`, cookie)).status).toBe(403);
+    const res = await post(`/don-vi/${A}/huynh-truong/${mgr}/sua`, cookie, { fullName: "X" });
+    expect(res.status).toBe(403);
+    expect((await row(mgr)).full_name).toBe("Lê Quản Lý");
+  });
+
+  it("a name is required", async () => {
+    const res = await post(`/don-vi/${A}/huynh-truong/${ann}/sua`, await login(ANN), {
+      fullName: "  ",
+    });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain("Hãy nhập họ và tên.");
+  });
+});
+
+describe("Đã nghỉ, reactivate, delete (R2, R4, R5, L5, P8, P11, I1)", () => {
+  it("R4/L5: set Đã nghỉ removes positions and admin, keeps the profile, blocks the next request", async () => {
+    const thao = (await owner.query(`select id from leader where email = $1`, [THAO])).rows[0].id;
+    const cookie = await login(THAO);
+    expect((await get(`/don-vi/${A}/`, cookie)).status).toBe(200);
+    const res = await post(`/don-vi/${A}/huynh-truong/${thao}/nghi`, await login(MGR));
+    expect(res.status).toBe(303);
+    const r = await row(thao);
+    expect(r.status).toBe("inactive");
+    expect(r.full_name).toBe("Nguyễn Thị Thảo");
+    expect(await positions(thao)).toBe(0);
+    const after = await get(`/don-vi/${A}/`, cookie);
+    expect(after.status).toBe(302);
+    expect(after.headers.get("location")).toContain("/don-vi-cua-toi");
+  });
+
+  it("R4: other units of the person are untouched", async () => {
+    const other = await seedLeader(owner, B, ANN, { name: "An ở B" });
+    await post(`/don-vi/${A}/huynh-truong/${ann}/nghi`, await login(MGR));
+    expect((await row(other)).status).toBe("active");
+    expect((await get(`/don-vi/${B}/`, await login(ANN))).status).toBe(200);
+  });
+
+  it("R2: Đã nghỉ list for managers; reactivating gives a leader without positions", async () => {
+    const html = await (await get(`/don-vi/${A}/huynh-truong/da-nghi`, await login(MGR))).text();
+    expect(html).toContain("Phạm Đã Nghỉ");
+    expect(html).toContain("Đưa lại");
+    const gone = (await owner.query(`select id from leader where email = $1`, [GONE])).rows[0].id;
+    const res = await post(`/don-vi/${A}/huynh-truong/${gone}/dua-lai`, await login(MGR));
+    expect(res.status).toBe(303);
+    expect((await row(gone)).status).toBe("active");
+    expect(await positions(gone)).toBe(0);
+    expect((await row(gone)).is_admin).toBe(false);
+  });
+
+  it("R5: delete asks first, then leaves nothing of the leader; the terms record stays", async () => {
+    const thao = (await owner.query(`select id from leader where email = $1`, [THAO])).rows[0].id;
+    await owner.query(`update unit set terms_accepted_by_email = $1 where id = $2`, [THAO, A]);
+    const cookie = await login(MGR);
+    expect(await (await get(`/don-vi/${A}/huynh-truong/${thao}/xoa`, cookie)).text()).toContain(
+      "Xóa hẳn",
+    );
+    expect(await row(thao)).toBeDefined(); // GET changes nothing
+    const res = await post(`/don-vi/${A}/huynh-truong/${thao}/xoa`, cookie);
+    expect(res.status).toBe(303);
+    expect(await row(thao)).toBeUndefined();
+    expect(await positions(thao)).toBe(0);
+    expect(
+      (await owner.query(`select terms_accepted_by_email e from unit where id = $1`, [A])).rows[0]
+        .e,
+    ).toBe(THAO);
+  });
+
+  it("P8: the last active manager cannot be retired or deleted", async () => {
+    await owner.query(`update leader set status = 'inactive', is_admin = false where email = $1`, [
+      THAO,
+    ]);
+    const cookie = await login(MGR);
+    for (const act of ["nghi", "xoa"]) {
+      const res = await post(`/don-vi/${A}/huynh-truong/${mgr}/${act}`, cookie);
+      expect(res.status).toBe(409);
+      expect(await res.text()).toContain("ít nhất một người quản lý");
+    }
+    expect((await row(mgr)).status).toBe("active");
+  });
+
+  it("P11: a non-manager is refused every manager route, also by direct post", async () => {
+    const cookie = await login(ANN);
+    const gone = (await owner.query(`select id from leader where email = $1`, [GONE])).rows[0].id;
+    for (const [m, path] of [
+      ["get", `/huynh-truong/da-nghi`],
+      ["post", `/huynh-truong/${mgr}/nghi`],
+      ["post", `/huynh-truong/${gone}/dua-lai`],
+      ["get", `/huynh-truong/${mgr}/xoa`],
+      ["post", `/huynh-truong/${mgr}/xoa`],
+      ["get", `/thong-tin`],
+      ["post", `/thong-tin`],
+      ["get", `/thong-tin/noi`],
+      ["post", `/thong-tin/noi`],
+    ] as const) {
+      const res =
+        m === "get"
+          ? await get(`/don-vi/${A}${path}`, cookie)
+          : await post(`/don-vi/${A}${path}`, cookie);
+      expect(res.status, path).toBe(403);
+    }
+    expect((await row(mgr)).status).toBe("active");
+    expect((await row(gone)).status).toBe("inactive");
+  });
+
+  it("I1: an id of unit B under A's URL is the same as a missing id, even for a leader of both", async () => {
+    const inB = (await owner.query(`select id from leader where unit_id = $1`, [B])).rows[0].id;
+    const cookie = await login(MGR);
+    const missing = crypto.randomUUID();
+    for (const act of ["sua", "xoa"]) {
+      const a = await get(`/don-vi/${A}/huynh-truong/${inB}/${act}`, cookie);
+      const b = await get(`/don-vi/${A}/huynh-truong/${missing}/${act}`, cookie);
+      expect(a.status).toBe(404);
+      expect(await a.text()).toBe(await b.text());
+    }
+    for (const act of ["nghi", "xoa", "dua-lai", "sua"])
+      expect((await post(`/don-vi/${A}/huynh-truong/${inB}/${act}`, cookie)).status).toBe(404);
+    expect((await row(inB)).status).toBe("active");
+  });
+});
+
+describe("leave the unit (D1)", () => {
+  it("becomes Đã nghỉ, leaves Đơn vị của tôi, other units unaffected", async () => {
+    await seedLeader(owner, B, ANN);
+    const cookie = await login(ANN);
+    expect(await (await get(`/don-vi/${A}/roi`, cookie)).text()).toContain("Rời đơn vị");
+    const res = await post(`/don-vi/${A}/roi`, cookie);
+    expect(res.status).toBe(303);
+    expect((await row(ann)).status).toBe("inactive");
+    expect((await get(`/don-vi/${A}/`, cookie)).status).toBe(302);
+    const mine = await (await get(`/don-vi-cua-toi`, cookie)).text();
+    expect(mine).not.toContain("Đơn vị A");
+    expect(mine).toContain("Đơn vị B");
+  });
+
+  it("a manager who leaves loses positions and admin", async () => {
+    const thao = (await owner.query(`select id from leader where email = $1`, [THAO])).rows[0].id;
+    const res = await post(`/don-vi/${A}/roi`, await login(THAO));
+    expect(res.status).toBe(303);
+    expect(await positions(thao)).toBe(0);
+  });
+
+  it("the last manager cannot leave", async () => {
+    await owner.query(`update leader set status = 'inactive' where email = $1`, [THAO]);
+    const res = await post(`/don-vi/${A}/roi`, await login(MGR));
+    expect(res.status).toBe(409);
+    expect((await row(mgr)).status).toBe("active");
+  });
+
+  it("two managers leaving together: one is refused", async () => {
+    const [x, y] = await Promise.all([
+      post(`/don-vi/${A}/roi`, await login(MGR)),
+      post(`/don-vi/${A}/roi`, await login(THAO)),
+    ]);
+    expect([x.status, y.status].sort()).toEqual([303, 409]);
+    const n = (
+      await owner.query(
+        `select count(*)::int n from leader where unit_id = $1 and status = 'active' and (is_admin or email = $2)`,
+        [A, THAO],
+      )
+    ).rows[0].n;
+    expect(n).toBe(1);
+  });
+});
+
+describe("unit info (U1)", () => {
+  it("edits name, temple and address, shown on the home page; required fields", async () => {
+    const cookie = await login(MGR);
+    const bad = await post(`/don-vi/${A}/thong-tin`, cookie, {
+      name: "",
+      templeName: "Chùa Mới",
+      address: "",
+    });
+    expect(bad.status).toBe(400);
+    const html = await bad.text();
+    expect(html).toContain("Hãy nhập tên đơn vị.");
+    expect(html).toContain("Hãy nhập địa chỉ tự viện");
+    const ok = await post(`/don-vi/${A}/thong-tin`, cookie, {
+      name: "GĐPT Tên Mới",
+      templeName: "Chùa Mới",
+      address: "2 Mới",
+    });
+    expect(ok.status).toBe(303);
+    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).toContain("GĐPT Tên Mới");
+    expect(await (await get(`/don-vi/${A}/huynh-truong`, cookie)).text()).toContain("GĐPT Tên Mới");
+  });
+
+  it("a new commune is listed under it, not under the old one", async () => {
+    const cookie = await login(MGR);
+    const communes = (await owner.query(`select code from commune where code <> '00004' limit 1`))
+      .rows;
+    const code = communes[0].code as string;
+    const res = await post(`/don-vi/${A}/thong-tin/noi`, cookie, { xa: code });
+    expect(res.status).toBe(303);
+    const inNew = (await owner.query(`select unit_name from units_in_commune($1)`, [code])).rows;
+    expect(inNew.map((r) => r.unit_name)).toContain("Đơn vị A");
+    const inOld = (await owner.query(`select unit_name from units_in_commune('00004')`)).rows;
+    expect(inOld.map((r) => r.unit_name)).not.toContain("Đơn vị A");
+    // Unknown commune: nothing changes.
+    await post(`/don-vi/${A}/thong-tin/noi`, cookie, { xa: "nope" });
+    expect((await owner.query(`select commune from unit where id = $1`, [A])).rows[0].commune).toBe(
+      code,
+    );
+  });
+
+  it("the unit info and place pages render", async () => {
+    const cookie = await login(MGR);
+    expect(await (await get(`/don-vi/${A}/thong-tin`, cookie)).text()).toContain("Chùa Test");
+    const tinh = (await owner.query(`select province_code p from commune where code = '00004'`))
+      .rows[0].p;
+    expect((await get(`/don-vi/${A}/thong-tin/noi`, cookie)).status).toBe(200);
+    expect(await (await get(`/don-vi/${A}/thong-tin/noi?tinh=${tinh}`, cookie)).text()).toContain(
+      "Phường / xã",
+    );
+  });
+});

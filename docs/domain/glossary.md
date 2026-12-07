@@ -88,3 +88,4 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Đơn vị mở gần đây | `recent_units` | Cookie trên máy ghi các đơn vị đã mở gần nhất, để chọn đơn vị sau khi đăng nhập; không cấp quyền gì (spec 002). |
 | Tỉnh/thành phố, Phường/xã | `Province`, `Commune` | Danh sách hành chính 2 cấp hiện hành (34 tỉnh/thành, 3.321 xã/phường/đặc khu); đơn vị chọn khi tạo, chỉ để phân biệt (PO, spec 002). |
 | Điều khoản dữ liệu | `Unit.termsVersion` | Người tạo đơn vị đồng ý khi tạo; ứng dụng ghi ai, bản nào, lúc nào. Nội dung do spec riêng; tạm là bản nháp (spec 002). |
+| Rời đơn vị | `retire()` | Huynh trưởng tự chuyển mình sang Đã nghỉ; giống người quản lý đổi trạng thái: mất chức vụ, quyền Quản trị viên, phụ trách Đoàn; hồ sơ còn; đơn vị luôn còn ít nhất một người quản lý đang sinh hoạt (PO, spec 002). |

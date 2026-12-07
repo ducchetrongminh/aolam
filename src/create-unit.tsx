@@ -17,7 +17,7 @@ import {
 
 export const BRANCH_LABEL = { dong: "Đồng", thieu: "Thiếu", thanh: "Thanh" } as const;
 export const GENDER_LABEL = { nam: "Nam", nu: "Nữ", chung: "Chung" } as const;
-const POSITION_LABEL: Record<(typeof THUONG_VU)[number], string> = {
+export const POSITION_LABEL: Record<(typeof THUONG_VU)[number], string> = {
   unit_head: "Gia trưởng",
   head_leader: "Liên Đoàn trưởng",
   deputy_head_leader: "Liên Đoàn phó",
@@ -38,7 +38,7 @@ const ROWS = 10; // 6 defaults + 4 empty rows
 
 const RANKS = ["troop_leader", "assistant_troop_leader", TRAINEE] as const;
 type Rank = (typeof RANKS)[number];
-const RANK_LABEL: Record<Rank, string> = {
+export const RANK_LABEL: Record<Rank, string> = {
   troop_leader: "Đoàn trưởng",
   assistant_troop_leader: "Đoàn phó",
   trainee_leader: "Huynh trưởng Tập sự",
