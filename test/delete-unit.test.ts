@@ -133,9 +133,9 @@ describe("delete a unit (D2)", () => {
   });
 
   it("P11: a non-manager is denied every step, also by direct request", async () => {
-    const cookie = await login(ANN);
-    // Ann holds a Thường vụ position (secretary), so use a plain leader for the denial.
+    // Ann holds a Thường vụ position (secretary); take it away so she is a plain leader.
     await owner.query(`delete from "position" where kind = 'secretary'`);
+    const cookie = await login(ANN);
     for (const p of [`/xoa`, `/xoa/xac-nhan`])
       expect((await get(`/don-vi/${A}${p}`, cookie)).status).toBe(403);
     expect((await post(`/don-vi/${A}/xoa/xac-nhan`, cookie, { ten: NAME })).status).toBe(403);
@@ -154,7 +154,7 @@ describe("delete a unit (D2)", () => {
     expect((await leftOver(B)).unit).toBe(1);
   });
 
-  it("the buttons are offered to managers only", async () => {
+  it("the delete link is shown on the unit info page to a manager", async () => {
     const mgrInfo = await (await get(`/don-vi/${A}/thong-tin`, await login(MGR))).text();
     expect(mgrInfo).toContain(`href="/don-vi/${A}/xoa"`);
   });
