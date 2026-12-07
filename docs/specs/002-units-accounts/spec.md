@@ -14,6 +14,9 @@ email của họ vẫn giữ trong bản ghi đồng ý điều khoản, làm b�
 ở https://github.com/ducchetrongminh/aolam/pull/9).
 Sửa đổi: 07/12/2026 — giao diện dùng được cả trên máy tính (laptop, màn hình rộng), không chỉ điện
 thoại (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/17.
+Sửa đổi: 07/12/2026 — Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên được tự gán chức vụ cho mình (vì
+vốn đã có quyền then chốt); chỉ người khác nhóm đó bị cấm tự gán (PO). Phê duyệt sửa đổi: khi PO merge
+https://github.com/ducchetrongminh/aolam/pull/23.
 Phụ thuộc: spec trang giới thiệu (dòng "không chính thức", nội dung điều khoản) phải xong trước
 khi đơn vị thật dùng ứng dụng (PO, 06/12/2026). Spec 001 được sửa kèm theo (Quản trị viên, người
 quản lý giao tạm) ở một PR riêng.
@@ -115,7 +118,7 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 | Ai | Được làm |
 |---|---|
 | Người quản lý: Thường vụ, Quản trị viên (PO) | Xem, sao chép, đổi link đơn vị; thêm, xóa email trong danh sách email; duyệt, từ chối yêu cầu tham gia; gán, gỡ chức vụ, quyền Quản trị viên, giao tạm Đoàn (trừ các việc ở dòng dưới); sửa họ tên, pháp danh của mọi Huynh trưởng; đổi trạng thái, xóa Huynh trưởng; sửa thông tin đơn vị; xóa đơn vị chưa có Đoàn sinh nào |
-| Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên (PO, 06/12/2026) | Thêm nữa: gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên. Không ai tự gán chức vụ hay quyền Quản trị viên cho chính mình (trừ lúc tạo đơn vị) |
+| Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên (PO, 06/12/2026) | Thêm nữa: gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên. Người không thuộc nhóm này không tự gán chức vụ hay quyền Quản trị viên cho chính mình (trừ lúc tạo đơn vị); người thuộc nhóm này tự gán được |
 | Mọi Huynh trưởng đang sinh hoạt | Xem danh sách Huynh trưởng kèm pháp danh, email, chức vụ, Quản trị viên hay không, Đoàn phụ trách; sửa họ tên, pháp danh của chính mình; tự rời đơn vị; đăng xuất |
 
 Đơn vị luôn phải còn ít nhất một người quản lý đang sinh hoạt, để đơn vị không tự khóa mình.
@@ -243,8 +246,9 @@ Chức vụ, Quản trị viên, phụ trách Đoàn
 - [ ] KHI người quản lý gán quyền Quản trị viên cho Huynh trưởng THÌ từ yêu cầu kế tiếp người đó là
   người quản lý và có mọi quyền Thường vụ ở spec 001, kể cả chuyển Đoàn.
 - [ ] KHI Liên Đoàn phó hoặc Thủ quỹ (không là Quản trị viên) thử gán, gỡ chức vụ Gia trưởng, Liên
-  Đoàn trưởng, Thư ký hoặc quyền Quản trị viên THÌ bị từ chối. KHI bất kỳ ai thử tự gán chức vụ
-  hoặc quyền Quản trị viên cho chính mình THÌ bị từ chối (PO, 06/12/2026).
+  Đoàn trưởng, Thư ký hoặc quyền Quản trị viên THÌ bị từ chối. KHI người không thuộc nhóm đó (vd. Liên Đoàn
+  phó, Thủ quỹ, Tập sự) thử tự gán chức vụ hoặc quyền Quản trị viên cho chính mình THÌ bị từ chối;
+  Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên tự gán được (PO, 06/12/2026; sửa 07/12/2026).
 - [ ] KHI gán chức vụ đã có người giữ mà chức vụ đó chỉ có tối đa 1 người (hoặc Đoàn đã đủ 2 Đoàn
   phó) THÌ không gán được và được báo ai đang giữ; gỡ người cũ trước rồi gán lại.
 - [ ] KHI gán một người vừa làm Đoàn trưởng vừa làm Đoàn phó của cùng một Đoàn THÌ không được.
@@ -358,7 +362,7 @@ Giao diện
 - Một Huynh trưởng thuộc được nhiều đơn vị và tạo được nhiều đơn vị (vd. sinh hoạt ở đơn vị A,
   thực tập ở đơn vị B); chuyển đơn vị như Slack.
 - Chỉ Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên gán, gỡ chức vụ Gia trưởng, Liên Đoàn
-  trưởng, Thư ký và quyền Quản trị viên; không ai tự gán cho chính mình (trừ lúc tạo đơn vị).
+  trưởng, Thư ký và quyền Quản trị viên; người khác nhóm đó không tự gán cho chính mình (trừ lúc tạo đơn vị).
 
 - Huynh trưởng tự rời được đơn vị (trừ người quản lý cuối cùng); người quản lý xóa hẳn được đơn vị
   chưa có Đoàn sinh nào (đơn vị thử).

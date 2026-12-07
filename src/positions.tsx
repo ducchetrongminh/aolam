@@ -28,11 +28,12 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
     .from(position)
     .innerJoin(leader, eq(leader.id, position.leaderId));
   const here = `${list(c)}/${l.id}`;
-  const self = l.id === u.leader.id;
+  // Only people without key rights are barred from giving themselves a position (spec 002).
+  const noSelf = l.id === u.leader.id && !u.roles.canGrantKeyRoles;
   const keyHidden = !u.roles.canGrantKeyRoles;
   const Row = (p: { id: string; text: string; has: boolean; other?: string }) => {
     const key = KEY.includes(p.id);
-    const canChange = (!key || u.roles.canGrantKeyRoles) && (p.has || !self) && !p.other;
+    const canChange = (!key || u.roles.canGrantKeyRoles) && (p.has || !noSelf) && !p.other;
     return (
       <li class={`${card} flex items-center justify-between gap-3`}>
         <div>
@@ -59,7 +60,7 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
       {l.status === "active" && (
         <section class="mt-6">
           <h2 class="text-xl font-bold">Chức vụ</h2>
-          {self && (
+          {noSelf && (
             <p class="mt-1 text-base text-stone-600">
               Bạn không tự gán chức vụ cho chính mình được.
             </p>
@@ -140,7 +141,7 @@ positions.post("/don-vi/:unit/huynh-truong/:id/chuc-vu", async (c) => {
     return ok ? c.redirect(here, 303) : refuse(c, LAST_MANAGER, here);
   }
 
-  if (l.id === u.leader.id)
+  if (l.id === u.leader.id && !u.roles.canGrantKeyRoles)
     return refuse(c, "Bạn không tự gán chức vụ hoặc quyền này cho chính mình được.", here);
   if (isAdmin) await tx.update(leader).set({ isAdmin: true }).where(eq(leader.id, l.id));
   else {

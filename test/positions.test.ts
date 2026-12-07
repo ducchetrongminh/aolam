@@ -116,11 +116,23 @@ describe("who may change what (P3, P11)", () => {
     expect(await kinds(id.plain as string)).toEqual([]);
   });
 
-  it("P3: nobody gives a position or admin to themselves", async () => {
-    for (const kind of ["deputy_head_leader", "head_leader", "admin"])
-      expect((await act(ADMIN, "admin", kind, "gan")).status, kind).toBe(409);
-    expect((await act(TREAS, "treas", "deputy_head_leader", "gan")).status).toBe(409);
+  it("P3: people without key rights cannot give themselves a position, page or post", async () => {
+    for (const kind of ["deputy_head_leader", "trainee_leader"])
+      expect((await act(TREAS, "treas", kind, "gan")).status, kind).toBe(409);
     expect(await kinds(id.treas as string)).toEqual(["treasurer"]);
+    const html = await (
+      await get(`/don-vi/${A}/huynh-truong/${id.treas}`, await login(TREAS))
+    ).text();
+    expect(html).toContain("Bạn không tự gán chức vụ cho chính mình được.");
+    expect(html).not.toContain(">Gán<");
+  });
+
+  it("P3: Gia trưởng, Liên Đoàn trưởng, Thư ký and admins may give themselves a position", async () => {
+    expect((await act(ADMIN, "admin", "deputy_head_leader", "gan")).status).toBe(303);
+    expect((await act(ADMIN, "admin", "head_leader", "gan")).status).toBe(303);
+    expect(await kinds(id.admin as string)).toEqual(["deputy_head_leader", "head_leader"]);
+    expect((await act(HEAD, "head", "secretary", "gan")).status).toBe(303);
+    expect(await kinds(id.head as string)).toEqual(["secretary", "unit_head"]);
   });
 
   it("P11: a non-manager is refused the page and the post, by direct request", async () => {
