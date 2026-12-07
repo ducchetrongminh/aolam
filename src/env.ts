@@ -3,6 +3,12 @@ import { z } from "zod";
 const schema = z.object({
   // Connection of the app role (never the owner). On Workers this comes from Hyperdrive.
   DATABASE_URL: z.string().url(),
+  // Google OAuth client (ADR 0008). Absent in local runs that use the test login.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  APP_ENV: z.string().optional(),
+  // "1" enables the test login unless APP_ENV is "production" (ADR 0008).
+  TEST_LOGIN: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

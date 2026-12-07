@@ -12,7 +12,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   Vietnamese mobile layout; Playwright phone-layout check; GitHub Actions CI (type
   check, lint, tests, build); `docker compose` for local PostgreSQL. Update `CLAUDE.md`
   (stack, build/test/run commands) — covers I4 (catalog test), G1 (layout)
-- [ ] T2 Google login (openid-client), `Session` table and session functions, middleware
+- [x] T2 Google login (openid-client), `Session` table and session functions, middleware
   (cookie renewal, `recent_units`), 30-day sliding sessions, logout, return to the page
   first asked for, in-app-browser help on the login page, test login for E2E — covers
   L1, L6, L7
