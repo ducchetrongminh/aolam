@@ -88,6 +88,7 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
     await expect(mgr.getByText("Trần Văn Mới")).toBeVisible();
     await checkPhoneLayout(mgr);
     await mgr.getByRole("button", { name: "Duyệt" }).click();
+    await expect(mgr.getByText("Đã duyệt Trần Văn Mới")).toBeVisible();
     await expect(mgr.getByText("Chưa có yêu cầu nào")).toBeVisible();
     await checkPhoneLayout(mgr);
     await guest.reload();

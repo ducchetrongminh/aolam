@@ -10,6 +10,7 @@ export const btnDanger = `${base} bg-red-700 text-white hover:bg-red-800`;
 export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
 export const notice =
   "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
+export const success = "rounded-2xl bg-brand-100 p-4 text-base text-stone-900";
 
 export const noticeOk =
   "rounded-2xl border border-brand-100 bg-brand-50 p-4 text-base text-stone-800";

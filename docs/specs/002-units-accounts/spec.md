@@ -228,7 +228,7 @@ Link đơn vị, danh sách email, yêu cầu tham gia
 - [ ] KHI người quản lý mở danh sách yêu cầu THÌ thấy họ tên, pháp danh, email, lúc gửi của mỗi yêu
   cầu. Duyệt THÌ người đó vào đơn vị với tư cách Huynh trưởng không chức vụ; đơn vị hiện trong "Đơn
   vị của tôi" của họ. Từ chối THÌ yêu cầu bị xóa hẳn; người đó gửi lại được (người quản lý đổi link nếu
-  bị làm phiền).
+  bị làm phiền). Sau khi duyệt hoặc từ chối, danh sách báo "Đã duyệt <họ tên>" hoặc "Đã từ chối yêu cầu".
 - [ ] KHI người gửi hủy yêu cầu, hoặc yêu cầu đã chờ quá 30 ngày THÌ yêu cầu bị xóa hẳn.
 - [ ] KHI hai người quản lý cùng duyệt hoặc từ chối một yêu cầu THÌ chỉ lần đầu có hiệu lực, đơn vị
   chỉ có một hồ sơ của người đó; lần sau báo "Yêu cầu này đã được xử lý".
