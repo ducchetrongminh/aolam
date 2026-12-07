@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+import pg from "pg";
+import { checkPhoneLayout } from "./layout";
+
+const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
+
+// T7 through the browser: the leaders list, editing a name, Đã nghỉ and back, leaving, unit info.
+test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, testInfo) => {
+  const p = testInfo.project.name;
+  const MGR = `e2e-lmgr-${p}@example.com`;
+  const AN = `e2e-lan-${p}@example.com`;
+  const db = new pg.Client({ connectionString: OWNER });
+  await db.connect();
+  const id = crypto.randomUUID();
+  await db.query(
+    `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
+     values ($1, $2, '00004', 'Chùa Test', '1 Test', $3, 'draft', now(), $4)`,
+    [id, `GĐPT Huynh trưởng ${p}`, crypto.randomUUID().replaceAll("-", ""), MGR],
+  );
+  await db.query(
+    `insert into leader (unit_id, email, full_name, dharma_name, is_admin) values ($1, $2, 'Lê Quản Lý', 'Diệu Lý', true), ($1, $3, 'Trần Văn An', null, false)`,
+    [id, MGR, AN],
+  );
+  try {
+    const page = await (await browser.newContext(testInfo.project.use)).newPage();
+    await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
+    await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
+    await expect(page.getByText("Trần Văn An")).toBeVisible();
+    await checkPhoneLayout(page);
+
+    await page.getByRole("link", { name: "Sửa tên" }).first().click();
+    await checkPhoneLayout(page);
+    await page.getByLabel("Họ và tên").fill("Trần Văn Bình");
+    await page.getByRole("button", { name: "Lưu" }).click();
+    await expect(page.getByText("Trần Văn Bình")).toBeVisible();
+
+    await page.getByRole("button", { name: "Cho nghỉ" }).first().click();
+    await expect(page.getByText("Trần Văn Bình")).toHaveCount(0);
+    await page.getByRole("link", { name: "Đã nghỉ" }).click();
+    await expect(page.getByText("Trần Văn Bình")).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("button", { name: "Đưa lại" }).click();
+    await expect(page.getByText("Chưa có ai nghỉ.")).toBeVisible();
+
+    await page.goto(`/don-vi/${id}/thong-tin`);
+    await checkPhoneLayout(page);
+    await page.getByLabel("Tên đơn vị").fill("GĐPT Tên Mới");
+    await page.getByRole("button", { name: "Lưu" }).click();
+    await expect(page.getByRole("heading", { name: "GĐPT Tên Mới" })).toBeVisible();
+
+    // The last manager cannot leave.
+    await page.getByRole("link", { name: "Rời đơn vị" }).click();
+    await checkPhoneLayout(page);
+    await page.getByRole("button", { name: "Rời đơn vị" }).click();
+    await expect(page.getByText("ít nhất một người quản lý")).toBeVisible();
+    await checkPhoneLayout(page);
+  } finally {
+    await db.query(`delete from unit where id = $1`, [id]);
+    await db.end();
+  }
+});

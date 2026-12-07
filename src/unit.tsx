@@ -7,8 +7,10 @@ import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU } from "./db/schema";
 import { invite } from "./invite";
-import { btnPrimary, btnSecondary, card, Layout, notice, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, card, Layout, linkBtn, notice, PageTitle } from "./layout";
+import { leaders } from "./leaders";
 import { pendingCount, requests } from "./requests";
+import { unitInfo } from "./unit-info";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean };
 
@@ -190,6 +192,8 @@ units.use("/don-vi/:unit/*", requireLogin, unitGuard);
 units.use("/don-vi/:unit", requireLogin, unitGuard);
 units.route("/", invite);
 units.route("/", requests);
+units.route("/", leaders);
+units.route("/", unitInfo);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
@@ -209,11 +213,24 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
           {pending} yêu cầu tham gia đang chờ duyệt
         </a>
       )}
-      {u.roles.isManager && (
-        <a href={`/don-vi/${u.unitId}/moi`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
-          Mời Huynh trưởng
+      <div class="mt-6 flex flex-col gap-3 md:flex-row">
+        <a href={`/don-vi/${u.unitId}/huynh-truong`} class={`${btnSecondary} w-full md:w-auto`}>
+          Huynh trưởng
         </a>
-      )}
+        {u.roles.isManager && (
+          <>
+            <a href={`/don-vi/${u.unitId}/moi`} class={`${btnSecondary} w-full md:w-auto`}>
+              Mời Huynh trưởng
+            </a>
+            <a href={`/don-vi/${u.unitId}/thong-tin`} class={`${btnSecondary} w-full md:w-auto`}>
+              Thông tin đơn vị
+            </a>
+          </>
+        )}
+      </div>
+      <a href={`/don-vi/${u.unitId}/roi`} class={`${linkBtn} mt-6`}>
+        Rời đơn vị
+      </a>
     </Layout>,
   );
 };
