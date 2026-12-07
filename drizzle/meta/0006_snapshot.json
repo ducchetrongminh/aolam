@@ -1,0 +1,519 @@
+{
+  "id": "a6347caa-21d8-49c0-8d25-5b6acdcd3b98",
+  "prevId": "c7a50201-5ded-4e1b-a5a6-9e90ec45f889",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.commune": {
+      "name": "commune",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "province_code": {
+          "name": "province_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "commune_province_code_province_code_fk": {
+          "name": "commune_province_code_province_code_fk",
+          "tableFrom": "commune",
+          "tableTo": "province",
+          "columnsFrom": [
+            "province_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.leader": {
+      "name": "leader",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dharma_name": {
+          "name": "dharma_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "is_admin": {
+          "name": "is_admin",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "leader_unit_id_unit_id_fk": {
+          "name": "leader_unit_id_unit_id_fk",
+          "tableFrom": "leader",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "leader_unit_id_email_unique": {
+          "name": "leader_unit_id_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "email"
+          ]
+        },
+        "leader_unit_id_id_unique": {
+          "name": "leader_unit_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"leader\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "leader_email_lower": {
+          "name": "leader_email_lower",
+          "value": "\"leader\".\"email\" = lower(\"leader\".\"email\")"
+        },
+        "leader_status": {
+          "name": "leader_status",
+          "value": "\"leader\".\"status\" in ('active', 'inactive')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.position": {
+      "name": "position",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leader_id": {
+          "name": "leader_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "troop_id": {
+          "name": "troop_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "position_unit_id_leader_id_leader_unit_id_id_fk": {
+          "name": "position_unit_id_leader_id_leader_unit_id_id_fk",
+          "tableFrom": "position",
+          "tableTo": "leader",
+          "columnsFrom": [
+            "unit_id",
+            "leader_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "position_unit_id_troop_id_troop_unit_id_id_fk": {
+          "name": "position_unit_id_troop_id_troop_unit_id_id_fk",
+          "tableFrom": "position",
+          "tableTo": "troop",
+          "columnsFrom": [
+            "unit_id",
+            "troop_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"position\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "position_kind": {
+          "name": "position_kind",
+          "value": "(\"position\".\"kind\" in ('unit_head', 'head_leader', 'deputy_head_leader', 'secretary', 'treasurer') and \"position\".\"troop_id\" is null)\n        or (\"position\".\"kind\" in ('troop_leader', 'assistant_troop_leader') and \"position\".\"troop_id\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.province": {
+      "name": "province",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.session": {
+      "name": "session",
+      "schema": "",
+      "columns": {
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.troop": {
+      "name": "troop",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "branch": {
+          "name": "branch",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gender": {
+          "name": "gender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "troop_unit_name": {
+          "name": "troop_unit_name",
+          "columns": [
+            {
+              "expression": "unit_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(regexp_replace(btrim(\"name\"), '[[:space:]]+', ' ', 'g'))",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "troop_unit_id_unit_id_fk": {
+          "name": "troop_unit_id_unit_id_fk",
+          "tableFrom": "troop",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "troop_unit_id_id_unique": {
+          "name": "troop_unit_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"troop\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "troop_branch": {
+          "name": "troop_branch",
+          "value": "\"troop\".\"branch\" in ('dong', 'thieu', 'thanh')"
+        },
+        "troop_gender": {
+          "name": "troop_gender",
+          "value": "\"troop\".\"gender\" in ('nam', 'nu', 'chung')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.unit": {
+      "name": "unit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commune": {
+          "name": "commune",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "temple_address": {
+          "name": "temple_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "join_token": {
+          "name": "join_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "terms_version": {
+          "name": "terms_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms_accepted_at": {
+          "name": "terms_accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms_accepted_by_email": {
+          "name": "terms_accepted_by_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unit_join_token_unique": {
+          "name": "unit_join_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "join_token"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"unit\".\"id\" = NULLIF(current_setting('app.unit_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

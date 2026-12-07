@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
+import { createUnitRoutes } from "./create-unit";
 import { parseEnv } from "./env";
 import { btnPrimary, Layout, PageTitle } from "./layout";
 import { units } from "./unit";
@@ -20,7 +21,7 @@ app.route("/", auth);
 app.get("/", async (c, next) => {
   if (c.var.email) return next();
   return c.html(
-    <Layout title="Trang chủ">
+    <Layout title="Trang chủ" footer>
       <div class="py-6 md:max-w-2xl md:py-10">
         <PageTitle>Quản lý sinh hoạt cho đơn vị Gia Đình Phật Tử</PageTitle>
         <p class="mt-4 text-stone-600">
@@ -34,3 +35,4 @@ app.get("/", async (c, next) => {
   );
 });
 app.route("/", units);
+app.route("/", createUnitRoutes);

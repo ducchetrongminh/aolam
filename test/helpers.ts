@@ -15,8 +15,8 @@ export async function connect(url: string) {
 export async function seedUnit(owner: pg.Client, name: string): Promise<string> {
   const id = crypto.randomUUID();
   await owner.query(
-    `insert into unit (id, name, commune, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
-     values ($1, $2, '00001', '1 Test', $3, 'draft', now(), 'x@example.com')`,
+    `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
+     values ($1, $2, '00004', 'Chùa Test', '1 Test', $3, 'draft', now(), 'x@example.com')`,
     [id, name, crypto.randomUUID()],
   );
   return id;

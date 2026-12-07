@@ -43,6 +43,55 @@
       "when": 1796618937773,
       "tag": "0005_leader_email_lower",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796620426660,
+      "tag": "0006_troop_reference_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796620442033,
+      "tag": "0007_admin_units_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796620442606,
+      "tag": "0008_units_in_commune",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796620448266,
+      "tag": "0009_unit_commune_fk",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796621856012,
+      "tag": "0010_position_trainee_leader",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796622557340,
+      "tag": "0011_unit_temple_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796622557895,
+      "tag": "0012_units_in_commune_temple",
+      "breakpoints": true
     }
   ]
 }

@@ -12,8 +12,8 @@ test("log in lands in my only unit; menu works; log out", async ({ page }, testI
   await db.connect();
   const id = crypto.randomUUID();
   await db.query(
-    `insert into unit (id, name, commune, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
-     values ($1, 'GĐPT Thử Nghiệm', '00001', '1 Test', $2, 'draft', now(), $3)`,
+    `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
+     values ($1, 'GĐPT Thử Nghiệm', '00004', 'Chùa Test', '1 Test', $2, 'draft', now(), $3)`,
     [id, crypto.randomUUID(), EMAIL],
   );
   await db.query(

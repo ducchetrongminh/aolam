@@ -70,8 +70,8 @@ Until then the terms page shows a placeholder and version `draft`; the unit stil
 who accepted which version and when, so nothing changes in code when real terms arrive
 except the text and version string.
 
-**Spec 001 overlap.** `Troop` (Đoàn) belongs to spec 001, but positions need it. T9
-creates the `Troop` table with spec 001's fields (name, branch, unique name per unit) and
+**Spec 001 overlap.** `Troop` (Đoàn) belongs to spec 001, but positions and "Tạo đơn vị" need it. T4
+creates the `Troop` table with spec 001's fields (name, branch, gender, unique name per unit) and
 no screens; plan 001 adds the screens. Deleting a unit's last trace of Đoàn sinh (AC D3)
 needs spec 001's `Member` table, so T11 waits for it. To make sure no Đoàn sinh can be
 deleted with a unit in the meantime, `Member.unit_id` must be `ON DELETE RESTRICT` (the
@@ -89,11 +89,11 @@ with the policy `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uui
 |---|---|---|
 | `Province` | `code`, `name` | Reference data, no unit. Official 2-level administrative list (34 provinces), loaded by a data migration with its source cited |
 | `Commune` (Phường/xã) | `code`, `name`, `province` | Same; about 3,300 rows |
-| `Unit` | `id`, `name`, `commune`, `temple_address`, `join_token` (unique, random 128-bit), `created_at`, `terms_version`, `terms_accepted_at`, `terms_accepted_by_email`* | Spec "Đơn vị"; terms record per spec. `terms_accepted_by_email` is kept when that leader is deleted (PO, Risks) |
+| `Unit` | `id`, `name`, `commune`, `temple_name`, `temple_address`, `join_token` (unique, random 128-bit), `created_at`, `terms_version`, `terms_accepted_at`, `terms_accepted_by_email`* | Spec "Đơn vị"; terms record per spec. `terms_accepted_by_email` is kept when that leader is deleted (PO, Risks) |
 | `Leader` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `status` (active / inactive), `is_admin`, `created_at` | Unique (`unit_id`, `email`) |
-| `Position` | `id`, `unit_id`, `leader`, `kind`, `troop` (null for Thường vụ) | `kind` ∈ unit_head, head_leader, deputy_head_leader, secretary, treasurer, troop_leader, assistant_troop_leader. Partial unique indexes: one per unit for unit_head, head_leader, secretary, treasurer; one troop_leader per troop; one row per (leader, troop) for troop positions (no one is both Đoàn trưởng and Đoàn phó). "At most 2 Đoàn phó" is checked under the unit lock. Cascade on `troop` delete (AC P10) |
+| `Position` | `id`, `unit_id`, `leader`, `kind`, `troop` (null except for Đoàn trưởng, Đoàn phó) | `kind` ∈ unit_head, head_leader, deputy_head_leader, secretary, treasurer, troop_leader, assistant_troop_leader, trainee_leader (Huynh trưởng Tập sự, no rights). Partial unique indexes: one per unit for unit_head, head_leader, secretary, treasurer; one troop_leader per troop; one row per (leader, troop) for troop positions (no one is both Đoàn trưởng and Đoàn phó). "At most 2 Đoàn phó" is checked under the unit lock. Cascade on `troop` delete (AC P10) |
 | `TroopAssignment` (giao tạm) | `id`, `unit_id`, `leader`, `troop` | Unique (`leader`, `troop`); cascade on `troop` delete |
-| `Troop` (spec 001) | `id`, `unit_id`, `name`, `branch` | Created in T9, screens in plan 001 |
+| `Troop` (spec 001) | `id`, `unit_id`, `name`, `branch`, `gender` | Created in T4 (the create page enters the first Đoàn), screens in plan 001. Name unique per unit ignoring case and extra spaces (index) |
 | `AllowedEmail` | `id`, `unit_id`, `email`*, `created_at` | Unique (`unit_id`, `email`) |
 | `JoinRequest` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `created_at` | Unique (`unit_id`, `email`); deleted on approve, reject, cancel, or after 30 days |
 | `Session` | `token_hash`, `email`*, `expires_at` | No unit. The app role has no rights on it; only the session functions below touch it. Deleted at logout or expiry (ADR 0008) |
@@ -116,7 +116,7 @@ someone else.
 | `purge_expired()` | Deletes expired sessions and join requests older than 30 days | Daily cron trigger (J9) |
 | `my_units(token_hash)` | Id and name of units where the email is an active leader; id, unit name of own pending requests | "Đơn vị của tôi", landing (L2, L3) |
 | `unit_by_token(join_token, token_hash)` | Id, name, province, commune of the unit with that join token, or nothing; plus the caller's status there when logged in: none, allowlisted, pending, inactive, active. Lets the page skip the name form for pending, inactive and active people | Join link page (J2–J7) |
-| `units_in_commune(code)` | Name, temple address, month/year created | Create unit page (C3, C4) |
+| `units_in_commune(code)` | Unit name, temple name, temple address | Create unit page (C3, C4) |
 | `join_unit(join_token, token_hash, full_name, dharma_name)` | One of: joined (allowlist matched, leader created, allowlist row removed), requested, already_pending, inactive, already_member; or invalid link | Join flow (J3–J7) |
 | `cancel_my_request(request_id, token_hash)` | Deletes the request only if it is the caller's | "Đơn vị của tôi" (J9) |
 
@@ -197,12 +197,12 @@ nothing in B.
 | P2 | Grant admin → manager with all Thường vụ rights | As P1 | T8 |
 | P3 | Liên Đoàn phó / Thủ quỹ cannot grant key positions or admin; no self-grant | Int | T8 |
 | P4 | Single-holder position taken → refused, holder named | Int, DB (index) | T8, T9 |
-| P5 | Not Đoàn trưởng and Đoàn phó of the same Đoàn | Int, DB (index) | T9 |
+| P5 | Not Đoàn trưởng and Đoàn phó of the same Đoàn | Int, DB (index) | T4, T9 |
 | P6 | Đoàn positions or giao tạm → in charge; giao tạm to someone already in charge refused | Int | T9 |
 | P7 | Removing a position / admin / giao tạm → rights gone next request | Int | T8, T9 |
 | P8 | Change that leaves no active manager → refused with reason | Int | T7, T8 |
 | P9 | Only one active manager → reminder on their home page | Int | T8 |
-| P10 | Deleting a Đoàn removes its positions and giao tạm | DB (cascade) | T9 |
+| P10 | Deleting a Đoàn removes its positions and giao tạm | DB (cascade) | T4 |
 | P11 | Non-manager denied every manager action, also by direct request; buttons hidden | Int (each manager route posted directly without rights) | T5–T10 |
 | R1 | Leaders list: active, sorted by given name then family name, with details | Int | T7 |
 | R2 | Đã nghỉ list (managers); reactivating gives no positions | Int | T7 |
@@ -241,9 +241,12 @@ nothing in B.
   the legal review, the terms spec and a tested restore (ADR 0009).
 - **Administrative list changes.** The 2025 two-level list may still be amended; units
   keep the code they chose, and a migration can rename or merge communes.
+- **Reference data source (gate before real data).** The 34 provinces and 3,321 communes in
+  migration 0007 come from the npm package `vietnam-address-database@1.0.0`, not an official
+  publication. The PO must compare them with the General Statistics Office list before real data.
 - **Email as identity** (ADR 0008): an email change locks a leader out until a spec adds
   a way to update it.
-- **Spec 001 coupling:** T9 creates `Troop` ahead of plan 001; plan 001 must reuse it,
+- **Spec 001 coupling:** T4 creates `Troop` ahead of plan 001; plan 001 must reuse it,
   not redefine it.
 - **Terms record vs deleting a leader (decided).** PO, 2026-12-07: when the leader who
   accepted the terms is deleted, their email stays in the terms record as proof of

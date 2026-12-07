@@ -9,7 +9,8 @@ argument-hint: <spec number [task id] | issue number>
 2. Branch `feat/NNN-task` or `fix/<issue>`. Implement the smallest change that meets
    the acceptance criteria. Write the tests first from the criteria where you can.
 3. Verify it yourself: run the test/lint/build commands in `CLAUDE.md`; for UI, run the
-   app and take screenshots with fake data. Never call it done without output.
+   app, take screenshots with fake data of every screen and state, and review each one
+   against the UI checklist in `CLAUDE.md` before the PR (layout checks alone are not UX). Never call it done without output.
 4. Run the `spec-reviewer` agent. If the change touches personal data, login,
    permissions, input handling or secrets, also run `/security-review`. Fix what is
    real; rerun checks. Security findings you can't fix go in the PR for the PO.

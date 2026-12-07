@@ -41,6 +41,14 @@ paper, Excel or Google Sheets, which will be migrated.
   phones (but laptops and desktops must work well too, constitution IX): clarity, readability and
   large tap targets beat visual flair. Look: bright, clean, minimal, green (`src/styles.css`).
 
+## UI checklist (run on every screenshot before a PR; the automated layout check does not cover it)
+
+- One purpose per screen; ask only what this step needs, and show only what this step needs
+  (no context line, label, footer or hint that repeats what the user already knows).
+- Every visible word earns its place: no numbering, counters or labels the user did not ask for.
+- A new user could do the step without reading the spec; empty, error and long-list states look right.
+- Check phone and laptop screenshots of each step, in order, as a first-time user would see them.
+
 ## Where things live
 
 | What | Where |

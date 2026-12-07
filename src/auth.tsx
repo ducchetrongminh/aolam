@@ -6,7 +6,7 @@ import { createMiddleware } from "hono/factory";
 import { withDb } from "./db/client";
 import type { Env } from "./env";
 import * as google from "./google";
-import { btnPrimary, card, Layout, notice, PageTitle } from "./layout";
+import { btnPrimary, Layout, notice, PageTitle } from "./layout";
 
 export type AppEnv = {
   Bindings: Record<string, unknown>;

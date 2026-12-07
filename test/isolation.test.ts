@@ -5,7 +5,13 @@ import { isolationProblems } from "./catalog";
 import { APP_URL, connect, OWNER_URL } from "./helpers";
 
 // Every function the app role may call (plan 002, Data). Add new ones here.
-const APP_FUNCTIONS = ["session_create", "session_email", "session_delete", "my_units"];
+const APP_FUNCTIONS = [
+  "session_create",
+  "session_email",
+  "session_delete",
+  "my_units",
+  "units_in_commune",
+];
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
 let owner: pg.Client;

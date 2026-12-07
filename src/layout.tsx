@@ -26,7 +26,12 @@ export const PageTitle = (p: { eyebrow?: string; children?: Child }) => (
  * Shared mobile layout: 360px-first, one column. `loggedIn` adds the menu. Unit pages put the
  * unit's name in their title (`PageTitle`), the first thing on the page.
  */
-export function Layout(props: { title: string; loggedIn?: boolean; children?: Child }) {
+export function Layout(props: {
+  title: string;
+  loggedIn?: boolean;
+  footer?: boolean;
+  children?: Child;
+}) {
   return (
     <html lang="vi">
       <head>
@@ -69,9 +74,11 @@ export function Layout(props: { title: string; loggedIn?: boolean; children?: Ch
         <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8 md:py-14">
           {props.children}
         </main>
-        <footer class="border-t border-stone-200 px-4 py-5 text-center text-sm text-stone-500">
-          Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
-        </footer>
+        {props.footer && (
+          <footer class="border-t border-stone-200 px-4 py-5 text-center text-sm text-stone-500">
+            Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
+          </footer>
+        )}
       </body>
     </html>
   );

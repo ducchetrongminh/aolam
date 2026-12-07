@@ -49,6 +49,7 @@ chung.
 | Tỉnh / thành phố | Có | Phân biệt các đơn vị trùng tên; chọn từ danh sách hành chính 2 cấp mới nhất (PO) |
 | Phường / xã | Có | Như trên, chọn trong tỉnh/thành đã chọn (PO) |
 | Tên đơn vị (vd. "GĐPT Chánh Pháp") | Có | Hiện trong ứng dụng; tên Chùa / Niệm Phật đường / đơn vị (`NQ III.15`) |
+| Tên tự viện (vd. "Chùa Quán Sứ") | Có (PO, 07/12/2026) | Tên tự viện quan trọng để nhận ra đơn vị; hiện ở danh sách trang tạo đơn vị |
 | Địa chỉ tự viện (số nhà, tên đường) | Có | Phân biệt hai đơn vị trùng tên trong cùng phường/xã (PO, 06/12/2026) |
 
 Các thông tin này chỉ để phân biệt, không chặn trùng: hai đơn vị trùng hết vẫn tạo được (PO).
@@ -60,7 +61,7 @@ Khi tạo đơn vị, ứng dụng ghi lại ai đã đồng ý điều khoản 
 | Thông tin | Bắt buộc | Dùng để |
 |---|---|---|
 | Họ và tên | Có | Nhận diện trong đơn vị |
-| Pháp danh | Không | Nhận diện |
+| Pháp danh | Không; riêng người tạo đơn vị phải nhập khi tạo (PO, 07/12/2026) | Nhận diện |
 | Email (tài khoản Google) | Có | Đăng nhập; mọi Huynh trưởng đang sinh hoạt của đơn vị thấy — đã được nhận vào đơn vị là được tin cậy (PO, 06/12/2026) |
 | Trạng thái: Đang sinh hoạt / Đã nghỉ | Có (mặc định Đang sinh hoạt) | Chỉ Đang sinh hoạt mới đăng nhập được; giữ hồ sơ khi nghỉ để đưa lại được (PO) |
 
@@ -89,6 +90,7 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 | Thủ quỹ | `NQ III.16.4.e` | Tối đa 1 người |
 | Đoàn trưởng của một Đoàn | `NQ III.15.4.a`, `NQ III.16.4.g` | Tối đa 1 người mỗi Đoàn |
 | Đoàn phó của một Đoàn | `NQ III.15.4.a`, `NQ III.16.4.g` | Tối đa 2 người mỗi Đoàn |
+| Huynh trưởng Tập sự | `NQ VI.30.2` | Không giới hạn; không phụ trách Đoàn, không có quyền quản lý (PO, 07/12/2026) |
 
 - Năm chức vụ đầu là **Thường vụ** (`NQ III.15.4.c`). Một Huynh trưởng giữ được nhiều chức vụ (PO).
 - Huynh trưởng **phụ trách** Đoàn X nếu là Đoàn trưởng, Đoàn phó của Đoàn X, hoặc được người quản
@@ -162,29 +164,34 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 - [ ] KHI bấm "Đăng xuất" THÌ trên máy đó phải đăng nhập lại mới xem được dữ liệu.
 
 Tạo đơn vị
-- [ ] KHI người đã đăng nhập chọn "Tạo đơn vị mới", chọn tỉnh/thành, phường/xã, nhập tên đơn vị,
-  địa chỉ tự viện, các Đoàn của đơn vị (mỗi Đoàn: tên, ngành Đồng / Thiếu / Thanh, giới tính Nam / Nữ / Chung; ít nhất một
-  Đoàn), họ tên, pháp danh (không bắt buộc), chọn chức vụ Thường vụ của mình và Đoàn trưởng hoặc
-  Đoàn phó của một Đoàn vừa nhập (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu THÌ đơn
-  vị được tạo cùng các Đoàn đó; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã
-  chọn (Đoàn trưởng, Đoàn phó thì phụ trách Đoàn đó), và vào thẳng đơn vị mới. Người đang thuộc
-  đơn vị khác cũng tạo được (PO, 06/12/2026).
-- [ ] KHI mở trang tạo đơn vị THÌ phần Đoàn có sẵn 6 Đoàn như bảng ở "Quản trị viên, chức vụ,
-  phụ trách Đoàn"; sửa tên, ngành, giới tính, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
+- [ ] KHI người đã đăng nhập chọn "Tạo đơn vị mới" THÌ đi qua từng màn hình, mỗi màn hình một việc
+  (PO, 07/12/2026), có nút "Quay lại" ở mọi màn hình và không mất những gì đã nhập: (1) chọn
+  tỉnh/thành rồi phường/xã; (2) tên đơn vị, tên tự viện, địa chỉ tự viện (cả hai bắt buộc; kèm danh sách đơn vị đã có, xem dưới);
+  (3) các Đoàn của đơn vị (mỗi Đoàn: tên, ngành Đồng / Thiếu / Thanh, giới tính Nam / Nữ / Chung;
+  ít nhất một Đoàn); (4) về mình: họ tên, pháp danh (cả hai bắt buộc), chức vụ; (5) xem lại và đánh
+  dấu đồng ý điều khoản dữ liệu. Chỉ khi xong màn hình cuối đơn vị mới được tạo, cùng các Đoàn đó;
+  họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã chọn (Đoàn trưởng, Đoàn phó thì
+  phụ trách Đoàn đó), và vào thẳng đơn vị mới. Người đang thuộc đơn vị khác cũng tạo được (PO,
+  06/12/2026).
+- [ ] KHI chọn chức vụ cho mình (màn hình 4) THÌ chọn được: các chức vụ Thường vụ (nhiều chức vụ
+  được); và một trong Đoàn trưởng, Đoàn phó, Huynh trưởng Tập sự. Chọn Đoàn trưởng hoặc Đoàn phó
+  THÌ phải chọn tiếp Đoàn nào trong các Đoàn vừa nhập (PO, 07/12/2026). Không chọn chức vụ nào
+  cũng được; không kiểm tra chồng chéo giữa các chức vụ (vd. Tập sự cùng chức vụ Thường vụ): người
+  dùng tự chịu trách nhiệm (PO, 07/12/2026); chức vụ khác do người quản lý khác gán sau. KHI Đoàn đã chọn bị bỏ ở màn hình 3 THÌ
+  phải chọn lại Đoàn.
+- [ ] KHI mở màn hình các Đoàn THÌ có sẵn 6 Đoàn như bảng ở "Quản trị viên, chức vụ, phụ trách
+  Đoàn"; sửa tên, ngành, giới tính, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
   đúng 6 Đoàn đó.
-- [ ] KHI ở trang tạo đơn vị chọn cho mình hơn một chức vụ Đoàn (vd. Đoàn trưởng của hai Đoàn,
-  hoặc cả Đoàn trưởng và Đoàn phó) THÌ không được; chức vụ Đoàn khác do người quản lý khác gán
-  sau; KHI bỏ một Đoàn đã chọn mình làm Đoàn trưởng, Đoàn phó THÌ chức vụ đó bỏ theo.
-- [ ] KHI tạo đơn vị thiếu thông tin bắt buộc, chưa có Đoàn nào, có Đoàn chưa có tên, chưa chọn
-  ngành hoặc giới tính, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng trắng thừa, vd. "Đoàn 1"
-  và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy rõ ô nào sai. Điều khoản
-  mở xem được ngay từ trang tạo đơn vị.
+- [ ] KHI tạo đơn vị thiếu thông tin bắt buộc (kể cả pháp danh), chưa có Đoàn nào, có Đoàn chưa có
+  tên, chưa chọn ngành hoặc giới tính, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng
+  trắng thừa, vd. "Đoàn 1" và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không qua được màn hình
+  đó và thấy rõ ô nào sai. Điều khoản mở xem được ngay từ màn hình cuối.
 - [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
-  có ở phường/xã đó, kèm địa chỉ tự viện và tháng/năm tạo, và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
+  có ở phường/xã đó, kèm tên tự viện và địa chỉ tự viện (không hiện ngày tạo; PO, 07/12/2026), và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
   của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).
   Danh sách không có nút vào hay gửi yêu cầu, không hiện gì khác của các đơn vị đó.
 - [ ] KHI tạo đơn vị trùng tỉnh/thành, phường/xã, tên, địa chỉ với một đơn vị khác THÌ vẫn tạo được,
-  và không thấy gì của đơn vị kia ngoài tên, địa chỉ, tháng/năm tạo ở danh sách trên.
+  và không thấy gì của đơn vị kia ngoài tên đơn vị, tên tự viện, địa chỉ ở danh sách trên.
 - [ ] KHI đơn vị mới được tạo THÌ có đúng các Đoàn đã nhập, chưa có Đội/Chúng/Đàn, Đoàn sinh,
   Huynh trưởng nào khác; link đơn vị đã có sẵn. Thường vụ, Quản trị viên tạo thêm, đổi tên, xóa
   Đoàn được ngay ở spec 001.
@@ -225,7 +232,7 @@ Link đơn vị, danh sách email, yêu cầu tham gia
   nữa; yêu cầu đang chờ và danh sách email giữ nguyên.
 
 Thông tin đơn vị
-- [ ] KHI người quản lý sửa tên đơn vị, tỉnh/thành, phường/xã hoặc địa chỉ tự viện THÌ phải đủ các
+- [ ] KHI người quản lý sửa tên đơn vị, tên tự viện, tỉnh/thành, phường/xã hoặc địa chỉ tự viện THÌ phải đủ các
   ô bắt buộc như khi tạo; lưu xong thì tên mới hiện trong ứng dụng, ở trang link đơn vị, và đơn vị
   hiện ở danh sách trang tạo đơn vị theo phường/xã mới.
 
@@ -296,7 +303,7 @@ Cách ly (ADR 0006)
 - [ ] KHI một người là Huynh trưởng ở cả đơn vị A và B THÌ trang nào cũng chỉ hiện dữ liệu của đơn
   vị đang chọn; Huynh trưởng khác của A không thấy người đó còn ở B. Chỉ chính người đó thấy danh
   sách các đơn vị của mình.
-- [ ] Ngoài danh sách ở trang tạo đơn vị (chỉ tên, địa chỉ tự viện, tháng/năm tạo, theo một phường/xã đã chọn), không
+- [ ] Ngoài danh sách ở trang tạo đơn vị (chỉ tên đơn vị, tên tự viện, địa chỉ tự viện, theo một phường/xã đã chọn), không
   trang nào liệt kê, tìm kiếm hay gợi ý các đơn vị khác. Tên một đơn vị chỉ hiện ở danh sách đó,
   cho người mở link còn hiệu lực của đơn vị đó, cho người có yêu cầu đang chờ ở đơn vị đó, và cho
   Huynh trưởng đang sinh hoạt của đơn vị đó (kể cả trong "Đơn vị của tôi").
