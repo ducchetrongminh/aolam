@@ -37,10 +37,21 @@ Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
 
 ### 2. Cloudflare (where the app runs)
 
-1. Sign up at dash.cloudflare.com. Open **Workers & Pages** once so the account gets its
-   `workers.dev` name. Note two things: the **Account ID** (right-hand column of that page) and
-   the **subdomain** (shown as `<subdomain>.workers.dev`).
-2. Create the Hyperdrive config. On your computer, in the repository folder:
+1. Sign up at dash.cloudflare.com (email + password, then confirm the email).
+2. In the left menu open **Workers & Pages** (newer dashboards: **Compute → Workers & Pages**).
+   Every Worker is published at `https://<worker name>.<subdomain>.workers.dev`, where
+   `<subdomain>` is a name that belongs to your account and is chosen once:
+   - If the page asks you to choose a subdomain (or shows a **Set up** / **Get started** box),
+     type a short lowercase name (letters, digits, hyphens), e.g. `gdpt-aolam`, and confirm.
+     Pick carefully: it appears in the app's address and in the Google redirect URI (step 5.3),
+     and changing it later means updating both.
+   - If it shows nothing to set up, the subdomain already exists. Look for **Subdomain** on the
+     right-hand side of this page (or **Account details**) and read the name there.
+   The app's address will then be `https://aolam.<subdomain>.workers.dev` (`aolam` is the
+   Worker's name from `wrangler.jsonc`). Nothing is published yet; this only reserves the name.
+3. Also copy the **Account ID** from the same page (right-hand column, with a copy button).
+   You now have two values: the **subdomain** and the **Account ID** (`CLOUDFLARE_ACCOUNT_ID`).
+4. Create the Hyperdrive config. On your computer, in the repository folder:
 
    ```sh
    npm ci
@@ -51,7 +62,7 @@ Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
 
    It prints an **id** (32 characters). That is `HYPERDRIVE_ID`. Caching must stay off:
    the app reads data that must be fresh and isolated per unit.
-3. Create the API token: top-right profile icon → **My Profile → API Tokens → Create Token**
+5. Create the API token: top-right profile icon → **My Profile → API Tokens → Create Token**
    → template **Edit Cloudflare Workers** → account: your account → **Continue → Create Token**.
    Copy it once (it is not shown again). This is `CLOUDFLARE_API_TOKEN`. If a later deploy
    fails with a permission error, edit the token and add the permission the error names.
@@ -60,10 +71,10 @@ Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
 
 Repository → **Settings → Secrets and variables → Actions**.
 
-- Tab **Secrets → New repository secret**: `CLOUDFLARE_API_TOKEN` (step 2.3) and
+- Tab **Secrets → New repository secret**: `CLOUDFLARE_API_TOKEN` (step 2.5) and
   `MIGRATE_DATABASE_URL` (the `aolam_owner` string, step 1.3).
-- Tab **Variables → New repository variable**: `CLOUDFLARE_ACCOUNT_ID` (step 2.1) and
-  `HYPERDRIVE_ID` (step 2.2). Add `DEPLOY_ENABLED` = `true` last: it switches the deploy on.
+- Tab **Variables → New repository variable**: `CLOUDFLARE_ACCOUNT_ID` (step 2.3) and
+  `HYPERDRIVE_ID` (step 2.4). Add `DEPLOY_ENABLED` = `true` last: it switches the deploy on.
 
 ### 4. First deploy
 
