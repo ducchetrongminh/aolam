@@ -3,7 +3,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Static files (the compiled CSS). Production adds the Hyperdrive binding in T12.
+  // Daily purge_expired() (T6); it needs the production DATABASE_URL binding from T12.
   "triggers": { "crons": ["17 20 * * *"] },
+  // Static files (the compiled CSS). Production adds the Hyperdrive binding in T12.
   "assets": { "directory": "public" }
 }
