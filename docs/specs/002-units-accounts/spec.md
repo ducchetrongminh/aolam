@@ -180,7 +180,7 @@ Tạo đơn vị
   và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy rõ ô nào sai. Điều khoản
   mở xem được ngay từ trang tạo đơn vị.
 - [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
-  có ở phường/xã đó, kèm địa chỉ tự viện và tháng/năm tạo, và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
+  có ở phường/xã đó, kèm địa chỉ tự viện (không hiện ngày tạo; PO, 07/12/2026), và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
   của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).
   Danh sách không có nút vào hay gửi yêu cầu, không hiện gì khác của các đơn vị đó.
 - [ ] KHI tạo đơn vị trùng tỉnh/thành, phường/xã, tên, địa chỉ với một đơn vị khác THÌ vẫn tạo được,

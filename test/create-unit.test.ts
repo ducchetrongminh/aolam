@@ -219,7 +219,7 @@ describe("creating a unit (C1, C4, C5)", () => {
     const list = html.slice(from, html.indexOf("<form", from));
     expect(list.match(/GĐPT Chánh Pháp/g)?.length).toBe(2);
     expect(list).toContain("12 Hàng Bài");
-    expect(list).toMatch(/Tạo tháng \d\d\/\d{4}/);
+    expect(list).not.toContain("Tạo tháng");
     // Nothing to click, nothing else of those units.
     expect(list).not.toContain("<a ");
     expect(list).not.toContain("creator@example.com");

@@ -277,7 +277,6 @@ function FormPage(p: { place: Place; existing: Existing[]; form: Form; errors: E
               <li class="rounded-xl bg-white p-3">
                 <span class="font-semibold">{u.unit_name}</span>
                 <span class="block text-stone-600">{u.temple_address}</span>
-                <span class="block text-sm text-stone-500">Tạo tháng {u.created_month}</span>
               </li>
             ))}
           </ul>
@@ -351,7 +350,7 @@ function FormPage(p: { place: Place; existing: Existing[]; form: Form; errors: E
               name={`troop_role_${i}`}
               value={r.role}
               options={{ truong: "Tôi là Đoàn trưởng", pho: "Tôi là Đoàn phó" }}
-              blank="Chức vụ của tôi ở Đoàn này: không"
+              blank="Chức vụ của tôi: không"
             />
             <label class="mt-3 flex min-h-12 items-center gap-3 text-base">
               <input type="checkbox" name={`troop_remove_${i}`} checked={r.remove} class="size-6" />
@@ -389,7 +388,11 @@ function FormPage(p: { place: Place; existing: Existing[]; form: Form; errors: E
           />
         </Field>
         <fieldset class="mt-5">
-          <legend class="font-semibold">Chức vụ Thường vụ của bạn (nếu có)</legend>
+          <legend class="font-semibold">Chức vụ của bạn trong đơn vị (không bắt buộc)</legend>
+          <p class="text-sm text-stone-500">
+            Chức vụ Đoàn trưởng, Đoàn phó chọn ngay trong từng Đoàn ở trên. Chức vụ khác do người
+            quản lý gán sau.
+          </p>
           {THUONG_VU.map((k) => (
             <label class="flex min-h-12 items-center gap-3 text-base">
               <input
