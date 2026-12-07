@@ -128,7 +128,7 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
         </p>
       )}
       {mine.length > 0 ? (
-        <ul class="mt-6 space-y-3">
+        <ul class="mt-6 grid gap-3 md:grid-cols-2">
           {mine.map((m) => (
             <li>
               <a
@@ -149,7 +149,10 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
           <p class="mt-1 text-base text-stone-600">Hoặc tạo một đơn vị mới cho Gia đình của bạn.</p>
         </div>
       )}
-      <a href="/tao-don-vi" class={`${mine.length > 0 ? btnSecondary : btnPrimary} mt-8 w-full`}>
+      <a
+        href="/tao-don-vi"
+        class={`${mine.length > 0 ? btnSecondary : btnPrimary} mt-8 w-full md:w-auto`}
+      >
         Tạo đơn vị mới
       </a>
     </Layout>,

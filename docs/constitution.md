@@ -36,5 +36,7 @@ Prefer mainstream, well-typed tools that AI agents know well, and the fewest
 dependencies. A volunteer working with an AI agent must be able to run and maintain it
 (PO, 2026-12-06: the repo is AI-maintained).
 
-## IX. Works on phones *(proposed)*
-Most users will be on mobile; every screen must work on a small screen.
+## IX. Works on phones and computers *(proposed)*
+Most users will be on mobile; every screen must work on a small screen. It must also work well on
+laptops and desktops: wide screens get a layout that uses the space, not a stretched phone page
+(PO, 2026-12-07).

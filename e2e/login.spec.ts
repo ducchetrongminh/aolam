@@ -3,10 +3,11 @@ import pg from "pg";
 import { checkPhoneLayout } from "./layout";
 
 const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
-const EMAIL = "e2e-ht@example.com";
 
 // L1, L2, L7 through the browser, using the test login (ADR 0008; Google is not involved).
-test("log in lands in my only unit; menu works; log out", async ({ page }) => {
+test("log in lands in my only unit; menu works; log out", async ({ page }, testInfo) => {
+  // One account per project: they run in parallel and "only unit" must stay true.
+  const EMAIL = `e2e-${testInfo.project.name}@example.com`;
   const db = new pg.Client({ connectionString: OWNER });
   await db.connect();
   const id = crypto.randomUUID();
@@ -25,12 +26,12 @@ test("log in lands in my only unit; menu works; log out", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "GĐPT Thử Nghiệm" })).toBeVisible();
     await expect(page.getByText("Nguyễn Văn Thử")).toBeVisible();
     await checkPhoneLayout(page);
-    await page.screenshot({ path: "test-results/unit-home.png" });
+    await page.screenshot({ path: `test-results/unit-home-${testInfo.project.name}.png` });
 
     await page.getByRole("link", { name: "Đơn vị của tôi" }).click();
     await expect(page.getByRole("link", { name: "GĐPT Thử Nghiệm" })).toBeVisible();
     await checkPhoneLayout(page);
-    await page.screenshot({ path: "test-results/my-units.png" });
+    await page.screenshot({ path: `test-results/my-units-${testInfo.project.name}.png` });
 
     await page.getByRole("button", { name: "Đăng xuất" }).click();
     await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();

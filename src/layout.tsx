@@ -3,7 +3,7 @@ import type { Child } from "hono/jsx";
 // Shared look (PO: bright, clean, minimal, green). Everything is at least 48px tall: users
 // are of all ages, mostly on phones (constitution IX).
 const base =
-  "inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors";
+  "inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors md:min-h-12";
 export const btnPrimary = `${base} bg-brand-700 text-white hover:bg-brand-800`;
 export const btnSecondary = `${base} border border-stone-300 bg-white text-stone-800 hover:bg-stone-50`;
 export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
@@ -16,7 +16,9 @@ export const PageTitle = (p: { eyebrow?: string; children?: Child }) => (
     {p.eyebrow && (
       <p class="text-sm font-semibold uppercase tracking-wide text-brand-700">{p.eyebrow}</p>
     )}
-    <h1 class="text-3xl font-bold leading-tight tracking-tight text-stone-900">{p.children}</h1>
+    <h1 class="text-3xl font-bold leading-tight tracking-tight md:text-4xl text-stone-900">
+      {p.children}
+    </h1>
   </div>
 );
 
@@ -36,7 +38,7 @@ export function Layout(props: { title: string; loggedIn?: boolean; children?: Ch
       </head>
       <body class="flex min-h-screen flex-col bg-white text-lg text-stone-900 antialiased">
         <header class="border-b border-stone-200">
-          <div class="mx-auto flex w-full max-w-xl flex-wrap items-center gap-x-2 px-4 py-2">
+          <div class="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-2 px-4 py-2 md:px-8">
             <a
               href="/"
               class="mr-auto inline-flex min-h-12 items-center gap-2 text-lg font-bold text-brand-700"
@@ -64,7 +66,9 @@ export function Layout(props: { title: string; loggedIn?: boolean; children?: Ch
             )}
           </div>
         </header>
-        <main class="mx-auto w-full max-w-xl flex-1 px-4 py-8">{props.children}</main>
+        <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8 md:py-14">
+          {props.children}
+        </main>
         <footer class="border-t border-stone-200 px-4 py-5 text-center text-sm text-stone-500">
           Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
         </footer>

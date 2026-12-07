@@ -126,7 +126,8 @@ sets `app.unit_id`: it generates the new unit's id, sets it, and inserts `Unit`,
 
 ## Screens / routes
 Vietnamese UI (ADR 0002); one shared layout: unit name at the top of every unit page, a
-menu with "Đơn vị của tôi" and "Đăng xuất", 360px wide, tap targets ≥ 44×44px.
+menu with "Đơn vị của tôi" and "Đăng xuất". Mobile first: 360px up, then wider layouts from
+the `md` breakpoint (768px) to 1920px; tap targets ≥ 44×44px at every size.
 
 | Route | Screen | Who |
 |---|---|---|
@@ -155,7 +156,7 @@ permissions). "E2E" = Playwright against the built Worker running locally (`wran
 dev`), logging in through the test login of ADR 0008; it covers each flow once through
 the browser.
 "DB" = a test of SQL functions and policies directly. "UI" = a Playwright check in CI at
-360px: no horizontal scroll, every link and button at least 44×44px, on every screen of the
+360px (phone) and 1280px (desktop): no horizontal scroll, every link and button at least 44×44px, on every screen of the
 task (run once per task, extended as screens are added). Google is mocked in tests; one
 test covers the callback with a faked token response.
 
@@ -215,7 +216,7 @@ nothing in B.
 | I2 | Opening unit B's URL without being active there = non-existent unit | Int | T3 |
 | I3 | Leader of A and B: only the open unit's data; A's leaders don't see B | Int | T3, T7 |
 | I4 | No page lists or suggests other units, except the allowed places | DB (each function returns only allowed columns), Int; catalog test that every `unit_id` table has row-level security and the app role cannot bypass it | T1, T3, T4, T5 |
-| G1 | Vietnamese UI, 360px, 44×44px targets | UI, review | T1–T10 |
+| G1 | Vietnamese UI, phone and desktop, 44×44px targets | UI, review | T1–T10 |
 
 ## Decisions
 - ADR 0006: unit isolation (Accepted).

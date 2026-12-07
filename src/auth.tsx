@@ -94,7 +94,7 @@ const Problem = (p: { title: string; children: string }) => (
   <Layout title="Đăng nhập">
     <PageTitle>{p.title}</PageTitle>
     <p class="mt-3 text-stone-600">{p.children}</p>
-    <a href="/dang-nhap" class={`${btnPrimary} mt-8 w-full`}>
+    <a href="/dang-nhap" class={`${btnPrimary} mt-8 w-full md:w-auto`}>
       Thử đăng nhập lại
     </a>
   </Layout>
@@ -110,28 +110,30 @@ auth.get("/dang-nhap", (c) => {
   const chrome = `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=${url.protocol.slice(0, -1)};package=com.android.chrome;end`;
   return c.html(
     <Layout title="Đăng nhập">
-      <PageTitle>Đăng nhập</PageTitle>
-      <p class="mt-3 text-stone-600">Dùng tài khoản Google của bạn để vào đơn vị.</p>
-      {inApp && (
-        <div class={`${notice} mt-6`}>
-          <p class="font-semibold">Bạn đang mở trong ứng dụng khác (Zalo, Facebook…).</p>
-          <p class="mt-2">
-            Google không cho đăng nhập ở đây. Hãy mở trang này bằng Chrome hoặc Safari: bấm nút ⋯
-            (hoặc biểu tượng chia sẻ) ở góc màn hình, rồi chọn “Mở bằng trình duyệt”.
-          </p>
-          {/Android/i.test(ua) && (
-            <a href={chrome} class={`${btnPrimary} mt-4 w-full`}>
-              Mở bằng Chrome
-            </a>
-          )}
-        </div>
-      )}
-      <a
-        href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
-        class={`${btnPrimary} mt-8 w-full`}
-      >
-        Đăng nhập bằng Google
-      </a>
+      <div class="md:max-w-xl">
+        <PageTitle>Đăng nhập</PageTitle>
+        <p class="mt-3 text-stone-600">Dùng tài khoản Google của bạn để vào đơn vị.</p>
+        {inApp && (
+          <div class={`${notice} mt-6`}>
+            <p class="font-semibold">Bạn đang mở trong ứng dụng khác (Zalo, Facebook…).</p>
+            <p class="mt-2">
+              Google không cho đăng nhập ở đây. Hãy mở trang này bằng Chrome hoặc Safari: bấm nút ⋯
+              (hoặc biểu tượng chia sẻ) ở góc màn hình, rồi chọn “Mở bằng trình duyệt”.
+            </p>
+            {/Android/i.test(ua) && (
+              <a href={chrome} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
+                Mở bằng Chrome
+              </a>
+            )}
+          </div>
+        )}
+        <a
+          href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
+          class={`${btnPrimary} mt-8 w-full md:w-auto`}
+        >
+          Đăng nhập bằng Google
+        </a>
+      </div>
     </Layout>,
   );
 });
