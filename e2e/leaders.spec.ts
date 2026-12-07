@@ -93,6 +93,21 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await expect(page.getByRole("link", { name: "Chọn người quản lý" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Rời đơn vị" })).toHaveCount(0);
     await checkPhoneLayout(page);
+
+    // Delete the unit: warning, then type the name.
+    await page.getByRole("link", { name: "Xóa đơn vị" }).click();
+    await expect(page.getByRole("heading", { name: "Xóa đơn vị?" })).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("link", { name: "Tiếp tục" }).click();
+    await checkPhoneLayout(page);
+    await page.getByLabel(/Gõ lại tên đơn vị/).fill("sai tên");
+    await page.getByRole("button", { name: "Xóa đơn vị" }).click();
+    await expect(page.getByText("Tên chưa khớp")).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByLabel(/Gõ lại tên đơn vị/).fill("GĐPT Tên Mới");
+    await page.getByRole("button", { name: "Xóa đơn vị" }).click();
+    await expect(page.getByText("Đã xóa đơn vị.")).toBeVisible();
+    await checkPhoneLayout(page);
   } finally {
     await db.query(`delete from unit where id = $1`, [id]);
     await db.end();
