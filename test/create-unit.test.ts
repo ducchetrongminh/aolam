@@ -120,14 +120,16 @@ describe("one page per step", () => {
     r = await page({ step: "doan" });
     expect(heading(r.html)).toBe("Về bạn");
     r = await page({ step: "ban" });
-    expect(heading(r.html)).toBe("Xác nhận");
+    expect(heading(r.html)).toBe("Xem lại và tạo đơn vị");
     expect(await units()).toBe(0); // nothing is saved before the last page
   });
 
   it("the last page has the terms, with a link to read them (C2)", async () => {
     const r = await page({ step: "ban" });
-    expect(r.html).toContain("Tôi đồng ý điều khoản dữ liệu");
-    expect(r.html).toContain('href="/dieu-khoan"');
+    const sentence = r.html.slice(r.html.indexOf("Tôi đồng ý"));
+    expect(sentence).toMatch(/Tôi đồng ý <a [^>]*href="\/dieu-khoan"[^>]*>điều khoản dữ liệu<\/a>/);
+    expect(sentence).toContain("(bản nháp)"); // the terms are still a draft
+    expect(r.html).not.toMatch(/Bước \d/); // no step counter
   });
 
   it("back goes one page back without checking anything", async () => {
@@ -143,6 +145,112 @@ describe("one page per step", () => {
     expect(heading(r.html)).toBe("Thông tin đơn vị");
     expect(r.html).toContain("Hãy nhập tên đơn vị.");
     expect(r.html).not.toContain("họ và tên của bạn");
+  });
+
+  it("shows at most three existing units and the rest behind Xem thêm; hides them on errors", async () => {
+    for (let i = 0; i < 5; i++) await post(body({ name: `GĐPT Số ${i}` }));
+    const info = async () => (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}`)).text();
+    const html = await info();
+    const box = html.slice(html.indexOf("Đơn vị của bạn đã có"), html.indexOf('for="name"'));
+    expect(box.match(/GĐPT Số \d/g)).toHaveLength(5);
+    const [shown, more] = box.split("<details>");
+    expect(shown?.match(/GĐPT Số \d/g)).toHaveLength(3);
+    expect(more?.match(/GĐPT Số \d/g)).toHaveLength(2);
+    expect(more).toContain("Xem thêm 2 đơn vị");
+    // Three or fewer: no Xem thêm.
+    await owner.query(`delete from unit where name in ('GĐPT Số 3', 'GĐPT Số 4')`);
+    expect(await info()).not.toContain("Xem thêm");
+    // With errors on the page the box is left out, so the errors stay near the top.
+    const bad = (await page({ name: "" })).html;
+    expect(bad).toContain("Hãy nhập tên đơn vị.");
+    expect(bad).not.toContain("Đơn vị của bạn đã có");
+  });
+
+  it("the Đoàn page: six compact rows, real labels, one empty Đoàn offered at a time", async () => {
+    const r = await page({ step: "info" });
+    expect(r.html).toContain("Tên Đoàn");
+    expect(r.html).toContain(">Ngành<");
+    expect(r.html).toContain(">Giới tính<");
+    expect(r.html).toContain("Đồng ·");
+    expect((r.html.match(/<details id="troop-/g) ?? []).length).toBe(6);
+    expect((r.html.match(/<details class="add/g) ?? []).length).toBe(4);
+    expect(r.html).toContain("+ Thêm Đoàn");
+    expect(r.html).not.toContain('type="checkbox"');
+  });
+
+  it("removing a Đoàn strikes it out with Hoàn lại, and restoring brings it back", async () => {
+    const removed = await page({ step: "doan", go: "remove_2" });
+    expect(removed.status).toBe(200);
+    expect(removed.html).toMatch(/<s [^>]*>Thiếu Nam<\/s>/);
+    expect(removed.html).toContain('name="troop_remove_2" value="on"');
+    expect(removed.html).toContain('value="restore_2"');
+    expect((removed.html.match(/<details id="troop-/g) ?? []).length).toBe(5);
+    // Carried on: the removed Đoàn is not a choice for "Đoàn nào?" and not created.
+    const ban = await page({ step: "doan", troop_remove_2: "on" });
+    expect(ban.html).not.toContain(">Thiếu Nam</option>");
+    const back = await page({ step: "doan", go: "restore_2", troop_remove_2: "on" });
+    expect(back.html).not.toContain("<s ");
+    expect(back.html).not.toContain('name="troop_remove_2"');
+    expect((back.html.match(/<details id="troop-/g) ?? []).length).toBe(6);
+    expect(await units()).toBe(0);
+  });
+
+  it("a Đoàn with an error opens itself, with the error under the field naming the Đoàn", async () => {
+    const r = await page({
+      step: "doan",
+      troop_name_1: "",
+      troop_branch_3: "",
+      troop_gender_4: "",
+    });
+    expect(r.status).toBe(400);
+    for (const m of [
+      "Hãy nhập tên cho Đoàn này.",
+      "Hãy chọn ngành cho Đoàn “Thiếu Nữ”.",
+      "Hãy chọn giới tính cho Đoàn “Thanh Nam”.",
+    ])
+      expect(r.html).toContain(m);
+    expect((r.html.match(/<details id="troop-\d" open=""/g) ?? []).length).toBe(3);
+    const dup = await page({ step: "doan", troop_name_1: " oanh  vũ NAM " });
+    expect(dup.html).toContain("Tên này bị trùng với Đoàn “Oanh Vũ Nam” ở trên.");
+  });
+
+  it("an added Đoàn shows as a row; positions pick: Đoàn nào? needs Đoàn trưởng or phó", async () => {
+    const r = await page({
+      troop_name_6: "Gia Đình Mới",
+      troop_branch_6: "thanh",
+      troop_gender_6: "chung",
+    });
+    expect(r.html).toContain("Gia Đình Mới");
+    expect((r.html.match(/<details id="troop-/g) ?? []).length).toBe(7);
+    expect((r.html.match(/<details class="add/g) ?? []).length).toBe(3);
+    const ban = (await page({ step: "doan" })).html;
+    expect(ban).toContain(">Thường vụ ");
+    expect(ban).not.toContain("Ban Thường vụ");
+    expect(ban).toContain('<select name="rank"');
+    expect(ban).not.toContain('type="radio"');
+    expect(ban).not.toContain("do người quản lý gán sau");
+    expect(ban).toContain('class="rank-troop"'); // hidden until Đoàn trưởng / Đoàn phó
+    const picked = (await page({ step: "doan", rank: "assistant_troop_leader" })).html;
+    expect(picked).not.toContain('class="rank-troop"');
+    const err = await page({ step: "ban", rank: "assistant_troop_leader" });
+    expect(err.html).toContain("Hãy chọn Đoàn mà bạn là Đoàn phó.");
+  });
+
+  it("the confirm page has Sửa for each group and shows the chosen positions", async () => {
+    const r = await page({
+      step: "ban",
+      positions: ["secretary", "treasurer"],
+      rank: "troop_leader",
+      rankTroop: "2",
+    });
+    for (const go of ["info", "doan", "ban"]) expect(r.html).toContain(`name="go" value="${go}"`);
+    expect(r.html).toContain("Thư ký");
+    expect(r.html).toContain("Thủ quỹ");
+    expect(r.html).toContain("Đoàn trưởng Thiếu Nam");
+    // Sửa jumps without checking anything and keeps what was typed.
+    const to = await page({ step: "xacnhan", go: "doan", name: "" });
+    expect(to.status).toBe(200);
+    expect(heading(to.html)).toBe("Các Đoàn");
   });
 
   it("the Đoàn picker lists the Đoàn the unit will have, not removed ones", async () => {
@@ -288,8 +396,9 @@ describe("creating a unit (C1, C4, C5)", () => {
   it("a commune with no unit says so; another commune's units are not listed", async () => {
     await post(body());
     const html = await (await get(`/tao-don-vi?tinh=${HN}&xa=00008`)).text();
-    expect(html).toContain("Chưa có đơn vị nào ở phường/xã này");
     expect(html).not.toContain("12 Hàng Bài");
+    expect(html).not.toContain("Đơn vị của bạn đã có"); // nothing to show: no box at all
+    expect(html).not.toContain("Chưa có đơn vị nào");
   });
 
   it("a forged commune starts over and creates nothing", async () => {
@@ -313,7 +422,7 @@ describe("refusing a bad form, field by field (C2)", () => {
     ["no temple name", { templeName: "" }, "Hãy nhập tên tự viện."],
     ["no full name", { fullName: "" }, "Hãy nhập họ và tên của bạn."],
     ["terms not accepted", { terms: "" }, "Hãy đồng ý điều khoản dữ liệu"],
-    ["a Đoàn without a name", { troop_name_1: "" }, "Đoàn này chưa có tên."],
+    ["a Đoàn without a name", { troop_name_1: "" }, "Hãy nhập tên cho Đoàn này."],
     ["a Đoàn without a branch", { troop_branch_1: "" }, "Hãy chọn ngành"],
     ["a Đoàn without a gender", { troop_gender_1: "" }, "Hãy chọn giới tính"],
     ["same name ignoring case and spaces", { troop_name_1: " oanh  vũ NAM " }, "bị trùng"],
