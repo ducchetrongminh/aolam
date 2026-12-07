@@ -51,17 +51,22 @@ Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
    Worker's name from `wrangler.jsonc`). Nothing is published yet; this only reserves the name.
 3. Also copy the **Account ID** from the same page (right-hand column, with a copy button).
    You now have two values: the **subdomain** and the **Account ID** (`CLOUDFLARE_ACCOUNT_ID`).
-4. Create the Hyperdrive config. On your computer, in the repository folder:
+4. Create the Hyperdrive config in the browser (no local repository needed). Left menu →
+   **Storage & Databases → Hyperdrive** (older dashboards: **Workers & Pages → Hyperdrive**) →
+   **Create configuration**. Take the values from the `aolam_app` connection string of step 1.3
+   (`postgresql://<user>:<password>@<host>/<database>?sslmode=require`):
+   - **Name**: `aolam`
+   - **Database host**: the `<host>` part (`ep-xxxx.ap-southeast-1.aws.neon.tech`, no `-pooler`)
+   - **Port**: `5432`
+   - **Database name**: `aolam`; **Database user**: `aolam_app`; **Database password**: the app
+     password from step 1.2
+   - **Caching** (advanced / caching settings): **disable** it. The app reads data that must be
+     fresh and isolated per unit.
 
-   ```sh
-   npm ci
-   npx wrangler login          # opens the browser; allow access
-   npx wrangler hyperdrive create aolam --caching-disabled \
-     --connection-string="<the aolam_app connection string from step 1.3>"
-   ```
-
-   It prints an **id** (32 characters). That is `HYPERDRIVE_ID`. Caching must stay off:
-   the app reads data that must be fresh and isolated per unit.
+   Press **Create**. Open the new config: its **ID** (32 characters, with a copy button) is
+   `HYPERDRIVE_ID`. If the dashboard says it cannot connect, re-check host, user and password.
+   (Developers with a local checkout can instead run `npx wrangler hyperdrive create aolam
+   --caching-disabled --connection-string="<aolam_app string>"`.)
 5. Create the API token: top-right profile icon → **My Profile → API Tokens → Create Token**
    → template **Edit Cloudflare Workers** → account: your account → **Continue → Create Token**.
    Copy it once (it is not shown again). This is `CLOUDFLARE_API_TOKEN`. If a later deploy
