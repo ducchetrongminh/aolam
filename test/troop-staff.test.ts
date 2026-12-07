@@ -213,6 +213,31 @@ describe("removal and rights (P7, P10)", () => {
   });
 });
 
+describe("rights read by the guard (P6, P7)", () => {
+  it("the guard computes troopsInCharge from positions and giao tạm on each request", async () => {
+    const { rolesOf } = await import("../src/unit");
+    const read = async (leaderId: string) => {
+      const kinds = (
+        await owner.query(`select kind, troop_id from "position" where leader_id = $1`, [leaderId])
+      ).rows;
+      const temp = (
+        await owner.query(`select troop_id from troop_assignment where leader_id = $1`, [leaderId])
+      ).rows;
+      return rolesOf(
+        false,
+        kinds.map((r) => r.kind),
+        [...kinds.map((r) => r.troop_id), ...temp.map((r) => r.troop_id)],
+      ).troopsInCharge;
+    };
+    await act(ADMIN, "plain", "t1", "assistant_troop_leader", "gan");
+    await act(ADMIN, "plain", "t2", "temp", "gan");
+    expect((await read(id.plain as string)).sort()).toEqual([troopId.t1, troopId.t2].sort());
+    await act(ADMIN, "plain", "t1", "assistant_troop_leader", "go");
+    await act(ADMIN, "plain", "t2", "temp", "go");
+    expect(await read(id.plain as string)).toEqual([]);
+  });
+});
+
 describe("who may (P11, I1) and the page", () => {
   it("P11: a non-manager is refused, also by a direct post", async () => {
     const res = await act(PLAIN, "l2", "t1", "troop_leader", "gan");

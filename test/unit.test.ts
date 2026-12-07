@@ -71,6 +71,16 @@ describe("roles (P1, P2 flags)", () => {
   });
 });
 
+describe("troops in charge (P6, P7)", () => {
+  it("collects Đoàn from positions and giao tạm, once each, ignoring nulls", () => {
+    expect(rolesOf(false, ["troop_leader"], ["t1", null, "t1", "t2"]).troopsInCharge).toEqual([
+      "t1",
+      "t2",
+    ]);
+    expect(rolesOf(false, [], []).troopsInCharge).toEqual([]);
+  });
+});
+
 describe("unit pages (L1, L3, L4, I2, I3)", () => {
   it("logged out → login with the page to return to (L1)", async () => {
     const res = await call(`/don-vi/${A}/`);
