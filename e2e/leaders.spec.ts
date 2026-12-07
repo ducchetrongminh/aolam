@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { OWNER } from "./env";
 import { checkPhoneLayout } from "./layout";
-
-const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
 
 // T7 through the browser: the leaders list, editing a name, Đã nghỉ and back, leaving, unit info.
 test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, testInfo) => {

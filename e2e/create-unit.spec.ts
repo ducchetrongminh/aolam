@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { OWNER } from "./env";
 import { checkPhoneLayout } from "./layout";
-
-const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
 
 // C1 through the browser: province → commune → form → the new unit's home page.
 test("create a unit end to end", async ({ page }, testInfo) => {
