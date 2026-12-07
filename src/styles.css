@@ -12,11 +12,19 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Create-unit page: the Đoàn picker appears once Đoàn trưởng / Đoàn phó is ticked (no JavaScript). */
-.rank-group:has(input[value="troop_leader"]:checked) .rank-troop,
-.rank-group:has(input[value="assistant_troop_leader"]:checked) .rank-troop {
+/* Create-unit page: the Đoàn picker appears once Đoàn trưởng / Đoàn phó is chosen (no JavaScript). */
+.rank-group:has(option[value="troop_leader"]:checked) .rank-troop,
+.rank-group:has(option[value="assistant_troop_leader"]:checked) .rank-troop {
   display: block;
 }
 .rank-troop {
   display: none;
+}
+
+/* Create-unit page, "+ Thêm Đoàn": one empty Đoàn is offered at a time (no JavaScript). */
+details.add + details.add {
+  display: none;
+}
+details.add[open] + details.add {
+  display: block;
 }

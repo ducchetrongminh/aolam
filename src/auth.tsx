@@ -6,7 +6,8 @@ import { createMiddleware } from "hono/factory";
 import { withDb } from "./db/client";
 import type { Env } from "./env";
 import * as google from "./google";
-import { btnPrimary, Layout, notice, PageTitle } from "./layout";
+import { chromeIntent, InAppNotice, inAppBrowser } from "./in-app";
+import { btnPrimary, Layout, PageTitle } from "./layout";
 
 export type AppEnv = {
   Bindings: Record<string, unknown>;
@@ -87,9 +88,6 @@ async function startSession(c: Ctx, email: string, next?: string | null) {
   return c.redirect(safeNext(next));
 }
 
-// Zalo, Facebook and other embedded browsers: Google refuses to sign in there (ADR 0008).
-const IN_APP = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|\bLine\/|; wv\)/i;
-
 const Problem = (p: { title: string; children: string }) => (
   <Layout title="Đăng nhập">
     <PageTitle>{p.title}</PageTitle>
@@ -104,29 +102,18 @@ export const auth = new Hono<AppEnv>();
 
 auth.get("/dang-nhap", (c) => {
   const next = safeNext(c.req.query("next"));
-  const ua = c.req.header("user-agent") ?? "";
-  const inApp = IN_APP.test(ua);
+  const inApp = inAppBrowser(c.req.header("user-agent"));
   const url = new URL(c.req.url);
-  const chrome = `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=${url.protocol.slice(0, -1)};package=com.android.chrome;end`;
-  const android = /Android/i.test(ua);
   return c.html(
     <Layout title="Đăng nhập" footer>
       <div class="md:max-w-xl">
         <PageTitle>Đăng nhập</PageTitle>
         {inApp ? (
-          <div class={`${notice} mt-6`}>
-            <p class="font-semibold">Google không cho đăng nhập trong Zalo hay Facebook.</p>
-            <p class="mt-1">Hãy mở trang này bằng Chrome hoặc Safari.</p>
-            {android ? (
-              <a href={chrome} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
-                Mở bằng Chrome
-              </a>
-            ) : (
-              <p class="mt-3 text-stone-600">
-                Trên iPhone: bấm biểu tượng chia sẻ, chọn “Mở bằng Safari”.
-              </p>
-            )}
-          </div>
+          <InAppNotice
+            kind={inApp}
+            chrome={chromeIntent(url)}
+            link={`${url.origin}${url.pathname}${url.search}`}
+          />
         ) : (
           <a
             href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
@@ -192,12 +179,14 @@ auth.get("/dang-nhap-thu-nghiem", async (c) => {
   return startSession(c, email, c.req.query("next"));
 });
 
+// `next` lets "Đổi tài khoản" come back to the page the person was on (e.g. a join link).
 auth.post("/dang-xuat", async (c) => {
+  const body = await c.req.parseBody();
   const token = getCookie(c, "session");
   if (token) {
     const th = await hash(token);
     await withDb(c.var.env.DATABASE_URL, (db) => db.execute(sql`select session_delete(${th})`));
   }
   deleteCookie(c, "session", { path: "/" });
-  return c.redirect("/");
+  return c.redirect(safeNext(typeof body.next === "string" ? body.next : undefined));
 });

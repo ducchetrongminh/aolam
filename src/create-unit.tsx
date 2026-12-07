@@ -11,7 +11,7 @@ import {
   input,
   Layout,
   linkBtn,
-  notice,
+  lozenge,
   PageTitle,
 } from "./layout";
 
@@ -67,7 +67,7 @@ const STEP_TITLE: Record<Step, string> = {
   info: "Thông tin đơn vị",
   doan: "Các Đoàn",
   ban: "Về bạn",
-  xacnhan: "Xác nhận",
+  xacnhan: "Xem lại và tạo đơn vị",
 };
 const stepOfError = (key: string): Step =>
   key === "name" || key === "templeName" || key === "address"
@@ -151,7 +151,7 @@ export function validate(f: Form): { errors: Errors; valid?: Valid } {
   const dharmaName = clean(f.dharmaName);
   if (!name) e.name = "Hãy nhập tên đơn vị.";
   if (!templeName) e.templeName = "Hãy nhập tên tự viện.";
-  if (!address) e.address = "Hãy nhập địa chỉ tự viện (số nhà, tên đường).";
+  if (!address) e.address = "Hãy nhập địa chỉ tự viện.";
   if (!fullName) e.fullName = "Hãy nhập họ và tên của bạn.";
   if (!dharmaName) e.dharmaName = "Hãy nhập pháp danh của bạn.";
   if (!f.terms) e.terms = "Hãy đồng ý điều khoản dữ liệu để tạo đơn vị.";
@@ -160,24 +160,28 @@ export function validate(f: Form): { errors: Errors; valid?: Valid } {
   const inTroop = rank === "troop_leader" || rank === "assistant_troop_leader";
 
   const troops: Valid["troops"] = [];
-  const seen = new Map<string, number>();
+  const seen = new Map<string, string>(); // lower-cased name → the name as first written
   let roleUsed = false;
   f.rows.forEach((r, i) => {
     if (r.remove) return; // removed rows take their position with them
     const tn = clean(r.name);
     if (!tn && !r.branch && !r.gender) return; // an untouched empty row
-    if (!tn) e[`troop_${i}`] = "Đoàn này chưa có tên.";
-    else if (seen.has(tn.toLowerCase()))
-      e[`troop_${i}`] = "Tên Đoàn này bị trùng với một Đoàn khác.";
-    else if (!(r.branch in BRANCH_LABEL)) e[`troop_${i}`] = "Hãy chọn ngành của Đoàn này.";
-    else if (!(r.gender in GENDER_LABEL)) e[`troop_${i}`] = "Hãy chọn giới tính của Đoàn này.";
-    if (tn) seen.set(tn.toLowerCase(), i);
+    // Each message sits under its own field and names the Đoàn, as rows are collapsed.
+    const first = seen.get(tn.toLowerCase());
+    if (!tn) e[`troop_name_${i}`] = "Hãy nhập tên cho Đoàn này.";
+    else if (first) e[`troop_name_${i}`] = `Tên này bị trùng với Đoàn “${first}” ở trên.`;
+    if (!(r.branch in BRANCH_LABEL))
+      e[`troop_branch_${i}`] = `Hãy chọn ngành cho ${tn ? `Đoàn “${tn}”` : "Đoàn này"}.`;
+    if (!(r.gender in GENDER_LABEL))
+      e[`troop_gender_${i}`] = `Hãy chọn giới tính cho ${tn ? `Đoàn “${tn}”` : "Đoàn này"}.`;
+    if (tn && !first) seen.set(tn.toLowerCase(), tn);
     const role = inTroop && tn && f.rankTroop === String(i) ? rank : null;
     if (role) roleUsed = true;
     troops.push({ name: tn, branch: r.branch as never, gender: r.gender as never, role });
   });
   if (troops.length === 0) e.troops = "Đơn vị cần có ít nhất một Đoàn.";
-  if (inTroop && !roleUsed) e.rankTroop = "Hãy chọn Đoàn mà bạn là Đoàn trưởng hoặc Đoàn phó.";
+  if (inTroop && !roleUsed)
+    e.rankTroop = `Hãy chọn Đoàn mà bạn là ${rank === "troop_leader" ? "Đoàn trưởng" : "Đoàn phó"}.`;
 
   if (Object.keys(e).length > 0) return { errors: e };
   return {
@@ -259,24 +263,6 @@ export async function createUnit(url: string, email: string, communeCode: string
   return id;
 }
 
-const Pick = (p: {
-  name: string;
-  value: string;
-  options: Record<string, string>;
-  blank?: string;
-}) => (
-  <select name={p.name} class={input}>
-    <option value="" selected={p.value === ""}>
-      {p.blank ?? "— chọn —"}
-    </option>
-    {Object.entries(p.options).map(([k, label]) => (
-      <option value={k} selected={p.value === k}>
-        {label}
-      </option>
-    ))}
-  </select>
-);
-
 type Place = { province: { code: string; name: string }; commune: { code: string; name: string } };
 type Existing = { unit_name: string; temple_name: string; temple_address: string };
 
@@ -320,56 +306,311 @@ function Carry(p: { f: Form; skip: Step }) {
 
 const Err = (p: { children?: unknown }) =>
   p.children ? (
-    <p role="alert" class="mt-2 text-base text-red-700">
+    <p role="alert" class="mt-1 text-base text-red-700">
       {p.children as never}
     </p>
   ) : null;
 
+// A text button at the end of a row ("Sửa", "Hoàn lại"): 48px tall, no underline.
+const rowBtn =
+  "inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl px-3 text-base font-semibold text-brand-700 hover:bg-brand-50";
+
+/** A labelled select (the label stays visible; it is not the placeholder). */
+const Sel = (p: {
+  id: string;
+  label: string;
+  name: string;
+  value: string;
+  options: Record<string, string>;
+  blank: string;
+  error?: string;
+}) => (
+  <div class="min-w-0 flex-1">
+    <label for={p.id} class="mt-4 block font-semibold">
+      {p.label}
+    </label>
+    <select
+      id={p.id}
+      name={p.name}
+      class={`${input} ${p.error ? "border-2 border-red-600" : ""}`}
+      aria-invalid={p.error ? "true" : undefined}
+    >
+      <option value="" selected={p.value === ""}>
+        {p.blank}
+      </option>
+      {Object.entries(p.options).map(([k, label]) => (
+        <option value={k} selected={p.value === k}>
+          {label}
+        </option>
+      ))}
+    </select>
+    <Err>{p.error}</Err>
+  </div>
+);
+
+/** The three fields of one Đoàn; each error sits under its own field. */
+function TroopFields(p: { i: number; r: Row; e: Errors }) {
+  const { i, r, e } = p;
+  return (
+    <>
+      <div class="mt-2">
+        <label for={`troop_name_${i}`} class="block font-semibold">
+          Tên Đoàn
+        </label>
+        <input
+          id={`troop_name_${i}`}
+          name={`troop_name_${i}`}
+          value={r.name}
+          maxlength={100}
+          class={`${input} ${e[`troop_name_${i}`] ? "border-2 border-red-600" : ""}`}
+          aria-invalid={e[`troop_name_${i}`] ? "true" : undefined}
+        />
+        <Err>{e[`troop_name_${i}`]}</Err>
+      </div>
+      <div class="flex flex-col gap-x-3 sm:flex-row">
+        <Sel
+          id={`troop_branch_${i}`}
+          label="Ngành"
+          name={`troop_branch_${i}`}
+          value={r.branch}
+          options={BRANCH_LABEL}
+          blank="Chọn ngành"
+          error={e[`troop_branch_${i}`]}
+        />
+        <Sel
+          id={`troop_gender_${i}`}
+          label="Giới tính"
+          name={`troop_gender_${i}`}
+          value={r.gender}
+          options={GENDER_LABEL}
+          blank="Chọn giới tính"
+          error={e[`troop_gender_${i}`]}
+        />
+      </div>
+    </>
+  );
+}
+
+const troopErr = (e: Errors, i: number) =>
+  Boolean(e[`troop_name_${i}`] || e[`troop_branch_${i}`] || e[`troop_gender_${i}`]);
+
+const UNITS_SHOWN = 3;
+
+function ExistingUnits(p: { units: Existing[] }) {
+  const row = (u: Existing) => (
+    <li class="border-t border-brand-100 py-3 first:border-t-0">
+      <span class="font-semibold">{u.unit_name}</span>
+      <span class="block text-stone-600">
+        {u.temple_name}, {u.temple_address}
+      </span>
+    </li>
+  );
+  const rest = p.units.slice(UNITS_SHOWN);
+  return (
+    <section class={`${card} mt-4 bg-brand-50`}>
+      <p class="font-semibold">
+        Đơn vị của bạn đã có? Xin link từ Huynh trưởng của đơn vị thay vì tạo mới.
+      </p>
+      <ul class="mt-2 text-base">{p.units.slice(0, UNITS_SHOWN).map(row)}</ul>
+      {rest.length > 0 && (
+        <details>
+          <summary class={`${linkBtn} -ml-3 cursor-pointer list-none`}>
+            Xem thêm {rest.length} đơn vị
+          </summary>
+          <ul class="text-base">{rest.map(row)}</ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
+/** The Đoàn page: one compact row per Đoàn, "Sửa" opens it in place (no JavaScript). */
+function Troops(p: { f: Form; e: Errors }) {
+  const { f, e } = p;
+  const slot = (i: number) => {
+    const r = f.rows[i] as Row;
+    return !r.name && !r.branch && !r.gender && !r.remove && !troopErr(e, i);
+  };
+  // The six defaults, then added Đoàn that have something in them, then the empty rows
+  // behind "+ Thêm Đoàn" (one visible at a time).
+  const shown = f.rows.flatMap((_, i) => (i < DEFAULT_TROOPS.length || !slot(i) ? [i] : []));
+  const empty = f.rows.flatMap((_, i) => (i >= DEFAULT_TROOPS.length && slot(i) ? [i] : []));
+  return (
+    <>
+      <p class="mt-2 text-base text-stone-600">
+        Đơn vị bắt đầu với các Đoàn này. Sau này vẫn thêm, đổi tên, xóa được.
+      </p>
+      {shown.map((i) => {
+        const r = f.rows[i] as Row;
+        const label = clean(r.name) || "Đoàn mới";
+        const at = `/tao-don-vi#troop-${i}`;
+        if (r.remove)
+          return (
+            <div
+              id={`troop-${i}`}
+              class="mt-3 flex min-h-14 items-center gap-2 rounded-2xl border border-stone-200 bg-stone-50 py-1 pl-4 pr-2 text-stone-500"
+            >
+              {H(`troop_name_${i}`, r.name)}
+              {H(`troop_branch_${i}`, r.branch)}
+              {H(`troop_gender_${i}`, r.gender)}
+              {H(`troop_remove_${i}`, "on")}
+              <s class="min-w-0 flex-1 break-words">{label}</s>
+              <button type="submit" name="go" value={`restore_${i}`} formaction={at} class={rowBtn}>
+                Hoàn lại
+              </button>
+            </div>
+          );
+        const bad = troopErr(e, i);
+        return (
+          <details
+            id={`troop-${i}`}
+            open={bad}
+            class={`group mt-3 rounded-2xl border bg-white px-4 py-1 ${bad ? "border-2 border-red-600" : "border-stone-200"}`}
+          >
+            <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+              <span class="min-w-0 flex-1 break-words font-semibold group-open:hidden">
+                {label}
+              </span>
+              {r.branch in BRANCH_LABEL && r.gender in GENDER_LABEL && (
+                <span class="shrink-0 rounded-md bg-stone-100 px-2 py-0.5 text-base text-stone-700 group-open:hidden">
+                  {BRANCH_LABEL[r.branch as keyof typeof BRANCH_LABEL]} ·{" "}
+                  {GENDER_LABEL[r.gender as keyof typeof GENDER_LABEL]}
+                </span>
+              )}
+              <span class="inline-flex min-h-12 shrink-0 items-center px-3 font-semibold text-brand-700 group-open:hidden">
+                Sửa
+              </span>
+              <span class="hidden min-h-12 flex-1 items-center justify-end px-3 font-semibold text-brand-700 group-open:inline-flex">
+                Xong
+              </span>
+            </summary>
+            <div class="pb-2">
+              <TroopFields i={i} r={r} e={e} />
+              <button
+                type="submit"
+                name="go"
+                value={`remove_${i}`}
+                formaction={at}
+                class="mt-2 inline-flex min-h-12 items-center rounded-xl px-3 -ml-3 text-base font-semibold text-red-700 hover:bg-red-50"
+              >
+                Bỏ Đoàn này
+              </button>
+            </div>
+          </details>
+        );
+      })}
+      <Err>{e.troops}</Err>
+      {empty.map((i) => (
+        <details class="add group mt-3 rounded-2xl border border-dashed border-stone-300 px-4 py-1">
+          <summary class="flex min-h-12 cursor-pointer list-none items-center font-semibold text-brand-700 [&::-webkit-details-marker]:hidden">
+            + Thêm Đoàn
+          </summary>
+          <div class="pb-2">
+            <TroopFields i={i} r={f.rows[i] as Row} e={e} />
+          </div>
+        </details>
+      ))}
+    </>
+  );
+}
+
+function Confirm(p: { place: Place; f: Form }) {
+  const { f, place } = p;
+  const kept = keptTroops(f);
+  const rank = RANKS.find((r) => r === f.rank);
+  const rankTroop = kept.find((t) => String(t.i) === f.rankTroop)?.name;
+  const marks = [
+    ...THUONG_VU.filter((k) => f.positions.includes(k)).map((k) => POSITION_LABEL[k]),
+    ...(rank
+      ? [rank === TRAINEE || !rankTroop ? RANK_LABEL[rank] : `${RANK_LABEL[rank]} ${rankTroop}`]
+      : []),
+  ];
+  const group = (title: string, go: Step, body: unknown) => (
+    <div class="flex items-start gap-2 border-t border-stone-100 py-3 pl-4 pr-2 first:border-t-0">
+      <div class="min-w-0 flex-1">
+        <dt class="text-sm text-stone-500">{title}</dt>
+        {body as never}
+      </div>
+      <button type="submit" name="go" value={go} class={rowBtn}>
+        Sửa
+      </button>
+    </div>
+  );
+  return (
+    <dl class={`${card} mt-4 !p-0 text-base`}>
+      {group(
+        "Đơn vị",
+        "info",
+        <>
+          <dd class="font-semibold">{clean(f.name)}</dd>
+          <dd class="text-stone-600">{clean(f.templeName)}</dd>
+          <dd class="text-stone-600">
+            {clean(f.address)}, {place.commune.name}, {place.province.name}
+          </dd>
+        </>,
+      )}
+      {group("Các Đoàn", "doan", <dd>{kept.map((t) => t.name).join(", ")}</dd>)}
+      {group(
+        "Bạn",
+        "ban",
+        <>
+          <dd>
+            {clean(f.fullName)}, pháp danh {clean(f.dharmaName)}
+          </dd>
+          {marks.length > 0 && (
+            <dd class="mt-1 flex flex-wrap gap-2">
+              {marks.map((m) => (
+                <span class={lozenge}>{m}</span>
+              ))}
+            </dd>
+          )}
+        </>,
+      )}
+    </dl>
+  );
+}
+
 function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form; errors: Errors }) {
   const { form: f, errors: e, step } = p;
-  const n = STEPS.indexOf(step);
   const kept = keptTroops(f);
   const showTroopPick = f.rank === "troop_leader" || f.rank === "assistant_troop_leader";
   return (
     <Layout title="Tạo đơn vị mới" loggedIn>
-      <PageTitle eyebrow={`Tạo đơn vị mới · Bước ${n + 2}/5`}>{STEP_TITLE[step]}</PageTitle>
+      <PageTitle>{STEP_TITLE[step]}</PageTitle>
       {step === "info" && (
-        <p class="mt-2 flex flex-wrap items-center text-stone-600">
+        <p class="mt-2 text-stone-600">
           {p.place.commune.name}, {p.place.province.name}
-          <a class={linkBtn} href={`/tao-don-vi?tinh=${p.place.province.code}`}>
-            Đổi nơi
-          </a>
         </p>
       )}
-      {Object.keys(e).length > 0 && (
-        <p role="alert" class={`${notice} mt-4 border-red-300 bg-red-50`}>
-          Hãy xem các ô báo lỗi bên dưới.
-        </p>
-      )}
-      <form method="post" action="/tao-don-vi" class="mt-2" novalidate>
+      {/* The primary button comes first in the markup (laid out last) so Enter submits "next",
+          not "Sửa", "Bỏ Đoàn này" or "back". */}
+      <form method="post" action="/tao-don-vi" class="flex flex-col" novalidate>
         <input type="hidden" name="step" value={step} />
         <Carry f={f} skip={step} />
 
+        <div class="order-last mt-8 flex flex-col gap-3 md:flex-row-reverse md:justify-between">
+          <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
+            {step === "xacnhan" ? "Tạo đơn vị" : "Tiếp tục"}
+          </button>
+          {step === "info" ? (
+            <a
+              class={`${btnSecondary} w-full md:w-auto`}
+              href={`/tao-don-vi?tinh=${p.place.province.code}`}
+            >
+              Quay lại
+            </a>
+          ) : (
+            <button type="submit" name="go" value="back" class={`${btnSecondary} w-full md:w-auto`}>
+              Quay lại
+            </button>
+          )}
+        </div>
+
         {step === "info" && (
           <>
-            <section class={`${card} mt-4 bg-brand-50`}>
-              <p class="font-semibold">
-                Đơn vị của bạn đã có? Xin link từ Huynh trưởng của đơn vị thay vì tạo mới.
-              </p>
-              {p.existing.length > 0 ? (
-                <ul class="mt-3 space-y-2 text-base">
-                  {p.existing.map((u) => (
-                    <li class="rounded-xl bg-white p-3">
-                      <span class="font-semibold">{u.unit_name}</span>
-                      <span class="block text-stone-600">{u.temple_name}</span>
-                      <span class="block text-stone-600">{u.temple_address}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p class="mt-2 text-base text-stone-600">Chưa có đơn vị nào ở phường/xã này.</p>
-              )}
-            </section>
+            {p.existing.length > 0 && Object.keys(e).length === 0 && (
+              <ExistingUnits units={p.existing} />
+            )}
             <Field id="name" label="Tên đơn vị" hint="Ví dụ: GĐPT Chánh Pháp" error={e.name}>
               <input class={input} name="name" id="name" value={f.name} maxlength={200} />
             </Field>
@@ -393,60 +634,11 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
           </>
         )}
 
-        {step === "doan" && (
-          <>
-            <p class="mt-4 text-base text-stone-600">
-              Sửa tên, ngành, giới tính nếu cần. Tick “Bỏ” để bỏ một Đoàn, hoặc điền vào dòng trống
-              để thêm. Sau này vẫn thêm, đổi tên, xóa Đoàn được.
-            </p>
-            <Err>{e.troops}</Err>
-            {f.rows.map((r, i) => (
-              <>
-                {i === DEFAULT_TROOPS.length && (
-                  <h2 class="mt-8 font-semibold">Thêm Đoàn khác (nếu cần)</h2>
-                )}
-                <fieldset class={`${card} mt-3 ${e[`troop_${i}`] ? "border-red-400" : ""}`}>
-                  <input
-                    class={input}
-                    name={`troop_name_${i}`}
-                    value={r.name}
-                    maxlength={100}
-                    aria-label={`Tên Đoàn ${i + 1}`}
-                    placeholder="Tên Đoàn"
-                  />
-                  <div class="grid grid-cols-2 gap-3">
-                    <Pick
-                      name={`troop_branch_${i}`}
-                      value={r.branch}
-                      options={BRANCH_LABEL}
-                      blank="Ngành"
-                    />
-                    <Pick
-                      name={`troop_gender_${i}`}
-                      value={r.gender}
-                      options={GENDER_LABEL}
-                      blank="Giới tính"
-                    />
-                  </div>
-                  <label class="mt-3 flex min-h-12 items-center gap-3 text-base">
-                    <input
-                      type="checkbox"
-                      name={`troop_remove_${i}`}
-                      checked={r.remove}
-                      class="size-6"
-                    />
-                    Bỏ Đoàn này
-                  </label>
-                  <Err>{e[`troop_${i}`]}</Err>
-                </fieldset>
-              </>
-            ))}
-          </>
-        )}
+        {step === "doan" && <Troops f={f} e={e} />}
 
         {step === "ban" && (
           <>
-            <p class="mt-4 text-base text-stone-600">
+            <p class="mt-2 text-base text-stone-600">
               Bạn là Huynh trưởng đầu tiên và là Quản trị viên của đơn vị.
             </p>
             <Field id="fullName" label="Họ và tên" error={e.fullName}>
@@ -468,7 +660,9 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
               />
             </Field>
             <fieldset class="mt-6">
-              <legend class="font-semibold">Chức vụ Ban Thường vụ (chọn nếu có)</legend>
+              <legend class="font-semibold">
+                Thường vụ <span class="font-normal text-stone-500">(chọn nếu có)</span>
+              </legend>
               {THUONG_VU.map((k) => (
                 <label class="flex min-h-12 items-center gap-3 text-base">
                   <input
@@ -482,23 +676,27 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
                 </label>
               ))}
             </fieldset>
-            <fieldset class="rank-group mt-6">
-              <legend class="font-semibold">Chức vụ ở Đoàn hoặc cấp (chọn một nếu có)</legend>
-              <label class="flex min-h-12 items-center gap-3 text-base">
-                <input type="radio" name="rank" value="" checked={f.rank === ""} class="size-6" />
-                Không
-              </label>
-              {RANKS.map((k) => (
-                <label class="flex min-h-12 items-center gap-3 text-base">
-                  <input type="radio" name="rank" value={k} checked={f.rank === k} class="size-6" />
-                  {RANK_LABEL[k]}
+            <div class="rank-group">
+              <div class="mt-6">
+                <label for="rank" class="block font-semibold">
+                  Chức vụ ở Đoàn
                 </label>
-              ))}
+                <select name="rank" id="rank" class={input}>
+                  <option value="" selected={f.rank === ""}>
+                    Không có
+                  </option>
+                  {RANKS.map((k) => (
+                    <option value={k} selected={f.rank === k}>
+                      {RANK_LABEL[k]}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div class={showTroopPick ? "" : "rank-troop"}>
-                <Field id="rankTroop" label="Đoàn của bạn" error={e.rankTroop}>
+                <Field id="rankTroop" label="Đoàn nào?" error={e.rankTroop}>
                   <select name="rankTroop" id="rankTroop" class={input}>
                     <option value="" selected={f.rankTroop === ""}>
-                      — chọn Đoàn —
+                      Chọn Đoàn
                     </option>
                     {kept.map((t) => (
                       <option value={String(t.i)} selected={f.rankTroop === String(t.i)}>
@@ -508,69 +706,31 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
                   </select>
                 </Field>
               </div>
-            </fieldset>
-            <p class="mt-2 text-sm text-stone-500">Chức vụ khác do người quản lý gán sau.</p>
+            </div>
           </>
         )}
 
         {step === "xacnhan" && (
           <>
-            <dl class={`${card} mt-4 space-y-2 text-base`}>
-              <div>
-                <dt class="text-sm text-stone-500">Đơn vị</dt>
-                <dd class="font-semibold">{clean(f.name)}</dd>
-                <dd class="text-stone-600">{clean(f.templeName)}</dd>
-                <dd class="text-stone-600">
-                  {clean(f.address)}, {p.place.commune.name}, {p.place.province.name}
-                </dd>
-              </div>
-              <div>
-                <dt class="text-sm text-stone-500">Các Đoàn</dt>
-                <dd>
-                  {keptTroops(f)
-                    .map((t) => t.name)
-                    .join(", ")}
-                </dd>
-              </div>
-              <div>
-                <dt class="text-sm text-stone-500">Bạn</dt>
-                <dd>
-                  {clean(f.fullName)}, pháp danh {clean(f.dharmaName)}
-                </dd>
-              </div>
-            </dl>
+            <Confirm place={p.place} f={f} />
             <label class="mt-6 flex min-h-12 items-start gap-3 text-base">
               <input type="checkbox" name="terms" checked={f.terms} class="mt-1 size-6 shrink-0" />
               <span>
-                Tôi đồng ý điều khoản dữ liệu và thay mặt đơn vị chịu trách nhiệm về dữ liệu nhập
-                vào.
+                Tôi đồng ý{" "}
+                <a
+                  class="-my-3.5 inline-block py-3.5 font-semibold text-brand-700 underline"
+                  href="/dieu-khoan"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  điều khoản dữ liệu
+                </a>{" "}
+                (bản nháp) và thay mặt đơn vị chịu trách nhiệm về dữ liệu nhập vào.
               </span>
             </label>
-            <a class={`${linkBtn} -ml-3`} href="/dieu-khoan" target="_blank" rel="noopener">
-              Đọc điều khoản dữ liệu
-            </a>
             <Err>{e.terms}</Err>
           </>
         )}
-
-        {/* The primary button comes first in the markup so Enter submits "next", not "back". */}
-        <div class="mt-8 flex flex-col gap-3 md:flex-row-reverse md:justify-between">
-          <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
-            {step === "xacnhan" ? "Tạo đơn vị" : "Tiếp tục"}
-          </button>
-          {step === "info" ? (
-            <a
-              class={`${btnSecondary} w-full md:w-auto`}
-              href={`/tao-don-vi?tinh=${p.place.province.code}`}
-            >
-              Quay lại
-            </a>
-          ) : (
-            <button type="submit" name="go" value="back" class={`${btnSecondary} w-full md:w-auto`}>
-              Quay lại
-            </button>
-          )}
-        </div>
       </form>
     </Layout>
   );
@@ -583,26 +743,16 @@ function PickPlace(p: {
 }) {
   return (
     <Layout title="Tạo đơn vị mới" loggedIn>
-      <PageTitle>Tạo đơn vị mới</PageTitle>
-      <p class="mt-2 text-stone-600">
-        {p.province
-          ? "Chọn phường/xã nơi đơn vị sinh hoạt."
-          : "Chọn tỉnh/thành phố nơi đơn vị sinh hoạt."}
-      </p>
-      <form method="get" action="/tao-don-vi" class="mt-4">
+      <PageTitle>{p.province ? "Đơn vị ở phường/xã nào?" : "Đơn vị ở tỉnh/thành nào?"}</PageTitle>
+      <form method="get" action="/tao-don-vi" class="mt-2">
         {p.province ? (
           <>
             <input type="hidden" name="tinh" value={p.province.code} />
-            <p class="mt-4 flex flex-wrap items-center text-lg font-semibold">
-              {p.province.name}
-              <a class={linkBtn} href="/tao-don-vi">
-                Đổi
-              </a>
-            </p>
+            <p class="text-stone-600">{p.province.name}</p>
             <label class="mt-4 block font-semibold">
               Phường / xã
               <select name="xa" class={input}>
-                <option value="">— chọn phường/xã —</option>
+                <option value="">Chọn phường/xã</option>
                 {p.communes?.map((c) => (
                   <option value={c.code}>{c.name}</option>
                 ))}
@@ -610,10 +760,10 @@ function PickPlace(p: {
             </label>
           </>
         ) : (
-          <label class="block font-semibold">
+          <label class="mt-4 block font-semibold">
             Tỉnh / thành phố
             <select name="tinh" class={input}>
-              <option value="">— chọn tỉnh/thành phố —</option>
+              <option value="">Chọn tỉnh/thành phố</option>
               {p.provinces.map((x) => (
                 <option value={x.code}>{x.name}</option>
               ))}
@@ -624,7 +774,10 @@ function PickPlace(p: {
           Tiếp tục
         </button>
       </form>
-      <a href="/don-vi-cua-toi" class={`${btnSecondary} mt-4 w-full md:w-auto`}>
+      <a
+        href={p.province ? "/tao-don-vi" : "/don-vi-cua-toi"}
+        class={`${btnSecondary} mt-3 w-full md:w-auto`}
+      >
         Quay lại
       </a>
     </Layout>
@@ -633,7 +786,6 @@ function PickPlace(p: {
 
 export const createUnitRoutes = new Hono<AppEnv>();
 createUnitRoutes.use("/tao-don-vi", requireLogin);
-createUnitRoutes.use("/dieu-khoan", requireLogin);
 
 async function placeOf(url: string, code: string): Promise<Place | undefined> {
   return withDb(url, async (db) => {
@@ -715,7 +867,16 @@ createUnitRoutes.post("/tao-don-vi", async (c) => {
       Object.keys(errors).length > 0 ? 400 : 200,
     );
   const at = STEPS.indexOf(step);
-  if (str(body.go) === "back") return show(STEPS[Math.max(0, at - 1)] ?? "info");
+  const go = str(body.go);
+  if (go === "back") return show(STEPS[Math.max(0, at - 1)] ?? "info");
+  const jump = STEPS.find((s) => s === go); // "Sửa" on the confirm page
+  if (jump) return show(jump);
+  const toggle = /^(remove|restore)_(\d+)$/.exec(go); // "Bỏ Đoàn này" / "Hoàn lại"
+  const row = toggle ? form.rows[Number(toggle[2])] : undefined;
+  if (toggle && row) {
+    row.remove = toggle[1] === "remove";
+    return show("doan");
+  }
 
   const { errors, valid } = validate(form);
   const onStep = (s: Step) =>
@@ -736,17 +897,3 @@ createUnitRoutes.post("/tao-don-vi", async (c) => {
     throw err;
   }
 });
-
-// Placeholder until the terms spec; the unit already records who accepted which version.
-createUnitRoutes.get("/dieu-khoan", (c) =>
-  c.html(
-    <Layout title="Điều khoản dữ liệu" loggedIn>
-      <PageTitle eyebrow="Bản nháp">Điều khoản dữ liệu</PageTitle>
-      <p class="mt-4">
-        Nội dung điều khoản đang được soạn và chưa có hiệu lực. Khi có bản chính thức, đơn vị sẽ
-        được báo để đồng ý lại.
-      </p>
-      <p class="mt-3 text-base text-stone-600">Phiên bản: bản nháp.</p>
-    </Layout>,
-  ),
-);

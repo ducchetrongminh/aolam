@@ -33,12 +33,23 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await checkPhoneLayout(page);
     await page.getByRole("link", { name: "Sửa tên" }).click();
     await checkPhoneLayout(page);
+    await page.getByLabel("Họ và tên").fill("");
+    await page.getByRole("button", { name: "Lưu" }).click();
+    await expect(page.getByText("Hãy nhập họ và tên.")).toBeVisible();
+    await checkPhoneLayout(page);
     await page.getByLabel("Họ và tên").fill("Trần Văn Bình");
     await page.getByRole("button", { name: "Lưu" }).click();
-    await expect(page.getByText("Trần Văn Bình")).toBeVisible();
+    // Back on the leader's page, with the new name.
+    await expect(page.getByRole("heading", { name: "Trần Văn Bình" })).toBeVisible();
+    await page.getByRole("link", { name: "Sửa tên" }).click();
+    await page.getByRole("link", { name: "Hủy" }).click();
+    await expect(page.getByRole("heading", { name: "Trần Văn Bình" })).toBeVisible();
+    await page.getByRole("link", { name: "Xóa hẳn" }).click();
+    await expect(page.getByRole("heading", { name: "Xóa hẳn Huynh trưởng?" })).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("link", { name: "Hủy" }).click();
 
     // Positions: give Thủ quỹ, then remove it; a second manager lifts the single-manager reminder.
-    await page.getByRole("link", { name: /Trần Văn/ }).click();
     const remove = (n: string) => page.getByRole("button", { name: `Gỡ ${n}` });
     await page.getByRole("link", { name: "Thêm chức vụ" }).click();
     await page.getByLabel("Thêm chức vụ").selectOption({ label: "Thủ quỹ" });
@@ -71,7 +82,10 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await checkPhoneLayout(page);
     await page.getByLabel("Tên đơn vị").fill("GĐPT Tên Mới");
     await page.getByRole("button", { name: "Lưu" }).click();
-    await expect(page.getByRole("heading", { name: "GĐPT Tên Mới" })).toBeVisible();
+    await expect(page.getByText("Đã lưu.")).toBeVisible();
+    await expect(page.getByText("GĐPT Tên Mới", { exact: true })).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("link", { name: "Quay lại" }).click();
 
     // The last manager cannot leave.
     await page.getByRole("link", { name: "Rời đơn vị" }).click();

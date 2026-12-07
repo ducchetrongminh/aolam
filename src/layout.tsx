@@ -9,13 +9,16 @@ export const btnSecondary = `${base} border border-stone-300 bg-white text-stone
 export const btnOutline = `${base} border border-brand-700 bg-white text-brand-700 hover:bg-brand-50`;
 // Irreversible actions only (deleting a person); everything else is green or plain.
 export const btnDanger = `${base} bg-red-700 text-white hover:bg-red-800`;
-export const btnDangerOutline = `${base} border border-red-300 bg-white text-red-700 hover:bg-red-50`;
 export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
 // Result of the step the person just took, shown on the page they land on.
 export const banner =
   "mt-5 rounded-2xl border border-brand-600/40 bg-brand-50 p-4 text-base text-stone-800";
 export const notice =
   "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
+export const success = "rounded-2xl bg-brand-100 p-4 text-base text-stone-900";
+
+export const noticeOk =
+  "rounded-2xl border border-brand-100 bg-brand-50 p-4 text-base text-stone-800";
 
 // A text link that is still a 44px+ tap target.
 export const linkBtn =
@@ -24,7 +27,7 @@ export const input =
   "mt-1 block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base";
 export const Field = (p: {
   id: string;
-  label: string;
+  label: Child;
   error?: string;
   hint?: string;
   children: unknown;
@@ -80,10 +83,12 @@ export const NavRow = (p: { href: string; count?: number; children: Child }) => 
   </a>
 );
 
-export const PageTitle = (p: { eyebrow?: string; children?: Child }) => (
+export const PageTitle = (p: { eyebrow?: string; plain?: boolean; children?: Child }) => (
   <div>
     {p.eyebrow && (
-      <p class="text-sm font-semibold uppercase tracking-wide text-brand-700">{p.eyebrow}</p>
+      <p class={`text-sm font-semibold text-brand-700 ${p.plain ? "" : "uppercase tracking-wide"}`}>
+        {p.eyebrow}
+      </p>
     )}
     <h1 class="text-3xl font-bold leading-tight tracking-tight md:text-4xl text-stone-900">
       {p.children}
