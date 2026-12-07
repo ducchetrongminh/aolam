@@ -6,7 +6,7 @@ ADR 0008.
 Each task updates `docs/domain/glossary.md` with the code names it introduces.
 
 - [ ] T1 Project skeleton: Hono on Cloudflare Workers (Wrangler), TypeScript strict,
-  Drizzle with `pg`, Zod, Tailwind CLI, Biome, Vitest, Playwright; environment variables
+  Drizzle with `pg` (one client per request on Workers), Zod, Tailwind CLI, Biome, Vitest, Playwright; environment variables
   validated with Zod; PostgreSQL with owner and app roles, tests running as the app role,
   `withUnit`, catalog test for row-level security and the app role's rights (no
   ownership, superuser, bypass, or membership in a role with any of them); shared
@@ -42,7 +42,9 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   covers D3
 - [ ] T12 Deployment per ADR 0009: Cloudflare Worker, Neon (Singapore) with owner and app
   roles created by SQL, Hyperdrive with caching off (checked), daily cron trigger,
-  GitHub Actions deploy (migrate, then deploy) on merge to `main`, nightly encrypted
-  backup to R2, restore drill, runbook in `docs/operations/` (added to `CLAUDE.md`'s
-  "Where things live"). Needs the PO's Cloudflare, Neon and Google OAuth accounts — no
-  AC; real data only after the PO decides its location (ADR 0009)
+  GitHub Actions deploy (migrate, then deploy) on merge to `main`, fails if production
+  sets `TEST_LOGIN`; Google OAuth consent screen in "Testing" with listed test accounts;
+  check after a few idle days that Hyperdrive does not keep Neon awake (compute-hours
+  cap); runbook in `docs/operations/` (added to `CLAUDE.md`'s "Where things live").
+  Needs the PO's Cloudflare, Neon and Google accounts — no AC. Backups and a restore
+  drill come before real data, after the PO decides its location (ADR 0009)

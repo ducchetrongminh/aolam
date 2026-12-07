@@ -25,10 +25,13 @@
 1. **Free tiers abroad now; decide the data location before real data.** App on
    Cloudflare Workers (free: 100,000 requests a day, 10 ms CPU per request, cron
    triggers, static files); PostgreSQL on Neon's free plan in Singapore (1 GB, 100
-   compute-hours a month, sleeps after 5 minutes idle, no card); Hyperdrive between them.
+   compute-hours a month, sleeps after 5 minutes idle, no card); Hyperdrive between them
+   (free: about 100,000 database queries a day).
    Pros: costs nothing; managed, so nothing to patch; fast enough (a sleeping database
    wakes in about a second). Cons: data is in Singapore; free plans change without
-   notice; daily request limits would need the US$5/month Workers plan as units grow.
+   notice. Hyperdrive's query cap is the real ceiling: a unit page runs about 6–8
+   queries, so roughly 12,000–15,000 page loads a day; beyond that, the US$5/month
+   Workers plan.
 2. **One virtual server in a Vietnamese data center** (Docker Compose: app on Node,
    PostgreSQL, Caddy for HTTPS). Pros: data stays in Vietnam. Cons: about
    150,000–400,000 VND a month; we patch the server and run backups ourselves.
@@ -44,14 +47,19 @@ Option 1 (PO, 2026-12-07).
 - Cloudflare Workers for the app, its static files and the daily `purge_expired()` cron
   trigger. Neon Free in Singapore (`aws-ap-southeast-1`) for PostgreSQL, reached through
   Hyperdrive with caching off (ADR 0007).
-- Backups: a nightly GitHub Actions job dumps the database, encrypts the dump with a key
-  the project holds, and stores it in Cloudflare R2 (free tier). A restore is tested
-  before any real data goes in.
+- Backups: while there is only test data, Neon's own restore window is enough. Before
+  real data: a nightly encrypted dump stored off Neon (for example Cloudflare R2, free
+  but needs a payment card on the account), an alert when a backup fails or is stale
+  (GitHub pauses scheduled workflows in quiet repositories), and a tested restore.
+- **Login is limited to listed test accounts:** the Google OAuth consent screen stays in
+  "Testing" status, which lets only the Google accounts the project lists (at most 100)
+  log in. Anyone else cannot create a unit, so no real data can arrive by accident.
 - Deploys: GitHub Actions runs migrations as the owner role, then deploys the Worker, on
   merge to `main`. Secrets live in GitHub and Cloudflare, never in the repo.
 - **Only test units and fake data until the PO decides where real data lives.** Before
   real data: the legal review, then either the cross-border duties are met, or the app
-  moves to option 2 (dump, restore, deploy on Node; no code change).
+  moves to option 2 (dump, restore, deploy on Node with a small Node entry point for
+  the server, static files and cron; no change to the app's logic).
 
 ## Consequences
 - Easier: no cost and no server to maintain while the app is built and piloted.

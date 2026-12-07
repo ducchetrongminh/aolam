@@ -233,6 +233,9 @@ nothing in B.
 - **Row-level security is only as good as its setup.** Mitigations: app role without
   ownership or bypass, catalog test, tests running as the app role,
   isolation tests per task, `/security-review` on every task touching data.
+- **Free-tier limits (ADR 0009).** Hyperdrive allows about 100,000 queries a day (roughly
+  12,000–15,000 page loads); Neon allows 100 compute-hours a month, which a connection
+  pool that keeps the database awake would exceed. T12 measures both.
 - **Legal: personal data of children, processor role, data location.** No real data before
   the legal review, the terms spec and a tested restore (ADR 0009).
 - **Administrative list changes.** The 2025 two-level list may still be amended; units

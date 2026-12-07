@@ -62,11 +62,14 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 3. `/build <NNN|issue>` — implement, test, verify, `spec-reviewer` → PR per task.
 4. When all tasks are merged, set the spec to `Trạng thái: Implemented`.
 
+## Stack
+
+TypeScript, Hono, Drizzle, PostgreSQL with row-level security (ADR 0007); Cloudflare
+Workers and Neon free tiers, test data only until the PO decides where real data lives
+(ADR 0009). Build/test/run commands get added here in spec 002 task T1.
+
 ## Open decisions (PO has not decided yet — do not assume)
 
-- Stack and hosting are decided: TypeScript, Hono, Drizzle, PostgreSQL with row-level
-  security (ADR 0007); Cloudflare Workers and Neon free tiers, test data only until the
-  PO decides where real data lives (ADR 0009). Still Proposed: unit isolation (ADR 0006)
-  and login (ADR 0008). Build/test/run commands get added here in spec 002 task T1.
+- Unit isolation (ADR 0006) and login (ADR 0008) are still Proposed.
 - Which unit-level operations come after the Đoàn sinh list; whether boards (Phân ban)
   need exports — fill `docs/domain/` as the PO shares them.

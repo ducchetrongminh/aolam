@@ -47,9 +47,9 @@ link in Chrome or Safari.
 Option 3 (proposed).
 - Scopes `openid email` only (no name, no photo: constitution VI). Accept only tokens with
   `email_verified`; store the email lowercased.
-- Authorization code flow with PKCE, `state` and `nonce`, all checked by openid-client.
-  Google issues the issuer as either `https://accounts.google.com` or
-  `accounts.google.com`; both are accepted (a test covers each).
+- Authorization code flow with PKCE, `state` and `nonce`, all checked by openid-client,
+  which also checks the issuer against Google's discovery document
+  (`https://accounts.google.com`). No hand-written token checks.
 - Server-side sessions in a `Session` table: the cookie holds a random 256-bit token, the
   table stores only its SHA-256 hash, the email and the expiry. Cookie `Secure`,
   `HttpOnly`, `SameSite=Lax`; logout deletes the row. 30 days from last use: the database
@@ -68,9 +68,10 @@ Option 3 (proposed).
   page explains in Vietnamese how to open the link in Chrome or Safari, and on Android
   offers a button that opens Chrome directly.
 - A test login (no Google) exists for local runs, screenshots and end-to-end tests, which
-  run against the production build. It is active only when `TEST_LOGIN=1` is set, and
-  the app refuses to start when that flag is set together with the production address
-  (`APP_URL`). A test checks both.
+  run against the built Worker locally (`wrangler dev`). Its route answers only when
+  `TEST_LOGIN=1` is set and `APP_ENV` is not `production`, checked on every request
+  (Workers have no startup step); otherwise it is a 404. The deploy workflow fails if
+  the production configuration sets `TEST_LOGIN`. Tests check both.
 
 ## Consequences
 - Easier: no user table to protect or purge; no password flows; identity is exactly the

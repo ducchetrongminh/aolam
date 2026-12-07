@@ -24,8 +24,8 @@ No app code exists yet; spec 001 and spec 002 are Approved. The stack must fit:
 ## Options
 1. **Hono + TypeScript + Drizzle + PostgreSQL, HTML rendered on the server with Hono's
    JSX, almost no browser JavaScript.**
-   Pros: very small and fast; runs unchanged on Cloudflare Workers, Node, Bun or Deno, so
-   moving host is a redeploy; plain routes and middleware, nothing hidden (any handler
+   Pros: very small and fast; runs on Cloudflare Workers, Node, Bun or Deno with only a
+   different entry file, so moving host is cheap; plain routes and middleware, nothing hidden (any handler
    can set cookies, every route is visibly protected or not); tests call
    `app.request()` without starting a server; pages ship no framework JavaScript.
    Cons: no ready-made UI components or client-side state (none is needed); fewer
@@ -56,7 +56,10 @@ Option 1.
 - **Data:** PostgreSQL, Drizzle ORM and drizzle-kit migrations, the `pg` driver
   everywhere (tests, local, production; on Workers through Cloudflare Hyperdrive with
   query caching **off**: cached results would ignore the per-transaction unit setting
-  below). Every form input is validated with Zod at the route.
+  below, and would keep showing a session or a unit list after logout or "Đã nghỉ").
+  On Workers a database client is created per request and closed when it ends; a
+  shared pool, the usual Node pattern, does not work there. Every form input is
+  validated with Zod at the route.
 - **UI:** Tailwind CSS compiled to one static file. No component library.
 - **Checks:** `tsc` (strict), Biome (lint and format), Vitest (unit and integration tests
   through `app.request()` against a real PostgreSQL), Playwright (end to end, phone
@@ -100,7 +103,8 @@ Unit isolation (ADR 0006) is enforced by PostgreSQL row-level security:
 - Easier: pages are plain HTML and one small CSS file; fast on cheap phones, and well
   within Workers' free CPU limit.
 - Easier: the same code runs on Workers or Node, so leaving Cloudflare (for example to a
-  server in Vietnam, ADR 0009) needs no rewrite.
+  server in Vietnam, ADR 0009) needs only a small Node entry file (server, static files,
+  cron), not a rewrite.
 - Harder: interactive widgets, if a later spec needs them, are written by hand or added
   deliberately (for example htmx or a small island of client code).
 - Harder: Hyperdrive caching must stay off; a test or deployment check guards it.
