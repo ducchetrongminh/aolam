@@ -1,6 +1,6 @@
 # 0009. Hosting: free tiers first, data location decided before real data
 
-- Status: Accepted
+- Status: Accepted; data-location rule superseded by ADR 0010
 - Date: 2026-12-07
 - Decider: product owner (accepted 2026-12-07, PR #9)
 

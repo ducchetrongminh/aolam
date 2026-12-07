@@ -45,4 +45,4 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   check after a few idle days that Hyperdrive does not keep Neon awake (compute-hours
   cap); runbook in `docs/operations/` (added to `CLAUDE.md`'s "Where things live").
   Needs the PO's Cloudflare, Neon and Google accounts — no AC. Backups and a restore
-  drill come before real data, after the PO decides its location (ADR 0009)
+  drill come before real data (ADR 0010)

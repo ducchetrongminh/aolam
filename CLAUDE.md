@@ -65,8 +65,9 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 ## Stack
 
 TypeScript, Hono, Drizzle, PostgreSQL with row-level security (ADR 0006, 0007); Google
-login without a user table (ADR 0008); Cloudflare Workers and Neon free tiers, test data
-only until the PO decides where real data lives (ADR 0009). Build/test/run commands get
+login without a user table (ADR 0008); Cloudflare Workers and Neon (Singapore) free tiers
+(ADR 0009), also for real data once the gates in ADR 0010 are met (terms and parental
+consent, data protection dossiers in `docs/legal/`, backups). Build/test/run commands get
 added here in spec 002 task T1.
 
 ## Open decisions (PO has not decided yet — do not assume)
