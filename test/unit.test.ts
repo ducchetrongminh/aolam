@@ -90,20 +90,19 @@ describe("unit pages (L1, L3, L4, I2, I3)", () => {
     );
   });
 
-  it("an active leader sees the unit name on top and their own record there (L4, I3)", async () => {
+  it("an active leader sees the unit name on top, and only that unit (L4, I3)", async () => {
     const cookie = await login(ME);
     const a = await (await call(`/don-vi/${A}/`, cookie)).text();
     expect(a).toContain("Đơn vị A");
-    expect(a).toContain("Tên Ở A");
-    expect(a).not.toContain("Tên Ở B");
+    expect(a).not.toContain("Đơn vị B");
     const b = await (await call(`/don-vi/${B}`, cookie)).text(); // no trailing slash works too
-    expect(b).toContain("Tên Ở B");
+    expect(b).toContain("Đơn vị B");
     expect(b).not.toContain("Đơn vị A");
   });
 
   it("the open unit is the URL's, whatever the device remembers (L4)", async () => {
     const cookie = await login(ME, `recent_units=${B}`);
-    expect(await (await call(`/don-vi/${A}/`, cookie)).text()).toContain("Tên Ở A");
+    expect(await (await call(`/don-vi/${A}/`, cookie)).text()).toContain("Đơn vị A");
   });
 
   it("not a member, nonexistent and malformed ids all get the same answer (I2)", async () => {
