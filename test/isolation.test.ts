@@ -80,6 +80,30 @@ describe("catalog test (ADR 0007)", () => {
     }
   });
 
+  it("detects a policy that is not the standard one", async () => {
+    await owner.query(`create table scratch_open (unit_id uuid)`);
+    await owner.query(`alter table scratch_open enable row level security`);
+    await owner.query(`create policy p on scratch_open using (true)`);
+    try {
+      expect(await isolationProblems(owner)).toContain(
+        "scratch_open has unit_id but no standard policy",
+      );
+    } finally {
+      await owner.query(`drop table scratch_open`);
+    }
+  });
+
+  it("detects a function the app role can call", async () => {
+    await owner.query(`create function scratch_fn() returns int language sql as 'select 1'`);
+    try {
+      expect(await isolationProblems(owner)).not.toContain("aolam_app can call scratch_fn()");
+      await owner.query(`grant execute on function scratch_fn() to aolam_app`);
+      expect(await isolationProblems(owner)).toContain("aolam_app can call scratch_fn()");
+    } finally {
+      await owner.query(`drop function scratch_fn()`);
+    }
+  });
+
   it("detects a role that owns tables, or is a superuser", async () => {
     // aolam_owner stands in for a badly configured app role; postgres is a superuser.
     expect(await isolationProblems(owner, "aolam_owner")).toContain(

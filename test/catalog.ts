@@ -1,5 +1,8 @@
 import type pg from "pg";
 
+// ADR 0007's one policy, as pg_get_expr prints it with spaces removed.
+const POLICY = "(unit_id=(NULLIF(current_setting('app.unit_id'::text,true),''::text))::uuid)";
+
 /**
  * Catalog check of ADR 0007: returns what is wrong with the database's isolation setup
  * (empty = fine). The app role must be unable to bypass row-level security, and every
@@ -45,16 +48,23 @@ export async function isolationProblems(
   );
   for (const o of owned) problems.push(`${appRole} owns ${o.name}`);
 
+  if ((await q(`select has_schema_privilege($1, 'public', 'CREATE') as c`, [appRole]))[0]?.c)
+    problems.push(`${appRole} can create objects in schema public`);
+
   // Every table with a unit_id column: row-level security on, at least one policy.
   const tables = await q(
-    `select c.relname, c.relrowsecurity, (select count(*) from pg_policy p where p.polrelid = c.oid) as policies
+    `select c.relname, c.relrowsecurity,
+       (select count(*) from pg_policy p where p.polrelid = c.oid and p.polpermissive
+          and p.polcmd = '*' and p.polroles = '{0}'
+          and replace(pg_get_expr(p.polqual, p.polrelid), ' ', '') = $1) as policies
      from pg_class c join pg_namespace n on n.oid = c.relnamespace
      join pg_attribute a on a.attrelid = c.oid and a.attname = 'unit_id' and not a.attisdropped
      where n.nspname = 'public' and c.relkind in ('r', 'p')`,
+    [POLICY],
   );
   for (const t of tables) {
     if (!t.relrowsecurity) problems.push(`${t.relname} has unit_id but no row-level security`);
-    if (Number(t.policies) === 0) problems.push(`${t.relname} has unit_id but no policy`);
+    if (Number(t.policies) === 0) problems.push(`${t.relname} has unit_id but no standard policy`);
   }
 
   // Functions the app role may call: only the listed ones (T2 onwards).
