@@ -275,8 +275,13 @@ Danh sách Huynh trưởng, trạng thái, xóa
   không, các Đoàn đang phụ trách, và email.
 - [ ] KHI người quản lý mở danh sách "Đã nghỉ" THÌ thấy các Huynh trưởng đó và đưa lại
   về "Đang sinh hoạt" được; khi đưa lại, họ là Huynh trưởng không chức vụ.
+  Sau khi đưa lại, trang báo đã đưa ai lại và gợi ý gán chức vụ. Nút vào "Đã nghỉ" (kèm số người) chỉ hiện
+  khi có người nghỉ.
 - [ ] KHI Huynh trưởng sửa họ tên, pháp danh của chính mình THÌ được; người quản lý sửa được của mọi
   Huynh trưởng trong đơn vị; người khác sửa của người khác THÌ bị từ chối.
+- [ ] KHI người quản lý chọn "Cho nghỉ" THÌ phải xác nhận một lần, trang xác nhận nêu các chức vụ họ sẽ
+  mất; KHI đó là người quản lý đang sinh hoạt cuối cùng THÌ được báo ngay ở trang này (không cần bấm
+  mới biết). Sau khi nghỉ, trang danh sách báo đã cho ai nghỉ, kèm "Đưa lại".
 - [ ] KHI người quản lý đổi trạng thái một Huynh trưởng sang "Đã nghỉ" THÌ từ yêu
   cầu kế tiếp người đó, kể cả trên máy đang đăng nhập sẵn, không xem được gì của đơn vị; họ mất mọi
   chức vụ, quyền Quản trị viên, phụ trách Đoàn; hồ sơ (họ tên, pháp danh, email, trạng thái) vẫn

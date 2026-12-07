@@ -4,7 +4,15 @@ import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { leader, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
-import { Avatar, btnPrimary, btnSecondary, input, Layout, lozenge } from "./layout";
+import {
+  Avatar,
+  btnDangerOutline,
+  btnPrimary,
+  btnSecondary,
+  input,
+  Layout,
+  lozenge,
+} from "./layout";
 import { find, keepsManager, LAST_MANAGER, list, missing, Page, refuse } from "./leaders";
 import type { UnitEnv } from "./unit";
 
@@ -260,13 +268,11 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
           Sửa tên
         </a>
         {l.status === "active" && (
-          <form method="post" action={`${here}/nghi`}>
-            <button type="submit" class={`${btnSecondary} w-full`}>
-              Cho nghỉ
-            </button>
-          </form>
+          <a href={`${here}/nghi`} class={btnSecondary}>
+            Cho nghỉ
+          </a>
         )}
-        <a href={`${here}/xoa`} class={btnSecondary}>
+        <a href={`${here}/xoa`} class={btnDangerOutline}>
           Xóa
         </a>
       </div>
