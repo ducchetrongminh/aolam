@@ -49,6 +49,7 @@ paper, Excel or Google Sheets, which will be migrated.
 | GĐPT rules (Nội quy), the domain's source of truth | `docs/domain/noi-quy-gdpt.md` — cite as `NQ Chương.Điều.Khoản.Điểm`, e.g. `NQ III.15.4.e` |
 | Decisions | `docs/decisions/NNNN-title.md` (MADR, numbered, immutable once accepted) |
 | Feature specs | `docs/specs/NNN-feature/` — `spec.md`, `plan.md`, `tasks.md` |
+| Data protection dossiers (Vietnamese, Luật 91/2025) — update when a spec adds personal data | `docs/legal/` |
 | Templates | `docs/templates/` |
 | Bugs / small requests | GitHub Issues |
 
