@@ -8,7 +8,8 @@ import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU } from "./db/schema";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, card, Layout, linkBtn, notice, PageTitle } from "./layout";
-import { leaders } from "./leaders";
+import { leaders, managerCount } from "./leaders";
+import { positions } from "./positions";
 import { pendingCount, requests } from "./requests";
 import { unitInfo } from "./unit-info";
 
@@ -193,11 +194,13 @@ units.use("/don-vi/:unit", requireLogin, unitGuard);
 units.route("/", invite);
 units.route("/", requests);
 units.route("/", leaders);
+units.route("/", positions);
 units.route("/", unitInfo);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
   const pending = u.roles.isManager ? await pendingCount(u.tx) : 0;
+  const alone = u.roles.isManager && (await managerCount(u.tx)) === 1;
   return c.html(
     <Layout title={u.unitName} loggedIn>
       <PageTitle eyebrow="Đơn vị">{u.unitName}</PageTitle>
@@ -205,6 +208,12 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
         <p class="text-stone-600">Xin chào,</p>
         <p class="text-xl font-semibold">{u.leader.fullName}</p>
       </div>
+      {alone && (
+        <p class={`${notice} mt-6`}>
+          Đơn vị chỉ có một người quản lý. Nếu bạn mất tài khoản Google, đơn vị sẽ không ai quản lý
+          được. Hãy gán thêm một người.
+        </p>
+      )}
       {pending > 0 && (
         <a
           href={`/don-vi/${u.unitId}/yeu-cau`}

@@ -113,6 +113,20 @@
       "when": 1796623953680,
       "tag": "0015_purge_expired",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796629950587,
+      "tag": "0016_position_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796629951204,
+      "tag": "0017_join_30_days",
+      "breakpoints": true
     }
   ]
 }

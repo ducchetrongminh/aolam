@@ -185,6 +185,12 @@ export const position = pgTable(
       sql`(${t.kind} in ('unit_head', 'head_leader', 'deputy_head_leader', 'secretary', 'treasurer', 'trainee_leader') and ${t.troopId} is null)
         or (${t.kind} in ('troop_leader', 'assistant_troop_leader') and ${t.troopId} is not null)`,
     ),
+    // At most one holder per unit of these Thường vụ positions (AC P4); the code checks first to
+    // name the holder, these are the backstop. A person holds a position at most once.
+    uniqueIndex("position_single_holder")
+      .on(t.unitId, t.kind)
+      .where(sql`${t.kind} in ('unit_head', 'head_leader', 'secretary', 'treasurer')`),
+    uniqueIndex("position_leader_kind").on(t.leaderId, t.kind).where(sql`${t.troopId} is null`),
     isolation(t.unitId),
   ],
 );
