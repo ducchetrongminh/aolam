@@ -1,6 +1,7 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
+import { sentAgo } from "../src/requests";
 import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
@@ -72,7 +73,7 @@ describe("join requests for managers (J8, J10, J11)", () => {
     await request(A, NEWBIE, "Nguyễn Văn Mới", "Diệu Mới");
     await request(B, "other@example.com", "Người Của B");
     const html = await (await get(`/don-vi/${A}/yeu-cau`, await login(MANAGER))).text();
-    for (const s of ["Nguyễn Văn Mới", "Diệu Mới", NEWBIE, "Duyệt", "Từ chối"])
+    for (const s of ["Nguyễn Văn Mới", "Diệu Mới", NEWBIE, "Gửi hôm nay", "Duyệt", "Từ chối"])
       expect(html).toContain(s);
     expect(html).not.toContain("Người Của B");
   });
@@ -94,6 +95,42 @@ describe("join requests for managers (J8, J10, J11)", () => {
     expect(await count()).toBe(0);
     const mine = await (await get("/don-vi-cua-toi", await login(NEWBIE))).text();
     expect(mine).toContain("Đơn vị A");
+  });
+
+  it("J8: after approving the list says who joined; after rejecting it says so, naming no one", async () => {
+    const cookie = await login(MANAGER);
+    const id = await request(A, NEWBIE, "Nguyễn Văn Mới");
+    const ok = await post(`/don-vi/${A}/yeu-cau/${id}/duyet`, cookie);
+    const html = await (await get(ok.headers.get("location") ?? "", cookie)).text();
+    expect(html).toContain("Đã duyệt Nguyễn Văn Mới");
+    const id2 = await request(A, "khac@example.com", "Người Khác");
+    const no = await post(`/don-vi/${A}/yeu-cau/${id2}/tu-choi`, cookie);
+    expect(no.headers.get("location")).not.toContain("Khac");
+    const html2 = await (await get(no.headers.get("location") ?? "", cookie)).text();
+    expect(html2).toContain("Đã từ chối yêu cầu");
+    expect(html2).not.toContain("Người Khác");
+  });
+
+  it("J8: a da-duyet id from another unit shows nothing (row-level security)", async () => {
+    const idB = await seedLeader(owner, B, "bb@example.com", { name: "Người Của B" });
+    const html = await (
+      await get(`/don-vi/${A}/yeu-cau?da-duyet=${idB}`, await login(MANAGER))
+    ).text();
+    expect(html).not.toContain("Người Của B");
+    expect(html).not.toContain("Đã duyệt");
+  });
+
+  it("sentAgo counts calendar days in Vietnam time", () => {
+    const now = new Date("2026-12-07T10:00:00+07:00");
+    expect(sentAgo(new Date("2026-12-07T00:05:00+07:00"), now)).toBe("Gửi hôm nay");
+    expect(sentAgo(new Date("2026-12-06T23:55:00+07:00"), now)).toBe("Gửi hôm qua");
+    expect(sentAgo(new Date("2026-12-04T09:00:00+07:00"), now)).toBe("Gửi 3 ngày trước");
+  });
+
+  it("empty list explains where requests come from and links to the invite page", async () => {
+    const html = await (await get(`/don-vi/${A}/yeu-cau`, await login(MANAGER))).text();
+    expect(html).toContain("Chưa có yêu cầu nào");
+    expect(html).toContain(`/don-vi/${A}/moi`);
   });
 
   it("J8: rejecting deletes the request and makes no leader; they can ask again", async () => {

@@ -5,7 +5,18 @@ import { createMiddleware } from "hono/factory";
 import { raw } from "hono/html";
 import { z } from "zod";
 import { allowedEmail, joinRequest, leader, unit } from "./db/schema";
-import { btnPrimary, btnSecondary, card, Field, input, Layout, PageTitle } from "./layout";
+import {
+  btnDanger,
+  btnPrimary,
+  btnSecondary,
+  card,
+  Field,
+  input,
+  Layout,
+  linkBtn,
+  notice,
+  PageTitle,
+} from "./layout";
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
@@ -20,7 +31,9 @@ export const managersOnly = createMiddleware<UnitEnv>(async (c, next) => {
     return c.html(
       <Layout title="Không có quyền" loggedIn>
         <PageTitle>Bạn không có quyền làm việc này</PageTitle>
-        <p class="mt-3 text-stone-600">Chỉ người quản lý của đơn vị mới làm được việc này.</p>
+        <p class="mt-3 text-stone-600">
+          Việc này dành cho Thường vụ và Quản trị viên của đơn vị. Hãy nhờ một trong số họ.
+        </p>
         <a href={`/don-vi/${c.var.unit.unitId}/`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
           Về trang đơn vị
         </a>
@@ -39,7 +52,8 @@ const SCRIPT = raw(`<script>
 document.querySelectorAll("[data-needs-copy]").forEach(function (w) {
   var b = w.querySelector("button");
   if (!navigator.clipboard) return;
-  w.className = "";
+  w.className = "flex-1 md:flex-none";
+  if (!navigator.share) b.className = b.dataset.solo;
   b.addEventListener("click", function () {
     navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = "Đã sao chép"; });
   });
@@ -47,7 +61,7 @@ document.querySelectorAll("[data-needs-copy]").forEach(function (w) {
 document.querySelectorAll("[data-needs-share]").forEach(function (w) {
   var b = w.querySelector("button");
   if (!navigator.share) return;
-  w.className = "";
+  w.className = "flex-1 md:flex-none";
   b.addEventListener("click", function () {
     navigator.share({ title: b.dataset.title, url: b.dataset.share }).catch(function () {});
   });
@@ -55,6 +69,7 @@ document.querySelectorAll("[data-needs-share]").forEach(function (w) {
 </script>`);
 
 async function page(c: Ctx, error?: { text: string; email: string }) {
+  const changed = c.req.query("da-doi") === "1";
   const u = c.var.unit;
   const tx = u.tx;
   const token = (await tx.select({ t: unit.joinToken }).from(unit))[0]?.t ?? "";
@@ -67,78 +82,104 @@ async function page(c: Ctx, error?: { text: string; email: string }) {
   return c.html(
     <Layout title="Mời Huynh trưởng" loggedIn>
       <PageTitle eyebrow={u.unitName}>Mời Huynh trưởng</PageTitle>
-
-      <section class={`${card} mt-6`}>
-        <h2 class="text-xl font-bold">Link của đơn vị</h2>
-        <p class="mt-1 text-base text-stone-600">
-          Gửi link này cho Huynh trưởng. Họ đăng nhập, điền tên rồi gửi yêu cầu; người quản lý
-          duyệt.
-        </p>
-        <input
-          class={input}
-          value={link}
-          readonly
-          aria-label="Link của đơn vị"
-          id="join-link"
-          name="link"
-        />
-        <div class="mt-4 flex flex-col gap-3 md:flex-row">
-          <span class="hidden" data-needs-share>
-            <button
-              type="button"
-              class={`${btnPrimary} w-full md:w-auto`}
-              data-share={link}
-              data-title={u.unitName}
-            >
-              Chia sẻ
-            </button>
-          </span>
-          <span class="hidden" data-needs-copy>
-            <button type="button" class={`${btnSecondary} w-full md:w-auto`} data-copy={link}>
-              Sao chép
-            </button>
-          </span>
-          <a href={`${base}/moi/doi-link`} class={`${btnSecondary} w-full md:w-auto`}>
-            Đổi link
-          </a>
-        </div>
-      </section>
-
-      <section class={`${card} mt-6`}>
-        <h2 class="text-xl font-bold">Email vào thẳng</h2>
-        <p class="mt-1 text-base text-stone-600">
-          Huynh trưởng có email trong danh sách này vào thẳng đơn vị, không cần duyệt.
-        </p>
-        <form method="post" action={`${base}/moi/email`} novalidate>
-          <Field id="email" label="Email (tài khoản Google)" error={error?.text}>
-            <input
-              class={input}
-              type="email"
-              name="email"
-              id="email"
-              value={error?.email ?? ""}
-              maxlength={254}
-            />
-          </Field>
-          <button type="submit" class={`${btnPrimary} mt-4 w-full md:w-auto`}>
-            Thêm
-          </button>
-        </form>
-        {emails.length > 0 && (
-          <ul class="mt-6 divide-y divide-stone-200">
-            {emails.map((e) => (
-              <li class="flex items-center justify-between gap-3 py-2">
-                <span class="break-all">{e.email}</span>
-                <form method="post" action={`${base}/moi/email/${e.id}/xoa`}>
-                  <button type="submit" class={btnSecondary}>
-                    Xóa
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
+      <div class="max-w-xl">
+        {changed && (
+          <p role="status" class={`${notice} mt-6 border-brand-100 bg-brand-50`}>
+            <b>Đã đổi link.</b> Hãy gửi link mới cho Huynh trưởng.
+          </p>
         )}
-      </section>
+
+        <section class={`${card} mt-6`}>
+          <h2 class="text-xl font-bold">Gửi link cho Huynh trưởng</h2>
+          <p class="mt-1 text-base text-stone-600">
+            Người mở link đăng nhập Google, rồi chờ bạn duyệt.
+          </p>
+          <input
+            class={input}
+            value={link}
+            readonly
+            aria-label="Link của đơn vị"
+            id="join-link"
+            name="link"
+          />
+          <div class="mt-4 flex gap-3">
+            <span class="hidden" data-needs-share>
+              <button
+                type="button"
+                class={`${btnPrimary} w-full md:w-auto`}
+                data-share={link}
+                data-title={u.unitName}
+              >
+                Chia sẻ
+              </button>
+            </span>
+            <span class="hidden" data-needs-copy>
+              <button
+                type="button"
+                class={`${btnSecondary} w-full md:w-auto`}
+                data-copy={link}
+                data-solo={`${btnPrimary} w-full md:w-auto`}
+              >
+                Sao chép
+              </button>
+            </span>
+          </div>
+          <a href={`${base}/moi/doi-link`} class={`${linkBtn} mt-2 -ml-3`}>
+            Link bị lộ? Đổi link
+          </a>
+        </section>
+
+        <section class={`${card} mt-6`} id="email">
+          <h2 class="text-xl font-bold">Cho vào thẳng</h2>
+          <p class="mt-1 text-base text-stone-600">
+            Email trong danh sách này vào đơn vị không cần duyệt.
+          </p>
+          <form method="post" action={`${base}/moi/email#email`} novalidate>
+            <div class="md:flex md:items-start md:gap-3">
+              <div class="md:flex-1">
+                <Field id="email-moi" label="Email Google của Huynh trưởng" error={error?.text}>
+                  <input
+                    class={
+                      error ? input.replace("border-stone-300", "border-2 border-red-700") : input
+                    }
+                    type="email"
+                    name="email"
+                    id="email-moi"
+                    value={error?.email ?? ""}
+                    maxlength={254}
+                    placeholder="ten@gmail.com"
+                    aria-invalid={error ? "true" : undefined}
+                    autofocus={!!error}
+                  />
+                </Field>
+              </div>
+              <button type="submit" class={`${btnPrimary} mt-4 w-full md:mt-[3.25rem] md:w-auto`}>
+                Thêm
+              </button>
+            </div>
+          </form>
+          {emails.length > 0 ? (
+            <ul class="mt-4">
+              {emails.map((e) => (
+                <li class="flex min-h-14 items-center gap-3 border-t border-stone-200">
+                  <span class="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{e.email}</span>
+                  <form method="post" action={`${base}/moi/email/${e.id}/xoa`}>
+                    <button
+                      type="submit"
+                      class="inline-flex min-h-12 min-w-14 items-center justify-center rounded-xl px-3 text-base font-semibold text-red-700 hover:bg-red-50"
+                      aria-label={`Xóa ${e.email}`}
+                    >
+                      Xóa
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-5 text-base text-stone-600">Chưa có email nào.</p>
+          )}
+        </section>
+      </div>
       {SCRIPT}
     </Layout>,
     error ? 400 : 200,
@@ -180,31 +221,32 @@ invite.post("/don-vi/:unit/moi/email", async (c) => {
   if ((await tx.select().from(allowedEmail).where(eq(allowedEmail.email, email))).length > 0)
     return fail("Email này đã có trong danh sách.");
   await tx.insert(allowedEmail).values({ unitId: u.unitId, email });
-  return c.redirect(`/don-vi/${u.unitId}/moi`, 303);
+  return c.redirect(`/don-vi/${u.unitId}/moi#email`, 303);
 });
 
 invite.post("/don-vi/:unit/moi/email/:id/xoa", async (c) => {
   const id = c.req.param("id");
   // Row-level security limits this to the unit; an id of another unit deletes nothing.
   if (UUID.test(id)) await c.var.unit.tx.delete(allowedEmail).where(eq(allowedEmail.id, id));
-  return c.redirect(`/don-vi/${c.var.unit.unitId}/moi`, 303);
+  return c.redirect(`/don-vi/${c.var.unit.unitId}/moi#email`, 303);
 });
 
 invite.get("/don-vi/:unit/moi/doi-link", (c) => {
   const base = `/don-vi/${c.var.unit.unitId}`;
   return c.html(
     <Layout title="Đổi link" loggedIn>
-      <PageTitle eyebrow={c.var.unit.unitName}>Đổi link đơn vị?</PageTitle>
+      <PageTitle eyebrow={c.var.unit.unitName}>Đổi link của đơn vị?</PageTitle>
       <p class="mt-3 text-stone-600">
-        Link cũ sẽ không dùng được nữa. Yêu cầu đang chờ duyệt và danh sách email vẫn giữ nguyên.
+        Link cũ sẽ không mở được nữa, kể cả với người đã nhận. Yêu cầu đang chờ duyệt và danh sách
+        email vẫn giữ nguyên.
       </p>
       <form method="post" action={`${base}/moi/doi-link`}>
-        <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
+        <button type="submit" class={`${btnDanger} mt-6 w-full md:w-auto`}>
           Đổi link
         </button>
       </form>
       <a href={`${base}/moi`} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
-        Quay lại
+        Giữ link cũ
       </a>
     </Layout>,
   );
@@ -215,5 +257,5 @@ invite.post("/don-vi/:unit/moi/doi-link", async (c) => {
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
   await c.var.unit.tx.update(unit).set({ joinToken: token });
-  return c.redirect(`/don-vi/${c.var.unit.unitId}/moi`, 303);
+  return c.redirect(`/don-vi/${c.var.unit.unitId}/moi?da-doi=1`, 303);
 });

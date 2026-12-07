@@ -188,7 +188,8 @@ Tạo đơn vị
 - [ ] KHI tạo đơn vị thiếu thông tin bắt buộc (kể cả pháp danh), chưa có Đoàn nào, có Đoàn chưa có
   tên, chưa chọn ngành hoặc giới tính, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng
   trắng thừa, vd. "Đoàn 1" và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không qua được màn hình
-  đó và thấy rõ ô nào sai. Điều khoản mở xem được ngay từ màn hình cuối.
+  đó và thấy rõ ô nào sai. Điều khoản mở xem được ngay từ màn hình cuối. Trang điều khoản xem được cả khi chưa đăng nhập
+  (PO, 07/12/2026).
 - [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
   có ở phường/xã đó, kèm tên tự viện và địa chỉ tự viện (không hiện ngày tạo; PO, 07/12/2026), và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
   của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).
@@ -202,15 +203,23 @@ Tạo đơn vị
 Link đơn vị, danh sách email, yêu cầu tham gia
 - [ ] KHI người quản lý mở trang "Mời Huynh trưởng" THÌ thấy link đơn vị, nút chia sẻ (qua Zalo hoặc
   ứng dụng khác trên điện thoại) và nút sao chép.
+  KHI danh sách email còn trống THÌ có dòng "Chưa có email nào."; KHI email thêm vào sai THÌ lỗi hiện
+  ngay cạnh ô nhập và con trỏ ở ô đó.
 - [ ] KHI người chưa đăng nhập mở link đơn vị còn hiệu lực THÌ thấy tên đơn vị, tỉnh/thành,
   phường/xã và nút đăng nhập Google; không thấy dữ liệu nào khác. KHI link đã bị đổi THÌ chỉ thấy
   báo link không dùng được, không thấy tên đơn vị.
+- [ ] KHI người chưa đăng nhập mở link đơn vị trong trình duyệt của Zalo hoặc Facebook THÌ không có
+  nút đăng nhập Google; thấy hướng dẫn mở bằng Chrome (Android: nút "Mở bằng Chrome") hoặc Safari
+  (iPhone) và nút "Sao chép link"; vẫn thấy tên đơn vị. Trang link chưa đăng nhập có dòng "Ứng dụng
+  cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử".
+- [ ] KHI người đã đăng nhập thấy mẫu họ tên ở link đơn vị THÌ thấy email đang dùng và "Đổi tài
+  khoản": đăng xuất rồi quay lại đúng link đó, không chuyển sang trang nào khác.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email có trong danh sách email của đơn vị đó THÌ điền họ
   tên, pháp danh (không bắt buộc) rồi vào ngay với tư cách Huynh trưởng không chức vụ; email đó
   rời khỏi danh sách email.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email không có trong danh sách, không phải Huynh trưởng
   của đơn vị đó THÌ điền họ tên, pháp danh (không bắt buộc) để gửi yêu cầu tham gia, rồi thấy "Đang
-  chờ duyệt"; chưa xem được gì của đơn vị.
+  chờ duyệt" (nhãn trạng thái màu xanh); chưa xem được gì của đơn vị.
 - [ ] KHI người có yêu cầu đang chờ ở đơn vị A mở link đơn vị A THÌ thấy "Đang chờ duyệt", không
   gửi thêm yêu cầu.
 - [ ] KHI người có hồ sơ Đã nghỉ ở đơn vị A mở link đơn vị A THÌ không gửi yêu cầu mới, được báo nhờ
@@ -221,7 +230,7 @@ Link đơn vị, danh sách email, yêu cầu tham gia
 - [ ] KHI người quản lý mở danh sách yêu cầu THÌ thấy họ tên, pháp danh, email, lúc gửi của mỗi yêu
   cầu. Duyệt THÌ người đó vào đơn vị với tư cách Huynh trưởng không chức vụ; đơn vị hiện trong "Đơn
   vị của tôi" của họ. Từ chối THÌ yêu cầu bị xóa hẳn; người đó gửi lại được (người quản lý đổi link nếu
-  bị làm phiền).
+  bị làm phiền). Sau khi duyệt hoặc từ chối, danh sách báo "Đã duyệt <họ tên>" hoặc "Đã từ chối yêu cầu".
 - [ ] KHI người gửi hủy yêu cầu, hoặc yêu cầu đã chờ quá 30 ngày THÌ yêu cầu bị xóa hẳn.
 - [ ] KHI hai người quản lý cùng duyệt hoặc từ chối một yêu cầu THÌ chỉ lần đầu có hiệu lực, đơn vị
   chỉ có một hồ sơ của người đó; lần sau báo "Yêu cầu này đã được xử lý".
@@ -233,11 +242,14 @@ Link đơn vị, danh sách email, yêu cầu tham gia
   khỏi danh sách thì được, nếu người đó chưa vào.
 - [ ] KHI người quản lý bấm "Đổi link" (vd. khi link bị lộ) và xác nhận THÌ link cũ không dùng được
   nữa; yêu cầu đang chờ và danh sách email giữ nguyên.
+  Sau khi đổi, trang "Mời Huynh trưởng" báo "Đã đổi link".
 
 Thông tin đơn vị
 - [ ] KHI người quản lý sửa tên đơn vị, tên tự viện, tỉnh/thành, phường/xã hoặc địa chỉ tự viện THÌ phải đủ các
   ô bắt buộc như khi tạo; lưu xong thì tên mới hiện trong ứng dụng, ở trang link đơn vị, và đơn vị
   hiện ở danh sách trang tạo đơn vị theo phường/xã mới.
+- [ ] KHI lưu thông tin đơn vị thành công THÌ vẫn ở trang đó và thấy "Đã lưu."; KHI thiếu ô bắt buộc THÌ ô
+  đó được tô đỏ kèm lý do, các ô còn lại giữ nguyên những gì đã nhập.
 
 Chức vụ, Quản trị viên, phụ trách Đoàn
 - [ ] KHI người quản lý gán một chức vụ Thường vụ cho Huynh trưởng THÌ từ yêu cầu kế tiếp người đó
@@ -275,8 +287,15 @@ Danh sách Huynh trưởng, trạng thái, xóa
   không, các Đoàn đang phụ trách, và email.
 - [ ] KHI người quản lý mở danh sách "Đã nghỉ" THÌ thấy các Huynh trưởng đó và đưa lại
   về "Đang sinh hoạt" được; khi đưa lại, họ là Huynh trưởng không chức vụ.
+  Sau khi đưa lại, trang báo đã đưa ai lại và gợi ý gán chức vụ. Nút vào "Đã nghỉ" (kèm số người) chỉ hiện
+  khi có người nghỉ.
 - [ ] KHI Huynh trưởng sửa họ tên, pháp danh của chính mình THÌ được; người quản lý sửa được của mọi
   Huynh trưởng trong đơn vị; người khác sửa của người khác THÌ bị từ chối.
+  Sửa ngay trên trang của người đó; Huynh trưởng thường mở được trang của chính mình (chỉ xem
+  chức vụ, sửa tên, rời đơn vị), không mở được trang của người khác.
+- [ ] KHI người quản lý chọn "Cho nghỉ" THÌ phải xác nhận một lần, trang xác nhận nêu các chức vụ họ sẽ
+  mất; KHI đó là người quản lý đang sinh hoạt cuối cùng THÌ được báo ngay ở trang này (không cần bấm
+  mới biết). Sau khi nghỉ, trang danh sách báo đã cho ai nghỉ, kèm "Đưa lại".
 - [ ] KHI người quản lý đổi trạng thái một Huynh trưởng sang "Đã nghỉ" THÌ từ yêu
   cầu kế tiếp người đó, kể cả trên máy đang đăng nhập sẵn, không xem được gì của đơn vị; họ mất mọi
   chức vụ, quyền Quản trị viên, phụ trách Đoàn; hồ sơ (họ tên, pháp danh, email, trạng thái) vẫn

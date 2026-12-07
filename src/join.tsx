@@ -2,7 +2,18 @@ import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { type AppEnv, requireLogin } from "./auth";
 import { withDb } from "./db/client";
-import { btnPrimary, Field, input, Layout, notice, PageTitle } from "./layout";
+import { chromeIntent, InAppNotice, inAppBrowser } from "./in-app";
+import {
+  btnPrimary,
+  Field,
+  input,
+  Layout,
+  linkBtn,
+  lozenge,
+  notice,
+  noticeOk,
+  PageTitle,
+} from "./layout";
 
 // The join link page (spec 002, "Link đơn vị"). Open to anyone: it shows the unit's name and place
 // and, once logged in, the caller's own standing. Everything is read through SQL functions that
@@ -33,10 +44,21 @@ async function standing(c: { var: AppEnv["Variables"] }, token: string) {
 const Invalid = ({ loggedIn }: { loggedIn: boolean }) => (
   <Layout title="Link không dùng được" loggedIn={loggedIn}>
     <PageTitle>Link không dùng được</PageTitle>
-    <p class="mt-3 text-stone-600">
-      Link này đã được đổi hoặc không đúng. Hãy xin link mới từ Huynh trưởng của đơn vị.
+    <p class="mt-3 text-balance text-stone-600">
+      Link đã được đổi hoặc không đúng. Hãy xin link mới từ Huynh trưởng trong đơn vị của bạn.
     </p>
   </Layout>
+);
+
+const Head = ({ s }: { s: Standing }) => (
+  <>
+    <PageTitle eyebrow="Bạn được mời tham gia" plain>
+      {s.unit_name}
+    </PageTitle>
+    <p class="mt-2 text-stone-600">
+      {s.commune_name}, {s.province_name}
+    </p>
+  </>
 );
 
 export const join = new Hono<AppEnv>();
@@ -45,81 +67,127 @@ join.get("/tham-gia/:token", async (c) => {
   const token = c.req.param("token");
   const s = await standing(c, token);
   if (!s) return c.html(<Invalid loggedIn={!!c.var.email} />, 404);
-  const place = `${s.commune_name}, ${s.province_name}`;
-  const page = (body: unknown, title = s.unit_name) =>
+  const url = new URL(c.req.url);
+  const page = (body: unknown) =>
     c.html(
-      <Layout title={title} loggedIn={!!c.var.email}>
+      <Layout title={s.unit_name} loggedIn={!!c.var.email} footer={!c.var.email}>
         <div class="md:max-w-xl">
-          <PageTitle eyebrow="Link đơn vị">{s.unit_name}</PageTitle>
-          <p class="mt-2 text-stone-600">{place}</p>
+          <Head s={s} />
           {body as never}
         </div>
       </Layout>,
     );
 
   switch (s.status) {
-    case "anonymous":
+    case "anonymous": {
+      const inApp = inAppBrowser(c.req.header("user-agent"));
+      if (inApp)
+        return page(
+          <InAppNotice
+            kind={inApp}
+            chrome={chromeIntent(url)}
+            link={`${url.origin}${url.pathname}`}
+          />,
+        );
       return page(
-        <>
-          <p class="mt-6">Đăng nhập để tham gia đơn vị này.</p>
-          <a
-            href={`/dang-nhap?next=${encodeURIComponent(`/tham-gia/${token}`)}`}
-            class={`${btnPrimary} mt-6 w-full md:w-auto`}
-          >
-            Đăng nhập bằng Google
-          </a>
-        </>,
+        <a
+          href={`/dang-nhap?next=${encodeURIComponent(`/tham-gia/${token}`)}`}
+          class={`${btnPrimary} mt-6 w-full md:w-auto`}
+        >
+          Đăng nhập bằng Google
+        </a>,
       );
+    }
     case "active":
       return c.redirect(`/don-vi/${s.unit_id}/`);
     case "pending":
       return page(
-        <p role="status" class={`${notice} mt-6`}>
-          Yêu cầu của bạn đang chờ duyệt. Khi người quản lý duyệt, đơn vị sẽ hiện trong “Đơn vị của
-          tôi”.
-        </p>,
+        <div role="status" class={`${noticeOk} mt-6`}>
+          <span class={lozenge}>Đang chờ duyệt</span>
+          <p class="mt-3">
+            Người quản lý sẽ xem yêu cầu của bạn. Khi được duyệt, đơn vị sẽ hiện trong “Đơn vị của
+            tôi”.
+          </p>
+        </div>,
       );
     case "inactive":
       return page(
-        <p role="status" class={`${notice} mt-6`}>
-          Hồ sơ của bạn ở đơn vị này đang ở trạng thái “Đã nghỉ”. Hãy nhờ người quản lý đưa bạn về
-          “Đang sinh hoạt”.
-        </p>,
+        <div role="status" class={`${notice} mt-6`}>
+          <p class="text-balance text-lg font-semibold">
+            Hồ sơ của bạn đang ở trạng thái “Đã nghỉ”
+          </p>
+          <p class="mt-1">
+            Nhờ người quản lý của đơn vị chuyển bạn về “Đang sinh hoạt”, rồi mở lại link này.
+          </p>
+        </div>,
       );
     default:
-      return page(<JoinForm status={s.status} email={c.var.email ?? ""} />);
+      return page(<JoinForm status={s.status} email={c.var.email ?? ""} token={token} />);
   }
 });
 
 function JoinForm(p: {
   status: "none" | "allowlisted";
   email: string;
+  token: string;
   full?: string;
   dharma?: string;
   error?: string;
 }) {
   return (
-    <form method="post" class="mt-6" novalidate>
-      <p class="text-base text-stone-500">Đăng nhập bằng {p.email}</p>
-      <Field id="fullName" label="Họ và tên" error={p.error}>
-        <input class={input} name="fullName" id="fullName" value={p.full ?? ""} maxlength={200} />
-      </Field>
-      <Field id="dharmaName" label="Pháp danh" hint="Không bắt buộc">
-        <input
-          class={input}
-          name="dharmaName"
+    <>
+      <p class="mt-6 text-base text-stone-600">
+        Tài khoản: <b class="break-all font-semibold text-stone-800">{p.email}</b>
+      </p>
+      {/* Log out and come back to this very link, to sign in with another Google account. */}
+      <form method="post" action="/dang-xuat">
+        <input type="hidden" name="next" value={`/tham-gia/${p.token}`} />
+        <button type="submit" class={`${linkBtn} -ml-3`}>
+          Đổi tài khoản
+        </button>
+      </form>
+      <form method="post" novalidate>
+        <Field id="fullName" label="Họ và tên" error={p.error}>
+          <input
+            class={
+              p.error
+                ? input.replace("border-stone-300", "border-2 border-red-700 outline-red-700")
+                : input
+            }
+            name="fullName"
+            id="fullName"
+            value={p.full ?? ""}
+            maxlength={200}
+            aria-invalid={p.error ? "true" : undefined}
+            autofocus={!!p.error}
+          />
+        </Field>
+        <Field
           id="dharmaName"
-          value={p.dharma ?? ""}
-          maxlength={200}
-        />
-      </Field>
-      {p.status === "none" && (
-        <p class="mt-4 text-base text-stone-600">Người quản lý của đơn vị sẽ duyệt yêu cầu.</p>
-      )}
-      <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-        {p.status === "allowlisted" ? "Vào đơn vị" : "Gửi yêu cầu tham gia"}
-      </button>
-    </form>
+          label={
+            <>
+              Pháp danh <span class="font-normal text-stone-500">(không bắt buộc)</span>
+            </>
+          }
+        >
+          <input
+            class={input}
+            name="dharmaName"
+            id="dharmaName"
+            value={p.dharma ?? ""}
+            maxlength={200}
+          />
+        </Field>
+        <p class="mt-4 text-base text-stone-600">
+          {p.status === "allowlisted"
+            ? "Bạn đã được mời, không cần chờ duyệt."
+            : "Người quản lý của đơn vị sẽ duyệt yêu cầu."}
+        </p>
+        <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
+          {p.status === "allowlisted" ? "Vào đơn vị" : "Gửi yêu cầu"}
+        </button>
+      </form>
+    </>
   );
 }
 
@@ -136,13 +204,11 @@ join.post("/tham-gia/:token", requireLogin, async (c) => {
       return c.html(
         <Layout title={s.unit_name} loggedIn>
           <div class="md:max-w-xl">
-            <PageTitle eyebrow="Link đơn vị">{s.unit_name}</PageTitle>
-            <p class="mt-2 text-stone-600">
-              {s.commune_name}, {s.province_name}
-            </p>
+            <Head s={s} />
             <JoinForm
               status={s.status}
               email={c.var.email ?? ""}
+              token={token}
               full={full}
               dharma={dharma}
               error={
