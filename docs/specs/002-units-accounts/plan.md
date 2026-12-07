@@ -197,12 +197,12 @@ nothing in B.
 | P2 | Grant admin → manager with all Thường vụ rights | As P1 | T8 |
 | P3 | Liên Đoàn phó / Thủ quỹ cannot grant key positions or admin; no self-grant | Int | T8 |
 | P4 | Single-holder position taken → refused, holder named | Int, DB (index) | T8, T9 |
-| P5 | Not Đoàn trưởng and Đoàn phó of the same Đoàn | Int, DB (index) | T9 |
+| P5 | Not Đoàn trưởng and Đoàn phó of the same Đoàn | Int, DB (index) | T4, T9 |
 | P6 | Đoàn positions or giao tạm → in charge; giao tạm to someone already in charge refused | Int | T9 |
 | P7 | Removing a position / admin / giao tạm → rights gone next request | Int | T8, T9 |
 | P8 | Change that leaves no active manager → refused with reason | Int | T7, T8 |
 | P9 | Only one active manager → reminder on their home page | Int | T8 |
-| P10 | Deleting a Đoàn removes its positions and giao tạm | DB (cascade) | T9 |
+| P10 | Deleting a Đoàn removes its positions and giao tạm | DB (cascade) | T4 |
 | P11 | Non-manager denied every manager action, also by direct request; buttons hidden | Int (each manager route posted directly without rights) | T5–T10 |
 | R1 | Leaders list: active, sorted by given name then family name, with details | Int | T7 |
 | R2 | Đã nghỉ list (managers); reactivating gives no positions | Int | T7 |
@@ -241,6 +241,9 @@ nothing in B.
   the legal review, the terms spec and a tested restore (ADR 0009).
 - **Administrative list changes.** The 2025 two-level list may still be amended; units
   keep the code they chose, and a migration can rename or merge communes.
+- **Reference data source (gate before real data).** The 34 provinces and 3,321 communes in
+  migration 0007 come from the npm package `vietnam-address-database@1.0.0`, not an official
+  publication. The PO must compare them with the General Statistics Office list before real data.
 - **Email as identity** (ADR 0008): an email change locks a leader out until a spec adds
   a way to update it.
 - **Spec 001 coupling:** T4 creates `Troop` ahead of plan 001; plan 001 must reuse it,
