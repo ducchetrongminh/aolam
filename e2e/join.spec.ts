@@ -44,15 +44,43 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
     const guest = await (await browser.newContext(testInfo.project.use)).newPage();
     await guest.goto(`/tham-gia/${token}`);
     await expect(guest.getByRole("heading", { name: `GĐPT Mời ${p}` })).toBeVisible();
+    await expect(
+      guest.getByText("Ứng dụng cộng đồng, không phải sản phẩm chính thức"),
+    ).toBeVisible();
     await checkPhoneLayout(guest);
+    await guest.goto(`/dang-nhap-thu-nghiem?email=${NEWBIE}&next=/tham-gia/${token}`);
+    // A missing name: red message, focus on the field.
+    await guest.getByRole("button", { name: "Gửi yêu cầu" }).click();
+    await expect(guest.getByText("Hãy nhập họ và tên của bạn.")).toBeVisible();
+    await expect(guest.getByLabel("Họ và tên")).toBeFocused();
+    await checkPhoneLayout(guest);
+    // "Đổi tài khoản" logs out and returns to this very link.
+    await guest.getByRole("button", { name: "Đổi tài khoản" }).click();
+    await expect(guest).toHaveURL(new RegExp(`/tham-gia/${token}$`));
+    await expect(guest.getByRole("link", { name: "Đăng nhập bằng Google" })).toBeVisible();
     await guest.goto(`/dang-nhap-thu-nghiem?email=${NEWBIE}&next=/tham-gia/${token}`);
     await guest.getByLabel("Họ và tên").fill("Trần Văn Mới");
     await checkPhoneLayout(guest);
-    await guest.getByRole("button", { name: "Gửi yêu cầu tham gia" }).click();
-    await expect(guest.getByText("Yêu cầu của bạn đang chờ duyệt")).toBeVisible();
+    await guest.getByRole("button", { name: "Gửi yêu cầu" }).click();
+    await expect(guest.getByText("Đang chờ duyệt")).toBeVisible();
+    await checkPhoneLayout(guest);
     await guest.getByRole("link", { name: "Đơn vị của tôi" }).click();
     await expect(guest.getByText(`GĐPT Mời ${p}`)).toBeVisible();
     await checkPhoneLayout(guest);
+
+    // Opened inside Zalo on Android: no Google button, a way to Chrome and to copy the link.
+    const zalo = await (
+      await browser.newContext({
+        ...testInfo.project.use,
+        userAgent:
+          "Mozilla/5.0 (Linux; Android 13; wv) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 Zalo",
+      })
+    ).newPage();
+    await zalo.goto(`/tham-gia/${token}`);
+    await expect(zalo.getByText("Hãy mở link này bằng Chrome")).toBeVisible();
+    await expect(zalo.getByRole("link", { name: "Mở bằng Chrome" })).toBeVisible();
+    await expect(zalo.getByRole("link", { name: "Đăng nhập bằng Google" })).toBeHidden();
+    await checkPhoneLayout(zalo);
 
     // The manager sees the count on the unit home, opens the list and approves.
     await mgr.goto(`/don-vi/${id}/`);

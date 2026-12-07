@@ -134,10 +134,38 @@ describe("Google login (L1, L6, L7)", () => {
     const cookie = await login();
     const res = await call("/dang-xuat", { method: "POST", headers: { cookie } });
     expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/");
     expect((await owner.query(`select 1 from session`)).rowCount).toBe(0);
     const again = await call("/don-vi-cua-toi", { headers: { cookie } });
     expect(again.status).toBe(302);
     expect(again.headers.get("location")).toContain("/dang-nhap");
+  });
+});
+
+describe("logout with `next` (Đổi tài khoản)", () => {
+  const out = async (next: string) => {
+    const cookie = await login();
+    const res = await call("/dang-xuat", {
+      method: "POST",
+      headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ next }),
+    });
+    expect((await owner.query(`select 1 from session`)).rowCount).toBe(0);
+    return res.headers.get("location");
+  };
+
+  it("returns to a same-site path after logging out", async () => {
+    expect(await out("/tham-gia/abcdefgh1234")).toBe("/tham-gia/abcdefgh1234");
+  });
+
+  it("never redirects to another site", async () => {
+    for (const bad of [
+      "https://evil.example/x",
+      "//evil.example",
+      "/\\evil.example",
+      "javascript:1",
+    ])
+      expect(await out(bad)).toBe("/");
   });
 });
 
@@ -173,28 +201,30 @@ describe("login page", () => {
 
   it("in an in-app browser the Google button is hidden and a warning shows", async () => {
     const a = await page(ua.zaloAndroid);
-    expect(a).toContain("Google không cho đăng nhập trong Zalo hay Facebook.");
-    expect(a).toContain("Hãy mở trang này bằng Chrome hoặc Safari.");
+    expect(a).toContain("Hãy mở link này bằng Chrome");
+    expect(a).toContain("Google không cho đăng nhập ngay trong Zalo hay Facebook.");
+    expect(a).toContain("Sao chép link");
     expect(a).not.toContain("Đăng nhập bằng Google");
     expect(a).not.toContain("/dang-nhap/google");
     expect(a).toContain(
       "intent://localhost/dang-nhap?next=/don-vi/x#Intent;scheme=http;package=com.android.chrome",
     );
-    expect(a).not.toContain("Mở bằng Safari");
+    expect(a).not.toContain("Hãy mở link này bằng Safari");
     const i = await page(ua.zaloIos);
-    expect(i).toContain("Google không cho đăng nhập trong Zalo hay Facebook.");
+    expect(i).toContain("Hãy mở link này bằng Safari");
     expect(i).not.toContain("Đăng nhập bằng Google");
-    expect(i).toContain("Trên iPhone: bấm biểu tượng chia sẻ, chọn “Mở bằng Safari”.");
+    expect(i).toContain("Chọn “Mở bằng Safari”");
+    expect(i).toContain("Sao chép link");
     expect(i).not.toContain("intent://");
     const fb = await page(
       "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148 [FBAN/FBIOS;FBAV/430]",
     );
-    expect(fb).toContain("Mở bằng Safari");
+    expect(fb).toContain("Hãy mở link này bằng Safari");
   });
 
   it("a normal browser gets the Google button carrying `next`, and the footer", async () => {
     const p = await page(ua.chrome);
-    expect(p).not.toContain("Hãy mở trang này bằng");
+    expect(p).not.toContain("Hãy mở link này bằng");
     expect(p).toContain("Đăng nhập bằng Google");
     expect(p).toContain("/dang-nhap/google?next=%2Fdon-vi%2Fx");
     expect(p).toContain("Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.");
