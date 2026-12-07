@@ -1,8 +1,8 @@
 # 0006. Unit isolation in one shared deployment
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-07, PR #9)
 
 ## Context
 The app serves the Gia Đình Phật Tử (GĐPT) organization. GĐPT has four levels:

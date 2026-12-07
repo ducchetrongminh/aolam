@@ -2,8 +2,8 @@
 
 Community (unofficial) web app for running the operations of one local unit
 ("đơn vị cơ sở") of Gia Đình Phật Tử (GĐPT). The community project hosts one shared
-deployment for all units; units share no data and can't see each other (ADR 0006,
-Proposed: unit id on every row, isolation enforced by the database and by tests).
+deployment for all units; units share no data and can't see each other (ADR 0006:
+unit id on every row, isolation enforced by the database and by tests).
 Only a unit's Huynh trưởng log in (Đoàn sinh and parents don't).
 
 PO decisions so far (2026-12-06): app for every unit, not one specific unit; one shared
@@ -62,10 +62,15 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 3. `/build <NNN|issue>` — implement, test, verify, `spec-reviewer` → PR per task.
 4. When all tasks are merged, set the spec to `Trạng thái: Implemented`.
 
+## Stack
+
+TypeScript, Hono, Drizzle, PostgreSQL with row-level security (ADR 0006, 0007); Google
+login without a user table (ADR 0008); Cloudflare Workers and Neon (Singapore) free tiers
+(ADR 0009), also for real data once the gates in ADR 0010 are met (terms and parental
+consent, data protection dossiers in `docs/legal/`, backups). Build/test/run commands get
+added here in spec 002 task T1.
+
 ## Open decisions (PO has not decided yet — do not assume)
 
-- Tech stack, hosting, database, auth → will become an ADR (PO already chose Google
-  login for users, spec 002). Until then, no app code,
-  no CI. When it is decided, add build/test/run commands to this file.
 - Which unit-level operations come after the Đoàn sinh list; whether boards (Phân ban)
   need exports — fill `docs/domain/` as the PO shares them.
