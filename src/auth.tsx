@@ -24,7 +24,7 @@ const cookieOpts = (maxAge: number) =>
   ({ path: "/", httpOnly: true, secure: true, sameSite: "Lax", maxAge }) as const;
 
 /** Same-site paths only; anything else (other hosts, `//x`, `/\x`) becomes "/". */
-export const safeNext = (n?: string | null) => (n && /^\/(?![/\\])[^\r\n]*$/.test(n) ? n : "/");
+export const safeNext = (n?: string | null) => (n && /^\/(?![/\\])[\x20-\x7e]*$/.test(n) ? n : "/");
 
 /** Reads the session cookie, sets `email`, and renews the cookie's 30 days on every request. */
 export const sessionMiddleware = createMiddleware<AppEnv>(async (c, next) => {

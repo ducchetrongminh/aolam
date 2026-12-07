@@ -99,7 +99,13 @@ describe("Google login (L1, L6, L7)", () => {
   });
 
   it("only returns to same-site paths", async () => {
-    for (const bad of ["//evil.test", "https://evil.test", "/\\evil.test"]) {
+    for (const bad of [
+      "//evil.test",
+      "https://evil.test",
+      "/\\evil.test",
+      "/\t/evil.test",
+      "/\n/evil.test",
+    ]) {
       const start = await call(`/dang-nhap/google?next=${encodeURIComponent(bad)}`);
       const res = await call("/dang-nhap/google/callback?code=c", {
         headers: { cookie: cookieHeader(start) },
