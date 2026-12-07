@@ -32,12 +32,12 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
     await checkPhoneLayout(mgr);
     await mgr.getByRole("button", { name: "Thêm" }).click();
     await expect(mgr.getByText("chưa đúng dạng")).toBeVisible();
-    await mgr.getByLabel("Email (tài khoản Google)").fill(LISTED);
+    await mgr.getByLabel("Email Google của Huynh trưởng").fill(LISTED);
     await mgr.getByRole("button", { name: "Thêm" }).click();
     await expect(mgr.getByText(LISTED)).toBeVisible();
     await checkPhoneLayout(mgr);
     await mgr.getByRole("link", { name: "Đổi link" }).click();
-    await expect(mgr.getByText("Link cũ sẽ không dùng được")).toBeVisible();
+    await expect(mgr.getByText("Link cũ sẽ không mở được nữa")).toBeVisible();
     await checkPhoneLayout(mgr);
 
     // A stranger: sees the unit, logs in, asks to join.
