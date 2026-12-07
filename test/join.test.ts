@@ -62,6 +62,8 @@ describe("join link page (J2–J7)", () => {
     expect(html).toContain("Đơn vị A");
     expect(html).toContain("Phường Ba Đình");
     expect(html).toContain(`/dang-nhap?next=${encodeURIComponent(`/tham-gia/${TA}`)}`);
+    expect(html).toContain("Bạn được mời tham gia");
+    expect(html).toContain("Ứng dụng cộng đồng, không phải sản phẩm chính thức");
     for (const secret of ["Chùa Test", "1 Test", MANAGER, "Đơn vị B"])
       expect(html).not.toContain(secret);
   });
@@ -70,14 +72,75 @@ describe("join link page (J2–J7)", () => {
     for (const t of ["does-not-exist-123", "x"]) {
       const res = await get(`/tham-gia/${t}`);
       expect(res.status).toBe(404);
-      expect(await res.text()).toContain("Link không dùng được");
+      const html = await res.text();
+      expect(html).toContain("Link không dùng được");
+      expect(html).toContain("Hãy xin link mới từ Huynh trưởng trong đơn vị của bạn.");
     }
+  });
+
+  describe("in Zalo or Facebook (J2)", () => {
+    const ua = {
+      android:
+        "Mozilla/5.0 (Linux; Android 13; wv) AppleWebKit Chrome/120 Mobile Safari/537.36 Zalo",
+      ios: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit Mobile/15E148 [FBAN/FBIOS;FBAV/430]",
+      chrome: "Mozilla/5.0 (Linux; Android 13) AppleWebKit Chrome/120 Mobile Safari/537.36",
+    };
+    const open = async (u: string) =>
+      (await call(`/tham-gia/${TA}`, { headers: { "user-agent": u } })).text();
+
+    it("Android: no Google button, Chrome intent and copy link; unit name and footer stay", async () => {
+      const html = await open(ua.android);
+      expect(html).toContain("Hãy mở link này bằng Chrome");
+      expect(html).toContain("Google không cho đăng nhập ngay trong Zalo hay Facebook.");
+      expect(html).toContain(
+        `intent://localhost/tham-gia/${TA}#Intent;scheme=http;package=com.android.chrome`,
+      );
+      expect(html).toContain(`data-copy="http://localhost/tham-gia/${TA}"`);
+      expect(html).toContain("Sao chép link");
+      expect(html).not.toContain("Đăng nhập bằng Google");
+      expect(html).not.toContain("/dang-nhap?next");
+      expect(html).toContain("Đơn vị A");
+      expect(html).toContain("Ứng dụng cộng đồng, không phải sản phẩm chính thức");
+    });
+
+    it("iPhone: Safari title with two steps and copy link, no intent", async () => {
+      const html = await open(ua.ios);
+      expect(html).toContain("Hãy mở link này bằng Safari");
+      expect(html).toContain("Chọn “Mở bằng Safari”");
+      expect(html).toContain("Sao chép link");
+      expect(html).not.toContain("intent://");
+      expect(html).not.toContain("Đăng nhập bằng Google");
+    });
+
+    it("a normal browser still gets the Google button", async () => {
+      const html = await open(ua.chrome);
+      expect(html).toContain("Đăng nhập bằng Google");
+      expect(html).not.toContain("Hãy mở link này bằng");
+    });
+
+    it("someone already logged in is not told to switch browser", async () => {
+      const cookie = await login(NEWBIE);
+      const html = await (
+        await call(`/tham-gia/${TA}`, { headers: { cookie, "user-agent": ua.android } })
+      ).text();
+      expect(html).not.toContain("Hãy mở link này bằng");
+      expect(html).toContain("Gửi yêu cầu");
+    });
   });
 
   it("J4: another email gives a name and leaves a request; the page then says pending (J5)", async () => {
     const cookie = await login(NEWBIE);
     const form = await (await get(`/tham-gia/${TA}`, cookie)).text();
-    expect(form).toContain("Gửi yêu cầu tham gia");
+    expect(form).toContain("Gửi yêu cầu");
+    expect(form).toContain("Pháp danh");
+    expect(form).toContain("(không bắt buộc)");
+    expect(form).toContain(
+      `Tài khoản: <b class="break-all font-semibold text-stone-800">${NEWBIE}</b>`,
+    );
+    expect(form).toContain("Đổi tài khoản");
+    expect(form).toContain(`name="next" value="/tham-gia/${TA}"`);
+    expect(form).toContain("Người quản lý của đơn vị sẽ duyệt yêu cầu.");
+    expect(form).not.toContain("Ứng dụng cộng đồng");
     const res = await post(
       `/tham-gia/${TA}`,
       { fullName: "  Nguyễn  Văn Mới ", dharmaName: "" },
@@ -87,7 +150,7 @@ describe("join link page (J2–J7)", () => {
     expect(await requests()).toEqual([
       { email: NEWBIE, full_name: "Nguyễn Văn Mới", dharma_name: null },
     ]);
-    expect(await (await get(`/tham-gia/${TA}`, cookie)).text()).toContain("đang chờ duyệt");
+    expect(await (await get(`/tham-gia/${TA}`, cookie)).text()).toContain("Đang chờ duyệt");
     // They see nothing of the unit, and no second request is made.
     expect((await get(`/don-vi/${A}/`, cookie)).status).toBe(302);
     await post(`/tham-gia/${TA}`, { fullName: "Lần hai" }, cookie);
@@ -97,7 +160,10 @@ describe("join link page (J2–J7)", () => {
   it("J3: an email on the list joins at once as a leader without positions; the email leaves the list", async () => {
     await owner.query(`insert into allowed_email (unit_id, email) values ($1, $2)`, [A, NEWBIE]);
     const cookie = await login(NEWBIE);
-    expect(await (await get(`/tham-gia/${TA}`, cookie)).text()).toContain("Vào đơn vị");
+    const form = await (await get(`/tham-gia/${TA}`, cookie)).text();
+    expect(form).toContain("Vào đơn vị");
+    expect(form).toContain("Bạn đã được mời, không cần chờ duyệt.");
+    expect(form).not.toContain("Gửi yêu cầu");
     const res = await post(
       `/tham-gia/${TA}`,
       { fullName: "Vào Thẳng", dharmaName: "Thiện Tâm" },
@@ -145,7 +211,10 @@ describe("join link page (J2–J7)", () => {
   it("J6: a leader who is Đã nghỉ gets no request and is told to ask a manager", async () => {
     await seedLeader(owner, A, NEWBIE, { status: "inactive" });
     const cookie = await login(NEWBIE);
-    expect(await (await get(`/tham-gia/${TA}`, cookie)).text()).toContain("Đã nghỉ");
+    const html = await (await get(`/tham-gia/${TA}`, cookie)).text();
+    expect(html).toContain("Hồ sơ của bạn đang ở trạng thái “Đã nghỉ”");
+    expect(html).toContain("rồi mở lại link này");
+    expect(html).not.toContain('name="fullName"');
     await post(`/tham-gia/${TA}`, { fullName: "Thử" }, cookie);
     expect(await requests()).toEqual([]);
   });
@@ -153,7 +222,7 @@ describe("join link page (J2–J7)", () => {
   it("J7: active in A opens A's link → enters A; opens B's link → asks to join B; A is unaffected", async () => {
     const cookie = await login(PLAIN);
     expect((await get(`/tham-gia/${TA}`, cookie)).headers.get("location")).toBe(`/don-vi/${A}/`);
-    expect(await (await get(`/tham-gia/${TB}`, cookie)).text()).toContain("Gửi yêu cầu tham gia");
+    expect(await (await get(`/tham-gia/${TB}`, cookie)).text()).toContain("Gửi yêu cầu");
     await post(`/tham-gia/${TB}`, { fullName: "Sang B" }, cookie);
     expect(await requests(B)).toHaveLength(1);
     expect(
@@ -166,7 +235,10 @@ describe("join link page (J2–J7)", () => {
     const cookie = await login(NEWBIE);
     const res = await post(`/tham-gia/${TA}`, { fullName: "   " }, cookie);
     expect(res.status).toBe(400);
-    expect(await res.text()).toContain("Hãy nhập họ và tên của bạn.");
+    const html = await res.text();
+    expect(html).toContain("Hãy nhập họ và tên của bạn.");
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain("autofocus");
     expect(await requests()).toEqual([]);
   });
 
@@ -394,8 +466,8 @@ describe("requests older than 30 days count as absent before the purge runs (J9)
   it("the link page offers the form again instead of 'pending'", async () => {
     await stale(NEWBIE);
     const html = await (await get(`/tham-gia/${TA}`, await login(NEWBIE))).text();
-    expect(html).toContain("Gửi yêu cầu tham gia");
-    expect(html).not.toContain("đang chờ duyệt");
+    expect(html).toContain("Gửi yêu cầu");
+    expect(html).not.toContain("Đang chờ duyệt");
   });
 
   it("sending again replaces the stale request with a new one", async () => {
