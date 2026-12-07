@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -9,6 +9,8 @@ import { btnPrimary, btnSecondary, card, Field, input, Layout, PageTitle } from 
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
+// Requests older than 30 days count as absent even if the daily purge has not run (plan 002).
+export const fresh = gt(joinRequest.createdAt, sql`now() - interval '30 days'`);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // "Mời Huynh trưởng" (spec 002): the unit's link and the list of emails that join without approval.
@@ -164,7 +166,14 @@ invite.post("/don-vi/:unit/moi/email", async (c) => {
     return fail(
       "Email này là Huynh trưởng đã nghỉ. Hãy đưa họ về “Đang sinh hoạt” thay vì thêm vào danh sách.",
     );
-  if ((await tx.select().from(joinRequest).where(eq(joinRequest.email, email))).length > 0)
+  if (
+    (
+      await tx
+        .select()
+        .from(joinRequest)
+        .where(and(eq(joinRequest.email, email), fresh))
+    ).length > 0
+  )
     return fail(
       "Email này đang có yêu cầu chờ duyệt. Hãy duyệt yêu cầu thay vì thêm vào danh sách.",
     );

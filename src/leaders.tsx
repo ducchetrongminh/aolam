@@ -25,6 +25,27 @@ export async function otherManagers(tx: Tx, exceptId: string): Promise<number> {
   return Number(r.rows[0]?.n ?? 0);
 }
 
+const NIL = "00000000-0000-0000-0000-000000000000";
+export const managerCount = (tx: Tx) => otherManagers(tx, NIL);
+
+class NoManager extends Error {}
+/**
+ * Runs `change` in a savepoint and undoes it when no active manager would be left (AC P8).
+ * The caller holds the unit lock. Returns false when refused.
+ */
+export async function keepsManager(tx: Tx, change: (t: Tx) => Promise<void>): Promise<boolean> {
+  try {
+    await tx.transaction(async (t) => {
+      await change(t as unknown as Tx);
+      if ((await managerCount(t as unknown as Tx)) === 0) throw new NoManager();
+    });
+    return true;
+  } catch (e) {
+    if (e instanceof NoManager) return false;
+    throw e;
+  }
+}
+
 /** Đã nghỉ: access ends, positions and admin go, the profile stays (AC R4). */
 export async function retire(tx: Tx, id: string) {
   await tx.delete(position).where(eq(position.leaderId, id));
@@ -40,7 +61,7 @@ for (const path of [
 ])
   leaders.use(`/don-vi/:unit/${path}`, managersOnly);
 
-const Page = (p: { c: Ctx; title: string; back: string; children?: unknown }) => (
+export const Page = (p: { c: Ctx; title: string; back: string; children?: unknown }) => (
   <Layout title={p.title} loggedIn>
     <PageTitle eyebrow={p.c.var.unit.unitName}>{p.title}</PageTitle>
     {p.children as never}
@@ -50,7 +71,7 @@ const Page = (p: { c: Ctx; title: string; back: string; children?: unknown }) =>
   </Layout>
 );
 
-const refuse = (c: Ctx, text: string, back: string) =>
+export const refuse = (c: Ctx, text: string, back: string) =>
   c.html(
     <Page c={c} title="Chưa làm được" back={back}>
       <p class="mt-3 mb-6 text-stone-700">{text}</p>
@@ -58,19 +79,19 @@ const refuse = (c: Ctx, text: string, back: string) =>
     409,
   );
 
-const LAST_MANAGER =
+export const LAST_MANAGER =
   "Đơn vị phải còn ít nhất một người quản lý đang sinh hoạt. Hãy gán người quản lý khác trước.";
 
-const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
-const list = (c: Ctx) => `${base(c)}/huynh-truong`;
+export const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
+export const list = (c: Ctx) => `${base(c)}/huynh-truong`;
 
-async function find(c: Ctx) {
+export async function find(c: Ctx) {
   const id = c.req.param("id") ?? "";
   return UUID.test(id)
     ? (await c.var.unit.tx.select().from(leader).where(eq(leader.id, id)))[0]
     : undefined;
 }
-const missing = (c: Ctx) =>
+export const missing = (c: Ctx) =>
   c.html(
     <Page c={c} title="Không tìm thấy" back={list(c)}>
       <p class="mt-3 mb-6 text-stone-700">Không có Huynh trưởng này trong đơn vị.</p>
@@ -122,25 +143,14 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
               {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}
               {roles.length > 0 && <p class="text-brand-700">{roles.join(" · ")}</p>}
               <p class="break-all text-stone-600">{l.email}</p>
-              {(canEdit || u.roles.isManager) && (
+              {canEdit && (
                 <div class="mt-4 flex flex-col gap-3 md:flex-row">
-                  {canEdit && (
-                    <a href={`${list(c)}/${l.id}/sua`} class={btnSecondary}>
-                      Sửa tên
-                    </a>
-                  )}
-                  {u.roles.isManager && (
-                    <form method="post" action={`${list(c)}/${l.id}/nghi`}>
-                      <button type="submit" class={`${btnSecondary} w-full`}>
-                        Cho nghỉ
-                      </button>
-                    </form>
-                  )}
-                  {u.roles.isManager && (
-                    <a href={`${list(c)}/${l.id}/xoa`} class={btnSecondary}>
-                      Xóa
-                    </a>
-                  )}
+                  <a
+                    href={u.roles.isManager ? `${list(c)}/${l.id}` : `${list(c)}/${l.id}/sua`}
+                    class={btnSecondary}
+                  >
+                    {u.roles.isManager ? "Quản lý" : "Sửa tên"}
+                  </a>
                 </div>
               )}
             </li>

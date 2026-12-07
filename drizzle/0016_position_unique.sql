@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "position_single_holder" ON "position" USING btree ("unit_id","kind") WHERE "position"."kind" in ('unit_head', 'head_leader', 'secretary', 'treasurer');--> statement-breakpoint
+CREATE UNIQUE INDEX "position_leader_kind" ON "position" USING btree ("leader_id","kind") WHERE "position"."troop_id" is null;

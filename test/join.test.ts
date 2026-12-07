@@ -374,3 +374,48 @@ describe("database (I4)", () => {
     });
   });
 });
+
+describe("requests older than 30 days count as absent before the purge runs (J9)", () => {
+  const stale = (email: string, unit = A) =>
+    owner.query(
+      `insert into join_request (unit_id, email, full_name, created_at) values ($1, $2, 'Cũ', now() - interval '31 days')`,
+      [unit, email],
+    );
+
+  it("Đơn vị của tôi does not list a stale request", async () => {
+    await stale(NEWBIE);
+    const html = await (await get("/don-vi-cua-toi", await login(NEWBIE))).text();
+    expect(html).not.toContain("Đang chờ duyệt");
+  });
+
+  it("the link page offers the form again instead of 'pending'", async () => {
+    await stale(NEWBIE);
+    const html = await (await get(`/tham-gia/${TA}`, await login(NEWBIE))).text();
+    expect(html).toContain("Gửi yêu cầu tham gia");
+    expect(html).not.toContain("đang chờ duyệt");
+  });
+
+  it("sending again replaces the stale request with a new one", async () => {
+    await stale(NEWBIE);
+    const res = await post(`/tham-gia/${TA}`, { fullName: "Mới" }, await login(NEWBIE));
+    expect(res.status).toBe(303);
+    const rows = (
+      await owner.query(
+        `select full_name, created_at > now() - interval '1 day' as fresh from join_request`,
+      )
+    ).rows;
+    expect(rows).toEqual([{ full_name: "Mới", fresh: true }]);
+  });
+
+  it("an email with only a stale request can be added to the list, and then joins directly", async () => {
+    await stale(NEWBIE);
+    const cookie = await login(MANAGER);
+    const res = await post(`/don-vi/${A}/moi/email`, { email: NEWBIE }, cookie);
+    expect(res.status).toBe(303);
+    await post(`/tham-gia/${TA}`, { fullName: "Mới" }, await login(NEWBIE));
+    expect(
+      (await owner.query(`select 1 from leader where email = $1`, [NEWBIE])).rows,
+    ).toHaveLength(1);
+    expect((await owner.query(`select 1 from join_request`)).rows).toHaveLength(0);
+  });
+});

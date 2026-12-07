@@ -1,14 +1,12 @@
-import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Tx } from "./db/client";
 import { joinRequest, leader } from "./db/schema";
-import { managersOnly } from "./invite";
+import { fresh, managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, card, Layout, notice, PageTitle } from "./layout";
 import type { UnitEnv } from "./unit";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Requests older than 30 days count as absent even if the daily purge has not run (plan 002).
-const fresh = gt(joinRequest.createdAt, sql`now() - interval '30 days'`);
 
 export async function pendingCount(tx: Tx): Promise<number> {
   return (await tx.select({ id: joinRequest.id }).from(joinRequest).where(fresh)).length;

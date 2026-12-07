@@ -33,7 +33,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   `purge_expired()` — covers J8, J9 (expiry), J10, J11, P11, I1
 - [x] T7 Leaders list, Đã nghỉ list, edit names, set status, delete leader, leave unit,
   edit unit info, last-manager guard; terms record kept on leader delete (plan, Risks) — covers R1–R5, D1, U1, L5, P8, P11, I1, I3
-- [ ] T8 Thường vụ positions and admin: assign/remove, who may grant key positions, no
+- [x] T8 Thường vụ positions and admin: assign/remove, who may grant key positions, no
   self-grant, single-holder rule, single-manager reminder — covers P1–P4, P7–P9, P11, I1
 - [ ] T9 Đoàn trưởng / Đoàn phó assignment after creation (single-holder and at most 2 Đoàn phó
   rules, indexes), `TroopAssignment` (giao tạm; `retire()` in `src/leaders.tsx` must also clear it), `troops_in_charge`; the `Troop` table and
