@@ -1,26 +1,27 @@
 import { eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { createMiddleware } from "hono/factory";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
 import { leader, position, THUONG_VU, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
 import {
   Avatar,
+  btnDanger,
   btnPrimary,
   btnSecondary,
   card,
-  Field,
-  input,
   Layout,
+  linkBtn,
   lozenge,
+  notice,
   PageTitle,
 } from "./layout";
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 
 /** Active managers other than `exceptId`; a change that leaves none is refused (spec 002, P8). */
 export async function otherManagers(tx: Tx, exceptId: string): Promise<number> {
@@ -72,13 +73,27 @@ for (const path of [
 ])
   leaders.use(`/don-vi/:unit/${path}`, managersOnly);
 
-export const Page = (p: { c: Ctx; title: string; back: string; children?: unknown }) => (
+/** The leader's own page is open to them; everyone else's is for managers (spec 002, R3). */
+export const managerOrSelf = createMiddleware<UnitEnv>(async (c, next) => {
+  if (c.var.unit.roles.isManager || c.req.param("id") === c.var.unit.leader.id) return next();
+  return managersOnly(c, next);
+});
+
+export const Page = (p: {
+  c: Ctx;
+  title: string;
+  back: string;
+  noBack?: boolean;
+  children?: unknown;
+}) => (
   <Layout title={p.title} loggedIn>
     <PageTitle eyebrow={p.c.var.unit.unitName}>{p.title}</PageTitle>
     {p.children as never}
-    <a href={p.back} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
-      Quay lại
-    </a>
+    {!p.noBack && (
+      <a href={p.back} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
+        Quay lại
+      </a>
+    )}
   </Layout>
 );
 
@@ -154,11 +169,7 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
           const roles = [...(l.isAdmin ? ["Quản trị viên"] : []), ...rolesOf(l.id)];
           const mine = l.id === u.leader.id;
           // A manager opens anyone; others open only themselves (to edit their name).
-          const href = u.roles.isManager
-            ? `${list(c)}/${l.id}`
-            : mine
-              ? `${list(c)}/${l.id}/sua`
-              : undefined;
+          const href = u.roles.isManager || mine ? `${list(c)}/${l.id}` : undefined;
           const body = (
             <>
               <Avatar name={l.fullName} muted={roles.length === 0} />
@@ -257,86 +268,77 @@ leaders.post("/don-vi/:unit/huynh-truong/:id/nghi", async (c) => {
   return c.redirect(list(c), 303);
 });
 
-const Names = (p: {
+/** Delete confirmation, or why it cannot be done (last manager, AC P8). */
+const Delete = (p: {
   c: Ctx;
-  l: { id: string; fullName: string; dharmaName: string | null };
-  error?: string;
-}) => (
-  <Page c={p.c} title="Sửa tên" back={list(p.c)}>
-    <form method="post" action={`${list(p.c)}/${p.l.id}/sua`} novalidate>
-      <Field id="fullName" label="Họ và tên" error={p.error}>
-        <input class={input} name="fullName" id="fullName" value={p.l.fullName} maxlength={200} />
-      </Field>
-      <Field id="dharmaName" label="Pháp danh">
-        <input
-          class={input}
-          name="dharmaName"
-          id="dharmaName"
-          value={p.l.dharmaName ?? ""}
-          maxlength={200}
-        />
-      </Field>
-      <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-        Lưu
-      </button>
-    </form>
-  </Page>
-);
-
-const mayEdit = (c: Ctx, id: string) => c.var.unit.roles.isManager || id === c.var.unit.leader.id;
-const forbidden = (c: Ctx) =>
-  c.html(
-    <Page c={c} title="Không có quyền" back={list(c)}>
-      <p class="mt-3 mb-6 text-stone-700">Bạn chỉ sửa được tên của chính mình.</p>
-    </Page>,
-    403,
+  l: { id: string; fullName: string; dharmaName: string | null; email: string; status: string };
+  blocked?: boolean;
+  status?: number;
+}) => {
+  const back = p.l.status === "active" ? `${list(p.c)}/${p.l.id}` : `${list(p.c)}/da-nghi`;
+  const self = p.l.id === p.c.var.unit.leader.id;
+  return (
+    <Page c={p.c} title={p.blocked ? "Chưa xóa được" : "Xóa hẳn Huynh trưởng?"} back={back} noBack>
+      <div class="mt-6 flex items-center gap-4 rounded-2xl border border-stone-200 p-4">
+        <Avatar name={p.l.fullName} />
+        <div class="min-w-0">
+          <p class="text-lg font-semibold">{p.l.fullName}</p>
+          {p.l.dharmaName && <p class="text-stone-600">{p.l.dharmaName}</p>}
+          <p class="break-all text-stone-600">{p.l.email}</p>
+        </div>
+      </div>
+      {p.blocked ? (
+        <>
+          <div class={`${notice} mt-5`}>
+            {p.l.fullName} là người quản lý duy nhất đang sinh hoạt. Hãy gán chức vụ quản lý cho một
+            Huynh trưởng khác trước.
+          </div>
+          <a href={back} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+            Quay lại
+          </a>
+        </>
+      ) : (
+        <>
+          <p class="mt-5 text-stone-700">
+            {p.l.status === "active"
+              ? "Hồ sơ và chức vụ của họ sẽ mất, không hoàn lại được. Chỉ xóa khi nhập nhầm."
+              : "Hồ sơ của họ sẽ mất, không hoàn lại được. Người đã nghỉ nên giữ hồ sơ; chỉ xóa khi nhập nhầm."}
+          </p>
+          {self && (
+            <div class={`${notice} mt-5`}>
+              Đây là tài khoản của bạn. Xóa xong, bạn không vào được đơn vị này nữa.
+            </div>
+          )}
+          <form
+            method="post"
+            action={`${list(p.c)}/${p.l.id}/xoa`}
+            class="mt-6 flex flex-col gap-3 md:flex-row"
+          >
+            <button type="submit" class={`${btnDanger} w-full md:w-auto`}>
+              Xóa hẳn
+            </button>
+            <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
+              Hủy
+            </a>
+          </form>
+          {p.l.status === "active" && !self && (
+            <form method="post" action={`${list(p.c)}/${p.l.id}/nghi`} class="mt-2">
+              <button type="submit" class={`${linkBtn} -ml-3`}>
+                Cho nghỉ thay vì xóa
+              </button>
+            </form>
+          )}
+        </>
+      )}
+    </Page>
   );
-
-leaders.get("/don-vi/:unit/huynh-truong/:id/sua", async (c) => {
-  const l = await find(c);
-  if (!l) return missing(c);
-  return mayEdit(c, l.id) ? c.html(<Names c={c} l={l} />) : forbidden(c);
-});
-
-leaders.post("/don-vi/:unit/huynh-truong/:id/sua", async (c) => {
-  const l = await find(c);
-  if (!l) return missing(c);
-  if (!mayEdit(c, l.id)) return forbidden(c);
-  const body = await c.req.parseBody();
-  const fullName = clean(body.fullName);
-  const dharmaName = clean(body.dharmaName);
-  if (!fullName)
-    return c.html(
-      <Names c={c} l={{ id: l.id, fullName, dharmaName }} error="Hãy nhập họ và tên." />,
-      400,
-    );
-  await c.var.unit.tx
-    .update(leader)
-    .set({ fullName: fullName.slice(0, 200), dharmaName: dharmaName.slice(0, 200) || null })
-    .where(eq(leader.id, l.id));
-  return c.redirect(list(c), 303);
-});
+};
 
 leaders.get("/don-vi/:unit/huynh-truong/:id/xoa", async (c) => {
   const l = await find(c);
   if (!l) return missing(c);
-  return c.html(
-    <Page
-      c={c}
-      title="Xóa Huynh trưởng?"
-      back={l.status === "active" ? list(c) : `${list(c)}/da-nghi`}
-    >
-      <p class="mt-3 text-stone-600">
-        Xóa hẳn {l.fullName} ({l.email}) khỏi đơn vị. Chỉ dùng khi nhập nhầm; nếu họ chỉ nghỉ thì
-        chọn “Cho nghỉ”.
-      </p>
-      <form method="post" action={`${list(c)}/${l.id}/xoa`}>
-        <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-          Xóa hẳn
-        </button>
-      </form>
-    </Page>,
-  );
+  const blocked = l.status === "active" && (await otherManagers(c.var.unit.tx, l.id)) === 0;
+  return c.html(<Delete c={c} l={l} blocked={blocked} />, blocked ? 409 : 200);
 });
 
 leaders.post("/don-vi/:unit/huynh-truong/:id/xoa", async (c) => {
@@ -345,7 +347,7 @@ leaders.post("/don-vi/:unit/huynh-truong/:id/xoa", async (c) => {
   const tx = c.var.unit.tx;
   await tx.execute(sql`select id from unit for update`);
   if (l.status === "active" && (await otherManagers(tx, l.id)) === 0)
-    return refuse(c, LAST_MANAGER, list(c));
+    return c.html(<Delete c={c} l={l} blocked />, 409);
   await tx.delete(leader).where(eq(leader.id, l.id)); // positions go with it (cascade)
   return c.redirect(l.status === "active" ? list(c) : `${list(c)}/da-nghi`, 303);
 });
