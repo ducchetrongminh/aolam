@@ -7,16 +7,7 @@ import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU, troopAssignment } from "./db/schema";
 import { invite } from "./invite";
-import {
-  btnPrimary,
-  btnSecondary,
-  card,
-  Layout,
-  linkBtn,
-  NavRow,
-  notice,
-  PageTitle,
-} from "./layout";
+import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
 import { leaders, managerCount } from "./leaders";
 import { positions } from "./positions";
 import { pendingCount, requests } from "./requests";
@@ -154,44 +145,45 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
   return c.html(
     <Layout title="Đơn vị của tôi" loggedIn>
       <PageTitle>Đơn vị của tôi</PageTitle>
-      <p class="mt-2 text-base text-stone-500">Đã đăng nhập: {c.var.email}</p>
       {c.req.query("thong-bao") === "khong-vao-duoc" && (
         <p role="alert" class={`${notice} mt-6`}>
           Bạn không vào được đơn vị đó. Hãy chọn một đơn vị trong danh sách, hoặc mở link do Huynh
           trưởng của đơn vị gửi.
         </p>
       )}
-      {mine.length > 0 ? (
-        <ul class="mt-6 grid gap-3 md:grid-cols-2">
+      {mine.length > 0 && (
+        <nav class="mt-4 md:max-w-xl">
           {mine.map((m) => (
-            <li>
-              <a
-                href={`/don-vi/${m.unit_id}/`}
-                class="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3 font-semibold shadow-sm transition-colors hover:border-brand-600 hover:bg-brand-50"
-              >
-                <span>{m.unit_name}</span>
-                <span aria-hidden="true" class="text-2xl text-brand-700">
-                  ›
-                </span>
-              </a>
-            </li>
+            <NavRow href={`/don-vi/${m.unit_id}/`}>{m.unit_name}</NavRow>
           ))}
-        </ul>
-      ) : pending.length === 0 ? (
-        <div class={`${card} mt-6 bg-brand-50`}>
-          <p>Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi.</p>
-          <p class="mt-1 text-base text-stone-600">Hoặc tạo một đơn vị mới cho Gia đình của bạn.</p>
+        </nav>
+      )}
+      {mine.length === 0 && pending.length === 0 && (
+        <div class="mt-6">
+          <p class="text-lg font-semibold">Bạn chưa thuộc đơn vị nào.</p>
+          <p class="mt-2 text-base text-stone-500">
+            Mở link do Huynh trưởng của đơn vị gửi, hoặc tạo một đơn vị mới. Bạn đang đăng nhập bằng{" "}
+            {c.var.email}.
+          </p>
         </div>
-      ) : null}
+      )}
       {pending.length > 0 && (
-        <section class="mt-8">
+        <section class="mt-8 md:max-w-xl">
           <h2 class="text-xl font-bold">Đang chờ duyệt</h2>
-          <ul class="mt-3 grid gap-3 md:grid-cols-2">
+          <ul class="mt-2">
             {pending.map((m) => (
-              <li class="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3">
-                <span class="font-semibold">{m.unit_name}</span>
-                <form method="post" action={`/yeu-cau/${m.request_id}/huy`}>
-                  <button type="submit" class={btnSecondary}>
+              <li class="flex items-center justify-between gap-3 border-b border-stone-200 px-1 py-3">
+                <div class="min-w-0">
+                  <p class="text-lg font-semibold">{m.unit_name}</p>
+                  <span class="mt-1 inline-block rounded-md bg-amber-100 px-2.5 py-1 text-base font-semibold text-amber-900">
+                    Chờ duyệt
+                  </span>
+                </div>
+                <form method="post" action={`/yeu-cau/${m.request_id}/huy`} class="shrink-0">
+                  <button
+                    type="submit"
+                    class="min-h-11 cursor-pointer px-2 text-base font-semibold text-red-700 underline hover:text-red-900"
+                  >
                     Hủy yêu cầu
                   </button>
                 </form>
@@ -202,7 +194,7 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
       )}
       <a
         href="/tao-don-vi"
-        class={`${mine.length > 0 ? btnSecondary : btnPrimary} mt-8 w-full md:w-auto`}
+        class={`${mine.length + pending.length > 0 ? btnSecondary : btnPrimary} mt-8 w-full md:w-auto`}
       >
         Tạo đơn vị mới
       </a>

@@ -186,7 +186,10 @@ describe("pending requests in Đơn vị của tôi (L3, J9)", () => {
     const html = await (await get("/don-vi-cua-toi", cookie)).text();
     expect(html).toContain("Đang chờ duyệt");
     expect(html).toContain("Đơn vị A");
+    expect(html).toContain("Chờ duyệt");
     expect(html).toContain("Hủy yêu cầu");
+    expect(html).toMatch(/action="\/yeu-cau\/[^"]+\/huy"/);
+    expect(html).not.toContain(NEWBIE);
     const id = (
       await owner.query(`select id from join_request where email = $1`, ["other@example.com"])
     ).rows[0].id;
