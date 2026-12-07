@@ -6,6 +6,7 @@ const base =
   "inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors md:min-h-12";
 export const btnPrimary = `${base} bg-brand-700 text-white hover:bg-brand-800`;
 export const btnSecondary = `${base} border border-stone-300 bg-white text-stone-800 hover:bg-stone-50`;
+export const btnDanger = `${base} bg-red-700 text-white hover:bg-red-800`;
 export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
 export const notice =
   "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";

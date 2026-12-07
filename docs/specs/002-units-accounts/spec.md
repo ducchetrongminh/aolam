@@ -283,6 +283,8 @@ Danh sách Huynh trưởng, trạng thái, xóa
   về "Đang sinh hoạt" được; khi đưa lại, họ là Huynh trưởng không chức vụ.
 - [ ] KHI Huynh trưởng sửa họ tên, pháp danh của chính mình THÌ được; người quản lý sửa được của mọi
   Huynh trưởng trong đơn vị; người khác sửa của người khác THÌ bị từ chối.
+  Sửa ngay trên trang của người đó; Huynh trưởng thường mở được trang của chính mình (chỉ xem
+  chức vụ, sửa tên, rời đơn vị), không mở được trang của người khác.
 - [ ] KHI người quản lý đổi trạng thái một Huynh trưởng sang "Đã nghỉ" THÌ từ yêu
   cầu kế tiếp người đó, kể cả trên máy đang đăng nhập sẵn, không xem được gì của đơn vị; họ mất mọi
   chức vụ, quyền Quản trị viên, phụ trách Đoàn; hồ sơ (họ tên, pháp danh, email, trạng thái) vẫn
