@@ -4,6 +4,7 @@ import { createUnitRoutes } from "./create-unit";
 import { parseEnv } from "./env";
 import { join } from "./join";
 import { btnPrimary, Layout, PageTitle } from "./layout";
+import { termsRoutes } from "./terms";
 import { units } from "./unit";
 
 export const app = new Hono<AppEnv>();
@@ -36,3 +37,4 @@ app.get("/", async (c, next) => {
 app.route("/", join);
 app.route("/", units);
 app.route("/", createUnitRoutes);
+app.route("/", termsRoutes);

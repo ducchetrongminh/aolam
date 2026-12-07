@@ -4,8 +4,17 @@ import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { leader, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
-import { Avatar, btnPrimary, btnSecondary, input, Layout, lozenge } from "./layout";
-import { find, keepsManager, LAST_MANAGER, list, missing, Page, refuse } from "./leaders";
+import { Avatar, btnPrimary, btnSecondary, Field, input, Layout, linkBtn, lozenge } from "./layout";
+import {
+  find,
+  keepsManager,
+  LAST_MANAGER,
+  list,
+  managerOrSelf,
+  missing,
+  Page,
+  refuse,
+} from "./leaders";
 import type { UnitEnv } from "./unit";
 
 type Kind = (typeof THUONG_VU)[number] | typeof TRAINEE;
@@ -14,11 +23,12 @@ const KINDS: readonly Kind[] = [...THUONG_VU, TRAINEE];
 // an admin (`canGrantKeyRoles`, spec 002 "Quyền").
 const KEY: readonly string[] = ["unit_head", "head_leader", "secretary", "admin"];
 const SINGLE: readonly string[] = ["unit_head", "head_leader", "secretary", "treasurer"];
+const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const label = (k: Kind) => (k === TRAINEE ? RANK_LABEL.trainee_leader : POSITION_LABEL[k]);
 
 export const positions = new Hono<UnitEnv>();
-positions.use("/don-vi/:unit/huynh-truong/:id", managersOnly);
+positions.use("/don-vi/:unit/huynh-truong/:id", managerOrSelf);
 positions.use("/don-vi/:unit/huynh-truong/:id/chuc-vu", managersOnly);
 positions.use("/don-vi/:unit/huynh-truong/:id/doan", managersOnly);
 positions.use("/don-vi/:unit/huynh-truong/:id/them", managersOnly);
@@ -35,10 +45,13 @@ const TROOP_ROLE_LABEL: Record<TroopRole, string> = {
 };
 const MAX_ASSISTANTS = 2;
 
-positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
+type Naming = { fullName: string; dharmaName: string; error?: string };
+
+/** The leader's page: identity with inline name edit, positions, and the manager's actions. */
+async function detail(c: Ctx, l: typeof leader.$inferSelect, naming?: Naming, status = 200) {
   const u = c.var.unit;
-  const l = await find(c);
-  if (!l) return missing(c);
+  const isManager = u.roles.isManager;
+  const own = l.id === u.leader.id;
   const everyone = await u.tx
     .select({
       kind: position.kind,
@@ -136,19 +149,70 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
   // edit view (`?sua=1`) shows removable chips and one drop-down. Variant on the pattern: each
   // change applies at once and the person leaves with "Xong", because Lưu/Hủy would suggest that
   // removing a chip can be cancelled.
-  const editable = l.status === "active" && (canAdd || holds.some((h) => !h.key || keyRights));
+  const editable =
+    isManager && l.status === "active" && (canAdd || holds.some((h) => !h.key || keyRights));
   const editing = editable && c.req.query("sua") === "1";
   const edit = `${here}?sua=1`;
   const chip =
     "inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 py-0.5 pl-4 pr-0.5 font-semibold text-brand-800";
 
+  const eyebrow = (
+    <p class="text-sm font-semibold tracking-wide text-brand-700 uppercase">{u.unitName}</p>
+  );
+  if (naming)
+    return c.html(
+      <Layout title={`Sửa tên ${l.fullName}`} loggedIn>
+        {eyebrow}
+        <h1 class="sr-only">Sửa tên</h1>
+        <div class="mt-1 flex items-center gap-4">
+          <Avatar name={l.fullName} size="lg" />
+          <p class="min-w-0 break-all text-stone-600">{l.email}</p>
+        </div>
+        <form method="post" action={`${here}/sua`} novalidate>
+          <Field id="fullName" label="Họ và tên" error={naming.error}>
+            <input
+              class={`${input} ${naming.error ? "border-red-600" : ""}`}
+              name="fullName"
+              id="fullName"
+              value={naming.fullName}
+              maxlength={200}
+              aria-invalid={naming.error ? "true" : undefined}
+            />
+          </Field>
+          <Field id="dharmaName" label="Pháp danh">
+            <input
+              class={input}
+              name="dharmaName"
+              id="dharmaName"
+              value={naming.dharmaName}
+              maxlength={200}
+            />
+          </Field>
+          <div class="mt-6 flex gap-3">
+            <button type="submit" class={`${btnPrimary} flex-1 md:flex-none`}>
+              Lưu
+            </button>
+            <a href={here} class={`${btnSecondary} flex-1 md:flex-none`}>
+              Hủy
+            </a>
+          </div>
+        </form>
+      </Layout>,
+      status as 200,
+    );
+
   return c.html(
     <Layout title={l.fullName} loggedIn>
-      <p class="text-sm font-semibold tracking-wide text-brand-700 uppercase">{u.unitName}</p>
-      <div class="mt-1 flex items-center gap-4">
+      {eyebrow}
+      <div class="mt-1 flex items-start gap-4">
         <Avatar name={l.fullName} size="lg" />
-        <div class="min-w-0">
-          <h1 class="text-2xl font-extrabold tracking-tight">{l.fullName}</h1>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-start justify-between gap-2">
+            <h1 class="text-2xl font-extrabold tracking-tight">{l.fullName}</h1>
+            <a href={`${here}?sua=ten`} class={`${linkBtn} -mt-2 -mr-3 flex-none`}>
+              Sửa tên
+            </a>
+          </div>
           {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}
           <p class="break-all text-stone-600">{l.email}</p>
         </div>
@@ -255,26 +319,72 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
           )}
         </section>
       )}
-      <div class="mt-8 flex flex-col gap-3 md:flex-row">
-        <a href={`${here}/sua`} class={btnSecondary}>
-          Sửa tên
+      {isManager && !own && (
+        <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center">
+          {l.status === "active" && (
+            <form method="post" action={`${here}/nghi`}>
+              <button type="submit" class={`${btnSecondary} w-full md:w-auto`}>
+                Cho nghỉ
+              </button>
+            </form>
+          )}
+          <a href={`${here}/xoa`} class={`${linkBtn} text-red-700`}>
+            Xóa hẳn
+          </a>
+        </div>
+      )}
+      {own && l.status === "active" && (
+        <a href={`/don-vi/${u.unitId}/roi`} class={`${linkBtn} mt-6 -ml-3`}>
+          Rời đơn vị
         </a>
-        {l.status === "active" && (
-          <form method="post" action={`${here}/nghi`}>
-            <button type="submit" class={`${btnSecondary} w-full`}>
-              Cho nghỉ
-            </button>
-          </form>
-        )}
-        <a href={`${here}/xoa`} class={btnSecondary}>
-          Xóa
-        </a>
-      </div>
+      )}
       <a href={list(c)} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
         Quay lại
       </a>
     </Layout>,
   );
+}
+
+positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
+  const l = await find(c);
+  if (!l) return missing(c);
+  const naming =
+    c.req.query("sua") === "ten" && mayEdit(c, l.id)
+      ? { fullName: l.fullName, dharmaName: l.dharmaName ?? "" }
+      : undefined;
+  return detail(c, l, naming);
+});
+
+// Editing a name happens on the leader's page (`?sua=ten`); the old address leads there.
+const mayEdit = (c: Ctx, id: string) => c.var.unit.roles.isManager || id === c.var.unit.leader.id;
+const forbidden = (c: Ctx) =>
+  c.html(
+    <Page c={c} title="Không có quyền" back={list(c)}>
+      <p class="mt-3 mb-6 text-stone-700">Bạn chỉ xem và sửa được hồ sơ của chính mình.</p>
+    </Page>,
+    403,
+  );
+
+positions.get("/don-vi/:unit/huynh-truong/:id/sua", async (c) => {
+  const l = await find(c);
+  if (!l) return missing(c);
+  if (!mayEdit(c, l.id)) return forbidden(c);
+  return c.redirect(`${list(c)}/${l.id}?sua=ten`, 303);
+});
+
+positions.post("/don-vi/:unit/huynh-truong/:id/sua", async (c) => {
+  const l = await find(c);
+  if (!l) return missing(c);
+  if (!mayEdit(c, l.id)) return forbidden(c);
+  const body = await c.req.parseBody();
+  const fullName = clean(body.fullName);
+  const dharmaName = clean(body.dharmaName);
+  if (!fullName) return detail(c, l, { fullName, dharmaName, error: "Hãy nhập họ và tên." }, 400);
+  await c.var.unit.tx
+    .update(leader)
+    .set({ fullName: fullName.slice(0, 200), dharmaName: dharmaName.slice(0, 200) || null })
+    .where(eq(leader.id, l.id));
+  return c.redirect(`${list(c)}/${l.id}`, 303);
 });
 
 async function setPosition(c: Ctx, body: Body) {
