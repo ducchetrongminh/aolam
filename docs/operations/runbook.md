@@ -7,23 +7,93 @@ Test units and fake data only until the gates in ADR 0010 are met.
 
 ## One-time setup (needs the PO's accounts)
 
-1. **Neon** (free, region `aws-ap-southeast-1`): create a project and the `aolam` database. The
-   console's roles join `neon_superuser`, so create the two roles with SQL, as the project
-   owner, using real passwords: the statements in `docker/roles.sql` (owner owns the database;
-   app role `NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB`). Run the migrations once as the
-   owner (the workflow does it from then on). `npm test` has a catalog check; run it locally
-   against a copy if unsure the app role has no extra rights.
-2. **Cloudflare**: create a Hyperdrive config for the Neon database as `aolam_app`, **caching
-   disabled**. Note its id. Create an API token limited to "Edit Cloudflare Workers" and
-   Hyperdrive read.
-3. **GitHub** (repository settings):
-   - Secrets: `CLOUDFLARE_API_TOKEN`, `MIGRATE_DATABASE_URL` (owner role; Neon's direct, non-pooler connection string).
-   - Variables: `CLOUDFLARE_ACCOUNT_ID`, `HYPERDRIVE_ID`, then `DEPLOY_ENABLED` = `true`.
-4. **Google OAuth**: create the OAuth client; keep the consent screen in **Testing** and list
-   the test accounts (max 100). Redirect URI: `https://<worker>.workers.dev/dang-nhap/google/phan-hoi`. Store the keys as Worker secrets, never in the repo:
-   `npx wrangler secret put GOOGLE_CLIENT_ID --env production`, same for `GOOGLE_CLIENT_SECRET`.
-5. Merge to `main`; the Deploy workflow runs. It fails if `TEST_LOGIN` is in `wrangler.jsonc` or
-   a production secret. The code also ignores it when `APP_ENV` is `production`.
+Do the steps in order. Keep a private note of every password, id and token you create; the
+GitHub steps need them. All four services have a free plan; none needs a payment card for this.
+Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
+
+### 1. Neon (the database)
+
+1. Sign up at neon.com. Create a project: region **AWS Asia Pacific 1 (Singapore)**
+   (`aws-ap-southeast-1`), Postgres 16, **database name `aolam`**.
+2. Open **SQL Editor** (left menu), choose the `aolam` database, and run the statements below.
+   Replace the two passwords with long random ones (use a password manager). They are the
+   same statements as `docker/roles.sql`, with real passwords:
+
+   ```sql
+   CREATE ROLE aolam_owner LOGIN PASSWORD '<owner password>';
+   CREATE ROLE aolam_app LOGIN PASSWORD '<app password>'
+     NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
+   ALTER DATABASE aolam OWNER TO aolam_owner;
+   ```
+
+   Why two roles: `aolam_owner` changes the database structure (only the deploy workflow uses
+   it); `aolam_app` is what the running app uses and cannot bypass the unit isolation.
+3. Press **Connect** (project dashboard). Pick database `aolam`, role `aolam_owner`, and
+   **turn "Connection pooling" off**. Copy the connection string; it looks like
+   `postgresql://aolam_owner:<password>@ep-xxxx.ap-southeast-1.aws.neon.tech/aolam?sslmode=require`.
+   This is `MIGRATE_DATABASE_URL`. Do the same for role `aolam_app` and keep that string too
+   (needed in step 2). Both hosts must have **no `-pooler`** in the name; Hyperdrive does its
+   own pooling.
+
+### 2. Cloudflare (where the app runs)
+
+1. Sign up at dash.cloudflare.com. Open **Workers & Pages** once so the account gets its
+   `workers.dev` name. Note two things: the **Account ID** (right-hand column of that page) and
+   the **subdomain** (shown as `<subdomain>.workers.dev`).
+2. Create the Hyperdrive config. On your computer, in the repository folder:
+
+   ```sh
+   npm ci
+   npx wrangler login          # opens the browser; allow access
+   npx wrangler hyperdrive create aolam --caching-disabled \
+     --connection-string="<the aolam_app connection string from step 1.3>"
+   ```
+
+   It prints an **id** (32 characters). That is `HYPERDRIVE_ID`. Caching must stay off:
+   the app reads data that must be fresh and isolated per unit.
+3. Create the API token: top-right profile icon → **My Profile → API Tokens → Create Token**
+   → template **Edit Cloudflare Workers** → account: your account → **Continue → Create Token**.
+   Copy it once (it is not shown again). This is `CLOUDFLARE_API_TOKEN`. If a later deploy
+   fails with a permission error, edit the token and add the permission the error names.
+
+### 3. GitHub (the automatic deploy)
+
+Repository → **Settings → Secrets and variables → Actions**.
+
+- Tab **Secrets → New repository secret**: `CLOUDFLARE_API_TOKEN` (step 2.3) and
+  `MIGRATE_DATABASE_URL` (the `aolam_owner` string, step 1.3).
+- Tab **Variables → New repository variable**: `CLOUDFLARE_ACCOUNT_ID` (step 2.1) and
+  `HYPERDRIVE_ID` (step 2.2). Add `DEPLOY_ENABLED` = `true` last: it switches the deploy on.
+
+### 4. First deploy
+
+**Actions → Deploy → Run workflow** is not offered (it runs on merge), so merge any change
+to `main`, or push an empty-diff doc edit through a PR. Watch **Actions → Deploy**: it creates
+the tables, then publishes the Worker at `https://aolam.<subdomain>.workers.dev`. The
+page opens, but Google login does not work until step 5. If a step fails, the log says which;
+fix the setting and re-run the failed job.
+
+### 5. Google login
+
+1. Go to console.cloud.google.com, create a project (any name, e.g. "aolam").
+2. **APIs & Services → OAuth consent screen** (may be called **Google Auth Platform**):
+   user type **External**; app name, your support email. Keep the publishing status
+   **Testing**. Under **Test users** add the Google emails allowed to log in (max 100). Only
+   these people can log in, so no real data arrives by accident (ADR 0009).
+3. **Credentials → Create credentials → OAuth client ID** → type **Web application** →
+   under **Authorized redirect URIs** add
+   `https://aolam.<subdomain>.workers.dev/dang-nhap/google/phan-hoi` → **Create**.
+   Copy the **Client ID** and **Client secret**.
+4. Give them to the Worker as secrets (never put them in the repository). Each command asks
+   you to paste the value:
+
+   ```sh
+   npx wrangler secret put GOOGLE_CLIENT_ID --env production
+   npx wrangler secret put GOOGLE_CLIENT_SECRET --env production
+   ```
+5. Open the site and log in with a listed email. The deploy workflow fails if `TEST_LOGIN` is
+   in `wrangler.jsonc` or a production secret, and the code ignores it when `APP_ENV` is
+   `production`.
 
 ## Checks after the first deploy
 
