@@ -23,8 +23,15 @@ Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
    CREATE ROLE aolam_owner LOGIN PASSWORD '<owner password>';
    CREATE ROLE aolam_app LOGIN PASSWORD '<app password>'
      NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
+   GRANT aolam_owner TO CURRENT_USER;   -- Neon: you must be a member to hand over ownership
    ALTER DATABASE aolam OWNER TO aolam_owner;
+   GRANT ALL ON SCHEMA public TO aolam_owner;
    ```
+
+   Check it worked: `SELECT datdba::regrole FROM pg_database WHERE datname = 'aolam';` must
+   return `aolam_owner`. If the deploy later fails in "Migrate" with `permission denied for
+   database aolam`, ownership was not handed over: run the `GRANT`/`ALTER DATABASE` lines
+   again (read any error the editor shows) and re-run the failed job.
 
    Why two roles: `aolam_owner` changes the database structure (only the deploy workflow uses
    it); `aolam_app` is what the running app uses and cannot bypass the unit isolation.
