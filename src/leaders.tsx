@@ -479,6 +479,9 @@ async function leaveBlocked(c: Ctx, status: 200 | 409) {
         <a href={alone ? `${base(c)}/moi` : list(c)} class={`${btnPrimary} w-full md:w-auto`}>
           {alone ? "Mời Huynh trưởng" : "Chọn người quản lý"}
         </a>
+        <a href={`${base(c)}/xoa`} class={`${btnSecondary} w-full md:w-auto`}>
+          Xóa đơn vị
+        </a>
       </Actions>
     </Layout>,
     status,

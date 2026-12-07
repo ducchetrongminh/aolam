@@ -6,6 +6,7 @@ import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU, troopAssignment } from "./db/schema";
+import { deleteUnit } from "./delete-unit";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
 import { leaders, managerCount } from "./leaders";
@@ -159,6 +160,14 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
           Bạn đã rời đơn vị.
         </p>
       )}
+      {c.req.query("thong-bao") === "da-xoa" && (
+        <p
+          role="status"
+          class="mt-6 rounded-2xl border border-brand-100 bg-brand-50 p-4 text-base text-stone-800 md:max-w-xl"
+        >
+          Đã xóa đơn vị.
+        </p>
+      )}
       {mine.length > 0 && (
         <nav class="mt-4 md:max-w-xl">
           {mine.map((m) => (
@@ -217,6 +226,7 @@ units.route("/", requests);
 units.route("/", leaders);
 units.route("/", positions);
 units.route("/", unitInfo);
+units.route("/", deleteUnit);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
