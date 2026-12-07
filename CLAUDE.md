@@ -67,8 +67,26 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 TypeScript, Hono, Drizzle, PostgreSQL with row-level security (ADR 0006, 0007); Google
 login without a user table (ADR 0008); Cloudflare Workers and Neon (Singapore) free tiers
 (ADR 0009), also for real data once the gates in ADR 0010 are met (terms and parental
-consent, data protection dossiers in `docs/legal/`, backups). Build/test/run commands get
-added here in spec 002 task T1.
+consent, data protection dossiers in `docs/legal/`, backups).
+
+## Commands (Node 22, PostgreSQL 16)
+
+First time: `npm ci`, then start PostgreSQL (`docker compose up -d db`, or any local
+PostgreSQL 16 where you run `createdb aolam` and `psql -f docker/roles.sql`).
+
+| Do | Command |
+|---|---|
+| Type check / lint (Biome, code only) | `npm run typecheck` / `npm run lint` (`npx biome check --write .` fixes) |
+| Tests (migrates first; Vitest as the app role) | `npm test` |
+| Phone-layout E2E (Playwright vs `wrangler dev`) | `npm run e2e -- --trace off` |
+| Run locally on :8787 (needs `DATABASE_URL`, see `playwright.config.ts`) | `npm run dev` |
+| Build (CSS + Worker dry run) | `npm run build` |
+| New migration | edit `src/db/schema.ts`, `npx drizzle-kit generate`; SQL functions: `--custom` |
+
+Gotchas: migrations run as `aolam_owner`, the app and tests as `aolam_app` (URLs default
+to the local ones; override with `MIGRATE_DATABASE_URL`, `DATABASE_URL`). Where Playwright's
+browser is missing, set `CHROMIUM_PATH` to a Chromium binary. Biome ignores Markdown.
+Every new unit table needs row-level security and a policy, or `test/isolation.test.ts` fails.
 
 ## Open decisions (PO has not decided yet — do not assume)
 

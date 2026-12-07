@@ -4,7 +4,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the 
 "Testing" table. ADRs 0006–0009 are Accepted; tasks can start in order.
 Each task updates `docs/domain/glossary.md` with the code names it introduces.
 
-- [ ] T1 Project skeleton: Hono on Cloudflare Workers (Wrangler), TypeScript strict,
+- [x] T1 Project skeleton: Hono on Cloudflare Workers (Wrangler), TypeScript strict,
   Drizzle with `pg` (one client per request on Workers), Zod, Tailwind CLI, Biome, Vitest, Playwright; environment variables
   validated with Zod; PostgreSQL with owner and app roles, tests running as the app role,
   `withUnit`, catalog test for row-level security and the app role's rights (no

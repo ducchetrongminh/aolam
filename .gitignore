@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+public/app.css
+test-results/
+playwright-report/
