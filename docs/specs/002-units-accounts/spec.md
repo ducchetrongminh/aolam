@@ -205,12 +205,18 @@ Link đơn vị, danh sách email, yêu cầu tham gia
 - [ ] KHI người chưa đăng nhập mở link đơn vị còn hiệu lực THÌ thấy tên đơn vị, tỉnh/thành,
   phường/xã và nút đăng nhập Google; không thấy dữ liệu nào khác. KHI link đã bị đổi THÌ chỉ thấy
   báo link không dùng được, không thấy tên đơn vị.
+- [ ] KHI người chưa đăng nhập mở link đơn vị trong trình duyệt của Zalo hoặc Facebook THÌ không có
+  nút đăng nhập Google; thấy hướng dẫn mở bằng Chrome (Android: nút "Mở bằng Chrome") hoặc Safari
+  (iPhone) và nút "Sao chép link"; vẫn thấy tên đơn vị. Trang link chưa đăng nhập có dòng "Ứng dụng
+  cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử".
+- [ ] KHI người đã đăng nhập thấy mẫu họ tên ở link đơn vị THÌ thấy email đang dùng và "Đổi tài
+  khoản": đăng xuất rồi quay lại đúng link đó, không chuyển sang trang nào khác.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email có trong danh sách email của đơn vị đó THÌ điền họ
   tên, pháp danh (không bắt buộc) rồi vào ngay với tư cách Huynh trưởng không chức vụ; email đó
   rời khỏi danh sách email.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email không có trong danh sách, không phải Huynh trưởng
   của đơn vị đó THÌ điền họ tên, pháp danh (không bắt buộc) để gửi yêu cầu tham gia, rồi thấy "Đang
-  chờ duyệt"; chưa xem được gì của đơn vị.
+  chờ duyệt" (nhãn trạng thái màu xanh); chưa xem được gì của đơn vị.
 - [ ] KHI người có yêu cầu đang chờ ở đơn vị A mở link đơn vị A THÌ thấy "Đang chờ duyệt", không
   gửi thêm yêu cầu.
 - [ ] KHI người có hồ sơ Đã nghỉ ở đơn vị A mở link đơn vị A THÌ không gửi yêu cầu mới, được báo nhờ

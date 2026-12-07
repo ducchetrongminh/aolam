@@ -5,6 +5,7 @@ import { createMiddleware } from "hono/factory";
 import { raw } from "hono/html";
 import { z } from "zod";
 import { allowedEmail, joinRequest, leader, unit } from "./db/schema";
+import { COPY_JS } from "./in-app";
 import { btnPrimary, btnSecondary, card, Field, input, Layout, PageTitle } from "./layout";
 import type { UnitEnv } from "./unit";
 
@@ -36,14 +37,7 @@ invite.use("/don-vi/:unit/moi/*", managersOnly);
 
 // Share and copy need the browser's own APIs; the buttons appear only where they work.
 const SCRIPT = raw(`<script>
-document.querySelectorAll("[data-needs-copy]").forEach(function (w) {
-  var b = w.querySelector("button");
-  if (!navigator.clipboard) return;
-  w.className = "";
-  b.addEventListener("click", function () {
-    navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = "Đã sao chép"; });
-  });
-});
+${COPY_JS}
 document.querySelectorAll("[data-needs-share]").forEach(function (w) {
   var b = w.querySelector("button");
   if (!navigator.share) return;
