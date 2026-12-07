@@ -38,6 +38,7 @@ type Row = { name: string; branch: string; gender: string; remove: boolean };
 type Form = {
   commune: string;
   name: string;
+  templeName: string;
   address: string;
   fullName: string;
   dharmaName: string;
@@ -59,7 +60,7 @@ const STEP_TITLE: Record<Step, string> = {
   xacnhan: "Xác nhận",
 };
 const stepOfError = (key: string): Step =>
-  key === "name" || key === "address"
+  key === "name" || key === "templeName" || key === "address"
     ? "info"
     : key === "terms"
       ? "xacnhan"
@@ -70,6 +71,7 @@ const stepOfError = (key: string): Step =>
 const blankForm = (communeCode: string): Form => ({
   commune: communeCode,
   name: "",
+  templeName: "",
   address: "",
   fullName: "",
   dharmaName: "",
@@ -92,6 +94,7 @@ function readForm(body: Record<string, unknown>): Form {
   return {
     commune: str(body.commune),
     name: str(body.name),
+    templeName: str(body.templeName),
     address: str(body.address),
     fullName: str(body.fullName),
     dharmaName: str(body.dharmaName),
@@ -114,6 +117,7 @@ const keptTroops = (f: Form) =>
 
 type Valid = {
   name: string;
+  templeName: string;
   address: string;
   fullName: string;
   dharmaName: string;
@@ -131,10 +135,12 @@ type Valid = {
 export function validate(f: Form): { errors: Errors; valid?: Valid } {
   const e: Errors = {};
   const name = clean(f.name);
+  const templeName = clean(f.templeName);
   const address = clean(f.address);
   const fullName = clean(f.fullName);
   const dharmaName = clean(f.dharmaName);
   if (!name) e.name = "Hãy nhập tên đơn vị.";
+  if (!templeName) e.templeName = "Hãy nhập tên tự viện.";
   if (!address) e.address = "Hãy nhập địa chỉ tự viện (số nhà, tên đường).";
   if (!fullName) e.fullName = "Hãy nhập họ và tên của bạn.";
   if (!dharmaName) e.dharmaName = "Hãy nhập pháp danh của bạn.";
@@ -168,6 +174,7 @@ export function validate(f: Form): { errors: Errors; valid?: Valid } {
     errors: e,
     valid: {
       name,
+      templeName,
       address,
       fullName,
       dharmaName,
@@ -197,6 +204,7 @@ export async function createUnit(url: string, email: string, communeCode: string
         id,
         name: v.name,
         commune: communeCode,
+        templeName: v.templeName,
         templeAddress: v.address,
         joinToken,
         // The text of the terms is a later spec; the record is kept from now on.
@@ -286,7 +294,7 @@ const Pick = (p: {
 );
 
 type Place = { province: { code: string; name: string }; commune: { code: string; name: string } };
-type Existing = { unit_name: string; temple_address: string; created_month: string };
+type Existing = { unit_name: string; temple_name: string; temple_address: string };
 
 const H = (name: string, value: string) => <input type="hidden" name={name} value={value} />;
 
@@ -299,6 +307,7 @@ function Carry(p: { f: Form; skip: Step }) {
       {skip !== "info" && (
         <>
           {H("name", f.name)}
+          {H("templeName", f.templeName)}
           {H("address", f.address)}
         </>
       )}
@@ -340,12 +349,14 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
   return (
     <Layout title="Tạo đơn vị mới" loggedIn>
       <PageTitle eyebrow={`Tạo đơn vị mới · Bước ${n + 2}/5`}>{STEP_TITLE[step]}</PageTitle>
-      <p class="mt-2 flex flex-wrap items-center text-stone-600">
-        {p.place.commune.name}, {p.place.province.name}
-        <a class={linkBtn} href={`/tao-don-vi?tinh=${p.place.province.code}`}>
-          Đổi nơi
-        </a>
-      </p>
+      {step === "info" && (
+        <p class="mt-2 flex flex-wrap items-center text-stone-600">
+          {p.place.commune.name}, {p.place.province.name}
+          <a class={linkBtn} href={`/tao-don-vi?tinh=${p.place.province.code}`}>
+            Đổi nơi
+          </a>
+        </p>
+      )}
       {Object.keys(e).length > 0 && (
         <p role="alert" class={`${notice} mt-4 border-red-300 bg-red-50`}>
           Hãy xem các ô báo lỗi bên dưới.
@@ -366,6 +377,7 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
                   {p.existing.map((u) => (
                     <li class="rounded-xl bg-white p-3">
                       <span class="font-semibold">{u.unit_name}</span>
+                      <span class="block text-stone-600">{u.temple_name}</span>
                       <span class="block text-stone-600">{u.temple_address}</span>
                     </li>
                   ))}
@@ -376,6 +388,20 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
             </section>
             <Field id="name" label="Tên đơn vị" hint="Ví dụ: GĐPT Chánh Pháp" error={e.name}>
               <input class={input} name="name" id="name" value={f.name} maxlength={200} />
+            </Field>
+            <Field
+              id="templeName"
+              label="Tên tự viện"
+              hint="Ví dụ: Chùa Quán Sứ"
+              error={e.templeName}
+            >
+              <input
+                class={input}
+                name="templeName"
+                id="templeName"
+                value={f.templeName}
+                maxlength={200}
+              />
             </Field>
             <Field id="address" label="Địa chỉ tự viện" hint="Số nhà, tên đường" error={e.address}>
               <input class={input} name="address" id="address" value={f.address} maxlength={300} />
@@ -391,41 +417,45 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
             </p>
             <Err>{e.troops}</Err>
             {f.rows.map((r, i) => (
-              <fieldset class={`${card} mt-3 ${e[`troop_${i}`] ? "border-red-400" : ""}`}>
-                <legend class="px-1 text-sm font-semibold text-stone-500">Đoàn {i + 1}</legend>
-                <input
-                  class={input}
-                  name={`troop_name_${i}`}
-                  value={r.name}
-                  maxlength={100}
-                  aria-label={`Tên Đoàn ${i + 1}`}
-                  placeholder="Tên Đoàn"
-                />
-                <div class="grid grid-cols-2 gap-3">
-                  <Pick
-                    name={`troop_branch_${i}`}
-                    value={r.branch}
-                    options={BRANCH_LABEL}
-                    blank="Ngành"
-                  />
-                  <Pick
-                    name={`troop_gender_${i}`}
-                    value={r.gender}
-                    options={GENDER_LABEL}
-                    blank="Giới tính"
-                  />
-                </div>
-                <label class="mt-3 flex min-h-12 items-center gap-3 text-base">
+              <>
+                {i === DEFAULT_TROOPS.length && (
+                  <h2 class="mt-8 font-semibold">Thêm Đoàn khác (nếu cần)</h2>
+                )}
+                <fieldset class={`${card} mt-3 ${e[`troop_${i}`] ? "border-red-400" : ""}`}>
                   <input
-                    type="checkbox"
-                    name={`troop_remove_${i}`}
-                    checked={r.remove}
-                    class="size-6"
+                    class={input}
+                    name={`troop_name_${i}`}
+                    value={r.name}
+                    maxlength={100}
+                    aria-label={`Tên Đoàn ${i + 1}`}
+                    placeholder="Tên Đoàn"
                   />
-                  Bỏ Đoàn này
-                </label>
-                <Err>{e[`troop_${i}`]}</Err>
-              </fieldset>
+                  <div class="grid grid-cols-2 gap-3">
+                    <Pick
+                      name={`troop_branch_${i}`}
+                      value={r.branch}
+                      options={BRANCH_LABEL}
+                      blank="Ngành"
+                    />
+                    <Pick
+                      name={`troop_gender_${i}`}
+                      value={r.gender}
+                      options={GENDER_LABEL}
+                      blank="Giới tính"
+                    />
+                  </div>
+                  <label class="mt-3 flex min-h-12 items-center gap-3 text-base">
+                    <input
+                      type="checkbox"
+                      name={`troop_remove_${i}`}
+                      checked={r.remove}
+                      class="size-6"
+                    />
+                    Bỏ Đoàn này
+                  </label>
+                  <Err>{e[`troop_${i}`]}</Err>
+                </fieldset>
+              </>
             ))}
           </>
         )}
@@ -505,7 +535,10 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
               <div>
                 <dt class="text-sm text-stone-500">Đơn vị</dt>
                 <dd class="font-semibold">{clean(f.name)}</dd>
-                <dd class="text-stone-600">{clean(f.address)}</dd>
+                <dd class="text-stone-600">{clean(f.templeName)}</dd>
+                <dd class="text-stone-600">
+                  {clean(f.address)}, {p.place.commune.name}, {p.place.province.name}
+                </dd>
               </div>
               <div>
                 <dt class="text-sm text-stone-500">Các Đoàn</dt>
@@ -639,7 +672,7 @@ async function existingIn(url: string, code: string): Promise<Existing[]> {
     async (db) =>
       (
         await db.execute(
-          sql`select unit_name, temple_address, created_month from units_in_commune(${code})`,
+          sql`select unit_name, temple_name, temple_address from units_in_commune(${code})`,
         )
       ).rows as Existing[],
   );

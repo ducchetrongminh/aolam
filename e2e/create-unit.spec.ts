@@ -29,6 +29,7 @@ test("create a unit end to end", async ({ page }, testInfo) => {
     await expect(page.getByText("Hãy nhập tên đơn vị.")).toBeVisible();
     await checkPhoneLayout(page);
     await page.getByLabel("Tên đơn vị").fill(NAME);
+    await page.getByLabel("Tên tự viện").fill("Chùa Quán Sứ");
     await page.getByLabel("Địa chỉ tự viện").fill("12 Hàng Bài");
     await page.getByRole("button", { name: "Tiếp tục" }).click();
 

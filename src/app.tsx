@@ -21,7 +21,7 @@ app.route("/", auth);
 app.get("/", async (c, next) => {
   if (c.var.email) return next();
   return c.html(
-    <Layout title="Trang chủ">
+    <Layout title="Trang chủ" footer>
       <div class="py-6 md:max-w-2xl md:py-10">
         <PageTitle>Quản lý sinh hoạt cho đơn vị Gia Đình Phật Tử</PageTitle>
         <p class="mt-4 text-stone-600">

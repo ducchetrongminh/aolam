@@ -33,6 +33,7 @@ function body(over: Record<string, string | string[]> = {}): URLSearchParams {
   const d: Record<string, string | string[]> = {
     commune: BA_DINH,
     name: "GĐPT Chánh Pháp",
+    templeName: "Chùa Quán Sứ",
     address: "12 Hàng Bài",
     fullName: "Nguyễn Văn An",
     dharmaName: "Thiện An",
@@ -169,6 +170,7 @@ describe("creating a unit (C1, C4, C5)", () => {
     expect(u).toMatchObject({
       name: "GĐPT Chánh Pháp",
       commune: BA_DINH,
+      temple_name: "Chùa Quán Sứ",
       temple_address: "12 Hàng Bài",
       terms_version: "draft",
       terms_accepted_by_email: "creator@example.com",
@@ -274,6 +276,7 @@ describe("creating a unit (C1, C4, C5)", () => {
     const list = html.slice(from, html.indexOf('for="name"', from));
     expect(list.match(/GĐPT Chánh Pháp/g)?.length).toBe(2);
     expect(list).toContain("12 Hàng Bài");
+    expect(list).toContain("Chùa Quán Sứ");
     expect(list).not.toContain("Tạo tháng");
     // Nothing to click, nothing else of those units.
     expect(list).not.toContain("<a ");
@@ -307,6 +310,7 @@ describe("refusing a bad form, field by field (C2)", () => {
   const cases: [string, Record<string, string | string[]>, string][] = [
     ["no name", { name: "  " }, "Hãy nhập tên đơn vị."],
     ["no address", { address: "" }, "Hãy nhập địa chỉ tự viện"],
+    ["no temple name", { templeName: "" }, "Hãy nhập tên tự viện."],
     ["no full name", { fullName: "" }, "Hãy nhập họ và tên của bạn."],
     ["terms not accepted", { terms: "" }, "Hãy đồng ý điều khoản dữ liệu"],
     ["a Đoàn without a name", { troop_name_1: "" }, "Đoàn này chưa có tên."],
@@ -344,6 +348,7 @@ describe("refusing a bad form, field by field (C2)", () => {
     const r = validate({
       commune: BA_DINH,
       name: "",
+      templeName: "",
       address: "",
       fullName: "",
       dharmaName: "",
@@ -358,6 +363,7 @@ describe("refusing a bad form, field by field (C2)", () => {
       "dharmaName",
       "fullName",
       "name",
+      "templeName",
       "terms",
       "troops",
     ]);
@@ -370,6 +376,7 @@ describe("database", () => {
     await expect(
       createUnit(APP_URL, "x@example.com", BA_DINH, {
         name: "N",
+        templeName: "T",
         address: "A",
         fullName: "F",
         dharmaName: "Thiện",
@@ -403,15 +410,11 @@ describe("database", () => {
     expect(orphans.rowCount).toBe(0);
   });
 
-  it("units_in_commune returns only name, address and month", async () => {
+  it("units_in_commune returns only unit name, temple name and address", async () => {
     await post(body());
     await withDb(APP_URL, async (db) => {
       const r = await db.execute(`select * from units_in_commune('${BA_DINH}')`);
-      expect(Object.keys(r.rows[0] ?? {})).toEqual([
-        "unit_name",
-        "temple_address",
-        "created_month",
-      ]);
+      expect(Object.keys(r.rows[0] ?? {})).toEqual(["unit_name", "temple_name", "temple_address"]);
     });
   });
 

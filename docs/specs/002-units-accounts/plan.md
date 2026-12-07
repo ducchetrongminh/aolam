@@ -89,7 +89,7 @@ with the policy `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uui
 |---|---|---|
 | `Province` | `code`, `name` | Reference data, no unit. Official 2-level administrative list (34 provinces), loaded by a data migration with its source cited |
 | `Commune` (Phường/xã) | `code`, `name`, `province` | Same; about 3,300 rows |
-| `Unit` | `id`, `name`, `commune`, `temple_address`, `join_token` (unique, random 128-bit), `created_at`, `terms_version`, `terms_accepted_at`, `terms_accepted_by_email`* | Spec "Đơn vị"; terms record per spec. `terms_accepted_by_email` is kept when that leader is deleted (PO, Risks) |
+| `Unit` | `id`, `name`, `commune`, `temple_name`, `temple_address`, `join_token` (unique, random 128-bit), `created_at`, `terms_version`, `terms_accepted_at`, `terms_accepted_by_email`* | Spec "Đơn vị"; terms record per spec. `terms_accepted_by_email` is kept when that leader is deleted (PO, Risks) |
 | `Leader` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `status` (active / inactive), `is_admin`, `created_at` | Unique (`unit_id`, `email`) |
 | `Position` | `id`, `unit_id`, `leader`, `kind`, `troop` (null except for Đoàn trưởng, Đoàn phó) | `kind` ∈ unit_head, head_leader, deputy_head_leader, secretary, treasurer, troop_leader, assistant_troop_leader, trainee_leader (Huynh trưởng Tập sự, no rights). Partial unique indexes: one per unit for unit_head, head_leader, secretary, treasurer; one troop_leader per troop; one row per (leader, troop) for troop positions (no one is both Đoàn trưởng and Đoàn phó). "At most 2 Đoàn phó" is checked under the unit lock. Cascade on `troop` delete (AC P10) |
 | `TroopAssignment` (giao tạm) | `id`, `unit_id`, `leader`, `troop` | Unique (`leader`, `troop`); cascade on `troop` delete |
@@ -116,7 +116,7 @@ someone else.
 | `purge_expired()` | Deletes expired sessions and join requests older than 30 days | Daily cron trigger (J9) |
 | `my_units(token_hash)` | Id and name of units where the email is an active leader; id, unit name of own pending requests | "Đơn vị của tôi", landing (L2, L3) |
 | `unit_by_token(join_token, token_hash)` | Id, name, province, commune of the unit with that join token, or nothing; plus the caller's status there when logged in: none, allowlisted, pending, inactive, active. Lets the page skip the name form for pending, inactive and active people | Join link page (J2–J7) |
-| `units_in_commune(code)` | Name, temple address, month/year created | Create unit page (C3, C4) |
+| `units_in_commune(code)` | Unit name, temple name, temple address | Create unit page (C3, C4) |
 | `join_unit(join_token, token_hash, full_name, dharma_name)` | One of: joined (allowlist matched, leader created, allowlist row removed), requested, already_pending, inactive, already_member; or invalid link | Join flow (J3–J7) |
 | `cancel_my_request(request_id, token_hash)` | Deletes the request only if it is the caller's | "Đơn vị của tôi" (J9) |
 
