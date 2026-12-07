@@ -188,7 +188,8 @@ Tạo đơn vị
 - [ ] KHI tạo đơn vị thiếu thông tin bắt buộc (kể cả pháp danh), chưa có Đoàn nào, có Đoàn chưa có
   tên, chưa chọn ngành hoặc giới tính, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng
   trắng thừa, vd. "Đoàn 1" và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không qua được màn hình
-  đó và thấy rõ ô nào sai. Điều khoản mở xem được ngay từ màn hình cuối.
+  đó và thấy rõ ô nào sai. Điều khoản mở xem được ngay từ màn hình cuối. Trang điều khoản xem được cả khi chưa đăng nhập
+  (PO, 07/12/2026).
 - [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
   có ở phường/xã đó, kèm tên tự viện và địa chỉ tự viện (không hiện ngày tạo; PO, 07/12/2026), và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
   của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).

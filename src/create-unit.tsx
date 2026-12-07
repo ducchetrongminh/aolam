@@ -633,7 +633,6 @@ function PickPlace(p: {
 
 export const createUnitRoutes = new Hono<AppEnv>();
 createUnitRoutes.use("/tao-don-vi", requireLogin);
-createUnitRoutes.use("/dieu-khoan", requireLogin);
 
 async function placeOf(url: string, code: string): Promise<Place | undefined> {
   return withDb(url, async (db) => {
@@ -736,17 +735,3 @@ createUnitRoutes.post("/tao-don-vi", async (c) => {
     throw err;
   }
 });
-
-// Placeholder until the terms spec; the unit already records who accepted which version.
-createUnitRoutes.get("/dieu-khoan", (c) =>
-  c.html(
-    <Layout title="Điều khoản dữ liệu" loggedIn>
-      <PageTitle eyebrow="Bản nháp">Điều khoản dữ liệu</PageTitle>
-      <p class="mt-4">
-        Nội dung điều khoản đang được soạn và chưa có hiệu lực. Khi có bản chính thức, đơn vị sẽ
-        được báo để đồng ý lại.
-      </p>
-      <p class="mt-3 text-base text-stone-600">Phiên bản: bản nháp.</p>
-    </Layout>,
-  ),
-);
