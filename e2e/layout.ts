@@ -6,9 +6,16 @@ export async function checkPhoneLayout(page: Page) {
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(scrolls, "horizontal scroll").toBe(false);
-  for (const el of await page.locator("a, button, input, select, textarea").all()) {
-    const box = await el.boundingBox();
-    expect(box?.width, (await el.textContent()) ?? "").toBeGreaterThanOrEqual(44);
-    expect(box?.height, (await el.textContent()) ?? "").toBeGreaterThanOrEqual(44);
+  for (const el of await page
+    .locator("a, button, input:not([type=hidden]), select, textarea")
+    .all()) {
+    // A checkbox is tapped through its label, so the label's box is the tap target.
+    const type = await el.getAttribute("type");
+    const target =
+      type === "checkbox" || type === "radio" ? el.locator("xpath=ancestor::label") : el;
+    const box = await target.boundingBox();
+    const what = await el.evaluate((n) => n.outerHTML.slice(0, 100));
+    expect(box?.width, what).toBeGreaterThanOrEqual(44);
+    expect(box?.height, what).toBeGreaterThanOrEqual(44);
   }
 }

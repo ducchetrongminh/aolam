@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
+import { createUnitRoutes } from "./create-unit";
 import { parseEnv } from "./env";
 import { btnPrimary, Layout, PageTitle } from "./layout";
 import { units } from "./unit";
@@ -34,3 +35,4 @@ app.get("/", async (c, next) => {
   );
 });
 app.route("/", units);
+app.route("/", createUnitRoutes);

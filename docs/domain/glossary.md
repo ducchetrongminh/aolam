@@ -86,3 +86,5 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Đơn vị đang mở | `currentUnit` | Đơn vị mà trang đang hiện; mỗi trang ghi rõ đơn vị của nó, không lấy từ trang khác (spec 002). |
 | Phiên đăng nhập | `session` | Một lần đăng nhập trên một điện thoại: chỉ giữ email, hết hạn sau 30 ngày không dùng, xóa khi đăng xuất (ADR 0008). |
 | Đơn vị mở gần đây | `recent_units` | Cookie trên máy ghi các đơn vị đã mở gần nhất, để chọn đơn vị sau khi đăng nhập; không cấp quyền gì (spec 002). |
+| Tỉnh/thành phố, Phường/xã | `Province`, `Commune` | Danh sách hành chính 2 cấp hiện hành (34 tỉnh/thành, 3.321 xã/phường/đặc khu); đơn vị chọn khi tạo, chỉ để phân biệt (PO, spec 002). |
+| Điều khoản dữ liệu | `Unit.termsVersion` | Người tạo đơn vị đồng ý khi tạo; ứng dụng ghi ai, bản nào, lúc nào. Nội dung do spec riêng; tạm là bản nháp (spec 002). |

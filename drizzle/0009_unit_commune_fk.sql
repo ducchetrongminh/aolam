@@ -1,0 +1,1 @@
+ALTER TABLE "unit" ADD CONSTRAINT "unit_commune_commune_code_fk" FOREIGN KEY ("commune") REFERENCES "public"."commune"("code") ON DELETE no action ON UPDATE no action;

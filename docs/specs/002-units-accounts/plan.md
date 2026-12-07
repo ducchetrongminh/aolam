@@ -70,8 +70,8 @@ Until then the terms page shows a placeholder and version `draft`; the unit stil
 who accepted which version and when, so nothing changes in code when real terms arrive
 except the text and version string.
 
-**Spec 001 overlap.** `Troop` (Đoàn) belongs to spec 001, but positions need it. T9
-creates the `Troop` table with spec 001's fields (name, branch, unique name per unit) and
+**Spec 001 overlap.** `Troop` (Đoàn) belongs to spec 001, but positions and "Tạo đơn vị" need it. T4
+creates the `Troop` table with spec 001's fields (name, branch, gender, unique name per unit) and
 no screens; plan 001 adds the screens. Deleting a unit's last trace of Đoàn sinh (AC D3)
 needs spec 001's `Member` table, so T11 waits for it. To make sure no Đoàn sinh can be
 deleted with a unit in the meantime, `Member.unit_id` must be `ON DELETE RESTRICT` (the
@@ -93,7 +93,7 @@ with the policy `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uui
 | `Leader` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `status` (active / inactive), `is_admin`, `created_at` | Unique (`unit_id`, `email`) |
 | `Position` | `id`, `unit_id`, `leader`, `kind`, `troop` (null for Thường vụ) | `kind` ∈ unit_head, head_leader, deputy_head_leader, secretary, treasurer, troop_leader, assistant_troop_leader. Partial unique indexes: one per unit for unit_head, head_leader, secretary, treasurer; one troop_leader per troop; one row per (leader, troop) for troop positions (no one is both Đoàn trưởng and Đoàn phó). "At most 2 Đoàn phó" is checked under the unit lock. Cascade on `troop` delete (AC P10) |
 | `TroopAssignment` (giao tạm) | `id`, `unit_id`, `leader`, `troop` | Unique (`leader`, `troop`); cascade on `troop` delete |
-| `Troop` (spec 001) | `id`, `unit_id`, `name`, `branch` | Created in T9, screens in plan 001 |
+| `Troop` (spec 001) | `id`, `unit_id`, `name`, `branch`, `gender` | Created in T4 (the create page enters the first Đoàn), screens in plan 001. Name unique per unit ignoring case and extra spaces (index) |
 | `AllowedEmail` | `id`, `unit_id`, `email`*, `created_at` | Unique (`unit_id`, `email`) |
 | `JoinRequest` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `created_at` | Unique (`unit_id`, `email`); deleted on approve, reject, cancel, or after 30 days |
 | `Session` | `token_hash`, `email`*, `expires_at` | No unit. The app role has no rights on it; only the session functions below touch it. Deleted at logout or expiry (ADR 0008) |
@@ -243,7 +243,7 @@ nothing in B.
   keep the code they chose, and a migration can rename or merge communes.
 - **Email as identity** (ADR 0008): an email change locks a leader out until a spec adds
   a way to update it.
-- **Spec 001 coupling:** T9 creates `Troop` ahead of plan 001; plan 001 must reuse it,
+- **Spec 001 coupling:** T4 creates `Troop` ahead of plan 001; plan 001 must reuse it,
   not redefine it.
 - **Terms record vs deleting a leader (decided).** PO, 2026-12-07: when the leader who
   accepted the terms is deleted, their email stays in the terms record as proof of

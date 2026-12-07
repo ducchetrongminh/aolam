@@ -20,8 +20,11 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   `withUnit` guard on unit routes (unit from URL, active-leader check, role flags); unit
   home page; `my_units` (units part); "Đơn vị của tôi"; landing rule and `recent_units`
   cookie — covers L1–L5, I1–I4
-- [ ] T4 Province/commune reference data (official 2025 list, source cited);
-  `units_in_commune`; terms placeholder page; "Tạo đơn vị" — covers C1–C5, I1, I4
+- [x] T4 Province/commune reference data (official 2025 list, source cited);
+  `units_in_commune`; terms placeholder page; "Tạo đơn vị" with the first Đoàn and the
+  creator's positions. The `Troop` table and the Đoàn position kinds (with `troop`) move here
+  from T9, because the create page enters Đoàn (spec amended after this plan was written) —
+  covers C1–C5, I1, I4
 - [ ] T5 Join link and allowlist: `AllowedEmail`, `JoinRequest`, `unit_by_token`,
   `join_unit`, `cancel_my_request`; join link page and its messages; pending requests in
   "Đơn vị của tôi"; "Mời Huynh trưởng" (share, copy, Đổi link, allowlist add/remove) —
@@ -32,8 +35,9 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   edit unit info, last-manager guard; terms record kept on leader delete (plan, Risks) — covers R1–R5, D1, U1, L5, P8, P11, I1, I3
 - [ ] T8 Thường vụ positions and admin: assign/remove, who may grant key positions, no
   self-grant, single-holder rule, single-manager reminder — covers P1–P4, P7–P9, P11, I1
-- [ ] T9 `Troop` table (spec 001 fields, no screens); Đoàn trưởng / Đoàn phó positions and
-  giao tạm; cascade on Đoàn delete — covers P4–P7, P10, P11, I1
+- [ ] T9 Đoàn trưởng / Đoàn phó assignment after creation (single-holder and at most 2 Đoàn phó
+  rules, indexes), `TroopAssignment` (giao tạm), `troops_in_charge`; the `Troop` table and
+  the cascade on Đoàn delete already exist (T4) — covers P4–P7, P10, P11, I1
 - [ ] T10 Delete a unit without Đoàn sinh (two confirmations) — covers D2, P11, I1
 - [ ] T11 In the same PR that adds spec 001's `Member` (with `unit_id` `ON DELETE
   RESTRICT`): hide "Xóa đơn vị" and refuse deletion when the unit has any Đoàn sinh —
