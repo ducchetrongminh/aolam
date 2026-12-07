@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { leader, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
-import { btnPrimary, btnSecondary, input, Layout } from "./layout";
+import { Avatar, btnPrimary, btnSecondary, input, Layout, lozenge } from "./layout";
 import { find, keepsManager, LAST_MANAGER, list, missing, Page, refuse } from "./leaders";
 import type { UnitEnv } from "./unit";
 
@@ -139,12 +139,6 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
   const editable = l.status === "active" && (canAdd || holds.some((h) => !h.key || keyRights));
   const editing = editable && c.req.query("sua") === "1";
   const edit = `${here}?sua=1`;
-  const initials = (n: string) => {
-    const w = n.trim().split(/\s+/);
-    return ((w[0]?.[0] ?? "") + (w.length > 1 ? (w.at(-1)?.[0] ?? "") : "")).toUpperCase();
-  };
-  const lozenge =
-    "inline-block rounded-md bg-brand-100 px-2.5 py-1 text-base font-semibold text-brand-800";
   const chip =
     "inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 py-0.5 pl-4 pr-0.5 font-semibold text-brand-800";
 
@@ -152,12 +146,7 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
     <Layout title={l.fullName} loggedIn>
       <p class="text-sm font-semibold tracking-wide text-brand-700 uppercase">{u.unitName}</p>
       <div class="mt-1 flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          class="grid h-14 w-14 flex-none place-items-center rounded-full bg-brand-700 text-xl font-bold text-white"
-        >
-          {initials(l.fullName)}
-        </span>
+        <Avatar name={l.fullName} size="lg" />
         <div class="min-w-0">
           <h1 class="text-2xl font-extrabold tracking-tight">{l.fullName}</h1>
           {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}

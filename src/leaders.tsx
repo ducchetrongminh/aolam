@@ -5,7 +5,17 @@ import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
 import { leader, position, THUONG_VU, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
-import { btnPrimary, btnSecondary, card, Field, input, Layout, PageTitle } from "./layout";
+import {
+  Avatar,
+  btnPrimary,
+  btnSecondary,
+  card,
+  Field,
+  input,
+  Layout,
+  lozenge,
+  PageTitle,
+} from "./layout";
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
@@ -131,31 +141,59 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
   ];
   return c.html(
     <Layout title="Huynh trưởng" loggedIn>
-      <PageTitle eyebrow={u.unitName}>Huynh trưởng</PageTitle>
-      {u.roles.isManager && (
-        <a href={`${list(c)}/da-nghi`} class={`${btnSecondary} mt-4 w-full md:w-auto`}>
-          Đã nghỉ
-        </a>
-      )}
-      <ul class="mt-6 grid gap-3">
+      <div class="flex items-baseline justify-between gap-3">
+        <PageTitle eyebrow={u.unitName}>Huynh trưởng</PageTitle>
+        {u.roles.isManager && (
+          <a href={`${list(c)}/da-nghi`} class="py-2 font-semibold text-brand-700 underline">
+            Đã nghỉ
+          </a>
+        )}
+      </div>
+      <ul class="mt-4">
         {rows.map((l) => {
           const roles = [...(l.isAdmin ? ["Quản trị viên"] : []), ...rolesOf(l.id)];
-          const canEdit = u.roles.isManager || l.id === u.leader.id;
+          const mine = l.id === u.leader.id;
+          // A manager opens anyone; others open only themselves (to edit their name).
+          const href = u.roles.isManager
+            ? `${list(c)}/${l.id}`
+            : mine
+              ? `${list(c)}/${l.id}/sua`
+              : undefined;
+          const body = (
+            <>
+              <Avatar name={l.fullName} muted={roles.length === 0} />
+              <div class="min-w-0">
+                <p class="text-lg font-semibold">
+                  {l.fullName}
+                  {mine && <span class="ml-2 text-base font-semibold text-stone-600">· Bạn</span>}
+                </p>
+                {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}
+                {roles.length === 0 ? (
+                  <p class="text-stone-500">Chưa có chức vụ</p>
+                ) : (
+                  <p class="mt-1 flex flex-wrap gap-2">
+                    {roles.map((r) => (
+                      <span class={lozenge}>{r}</span>
+                    ))}
+                  </p>
+                )}
+              </div>
+              {href && (
+                <span aria-hidden="true" class="ml-auto pl-2 text-2xl text-stone-500">
+                  ›
+                </span>
+              )}
+            </>
+          );
+          const row = "flex items-center gap-4 border-b border-stone-200 px-1 py-4";
           return (
-            <li class={card}>
-              <p class="text-lg font-semibold">{l.fullName}</p>
-              {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}
-              {roles.length > 0 && <p class="text-brand-700">{roles.join(" · ")}</p>}
-              <p class="break-all text-stone-600">{l.email}</p>
-              {canEdit && (
-                <div class="mt-4 flex flex-col gap-3 md:flex-row">
-                  <a
-                    href={u.roles.isManager ? `${list(c)}/${l.id}` : `${list(c)}/${l.id}/sua`}
-                    class={btnSecondary}
-                  >
-                    {u.roles.isManager ? "Quản lý" : "Sửa tên"}
-                  </a>
-                </div>
+            <li class={mine ? "bg-brand-50" : ""}>
+              {href ? (
+                <a href={href} class={`${row} hover:bg-stone-50`}>
+                  {body}
+                </a>
+              ) : (
+                <div class={row}>{body}</div>
               )}
             </li>
           );

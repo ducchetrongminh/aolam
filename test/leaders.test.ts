@@ -65,14 +65,22 @@ describe("leaders list (R1, I3)", () => {
     expect(at("Trần Văn An")).toBeGreaterThan(-1);
     expect(at("Trần Văn An")).toBeLessThan(at("Lê Quản Lý"));
     expect(at("Lê Quản Lý")).toBeLessThan(at("Nguyễn Thị Thảo"));
-    for (const s of ["Diệu An", ANN, THAO, "Thư ký", "Quản trị viên"]) expect(html).toContain(s);
+    for (const s of ["Diệu An", "Thư ký", "Quản trị viên", "· Bạn"]) expect(html).toContain(s);
+    for (const s of [ANN, THAO]) expect(html).not.toContain(s); // no email in the list
     expect(html).not.toContain("Phạm Đã Nghỉ");
     expect(html).not.toContain("Quản Lý Ở B"); // I3
   });
 
+  it("a manager's rows link to each leader's page, with the Đã nghỉ link", async () => {
+    const html = await (await get(`/don-vi/${A}/huynh-truong`, await login(MGR))).text();
+    expect(html.match(/huynh-truong\/[0-9a-f-]{36}"/g)?.length).toBe(3);
+    expect(html).toContain("Đã nghỉ");
+    expect(html).not.toContain(">Quản lý<");
+  });
+
   it("buttons: a plain leader may edit only themselves, never see manager actions", async () => {
     const html = await (await get(`/don-vi/${A}/huynh-truong`, await login(ANN))).text();
-    expect(html.match(/Sửa tên/g)?.length).toBe(1);
+    expect(html.match(/huynh-truong\/[^"]+\/sua"/g)?.length).toBe(1); // only their own row links
     for (const s of ["Cho nghỉ", "Xóa", "Đã nghỉ"]) expect(html).not.toContain(s);
   });
 });

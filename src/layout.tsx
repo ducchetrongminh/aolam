@@ -37,6 +37,24 @@ export const Field = (p: {
 );
 
 /** A bold page title with an optional small line above it. */
+// Person avatar (initials) and position label, the Atlassian patterns of skill `uiux`.
+const initials = (n: string) => {
+  const w = n.trim().split(/\s+/);
+  return ((w[0]?.[0] ?? "") + (w.length > 1 ? (w.at(-1)?.[0] ?? "") : "")).toUpperCase();
+};
+export const Avatar = (p: { name: string; size?: "md" | "lg"; muted?: boolean }) => (
+  <span
+    aria-hidden="true"
+    class={`grid flex-none place-items-center rounded-full font-bold text-white ${
+      p.size === "lg" ? "h-14 w-14 text-xl" : "h-12 w-12"
+    } ${p.muted ? "bg-stone-400" : "bg-brand-700"}`}
+  >
+    {initials(p.name)}
+  </span>
+);
+export const lozenge =
+  "inline-block rounded-md bg-brand-100 px-2.5 py-1 text-base font-semibold text-brand-800";
+
 // One row per destination on a hub page, with a count badge when something waits (skill `uiux`).
 export const NavRow = (p: { href: string; count?: number; children: Child }) => (
   <a

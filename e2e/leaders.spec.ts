@@ -28,7 +28,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await expect(page.getByText("Trần Văn An")).toBeVisible();
     await checkPhoneLayout(page);
 
-    await page.getByRole("link", { name: "Quản lý" }).first().click();
+    await page.getByRole("link", { name: /Trần Văn/ }).click();
     await expect(page.getByRole("heading", { name: "Trần Văn An" })).toBeVisible();
     await checkPhoneLayout(page);
     await page.getByRole("link", { name: "Sửa tên" }).click();
@@ -38,7 +38,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await expect(page.getByText("Trần Văn Bình")).toBeVisible();
 
     // Positions: give Thủ quỹ, then remove it; a second manager lifts the single-manager reminder.
-    await page.getByRole("link", { name: "Quản lý" }).first().click();
+    await page.getByRole("link", { name: /Trần Văn/ }).click();
     const remove = (n: string) => page.getByRole("button", { name: `Gỡ ${n}` });
     await page.getByRole("link", { name: "Thêm chức vụ" }).click();
     await page.getByLabel("Thêm chức vụ").selectOption({ label: "Thủ quỹ" });
@@ -50,7 +50,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await page.goto(`/don-vi/${id}/`);
     await expect(page.getByText("Đơn vị chỉ có một người quản lý")).toHaveCount(0);
     await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
-    await page.getByRole("link", { name: "Quản lý" }).first().click();
+    await page.getByRole("link", { name: /Trần Văn/ }).click();
     await page.getByRole("link", { name: "Sửa chức vụ" }).click();
     await remove("Thủ quỹ").click();
     await page.getByRole("link", { name: "Xong" }).click();
