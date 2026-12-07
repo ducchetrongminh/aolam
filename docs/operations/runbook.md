@@ -81,13 +81,15 @@ Repository → **Settings → Secrets and variables → Actions**.
 - Tab **Variables → New repository variable**: `CLOUDFLARE_ACCOUNT_ID` (step 2.3) and
   `HYPERDRIVE_ID` (step 2.4). Add `DEPLOY_ENABLED` = `true` last: it switches the deploy on.
 
-### 4. First deploy
+### 4. First deploy (this creates the Worker)
 
-The deploy runs on every merge to `main` once `DEPLOY_ENABLED` is set, so the next merge is
-the first deploy (it can be any PR). Watch **Actions → Deploy**: it creates
-the tables, then publishes the Worker at `https://aolam.<subdomain>.workers.dev`. The
-page opens, but Google login does not work until step 5. If a step fails, the log says which;
-fix the setting and re-run the failed job.
+You do **not** create the Worker or any Pages project by hand: the deploy creates the Worker
+`aolam` itself. Once steps 1–3 are done (`DEPLOY_ENABLED` set last), merge a pull request into
+`main`: the PR that adds this runbook is the first one. Then open GitHub → **Actions → Deploy**
+and watch the run: it creates the tables, then publishes the Worker at
+`https://aolam.<subdomain>.workers.dev`. When it is green, the Worker appears in Cloudflare →
+**Workers & Pages**. The page opens, but Google login does not work until step 5. If a step
+fails, the log says which; fix the setting and re-run the failed job (**Re-run failed jobs**).
 
 ### 5. Google login
 
@@ -104,7 +106,7 @@ fix the setting and re-run the failed job.
    `https://aolam.<subdomain>.workers.dev/dang-nhap/google/phan-hoi` → **Create**.
    Copy the **Client ID** and **Client secret**.
 4. Give them to the Worker as secrets (never put them in the repository). No local checkout
-   is needed; the Worker `aolam` exists after the first deploy (step 4 above):
+   is needed; the Worker `aolam` exists once the first deploy (step 4) is green:
    Cloudflare dashboard → **Workers & Pages** → click **aolam** → **Settings** →
    **Variables and Secrets** → **Add**. Add two entries, type **Secret** (not "Text"):
    - Name `GOOGLE_CLIENT_ID`, value: the Client ID from step 5.3.
