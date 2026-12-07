@@ -37,6 +37,7 @@ function body(over: Record<string, string | string[]> = {}): URLSearchParams {
     fullName: "Nguyễn Văn An",
     dharmaName: "Thiện An",
     terms: "on",
+    step: "xacnhan", // the last page posts everything
     ...[
       ["Oanh Vũ Nam", "dong", "nam"],
       ["Oanh Vũ Nữ", "dong", "nu"],
@@ -84,7 +85,7 @@ describe("pages (C2, C3)", () => {
     expect(p2).not.toContain("Cao Bằng");
     const p3 = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}`)).text();
     expect(p3).toContain('action="/tao-don-vi"');
-    expect(p3).toContain("điều khoản dữ liệu");
+    expect(p3).toContain("Thông tin đơn vị");
   });
 
   it("the form starts with the six Đoàn (C1)", async () => {
@@ -104,13 +105,59 @@ describe("pages (C2, C3)", () => {
   });
 });
 
+describe("one page per step", () => {
+  const page = async (over: Record<string, string | string[]>) => {
+    const res = await post(body({ step: "info", ...over }));
+    return { status: res.status, html: await res.text() };
+  };
+  const heading = (html: string) => html.match(/<h1[^>]*>([^<]*)</)?.[1];
+
+  it("next goes info → Đoàn → about you → confirm, and carries the rest as hidden fields", async () => {
+    let r = await page({});
+    expect(heading(r.html)).toBe("Các Đoàn");
+    expect(r.html).toContain('name="name" value="GĐPT Chánh Pháp"'); // carried, hidden
+    r = await page({ step: "doan" });
+    expect(heading(r.html)).toBe("Về bạn");
+    r = await page({ step: "ban" });
+    expect(heading(r.html)).toBe("Xác nhận");
+    expect(await units()).toBe(0); // nothing is saved before the last page
+  });
+
+  it("the last page has the terms, with a link to read them (C2)", async () => {
+    const r = await page({ step: "ban" });
+    expect(r.html).toContain("Tôi đồng ý điều khoản dữ liệu");
+    expect(r.html).toContain('href="/dieu-khoan"');
+  });
+
+  it("back goes one page back without checking anything", async () => {
+    expect(heading((await page({ step: "ban", go: "back", fullName: "" })).html)).toBe("Các Đoàn");
+    expect(heading((await page({ step: "doan", go: "back", name: "" })).html)).toBe(
+      "Thông tin đơn vị",
+    );
+  });
+
+  it("a page shows only its own errors and stays put", async () => {
+    const r = await page({ name: "", fullName: "" }); // the name is on this page, the full name is not
+    expect(r.status).toBe(400);
+    expect(heading(r.html)).toBe("Thông tin đơn vị");
+    expect(r.html).toContain("Hãy nhập tên đơn vị.");
+    expect(r.html).not.toContain("họ và tên của bạn");
+  });
+
+  it("the Đoàn picker lists the Đoàn the unit will have, not removed ones", async () => {
+    const r = await page({ step: "doan", troop_remove_0: "on" });
+    expect(r.html).toContain('<option value="1"');
+    expect(r.html).not.toContain('<option value="0"');
+  });
+});
+
 describe("creating a unit (C1, C4, C5)", () => {
   it("creates unit, first leader (admin), Đoàn and positions, then enters the unit", async () => {
     const res = await post(
       body({
         positions: ["secretary", "treasurer"],
-        troop_role_2: "truong",
-        troop_role_ignored: "x",
+        rank: "troop_leader",
+        rankTroop: "2",
       }),
     );
     expect(res.status).toBe(303);
@@ -186,10 +233,18 @@ describe("creating a unit (C1, C4, C5)", () => {
     );
   });
 
-  it("drops the position of a Đoàn that is removed; ignores untouched empty rows; adds new rows", async () => {
+  it("Huynh trưởng Tập sự is a position without a Đoàn", async () => {
+    const res = await post(body({ rank: "trainee_leader" }));
+    const id = (res.headers.get("location") ?? "").split("/")[2];
+    const pos = (
+      await owner.query(`select kind, troop_id from "position" where unit_id = $1`, [id])
+    ).rows;
+    expect(pos).toEqual([{ kind: "trainee_leader", troop_id: null }]);
+  });
+
+  it("ignores untouched empty rows and removed rows; adds new rows", async () => {
     const res = await post(
       body({
-        troop_role_0: "pho",
         troop_remove_0: "on",
         troop_name_6: "  Gia  Đình Phật Tử  Mới ",
         troop_branch_6: "thanh",
@@ -216,7 +271,7 @@ describe("creating a unit (C1, C4, C5)", () => {
     expect(html).toContain("Đơn vị của bạn đã có? Xin link từ Huynh trưởng");
     // The list, not the example in the form's hint.
     const from = html.indexOf("Đơn vị của bạn đã có");
-    const list = html.slice(from, html.indexOf("<form", from));
+    const list = html.slice(from, html.indexOf('for="name"', from));
     expect(list.match(/GĐPT Chánh Pháp/g)?.length).toBe(2);
     expect(list).toContain("12 Hàng Bài");
     expect(list).not.toContain("Tạo tháng");
@@ -258,24 +313,21 @@ describe("refusing a bad form, field by field (C2)", () => {
     ["a Đoàn without a branch", { troop_branch_1: "" }, "Hãy chọn ngành"],
     ["a Đoàn without a gender", { troop_gender_1: "" }, "Hãy chọn giới tính"],
     ["same name ignoring case and spaces", { troop_name_1: " oanh  vũ NAM " }, "bị trùng"],
+    ["no dharma name", { dharmaName: "" }, "Hãy nhập pháp danh"],
+    ["Đoàn trưởng without a Đoàn", { rank: "troop_leader" }, "Hãy chọn Đoàn"],
     [
-      "two Đoàn positions",
-      { troop_role_0: "truong", troop_role_1: "pho" },
-      "Chỉ chọn được một chức vụ Đoàn",
-    ],
-    [
-      "a Đoàn position twice in one row set",
-      { troop_role_0: "truong", troop_role_3: "truong" },
-      "Chỉ chọn được một chức vụ Đoàn",
+      "Đoàn phó of a Đoàn that was removed",
+      { rank: "assistant_troop_leader", rankTroop: "0", troop_remove_0: "on" },
+      "Hãy chọn Đoàn",
     ],
   ];
   for (const [label, over, message] of cases) {
     it(`${label}: 400, message, nothing created, input kept`, async () => {
-      const res = await post(body({ ...over, dharmaName: "Giữ lại" }));
+      const res = await post(body({ troop_name_5: "Giữ lại", ...over }));
       expect(res.status).toBe(400);
       const html = await res.text();
       expect(html).toContain(message);
-      expect(html).toContain('value="Giữ lại"');
+      expect(html).toContain('value="Giữ lại"'); // what was typed is kept (carried or shown)
       expect(await units()).toBe(0);
     });
   }
@@ -296,11 +348,14 @@ describe("refusing a bad form, field by field (C2)", () => {
       fullName: "",
       dharmaName: "",
       positions: [],
+      rank: "",
+      rankTroop: "",
       terms: false,
-      rows: [{ name: "", branch: "", gender: "", remove: false, role: "" }],
+      rows: [{ name: "", branch: "", gender: "", remove: false }],
     });
     expect(Object.keys(r.errors).sort()).toEqual([
       "address",
+      "dharmaName",
       "fullName",
       "name",
       "terms",
@@ -317,7 +372,7 @@ describe("database", () => {
         name: "N",
         address: "A",
         fullName: "F",
-        dharmaName: null,
+        dharmaName: "Thiện",
         positions: ["secretary"],
         troops: [t, { ...t, name: "a " }],
       }),
@@ -361,7 +416,7 @@ describe("database", () => {
   });
 
   it("a Đoàn position needs a Đoàn and a Thường vụ one must not have one; deleting a Đoàn removes its positions", async () => {
-    const res = await post(body({ troop_role_0: "truong" }));
+    const res = await post(body({ rank: "troop_leader", rankTroop: "0" }));
     const id = (res.headers.get("location") ?? "").split("/")[2];
     const leaderId = (await owner.query(`select id from leader where unit_id = $1`, [id])).rows[0]
       .id;

@@ -60,7 +60,7 @@ Khi tạo đơn vị, ứng dụng ghi lại ai đã đồng ý điều khoản 
 | Thông tin | Bắt buộc | Dùng để |
 |---|---|---|
 | Họ và tên | Có | Nhận diện trong đơn vị |
-| Pháp danh | Không | Nhận diện |
+| Pháp danh | Có (PO, 07/12/2026) | Nhận diện |
 | Email (tài khoản Google) | Có | Đăng nhập; mọi Huynh trưởng đang sinh hoạt của đơn vị thấy — đã được nhận vào đơn vị là được tin cậy (PO, 06/12/2026) |
 | Trạng thái: Đang sinh hoạt / Đã nghỉ | Có (mặc định Đang sinh hoạt) | Chỉ Đang sinh hoạt mới đăng nhập được; giữ hồ sơ khi nghỉ để đưa lại được (PO) |
 
@@ -89,6 +89,7 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 | Thủ quỹ | `NQ III.16.4.e` | Tối đa 1 người |
 | Đoàn trưởng của một Đoàn | `NQ III.15.4.a`, `NQ III.16.4.g` | Tối đa 1 người mỗi Đoàn |
 | Đoàn phó của một Đoàn | `NQ III.15.4.a`, `NQ III.16.4.g` | Tối đa 2 người mỗi Đoàn |
+| Huynh trưởng Tập sự | `NQ VI.30.2` | Không giới hạn; không phụ trách Đoàn, không có quyền quản lý (PO, 07/12/2026) |
 
 - Năm chức vụ đầu là **Thường vụ** (`NQ III.15.4.c`). Một Huynh trưởng giữ được nhiều chức vụ (PO).
 - Huynh trưởng **phụ trách** Đoàn X nếu là Đoàn trưởng, Đoàn phó của Đoàn X, hoặc được người quản
@@ -162,23 +163,27 @@ chức vụ, không cần gán thêm quyền Quản trị viên.
 - [ ] KHI bấm "Đăng xuất" THÌ trên máy đó phải đăng nhập lại mới xem được dữ liệu.
 
 Tạo đơn vị
-- [ ] KHI người đã đăng nhập chọn "Tạo đơn vị mới", chọn tỉnh/thành, phường/xã, nhập tên đơn vị,
-  địa chỉ tự viện, các Đoàn của đơn vị (mỗi Đoàn: tên, ngành Đồng / Thiếu / Thanh, giới tính Nam / Nữ / Chung; ít nhất một
-  Đoàn), họ tên, pháp danh (không bắt buộc), chọn chức vụ Thường vụ của mình và Đoàn trưởng hoặc
-  Đoàn phó của một Đoàn vừa nhập (không bắt buộc), và đánh dấu đồng ý điều khoản dữ liệu THÌ đơn
-  vị được tạo cùng các Đoàn đó; họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã
-  chọn (Đoàn trưởng, Đoàn phó thì phụ trách Đoàn đó), và vào thẳng đơn vị mới. Người đang thuộc
-  đơn vị khác cũng tạo được (PO, 06/12/2026).
-- [ ] KHI mở trang tạo đơn vị THÌ phần Đoàn có sẵn 6 Đoàn như bảng ở "Quản trị viên, chức vụ,
-  phụ trách Đoàn"; sửa tên, ngành, giới tính, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
+- [ ] KHI người đã đăng nhập chọn "Tạo đơn vị mới" THÌ đi qua từng màn hình, mỗi màn hình một việc
+  (PO, 07/12/2026), có nút "Quay lại" ở mọi màn hình và không mất những gì đã nhập: (1) chọn
+  tỉnh/thành rồi phường/xã; (2) tên đơn vị, địa chỉ tự viện (kèm danh sách đơn vị đã có, xem dưới);
+  (3) các Đoàn của đơn vị (mỗi Đoàn: tên, ngành Đồng / Thiếu / Thanh, giới tính Nam / Nữ / Chung;
+  ít nhất một Đoàn); (4) về mình: họ tên, pháp danh (cả hai bắt buộc), chức vụ; (5) xem lại và đánh
+  dấu đồng ý điều khoản dữ liệu. Chỉ khi xong màn hình cuối đơn vị mới được tạo, cùng các Đoàn đó;
+  họ là Huynh trưởng đầu tiên, là Quản trị viên, giữ các chức vụ đã chọn (Đoàn trưởng, Đoàn phó thì
+  phụ trách Đoàn đó), và vào thẳng đơn vị mới. Người đang thuộc đơn vị khác cũng tạo được (PO,
+  06/12/2026).
+- [ ] KHI chọn chức vụ cho mình (màn hình 4) THÌ chọn được: các chức vụ Thường vụ (nhiều chức vụ
+  được); và một trong Đoàn trưởng, Đoàn phó, Huynh trưởng Tập sự. Chọn Đoàn trưởng hoặc Đoàn phó
+  THÌ phải chọn tiếp Đoàn nào trong các Đoàn vừa nhập (PO, 07/12/2026). Không chọn chức vụ nào
+  cũng được; chức vụ khác do người quản lý khác gán sau. KHI Đoàn đã chọn bị bỏ ở màn hình 3 THÌ
+  phải chọn lại Đoàn.
+- [ ] KHI mở màn hình các Đoàn THÌ có sẵn 6 Đoàn như bảng ở "Quản trị viên, chức vụ, phụ trách
+  Đoàn"; sửa tên, ngành, giới tính, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
   đúng 6 Đoàn đó.
-- [ ] KHI ở trang tạo đơn vị chọn cho mình hơn một chức vụ Đoàn (vd. Đoàn trưởng của hai Đoàn,
-  hoặc cả Đoàn trưởng và Đoàn phó) THÌ không được; chức vụ Đoàn khác do người quản lý khác gán
-  sau; KHI bỏ một Đoàn đã chọn mình làm Đoàn trưởng, Đoàn phó THÌ chức vụ đó bỏ theo.
-- [ ] KHI tạo đơn vị thiếu thông tin bắt buộc, chưa có Đoàn nào, có Đoàn chưa có tên, chưa chọn
-  ngành hoặc giới tính, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng trắng thừa, vd. "Đoàn 1"
-  và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không tạo được và thấy rõ ô nào sai. Điều khoản
-  mở xem được ngay từ trang tạo đơn vị.
+- [ ] KHI tạo đơn vị thiếu thông tin bắt buộc (kể cả pháp danh), chưa có Đoàn nào, có Đoàn chưa có
+  tên, chưa chọn ngành hoặc giới tính, hai Đoàn trùng tên (không phân biệt hoa thường và khoảng
+  trắng thừa, vd. "Đoàn 1" và "đoàn  1"), hoặc chưa đồng ý điều khoản THÌ không qua được màn hình
+  đó và thấy rõ ô nào sai. Điều khoản mở xem được ngay từ màn hình cuối.
 - [ ] KHI chọn xong tỉnh/thành và phường/xã ở trang tạo đơn vị THÌ thấy danh sách tên các đơn vị đã
   có ở phường/xã đó, kèm địa chỉ tự viện (không hiện ngày tạo; PO, 07/12/2026), và lời nhắc "Đơn vị của bạn đã có? Xin link từ Huynh trưởng
   của đơn vị thay vì tạo mới" (PO, 06/12/2026; để hai Huynh trưởng cùng đơn vị không cùng tạo thử).
@@ -196,10 +201,10 @@ Link đơn vị, danh sách email, yêu cầu tham gia
   phường/xã và nút đăng nhập Google; không thấy dữ liệu nào khác. KHI link đã bị đổi THÌ chỉ thấy
   báo link không dùng được, không thấy tên đơn vị.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email có trong danh sách email của đơn vị đó THÌ điền họ
-  tên, pháp danh (không bắt buộc) rồi vào ngay với tư cách Huynh trưởng không chức vụ; email đó
+  tên, pháp danh (bắt buộc) rồi vào ngay với tư cách Huynh trưởng không chức vụ; email đó
   rời khỏi danh sách email.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email không có trong danh sách, không phải Huynh trưởng
-  của đơn vị đó THÌ điền họ tên, pháp danh (không bắt buộc) để gửi yêu cầu tham gia, rồi thấy "Đang
+  của đơn vị đó THÌ điền họ tên, pháp danh (bắt buộc) để gửi yêu cầu tham gia, rồi thấy "Đang
   chờ duyệt"; chưa xem được gì của đơn vị.
 - [ ] KHI người có yêu cầu đang chờ ở đơn vị A mở link đơn vị A THÌ thấy "Đang chờ duyệt", không
   gửi thêm yêu cầu.

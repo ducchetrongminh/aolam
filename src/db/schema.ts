@@ -118,13 +118,18 @@ export const THUONG_VU = [
 
 export const TROOP_KINDS = ["troop_leader", "assistant_troop_leader"] as const;
 
+// Huynh trưởng Tập sự (NQ VI.30.2): a position without a Đoàn, no manager rights.
+export const TRAINEE = "trainee_leader" as const;
+
 export const position = pgTable(
   "position",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     unitId: uuid("unit_id").notNull(),
     leaderId: uuid("leader_id").notNull(),
-    kind: text("kind").$type<(typeof THUONG_VU)[number] | (typeof TROOP_KINDS)[number]>().notNull(),
+    kind: text("kind")
+      .$type<(typeof THUONG_VU)[number] | (typeof TROOP_KINDS)[number] | typeof TRAINEE>()
+      .notNull(),
     troopId: uuid("troop_id"),
   },
   (t) => [
@@ -139,7 +144,7 @@ export const position = pgTable(
     }).onDelete("cascade"),
     check(
       "position_kind",
-      sql`(${t.kind} in ('unit_head', 'head_leader', 'deputy_head_leader', 'secretary', 'treasurer') and ${t.troopId} is null)
+      sql`(${t.kind} in ('unit_head', 'head_leader', 'deputy_head_leader', 'secretary', 'treasurer', 'trainee_leader') and ${t.troopId} is null)
         or (${t.kind} in ('troop_leader', 'assistant_troop_leader') and ${t.troopId} is not null)`,
     ),
     isolation(t.unitId),

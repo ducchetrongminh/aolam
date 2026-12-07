@@ -1,0 +1,3 @@
+ALTER TABLE "position" DROP CONSTRAINT "position_kind";--> statement-breakpoint
+ALTER TABLE "position" ADD CONSTRAINT "position_kind" CHECK (("position"."kind" in ('unit_head', 'head_leader', 'deputy_head_leader', 'secretary', 'treasurer', 'trainee_leader') and "position"."troop_id" is null)
+        or ("position"."kind" in ('troop_leader', 'assistant_troop_leader') and "position"."troop_id" is not null));

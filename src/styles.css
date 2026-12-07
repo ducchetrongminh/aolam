@@ -11,3 +11,12 @@
   --color-brand-800: #086424;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+
+/* Create-unit page: the Đoàn picker appears once Đoàn trưởng / Đoàn phó is ticked (no JavaScript). */
+.rank-group:has(input[value="troop_leader"]:checked) .rank-troop,
+.rank-group:has(input[value="assistant_troop_leader"]:checked) .rank-troop {
+  display: block;
+}
+.rank-troop {
+  display: none;
+}

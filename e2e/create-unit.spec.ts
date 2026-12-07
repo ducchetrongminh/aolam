@@ -21,24 +21,40 @@ test("create a unit end to end", async ({ page }, testInfo) => {
     await page.getByLabel("Phường / xã").selectOption({ label: "Phường Ba Đình" });
     await page.getByRole("button", { name: "Tiếp tục" }).click();
 
-    await expect(page.getByRole("heading", { name: "Phường Ba Đình" })).toBeVisible();
+    // Step 2: unit info. Errors first: nothing filled in.
+    await expect(page.getByRole("heading", { name: "Thông tin đơn vị" })).toBeVisible();
     await expect(page.getByText("Đơn vị của bạn đã có?")).toBeVisible();
-    await page.screenshot({ path: `test-results/create-top-${testInfo.project.name}.png` });
     await checkPhoneLayout(page);
-
-    // Errors first: nothing filled in, terms not ticked.
-    await page.getByRole("button", { name: "Tạo đơn vị" }).click();
+    await page.getByRole("button", { name: "Tiếp tục" }).click();
     await expect(page.getByText("Hãy nhập tên đơn vị.")).toBeVisible();
-    await page.screenshot({
-      path: `test-results/create-errors-${testInfo.project.name}.png`,
-      fullPage: true,
-    });
     await checkPhoneLayout(page);
-
     await page.getByLabel("Tên đơn vị").fill(NAME);
     await page.getByLabel("Địa chỉ tự viện").fill("12 Hàng Bài");
+    await page.getByRole("button", { name: "Tiếp tục" }).click();
+
+    // Step 3: the six Đoàn.
+    await expect(page.getByRole("heading", { name: "Các Đoàn" })).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("button", { name: "Tiếp tục" }).click();
+
+    // Step 4: about me; Đoàn trưởng shows the Đoàn picker.
+    await expect(page.getByRole("heading", { name: "Về bạn" })).toBeVisible();
     await page.getByLabel("Họ và tên").fill("Nguyễn Văn An");
     await page.getByLabel("Thư ký").check();
+    await expect(page.getByLabel("Đoàn của bạn")).toBeHidden();
+    await page.getByLabel("Đoàn trưởng", { exact: true }).check();
+    await expect(page.getByLabel("Đoàn của bạn")).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("button", { name: "Tiếp tục" }).click();
+    await expect(page.getByText("Hãy nhập pháp danh của bạn.")).toBeVisible();
+    await page.getByLabel("Pháp danh").fill("Thiện An");
+    await page.getByLabel("Đoàn của bạn").selectOption({ label: "Thiếu Nam" });
+    await page.screenshot({ path: `test-results/create-ban-${testInfo.project.name}.png` });
+    await page.getByRole("button", { name: "Tiếp tục" }).click();
+
+    // Step 5: confirm.
+    await expect(page.getByRole("heading", { name: "Xác nhận" })).toBeVisible();
+    await checkPhoneLayout(page);
     await page.getByLabel("Tôi đồng ý").check();
     await page.getByRole("button", { name: "Tạo đơn vị" }).click();
 
