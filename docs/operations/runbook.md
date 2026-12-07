@@ -17,7 +17,7 @@ Test units and fake data only until the gates in ADR 0010 are met.
    disabled**. Note its id. Create an API token limited to "Edit Cloudflare Workers" and
    Hyperdrive read.
 3. **GitHub** (repository settings):
-   - Secrets: `CLOUDFLARE_API_TOKEN`, `MIGRATE_DATABASE_URL` (owner role, pooled-off URL).
+   - Secrets: `CLOUDFLARE_API_TOKEN`, `MIGRATE_DATABASE_URL` (owner role; Neon's direct, non-pooler connection string).
    - Variables: `CLOUDFLARE_ACCOUNT_ID`, `HYPERDRIVE_ID`, then `DEPLOY_ENABLED` = `true`.
 4. **Google OAuth**: create the OAuth client; keep the consent screen in **Testing** and list
    the test accounts (max 100). Redirect URI: `https://<worker>.workers.dev/dang-nhap/google/phan-hoi`. Store the keys as Worker secrets, never in the repo:

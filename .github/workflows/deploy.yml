@@ -20,10 +20,16 @@ jobs:
       - run: npm ci
       - name: Production must not have the test login (ADR 0008)
         run: |
+          test -n "${{ vars.HYPERDRIVE_ID }}" || { echo "Variable HYPERDRIVE_ID is not set"; exit 1; }
           if grep -v '^\s*//' wrangler.jsonc | grep -q TEST_LOGIN; then
             echo "TEST_LOGIN is set in wrangler.jsonc"; exit 1
           fi
-          if npx wrangler secret list --env production | grep -q TEST_LOGIN; then
+          # A failing `secret list` fails the step, except on the very first deploy (no Worker yet).
+          # Plain variables are overwritten from wrangler.jsonc on every deploy, so only secrets matter.
+          out=$(npx wrangler secret list --env production 2>&1) || {
+            if echo "$out" | grep -qiE "not found|10007"; then out=""; else echo "$out"; exit 1; fi
+          }
+          if echo "$out" | grep -q TEST_LOGIN; then
             echo "TEST_LOGIN is a production secret; delete it"; exit 1
           fi
       - run: npm run css
