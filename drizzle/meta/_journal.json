@@ -22,6 +22,27 @@
       "when": 1796618054648,
       "tag": "0002_session_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796618808657,
+      "tag": "0003_unit_leader_position",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796618819535,
+      "tag": "0004_my_units",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796618937773,
+      "tag": "0005_leader_email_lower",
+      "breakpoints": true
     }
   ]
 }

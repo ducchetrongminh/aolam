@@ -1,23 +1,75 @@
 import type { Child } from "hono/jsx";
 
-/** Shared mobile layout: 360px-first, one column, large tap targets (constitution IX). */
-export function Layout(props: { title: string; unitName?: string; children?: Child }) {
+// Shared look (PO: bright, clean, minimal, green). Everything is at least 48px tall: users
+// are of all ages, mostly on phones (constitution IX).
+const base =
+  "inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors md:min-h-12";
+export const btnPrimary = `${base} bg-brand-700 text-white hover:bg-brand-800`;
+export const btnSecondary = `${base} border border-stone-300 bg-white text-stone-800 hover:bg-stone-50`;
+export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
+export const notice =
+  "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
+
+/** A bold page title with an optional small line above it. */
+export const PageTitle = (p: { eyebrow?: string; children?: Child }) => (
+  <div>
+    {p.eyebrow && (
+      <p class="text-sm font-semibold uppercase tracking-wide text-brand-700">{p.eyebrow}</p>
+    )}
+    <h1 class="text-3xl font-bold leading-tight tracking-tight md:text-4xl text-stone-900">
+      {p.children}
+    </h1>
+  </div>
+);
+
+/**
+ * Shared mobile layout: 360px-first, one column. `loggedIn` adds the menu. Unit pages put the
+ * unit's name in their title (`PageTitle`), the first thing on the page.
+ */
+export function Layout(props: { title: string; loggedIn?: boolean; children?: Child }) {
   return (
     <html lang="vi">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#ffffff" />
         <title>{props.title} · Áo Lam</title>
         <link rel="stylesheet" href="/app.css" />
       </head>
-      <body class="min-h-screen bg-amber-50 text-lg text-stone-900 flex flex-col">
-        <header class="bg-sky-800 px-4 py-3 text-white">
-          <a href="/" class="inline-flex min-h-11 items-center font-bold">
-            {props.unitName ?? "Áo Lam"}
-          </a>
+      <body class="flex min-h-screen flex-col bg-white text-lg text-stone-900 antialiased">
+        <header class="border-b border-stone-200">
+          <div class="flex w-full flex-wrap items-center gap-x-2 px-4 py-2 md:px-8">
+            <a
+              href="/"
+              class="mr-auto inline-flex min-h-12 items-center gap-2 text-lg font-bold text-brand-700"
+            >
+              <span class="inline-block size-3 rounded-full bg-brand-600" aria-hidden="true" />
+              Áo Lam
+            </a>
+            {props.loggedIn && (
+              <nav class="flex items-center gap-1 text-base font-medium">
+                <a
+                  href="/don-vi-cua-toi"
+                  class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
+                >
+                  Đơn vị của tôi
+                </a>
+                <form method="post" action="/dang-xuat">
+                  <button
+                    type="submit"
+                    class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
+                  >
+                    Đăng xuất
+                  </button>
+                </form>
+              </nav>
+            )}
+          </div>
         </header>
-        <main class="mx-auto w-full max-w-xl flex-1 px-4 py-6">{props.children}</main>
-        <footer class="px-4 py-4 text-center text-sm text-stone-600">
+        <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8 md:py-14">
+          {props.children}
+        </main>
+        <footer class="border-t border-stone-200 px-4 py-5 text-center text-sm text-stone-500">
           Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
         </footer>
       </body>

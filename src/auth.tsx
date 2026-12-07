@@ -6,9 +6,12 @@ import { createMiddleware } from "hono/factory";
 import { withDb } from "./db/client";
 import type { Env } from "./env";
 import * as google from "./google";
-import { Layout } from "./layout";
+import { btnPrimary, card, Layout, notice, PageTitle } from "./layout";
 
-export type AppEnv = { Bindings: Record<string, unknown>; Variables: { env: Env; email?: string } };
+export type AppEnv = {
+  Bindings: Record<string, unknown>;
+  Variables: { env: Env; email?: string; tokenHash?: string };
+};
 type Ctx = Context<AppEnv>;
 
 const MONTH = 30 * 24 * 3600; // login lasts 30 days from last use (spec 002, AC L6)
@@ -40,6 +43,7 @@ export const sessionMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     );
     if (email) {
       c.set("email", email);
+      c.set("tokenHash", th);
       setCookie(c, "session", token, cookieOpts(MONTH));
     } else deleteCookie(c, "session", { path: "/" });
   }
@@ -59,7 +63,7 @@ export const requireLogin = createMiddleware<AppEnv>(async (c, next) => {
 export const recentUnits = createMiddleware<AppEnv>(async (c, next) => {
   await next();
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  const id = /^\/u\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1];
+  const id = /^\/don-vi\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1]?.toLowerCase();
   if (!id || !UUID.test(id) || c.res.status !== 200) return;
   const old = (getCookie(c, "recent_units") ?? "")
     .split(",")
@@ -88,12 +92,9 @@ const IN_APP = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|\bLine\/|; wv\)/i;
 
 const Problem = (p: { title: string; children: string }) => (
   <Layout title="Đăng nhập">
-    <h1 class="text-2xl font-bold">{p.title}</h1>
-    <p class="mt-3">{p.children}</p>
-    <a
-      href="/dang-nhap"
-      class="mt-6 inline-flex min-h-11 items-center rounded bg-sky-800 px-4 text-white"
-    >
+    <PageTitle>{p.title}</PageTitle>
+    <p class="mt-3 text-stone-600">{p.children}</p>
+    <a href="/dang-nhap" class={`${btnPrimary} mt-8 w-full md:w-auto`}>
       Thử đăng nhập lại
     </a>
   </Layout>
@@ -109,30 +110,30 @@ auth.get("/dang-nhap", (c) => {
   const chrome = `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=${url.protocol.slice(0, -1)};package=com.android.chrome;end`;
   return c.html(
     <Layout title="Đăng nhập">
-      <h1 class="text-2xl font-bold">Đăng nhập</h1>
-      {inApp && (
-        <div class="mt-4 rounded border-2 border-amber-600 bg-white p-4">
-          <p class="font-bold">Bạn đang mở trong ứng dụng khác (Zalo, Facebook…).</p>
-          <p class="mt-2">
-            Google không cho đăng nhập ở đây. Hãy mở trang này bằng Chrome hoặc Safari: bấm nút ⋯
-            (hoặc biểu tượng chia sẻ) ở góc màn hình, rồi chọn “Mở bằng trình duyệt”.
-          </p>
-          {/Android/i.test(ua) && (
-            <a
-              href={chrome}
-              class="mt-3 inline-flex min-h-11 items-center rounded bg-sky-800 px-4 text-white"
-            >
-              Mở bằng Chrome
-            </a>
-          )}
-        </div>
-      )}
-      <a
-        href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
-        class="mt-6 inline-flex min-h-11 items-center rounded bg-sky-800 px-4 text-white"
-      >
-        Đăng nhập bằng Google
-      </a>
+      <div class="md:max-w-xl">
+        <PageTitle>Đăng nhập</PageTitle>
+        <p class="mt-3 text-stone-600">Dùng tài khoản Google của bạn để vào đơn vị.</p>
+        {inApp && (
+          <div class={`${notice} mt-6`}>
+            <p class="font-semibold">Bạn đang mở trong ứng dụng khác (Zalo, Facebook…).</p>
+            <p class="mt-2">
+              Google không cho đăng nhập ở đây. Hãy mở trang này bằng Chrome hoặc Safari: bấm nút ⋯
+              (hoặc biểu tượng chia sẻ) ở góc màn hình, rồi chọn “Mở bằng trình duyệt”.
+            </p>
+            {/Android/i.test(ua) && (
+              <a href={chrome} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
+                Mở bằng Chrome
+              </a>
+            )}
+          </div>
+        )}
+        <a
+          href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
+          class={`${btnPrimary} mt-8 w-full md:w-auto`}
+        >
+          Đăng nhập bằng Google
+        </a>
+      </div>
     </Layout>,
   );
 });
@@ -140,7 +141,7 @@ auth.get("/dang-nhap", (c) => {
 // Flow data (state, nonce, PKCE verifier, where to return) rides in a 10-minute cookie.
 auth.get("/dang-nhap/google", async (c) => {
   const flow = google.newFlow();
-  const redirectUri = new URL("/dang-nhap/google/callback", c.req.url).href;
+  const redirectUri = new URL("/dang-nhap/google/phan-hoi", c.req.url).href;
   let to: string;
   try {
     to = await google.authorizationUrl(c.var.env, redirectUri, flow);
@@ -155,14 +156,14 @@ auth.get("/dang-nhap/google", async (c) => {
   const next = safeNext(c.req.query("next"));
   setCookie(c, "oauth", JSON.stringify({ ...flow, next }), {
     ...cookieOpts(600),
-    path: "/dang-nhap/google/callback",
+    path: "/dang-nhap/google/phan-hoi",
   });
   return c.redirect(to);
 });
 
-auth.get("/dang-nhap/google/callback", async (c) => {
+auth.get("/dang-nhap/google/phan-hoi", async (c) => {
   const raw = getCookie(c, "oauth");
-  deleteCookie(c, "oauth", { path: "/dang-nhap/google/callback" });
+  deleteCookie(c, "oauth", { path: "/dang-nhap/google/phan-hoi" });
   const fail = (m: string) => c.html(<Problem title="Chưa đăng nhập được">{m}</Problem>, 400);
   let flow: google.Flow & { next?: string };
   try {
@@ -182,7 +183,7 @@ auth.get("/dang-nhap/google/callback", async (c) => {
 });
 
 // Local runs, screenshots and E2E only; a 404 anywhere else, checked on every request (ADR 0008).
-auth.get("/test-dang-nhap", async (c) => {
+auth.get("/dang-nhap-thu-nghiem", async (c) => {
   const e = c.var.env;
   const email = c.req.query("email");
   if (e.TEST_LOGIN !== "1" || e.APP_ENV === "production" || !email) return c.notFound();

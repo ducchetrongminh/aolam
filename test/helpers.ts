@@ -10,3 +10,33 @@ export async function connect(url: string) {
   await client.connect();
   return client;
 }
+
+/** Seeds as the owner role (bypasses row-level security). Returns the new ids. */
+export async function seedUnit(owner: pg.Client, name: string): Promise<string> {
+  const id = crypto.randomUUID();
+  await owner.query(
+    `insert into unit (id, name, commune, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
+     values ($1, $2, '00001', '1 Test', $3, 'draft', now(), 'x@example.com')`,
+    [id, name, crypto.randomUUID()],
+  );
+  return id;
+}
+
+export async function seedLeader(
+  owner: pg.Client,
+  unitId: string,
+  email: string,
+  o: { name?: string; status?: "active" | "inactive"; admin?: boolean; positions?: string[] } = {},
+): Promise<string> {
+  const { rows } = await owner.query(
+    `insert into leader (unit_id, email, full_name, status, is_admin) values ($1, $2, $3, $4, $5) returning id`,
+    [unitId, email, o.name ?? email, o.status ?? "active", o.admin ?? false],
+  );
+  for (const kind of o.positions ?? [])
+    await owner.query(`insert into "position" (unit_id, leader_id, kind) values ($1, $2, $3)`, [
+      unitId,
+      rows[0].id,
+      kind,
+    ]);
+  return rows[0].id;
+}

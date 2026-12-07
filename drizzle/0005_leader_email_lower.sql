@@ -1,0 +1,1 @@
+ALTER TABLE "leader" ADD CONSTRAINT "leader_email_lower" CHECK ("leader"."email" = lower("leader"."email"));

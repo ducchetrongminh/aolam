@@ -1,0 +1,178 @@
+import { eq, sql } from "drizzle-orm";
+import { Hono } from "hono";
+import { getCookie } from "hono/cookie";
+import { createMiddleware } from "hono/factory";
+import type { AppEnv } from "./auth";
+import { requireLogin } from "./auth";
+import { type Tx, withDb, withUnit } from "./db/client";
+import { leader, position, THUONG_VU } from "./db/schema";
+import { btnPrimary, btnSecondary, card, Layout, notice, PageTitle } from "./layout";
+
+export type Roles = { isManager: boolean; canGrantKeyRoles: boolean };
+
+/**
+ * The only role checks (plan 002); later specs reuse them, never recompute them.
+ * `is_manager`: Thường vụ position or admin. `can_grant_key_roles`: Gia trưởng, Liên Đoàn
+ * trưởng, Thư ký or admin. (`troops_in_charge` arrives with Đoàn in T9.)
+ */
+export function rolesOf(isAdmin: boolean, kinds: string[]): Roles {
+  const some = (ks: readonly string[]) => kinds.some((k) => ks.includes(k));
+  return {
+    isManager: isAdmin || some(THUONG_VU),
+    canGrantKeyRoles: isAdmin || some(["unit_head", "head_leader", "secretary"]),
+  };
+}
+
+export type UnitContext = {
+  tx: Tx;
+  unitId: string;
+  unitName: string;
+  leader: { id: string; fullName: string };
+  roles: Roles;
+};
+type UnitEnv = {
+  Bindings: AppEnv["Bindings"];
+  Variables: AppEnv["Variables"] & { unit: UnitContext };
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+class Rollback extends Error {}
+
+// One answer for every reason the user cannot enter (no such unit, never a member, Đã nghỉ,
+// deleted), so nothing tells them which (AC I2, L5).
+export const NO_ACCESS = "/don-vi-cua-toi?thong-bao=khong-vao-duoc";
+
+/**
+ * Guards every `/don-vi/<unit>/…` route, pages and form posts alike (plan 002). The unit comes
+ * from the URL only; the request runs in one transaction with `app.unit_id` set, so
+ * row-level security hides other units. The session's email must be an active leader there.
+ * Roles are read from the database on every request, never cached.
+ */
+export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
+  const unitId = c.req.param("unit") ?? "";
+  if (!UUID.test(unitId)) return c.redirect(NO_ACCESS);
+  const email = c.var.email;
+  if (!email) return c.redirect(NO_ACCESS);
+  let denied = false;
+  try {
+    await withDb(c.var.env.DATABASE_URL, (db) =>
+      withUnit(db, unitId.toLowerCase(), async (tx) => {
+        const me = (
+          await tx
+            .select({ id: leader.id, fullName: leader.fullName, isAdmin: leader.isAdmin })
+            .from(leader)
+            .where(sql`${leader.email} = ${email} and ${leader.status} = 'active'`)
+        )[0];
+        const unit = (await tx.execute(sql`select name from unit`)).rows[0];
+        if (!me || !unit) {
+          denied = true;
+          throw new Rollback();
+        }
+        const kinds = (
+          await tx
+            .select({ kind: position.kind })
+            .from(position)
+            .where(eq(position.leaderId, me.id))
+        ).map((r) => r.kind);
+        c.set("unit", {
+          tx,
+          unitId: unitId.toLowerCase(),
+          unitName: String(unit.name),
+          leader: { id: me.id, fullName: me.fullName },
+          roles: rolesOf(me.isAdmin, kinds),
+        });
+        await next();
+        if (c.error) throw new Rollback(); // handler failed: undo its writes
+      }),
+    );
+  } catch (e) {
+    if (!(e instanceof Rollback)) throw e;
+  }
+  if (denied) return c.redirect(NO_ACCESS);
+});
+
+type MyUnit = { unit_id: string; unit_name: string };
+async function myUnits(c: { var: AppEnv["Variables"] }): Promise<MyUnit[]> {
+  const th = c.var.tokenHash;
+  if (!th) return [];
+  return withDb(
+    c.var.env.DATABASE_URL,
+    async (db) =>
+      (await db.execute(sql`select unit_id, unit_name from my_units(${th})`)).rows as MyUnit[],
+  );
+}
+
+export const units = new Hono<UnitEnv>();
+
+// Landing after login (AC L2): the most recent unit on this device where the person is still
+// active → the only unit → "Đơn vị của tôi".
+units.get("/", requireLogin, async (c) => {
+  const mine = await myUnits(c);
+  const recent = (getCookie(c, "recent_units") ?? "").split(",");
+  const unit =
+    recent.map((id) => mine.find((m) => m.unit_id === id)).find(Boolean) ??
+    (mine.length === 1 ? mine[0] : undefined);
+  return c.redirect(unit ? `/don-vi/${unit.unit_id}/` : "/don-vi-cua-toi");
+});
+
+units.get("/don-vi-cua-toi", requireLogin, async (c) => {
+  const mine = await myUnits(c);
+  return c.html(
+    <Layout title="Đơn vị của tôi" loggedIn>
+      <PageTitle>Đơn vị của tôi</PageTitle>
+      <p class="mt-2 text-base text-stone-500">Đã đăng nhập: {c.var.email}</p>
+      {c.req.query("thong-bao") === "khong-vao-duoc" && (
+        <p role="alert" class={`${notice} mt-6`}>
+          Bạn không vào được đơn vị đó. Hãy chọn một đơn vị trong danh sách, hoặc mở link do Huynh
+          trưởng của đơn vị gửi.
+        </p>
+      )}
+      {mine.length > 0 ? (
+        <ul class="mt-6 grid gap-3 md:grid-cols-2">
+          {mine.map((m) => (
+            <li>
+              <a
+                href={`/don-vi/${m.unit_id}/`}
+                class="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3 font-semibold shadow-sm transition-colors hover:border-brand-600 hover:bg-brand-50"
+              >
+                <span>{m.unit_name}</span>
+                <span aria-hidden="true" class="text-2xl text-brand-700">
+                  ›
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class={`${card} mt-6 bg-brand-50`}>
+          <p>Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi.</p>
+          <p class="mt-1 text-base text-stone-600">Hoặc tạo một đơn vị mới cho Gia đình của bạn.</p>
+        </div>
+      )}
+      <a
+        href="/tao-don-vi"
+        class={`${mine.length > 0 ? btnSecondary : btnPrimary} mt-8 w-full md:w-auto`}
+      >
+        Tạo đơn vị mới
+      </a>
+    </Layout>,
+  );
+});
+
+units.use("/don-vi/:unit/*", requireLogin, unitGuard);
+units.use("/don-vi/:unit", requireLogin, unitGuard);
+
+const home = (c: import("hono").Context<UnitEnv>) => {
+  const u = c.var.unit;
+  return c.html(
+    <Layout title={u.unitName} loggedIn>
+      <PageTitle eyebrow="Đơn vị">{u.unitName}</PageTitle>
+      <div class={`${card} mt-6 bg-brand-50`}>
+        <p class="text-stone-600">Xin chào,</p>
+        <p class="text-xl font-semibold">{u.leader.fullName}</p>
+      </div>
+    </Layout>,
+  );
+};
+units.get("/don-vi/:unit", home);
+units.get("/don-vi/:unit/", home);

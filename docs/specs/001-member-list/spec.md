@@ -9,6 +9,8 @@ https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com
 Sửa đổi: ngày chỉ biết năm; Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
 đổi: khi PO merge
 https://github.com/ducchetrongminh/aolam/pull/7.
+Sửa đổi: 07/12/2026 — giao diện dùng được cả trên máy tính (laptop, màn hình rộng), không chỉ điện
+thoại (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/17.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
@@ -204,7 +206,8 @@ Nghỉ, chuyển đi, xóa
   đi) THÌ không xóa được và được báo lý do; đổi tên thì luôn được.
 
 Giao diện
-- [ ] Mọi chữ trên giao diện bằng tiếng Việt; dùng được trên màn hình rộng 360px; mọi nút,
+- [ ] Mọi chữ trên giao diện bằng tiếng Việt; dùng được trên điện thoại (màn hình rộng 360px) và
+  trên máy tính (laptop, màn hình rộng tới 1920px), không phải cuộn ngang ở cả hai; mọi nút,
   liên kết bấm được có vùng bấm ít nhất 44×44px.
 
 ## Ngoài phạm vi

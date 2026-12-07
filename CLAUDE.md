@@ -38,7 +38,8 @@ paper, Excel or Google Sheets, which will be migrated.
 - Behavior changes ship with tests. Show test output (and screenshots for UI) in the PR.
 - If the PO's direction is ambiguous or conflicts with a doc, ask — don't guess.
 - UI work uses the `frontend-design` skill, but assume users of all ages, mostly on
-  phones: clarity, readability and large tap targets beat visual flair.
+  phones (but laptops and desktops must work well too, constitution IX): clarity, readability and
+  large tap targets beat visual flair. Look: bright, clean, minimal, green (`src/styles.css`).
 
 ## Where things live
 
@@ -78,7 +79,7 @@ PostgreSQL 16 where you run `createdb aolam` and `psql -f docker/roles.sql`).
 |---|---|
 | Type check / lint (Biome, code only) | `npm run typecheck` / `npm run lint` (`npx biome check --write .` fixes) |
 | Tests (migrates first; Vitest as the app role) | `npm test` |
-| Phone-layout E2E (Playwright vs `wrangler dev`) | `npm run e2e -- --trace off` |
+| Phone and desktop layout E2E (Playwright vs `wrangler dev`) | `npm run e2e -- --trace off` |
 | Run locally on :8787 (needs `DATABASE_URL`, see `playwright.config.ts`) | `npm run dev` |
 | Build (CSS + Worker dry run) | `npm run build` |
 | New migration | edit `src/db/schema.ts`, `npx drizzle-kit generate`; SQL functions: `--custom` |
@@ -87,10 +88,10 @@ Gotchas: migrations run as `aolam_owner`, the app and tests as `aolam_app` (URLs
 to the local ones; override with `MIGRATE_DATABASE_URL`, `DATABASE_URL`). Where Playwright's
 browser is missing, set `CHROMIUM_PATH` to a Chromium binary. Biome ignores Markdown.
 Every new unit table needs row-level security and a policy, or `test/isolation.test.ts` fails.
-A new `SECURITY DEFINER` function the app role may call must be added to `SESSION_FUNCTIONS`
-(rename it as the list grows) in `test/isolation.test.ts`, or the catalog test fails.
+A new `SECURITY DEFINER` function the app role may call must be added to `APP_FUNCTIONS`
+in `test/isolation.test.ts`, or the catalog test fails.
 Local login without Google: `TEST_LOGIN=1` (set for E2E in `playwright.config.ts`) enables
-`/test-dang-nhap?email=…`; never set it, or `GOOGLE_*`, in production (ADR 0008).
+`/dang-nhap-thu-nghiem?email=…`; never set it, or `GOOGLE_*`, in production (ADR 0008).
 
 ## Open decisions (PO has not decided yet — do not assume)
 

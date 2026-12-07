@@ -1,2 +1,13 @@
 @import "tailwindcss";
 @source "../src";
+
+/* Brand green: one accent on white, same hue as the GĐPT lotus emblem (#005800), brightened; the emblem itself is not used (PO: bright, clean,
+   minimal; Airbnb/Cloudflare feel). Change the green here only. */
+@theme {
+  --color-brand-50: #f1faf3;
+  --color-brand-100: #dcf3e2;
+  --color-brand-600: #16943f;
+  --color-brand-700: #0c7a2f;
+  --color-brand-800: #086424;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

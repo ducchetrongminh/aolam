@@ -12,6 +12,8 @@ giữa các đơn vị); spec 001 (phần Quyền); quy trình `docs/domain/proc
 Sửa đổi: 07/12/2026 — khi xóa hẳn Huynh trưởng đã đồng ý điều khoản dữ liệu lúc tạo đơn vị,
 email của họ vẫn giữ trong bản ghi đồng ý điều khoản, làm bằng chứng đồng ý (PO, trả lời câu hỏi
 ở https://github.com/ducchetrongminh/aolam/pull/9).
+Sửa đổi: 07/12/2026 — giao diện dùng được cả trên máy tính (laptop, màn hình rộng), không chỉ điện
+thoại (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/17.
 Phụ thuộc: spec trang giới thiệu (dòng "không chính thức", nội dung điều khoản) phải xong trước
 khi đơn vị thật dùng ứng dụng (PO, 06/12/2026). Spec 001 được sửa kèm theo (Quản trị viên, người
 quản lý giao tạm) ở một PR riêng.
@@ -300,7 +302,8 @@ Cách ly (ADR 0006)
   Huynh trưởng đang sinh hoạt của đơn vị đó (kể cả trong "Đơn vị của tôi").
 
 Giao diện
-- [ ] Mọi chữ trên giao diện bằng tiếng Việt; dùng được trên màn hình rộng 360px; mọi nút,
+- [ ] Mọi chữ trên giao diện bằng tiếng Việt; dùng được trên điện thoại (màn hình rộng 360px) và
+  trên máy tính (laptop, màn hình rộng tới 1920px), không phải cuộn ngang ở cả hai; mọi nút,
   liên kết bấm được có vùng bấm ít nhất 44×44px.
 
 ## Ngoài phạm vi
