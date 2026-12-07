@@ -28,10 +28,7 @@ test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, 
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
     await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
-    await page
-      .locator("li", { hasText: "Trần Văn An" })
-      .getByRole("link", { name: "Quản lý" })
-      .click();
+    await page.getByRole("link", { name: /Trần Văn An/ }).click();
     await expect(page.getByText("Chưa có chức vụ")).toBeVisible();
     await checkPhoneLayout(page);
     await page.getByRole("link", { name: "Thêm chức vụ" }).click();
@@ -48,10 +45,7 @@ test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, 
 
     // The Đoàn trưởng seat is taken: the other leader cannot pick it, but can be given giao tạm.
     await page.getByRole("link", { name: "Quay lại" }).click();
-    await page
-      .locator("li", { hasText: "Phạm Thị Bình" })
-      .getByRole("link", { name: "Quản lý" })
-      .click();
+    await page.getByRole("link", { name: /Phạm Thị Bình/ }).click();
     await page.getByRole("link", { name: "Thêm chức vụ" }).click();
     await expect(page.locator("#choice option", { hasText: "đang là Trần Văn An" })).toBeDisabled();
     await page.locator("#choice").selectOption({ label: "Giao tạm" });
