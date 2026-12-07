@@ -35,7 +35,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   edit unit info, last-manager guard; terms record kept on leader delete (plan, Risks) — covers R1–R5, D1, U1, L5, P8, P11, I1, I3
 - [x] T8 Thường vụ positions and admin: assign/remove, who may grant key positions, no
   self-grant, single-holder rule, single-manager reminder — covers P1–P4, P7–P9, P11, I1
-- [ ] T9 Đoàn trưởng / Đoàn phó assignment after creation (single-holder and at most 2 Đoàn phó
+- [x] T9 Đoàn trưởng / Đoàn phó assignment after creation (single-holder and at most 2 Đoàn phó
   rules, indexes), `TroopAssignment` (giao tạm; `retire()` in `src/leaders.tsx` must also clear it), `troops_in_charge`; the `Troop` table and
   the cascade on Đoàn delete already exist (T4) — covers P4–P7, P10, P11, I1
 - [ ] T10 Delete a unit without Đoàn sinh (two confirmations) — covers D2, P11, I1

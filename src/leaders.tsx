@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { leader, position, THUONG_VU, troop } from "./db/schema";
+import { leader, position, THUONG_VU, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, card, Field, input, Layout, PageTitle } from "./layout";
 import type { UnitEnv } from "./unit";
@@ -46,9 +46,10 @@ export async function keepsManager(tx: Tx, change: (t: Tx) => Promise<void>): Pr
   }
 }
 
-/** Đã nghỉ: access ends, positions and admin go, the profile stays (AC R4). */
+/** Đã nghỉ: access ends, positions, giao tạm and admin go, the profile stays (AC R4). */
 export async function retire(tx: Tx, id: string) {
   await tx.delete(position).where(eq(position.leaderId, id));
+  await tx.delete(troopAssignment).where(eq(troopAssignment.leaderId, id));
   await tx.update(leader).set({ status: "inactive", isAdmin: false }).where(eq(leader.id, id));
 }
 
@@ -117,14 +118,17 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
   rows.sort(byGivenName);
   const troops = new Map((await u.tx.select().from(troop)).map((t) => [t.id, t.name]));
   const positions = await u.tx.select().from(position);
-  const rolesOf = (id: string) =>
-    positions
+  const given = await u.tx.select().from(troopAssignment);
+  const rolesOf = (id: string) => [
+    ...positions
       .filter((p) => p.leaderId === id)
       .map((p) =>
         p.kind in POSITION_LABEL
           ? POSITION_LABEL[p.kind as keyof typeof POSITION_LABEL]
           : `${RANK_LABEL[p.kind as keyof typeof RANK_LABEL]}${p.troopId ? ` ${troops.get(p.troopId) ?? ""}` : ""}`,
-      );
+      ),
+    ...given.filter((g) => g.leaderId === id).map((g) => `Giao tạm ${troops.get(g.troopId) ?? ""}`),
+  ];
   return c.html(
     <Layout title="Huynh trưởng" loggedIn>
       <PageTitle eyebrow={u.unitName}>Huynh trưởng</PageTitle>

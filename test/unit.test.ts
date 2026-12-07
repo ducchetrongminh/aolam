@@ -46,12 +46,38 @@ describe("leader email", () => {
 
 describe("roles (P1, P2 flags)", () => {
   it("manager = admin or any Thường vụ; key roles = Gia trưởng, Liên Đoàn trưởng, Thư ký, admin", () => {
-    expect(rolesOf(false, [])).toEqual({ isManager: false, canGrantKeyRoles: false });
-    expect(rolesOf(true, [])).toEqual({ isManager: true, canGrantKeyRoles: true });
+    expect(rolesOf(false, [])).toEqual({
+      isManager: false,
+      canGrantKeyRoles: false,
+      troopsInCharge: [],
+    });
+    expect(rolesOf(true, [])).toEqual({
+      isManager: true,
+      canGrantKeyRoles: true,
+      troopsInCharge: [],
+    });
     for (const k of ["unit_head", "head_leader", "secretary"])
-      expect(rolesOf(false, [k])).toEqual({ isManager: true, canGrantKeyRoles: true });
+      expect(rolesOf(false, [k])).toEqual({
+        isManager: true,
+        canGrantKeyRoles: true,
+        troopsInCharge: [],
+      });
     for (const k of ["deputy_head_leader", "treasurer"])
-      expect(rolesOf(false, [k])).toEqual({ isManager: true, canGrantKeyRoles: false });
+      expect(rolesOf(false, [k])).toEqual({
+        isManager: true,
+        canGrantKeyRoles: false,
+        troopsInCharge: [],
+      });
+  });
+});
+
+describe("troops in charge (P6, P7)", () => {
+  it("collects Đoàn from positions and giao tạm, once each, ignoring nulls", () => {
+    expect(rolesOf(false, ["troop_leader"], ["t1", null, "t1", "t2"]).troopsInCharge).toEqual([
+      "t1",
+      "t2",
+    ]);
+    expect(rolesOf(false, [], []).troopsInCharge).toEqual([]);
   });
 });
 
