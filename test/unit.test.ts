@@ -46,12 +46,28 @@ describe("leader email", () => {
 
 describe("roles (P1, P2 flags)", () => {
   it("manager = admin or any Thường vụ; key roles = Gia trưởng, Liên Đoàn trưởng, Thư ký, admin", () => {
-    expect(rolesOf(false, [])).toEqual({ isManager: false, canGrantKeyRoles: false });
-    expect(rolesOf(true, [])).toEqual({ isManager: true, canGrantKeyRoles: true });
+    expect(rolesOf(false, [])).toEqual({
+      isManager: false,
+      canGrantKeyRoles: false,
+      troopsInCharge: [],
+    });
+    expect(rolesOf(true, [])).toEqual({
+      isManager: true,
+      canGrantKeyRoles: true,
+      troopsInCharge: [],
+    });
     for (const k of ["unit_head", "head_leader", "secretary"])
-      expect(rolesOf(false, [k])).toEqual({ isManager: true, canGrantKeyRoles: true });
+      expect(rolesOf(false, [k])).toEqual({
+        isManager: true,
+        canGrantKeyRoles: true,
+        troopsInCharge: [],
+      });
     for (const k of ["deputy_head_leader", "treasurer"])
-      expect(rolesOf(false, [k])).toEqual({ isManager: true, canGrantKeyRoles: false });
+      expect(rolesOf(false, [k])).toEqual({
+        isManager: true,
+        canGrantKeyRoles: false,
+        troopsInCharge: [],
+      });
   });
 });
 

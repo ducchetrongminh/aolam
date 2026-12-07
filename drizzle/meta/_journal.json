@@ -127,6 +127,13 @@
       "when": 1796629951204,
       "tag": "0017_join_30_days",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796637821379,
+      "tag": "0018_early_gladiator",
+      "breakpoints": true
     }
   ]
 }

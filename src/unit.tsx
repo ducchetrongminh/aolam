@@ -5,7 +5,7 @@ import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
-import { leader, position, THUONG_VU } from "./db/schema";
+import { leader, position, THUONG_VU, troopAssignment } from "./db/schema";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, card, Layout, linkBtn, notice, PageTitle } from "./layout";
 import { leaders, managerCount } from "./leaders";
@@ -13,18 +13,24 @@ import { positions } from "./positions";
 import { pendingCount, requests } from "./requests";
 import { unitInfo } from "./unit-info";
 
-export type Roles = { isManager: boolean; canGrantKeyRoles: boolean };
+export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: string[] };
 
 /**
  * The only role checks (plan 002); later specs reuse them, never recompute them.
  * `is_manager`: Thường vụ position or admin. `can_grant_key_roles`: Gia trưởng, Liên Đoàn
- * trưởng, Thư ký or admin. (`troops_in_charge` arrives with Đoàn in T9.)
+ * trưởng, Thư ký or admin. `troops_in_charge`: the Đoàn (ids) the person is Đoàn trưởng or Đoàn
+ * phó of, or has been given giao tạm (spec 001 "phụ trách").
  */
-export function rolesOf(isAdmin: boolean, kinds: string[]): Roles {
+export function rolesOf(
+  isAdmin: boolean,
+  kinds: string[],
+  troopIds: (string | null)[] = [],
+): Roles {
   const some = (ks: readonly string[]) => kinds.some((k) => ks.includes(k));
   return {
     isManager: isAdmin || some(THUONG_VU),
     canGrantKeyRoles: isAdmin || some(["unit_head", "head_leader", "secretary"]),
+    troopsInCharge: [...new Set(troopIds.filter((t): t is string => !!t))],
   };
 }
 
@@ -73,18 +79,24 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           denied = true;
           throw new Rollback();
         }
-        const kinds = (
-          await tx
-            .select({ kind: position.kind })
-            .from(position)
-            .where(eq(position.leaderId, me.id))
-        ).map((r) => r.kind);
+        const held = await tx
+          .select({ kind: position.kind, troopId: position.troopId })
+          .from(position)
+          .where(eq(position.leaderId, me.id));
+        const given = await tx
+          .select({ troopId: troopAssignment.troopId })
+          .from(troopAssignment)
+          .where(eq(troopAssignment.leaderId, me.id));
         c.set("unit", {
           tx,
           unitId: unitId.toLowerCase(),
           unitName: String(unit.name),
           leader: { id: me.id, fullName: me.fullName },
-          roles: rolesOf(me.isAdmin, kinds),
+          roles: rolesOf(
+            me.isAdmin,
+            held.map((h) => h.kind),
+            [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
+          ),
         });
         await next();
         if (c.error) throw new Rollback(); // handler failed: undo its writes

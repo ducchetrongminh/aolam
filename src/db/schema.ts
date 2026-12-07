@@ -191,6 +191,36 @@ export const position = pgTable(
       .on(t.unitId, t.kind)
       .where(sql`${t.kind} in ('unit_head', 'head_leader', 'secretary', 'treasurer')`),
     uniqueIndex("position_leader_kind").on(t.leaderId, t.kind).where(sql`${t.troopId} is null`),
+    // One Đoàn trưởng per Đoàn (AC P4) and no one is both Đoàn trưởng and Đoàn phó, nor holds
+    // either twice, in the same Đoàn (AC P5). "At most 2 Đoàn phó" is checked under the unit lock.
+    uniqueIndex("position_troop_leader").on(t.troopId).where(sql`${t.kind} = 'troop_leader'`),
+    uniqueIndex("position_leader_troop")
+      .on(t.leaderId, t.troopId)
+      .where(sql`${t.troopId} is not null`),
+    isolation(t.unitId),
+  ],
+);
+
+// Giao tạm (spec 002): a manager lets a Huynh trưởng be in charge of a Đoàn without holding a
+// position there. No end date. Removed with the Đoàn (cascade) and when the leader retires.
+export const troopAssignment = pgTable(
+  "troop_assignment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    unitId: uuid("unit_id").notNull(),
+    leaderId: uuid("leader_id").notNull(),
+    troopId: uuid("troop_id").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.leaderId],
+      foreignColumns: [leader.unitId, leader.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    unique().on(t.leaderId, t.troopId),
     isolation(t.unitId),
   ],
 );
