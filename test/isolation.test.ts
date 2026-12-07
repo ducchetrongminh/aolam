@@ -4,6 +4,7 @@ import { withDb, withUnit } from "../src/db/client";
 import { isolationProblems } from "./catalog";
 import { APP_URL, connect, OWNER_URL } from "./helpers";
 
+const SESSION_FUNCTIONS = ["session_create", "session_email", "session_delete"];
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
 let owner: pg.Client;
@@ -66,7 +67,7 @@ describe("withUnit and row-level security (as the app role)", () => {
 
 describe("catalog test (ADR 0007)", () => {
   it("passes on the real database", async () => {
-    expect(await isolationProblems(owner)).toEqual([]);
+    expect(await isolationProblems(owner, "aolam_app", SESSION_FUNCTIONS)).toEqual([]);
   });
 
   it("detects a unit table without row-level security", async () => {

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // G1: phone layout. Add each new screen's path here as it is built.
-const screens = ["/"];
+const screens = ["/", "/dang-nhap"];
 
 for (const path of screens) {
   test(`phone layout of ${path}`, async ({ page }) => {
