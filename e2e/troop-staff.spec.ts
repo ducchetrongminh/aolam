@@ -34,14 +34,14 @@ test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, 
       .click();
     await expect(page.getByText("Chưa có chức vụ")).toBeVisible();
     await checkPhoneLayout(page);
+    await page.getByRole("link", { name: "Thêm chức vụ" }).click();
     const add = async (label: string, group: string) => {
-      await page.getByText("Thêm chức vụ").click();
       const value = await page
         .locator(`optgroup[label="${group}"] option`, { hasText: label })
         .getAttribute("value");
       await page.locator("#choice").selectOption(value as string);
-      await page.getByRole("button", { name: "Lưu" }).click();
-      await expect(page.locator("li", { hasText: `${label} · ${group}` })).toBeVisible();
+      await page.getByRole("button", { name: "Thêm", exact: true }).click();
+      await expect(page.getByRole("button", { name: `Gỡ ${label} · ${group}` })).toBeVisible();
     };
     await add("Đoàn trưởng", "Đoàn Thiện Minh");
     await checkPhoneLayout(page);
@@ -52,14 +52,14 @@ test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, 
       .locator("li", { hasText: "Phạm Thị Bình" })
       .getByRole("link", { name: "Quản lý" })
       .click();
-    await page.getByText("Thêm chức vụ").click();
+    await page.getByRole("link", { name: "Thêm chức vụ" }).click();
     await expect(page.locator("#choice option", { hasText: "đang là Trần Văn An" })).toBeDisabled();
     await page.locator("#choice").selectOption({ label: "Giao tạm" });
-    await page.getByRole("button", { name: "Lưu" }).click();
-    const temp = page.locator("li", { hasText: /Giao tạm · Đoàn/ });
+    await page.getByRole("button", { name: "Thêm", exact: true }).click();
+    const temp = page.getByRole("button", { name: /^Gỡ Giao tạm · Đoàn/ });
     await expect(temp).toBeVisible();
-    await temp.getByRole("button", { name: "Gỡ" }).click();
-    await expect(page.getByText("Chưa có chức vụ")).toBeVisible();
+    await temp.click();
+    await expect(temp).toHaveCount(0);
   } finally {
     await db.query(`delete from unit where id = $1`, [id]);
     await db.end();

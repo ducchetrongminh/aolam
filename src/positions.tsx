@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { leader, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
-import { btnPrimary, btnSecondary, card, input, Layout, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, input, Layout } from "./layout";
 import { find, keepsManager, LAST_MANAGER, list, missing, Page, refuse } from "./leaders";
 import type { UnitEnv } from "./unit";
 
@@ -132,70 +132,137 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
     </option>
   );
 
+  // Atlassian-style inline edit (skill `uiux`): the read view shows labels and "Sửa chức vụ"; the
+  // edit view (`?sua=1`) shows removable chips and one drop-down. Variant on the pattern: each
+  // change applies at once and the person leaves with "Xong", because Lưu/Hủy would suggest that
+  // removing a chip can be cancelled.
+  const editable = l.status === "active" && (canAdd || holds.some((h) => !h.key || keyRights));
+  const editing = editable && c.req.query("sua") === "1";
+  const edit = `${here}?sua=1`;
+  const initials = (n: string) => {
+    const w = n.trim().split(/\s+/);
+    return ((w[0]?.[0] ?? "") + (w.length > 1 ? (w.at(-1)?.[0] ?? "") : "")).toUpperCase();
+  };
+  const lozenge =
+    "inline-block rounded-md bg-brand-100 px-2.5 py-1 text-base font-semibold text-brand-800";
+  const chip =
+    "inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 py-0.5 pl-4 pr-0.5 font-semibold text-brand-800";
+
   return c.html(
     <Layout title={l.fullName} loggedIn>
-      <PageTitle eyebrow={u.unitName}>{l.fullName}</PageTitle>
-      {l.dharmaName && <p class="mt-1 text-stone-600">{l.dharmaName}</p>}
-      <p class="break-all text-stone-600">{l.email}</p>
+      <p class="text-sm font-semibold tracking-wide text-brand-700 uppercase">{u.unitName}</p>
+      <div class="mt-1 flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          class="grid h-14 w-14 flex-none place-items-center rounded-full bg-brand-700 text-xl font-bold text-white"
+        >
+          {initials(l.fullName)}
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-2xl font-extrabold tracking-tight">{l.fullName}</h1>
+          {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}
+          <p class="break-all text-stone-600">{l.email}</p>
+        </div>
+      </div>
       {l.status === "active" && (
-        <section class="mt-6">
-          <h2 class="text-xl font-bold">Chức vụ</h2>
-          {holds.length === 0 && <p class="mt-3 text-stone-600">Chưa có chức vụ.</p>}
-          <ul class="mt-3 grid gap-3">
-            {holds.map((h) => (
-              <li class={`${card} flex items-center justify-between gap-3`}>
-                <p class="font-semibold">{h.text}</p>
-                {(!h.key || keyRights) && (
-                  <form method="post" action={`${here}${h.troop ? "/doan" : "/chuc-vu"}`}>
-                    {h.troop ? (
-                      <>
-                        <input type="hidden" name="troop" value={h.troop} />
-                        <input type="hidden" name="role" value={h.role} />
-                      </>
-                    ) : (
-                      <input type="hidden" name="kind" value={h.kind} />
-                    )}
-                    <input type="hidden" name="act" value="go" />
-                    <button type="submit" class={btnSecondary}>
-                      Gỡ
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-          {noSelf && (
-            <p class="mt-3 text-base text-stone-600">
-              Bạn không tự gán chức vụ cho chính mình được.
-            </p>
+        <section class="mt-8">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-xl font-bold">Chức vụ</h2>
+            {editable && !editing && holds.length > 0 && (
+              <a href={edit} class="py-2 font-semibold text-brand-700 underline">
+                Sửa chức vụ
+              </a>
+            )}
+          </div>
+          {!editing && holds.length === 0 && (
+            <div class="mt-3">
+              <p class="text-stone-600">Chưa có chức vụ.</p>
+              {editable && (
+                <a href={edit} class={`${btnPrimary} mt-3 w-full md:w-auto`}>
+                  Thêm chức vụ
+                </a>
+              )}
+            </div>
           )}
-          {!keyRights && (
+          {!editing && holds.length > 0 && (
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {holds.map((h) => (
+                <li class={lozenge}>{h.text}</li>
+              ))}
+            </ul>
+          )}
+          {editing && (
+            <>
+              {holds.length === 0 && <p class="mt-3 text-stone-600">Chưa có chức vụ.</p>}
+              <ul class="mt-3 flex flex-wrap gap-2">
+                {holds.map((h) => (
+                  <li class={chip}>
+                    {h.text}
+                    {!h.key || keyRights ? (
+                      <form method="post" action={`${here}${h.troop ? "/doan" : "/chuc-vu"}?sua=1`}>
+                        {h.troop ? (
+                          <>
+                            <input type="hidden" name="troop" value={h.troop} />
+                            <input type="hidden" name="role" value={h.role} />
+                          </>
+                        ) : (
+                          <input type="hidden" name="kind" value={h.kind} />
+                        )}
+                        <input type="hidden" name="act" value="go" />
+                        <button
+                          type="submit"
+                          aria-label={`Gỡ ${h.text}`}
+                          class="grid h-11 w-11 place-items-center rounded-full bg-brand-100 text-xl leading-none"
+                        >
+                          ×
+                        </button>
+                      </form>
+                    ) : (
+                      <span class="w-3" />
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {noSelf && (
+                <p class="mt-3 text-base text-stone-600">
+                  Bạn không tự gán chức vụ cho chính mình được.
+                </p>
+              )}
+              {!keyRights && (
+                <p class="mt-3 text-base text-stone-600">
+                  Gia trưởng, Liên Đoàn trưởng, Thư ký và Quản trị viên chỉ do Gia trưởng, Liên Đoàn
+                  trưởng, Thư ký hoặc Quản trị viên gán, gỡ.
+                </p>
+              )}
+              {canAdd && (
+                <form method="post" action={`${here}/them?sua=1`} class="mt-5 grid gap-2">
+                  <label class="font-semibold" for="choice">
+                    Thêm chức vụ
+                  </label>
+                  <select name="choice" id="choice" class={input} required>
+                    <option value="">Chọn chức vụ</option>
+                    <optgroup label="Chức vụ chung">{general.map(Opt)}</optgroup>
+                    {perTroop
+                      .filter((g) => g.choices.length > 0)
+                      .map((g) => (
+                        <optgroup label={g.name}>{g.choices.map(Opt)}</optgroup>
+                      ))}
+                  </select>
+                  <button type="submit" class={btnPrimary}>
+                    Thêm
+                  </button>
+                </form>
+              )}
+              <a href={here} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
+                Xong
+              </a>
+            </>
+          )}
+          {!editing && !keyRights && holds.length > 0 && editable && (
             <p class="mt-3 text-base text-stone-600">
               Gia trưởng, Liên Đoàn trưởng, Thư ký và Quản trị viên chỉ do Gia trưởng, Liên Đoàn
               trưởng, Thư ký hoặc Quản trị viên gán, gỡ.
             </p>
-          )}
-          {canAdd && (
-            <details class="mt-3">
-              <summary class={`${btnPrimary} cursor-pointer list-none`}>Thêm chức vụ</summary>
-              <form method="post" action={`${here}/them`} class="mt-3 grid gap-3">
-                <label class="sr-only" for="choice">
-                  Chức vụ
-                </label>
-                <select name="choice" id="choice" class={input} required>
-                  <option value="">Chọn chức vụ</option>
-                  <optgroup label="Chức vụ chung">{general.map(Opt)}</optgroup>
-                  {perTroop
-                    .filter((g) => g.choices.length > 0)
-                    .map((g) => (
-                      <optgroup label={g.name}>{g.choices.map(Opt)}</optgroup>
-                    ))}
-                </select>
-                <button type="submit" class={btnPrimary}>
-                  Lưu
-                </button>
-              </form>
-            </details>
           )}
         </section>
       )}
@@ -225,7 +292,7 @@ async function setPosition(c: Ctx, body: Body) {
   const u = c.var.unit;
   const l = await find(c);
   if (!l) return missing(c);
-  const here = `${list(c)}/${l.id}`;
+  const here = `${list(c)}/${l.id}${c.req.query("sua") === "1" ? "?sua=1" : ""}`;
   const kind = typeof body.kind === "string" ? body.kind : "";
   const isAdmin = kind === "admin";
   if (!isAdmin && !KINDS.includes(kind as Kind)) return c.redirect(here, 303);
@@ -301,7 +368,7 @@ async function setTroopRole(c: Ctx, body: Body) {
   const u = c.var.unit;
   const l = await find(c);
   if (!l) return missing(c);
-  const here = `${list(c)}/${l.id}`;
+  const here = `${list(c)}/${l.id}${c.req.query("sua") === "1" ? "?sua=1" : ""}`;
   const role = TROOP_ROLES.find((r) => r === body.role);
   const act = body.act === "gan" || body.act === "go" ? body.act : undefined;
   const troopId = typeof body.troop === "string" ? body.troop : "";

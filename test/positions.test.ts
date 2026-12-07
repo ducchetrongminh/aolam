@@ -121,7 +121,7 @@ describe("who may change what (P3, P11)", () => {
       expect((await act(TREAS, "treas", kind, "gan")).status, kind).toBe(409);
     expect(await kinds(id.treas as string)).toEqual(["treasurer"]);
     const html = await (
-      await get(`/don-vi/${A}/huynh-truong/${id.treas}`, await login(TREAS))
+      await get(`/don-vi/${A}/huynh-truong/${id.treas}?sua=1`, await login(TREAS))
     ).text();
     expect(html).toContain("Bạn không tự gán chức vụ cho chính mình được.");
     expect(html).not.toContain(">Gán<");
@@ -148,7 +148,7 @@ describe("who may change what (P3, P11)", () => {
 
   it("the page shows only the buttons the viewer may use", async () => {
     const forAdmin = await (
-      await get(`/don-vi/${A}/huynh-truong/${id.plain}`, await login(ADMIN))
+      await get(`/don-vi/${A}/huynh-truong/${id.plain}?sua=1`, await login(ADMIN))
     ).text();
     const offered = (html: string) =>
       [...html.matchAll(/<option value="([^"]+)"(?! disabled)/g)].map((m) => m[1]).sort();
@@ -157,7 +157,7 @@ describe("who may change what (P3, P11)", () => {
       ["admin", "deputy_head_leader", "head_leader", "secretary", "trainee_leader"].sort(),
     );
     const forTreas = await (
-      await get(`/don-vi/${A}/huynh-truong/${id.plain}`, await login(TREAS))
+      await get(`/don-vi/${A}/huynh-truong/${id.plain}?sua=1`, await login(TREAS))
     ).text();
     expect(forTreas).toContain("chỉ do Gia trưởng");
     expect(offered(forTreas)).toEqual(["deputy_head_leader", "trainee_leader"]); // no key roles

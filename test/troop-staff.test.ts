@@ -293,12 +293,19 @@ describe("who may (P11, I1) and the page", () => {
     await act(ADMIN, "plain", "t1", "troop_leader", "gan");
     await act(ADMIN, "l2", "t1", "temp", "gan");
     const cookie = await login(ADMIN);
-    const page = await (await get(`/don-vi/${A}/huynh-truong/${id.l3}`, cookie)).text();
+    const page = await (await get(`/don-vi/${A}/huynh-truong/${id.l3}?sua=1`, cookie)).text();
     expect(page).toContain("Đoàn 1");
     expect(page).toContain("Đoàn trưởng (đang là Huynh Trưởng Thường)");
     expect(page).toMatch(/value="troop_leader\|[^"]+" disabled/);
     expect(page).toContain("Chưa có chức vụ");
+    expect(await (await get(`/don-vi/${A}/huynh-truong/${id.l3}`, cookie)).text()).not.toContain(
+      "<select",
+    );
     const held = await (await get(`/don-vi/${A}/huynh-truong/${id.plain}`, cookie)).text();
+    const heldEdit = await (
+      await get(`/don-vi/${A}/huynh-truong/${id.plain}?sua=1`, cookie)
+    ).text();
+    expect(heldEdit).toContain("Gỡ Đoàn trưởng · Đoàn 1");
     expect(held).toContain("Đoàn trưởng · Đoàn 1");
     expect(held).not.toContain("Chưa có chức vụ");
     const list = await (await get(`/don-vi/${A}/huynh-truong`, cookie)).text();
@@ -327,5 +334,14 @@ describe("the Thêm chức vụ drop-down", () => {
 
   it("a non-manager is refused", async () => {
     expect((await them(PLAIN, "l2", "trainee_leader")).status).toBe(403);
+  });
+
+  it("from the edit view a change returns to the edit view; from elsewhere, to the page", async () => {
+    const cookie = await login(ADMIN);
+    const url = `/don-vi/${A}/huynh-truong/${id.l2}`;
+    const inEdit = await post(`${url}/them?sua=1`, cookie, { choice: "trainee_leader" });
+    expect(inEdit.headers.get("location")).toBe(`${url}?sua=1`);
+    const plain = await post(`${url}/chuc-vu`, cookie, { kind: "trainee_leader", act: "go" });
+    expect(plain.headers.get("location")).toBe(url);
   });
 });
