@@ -2,6 +2,8 @@ import { expect, type Page } from "@playwright/test";
 
 /** G1: no horizontal scroll; every link and button at least 44×44px. */
 export async function checkPhoneLayout(page: Page) {
+  // A link can be "visible" before the stylesheet has applied (seen on slow CI: a 17px logo).
+  await page.waitForLoadState("load");
   const scrolls = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
