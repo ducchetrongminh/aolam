@@ -38,6 +38,12 @@ beforeEach(async () => {
   await seedLeader(owner, C, "other@example.com");
 });
 
+describe("leader email", () => {
+  it("must be lowercase, because sessions carry lowercased emails", async () => {
+    await expect(seedLeader(owner, A, "Mixed@Example.com")).rejects.toThrow(/leader_email_lower/);
+  });
+});
+
 describe("roles (P1, P2 flags)", () => {
   it("manager = admin or any Thường vụ; key roles = Gia trưởng, Liên Đoàn trưởng, Thư ký, admin", () => {
     expect(rolesOf(false, [])).toEqual({ isManager: false, canGrantKeyRoles: false });

@@ -63,7 +63,7 @@ export const requireLogin = createMiddleware<AppEnv>(async (c, next) => {
 export const recentUnits = createMiddleware<AppEnv>(async (c, next) => {
   await next();
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  const id = /^\/u\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1];
+  const id = /^\/u\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1]?.toLowerCase();
   if (!id || !UUID.test(id) || c.res.status !== 200) return;
   const old = (getCookie(c, "recent_units") ?? "")
     .split(",")

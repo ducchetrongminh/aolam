@@ -69,6 +69,8 @@ export const leader = pgTable(
     unique().on(t.unitId, t.email),
     // Lets `position` point at a leader of the same unit only.
     unique().on(t.unitId, t.id),
+    // Sessions carry lowercased emails (ADR 0008); a mixed-case row would never match.
+    check("leader_email_lower", sql`${t.email} = lower(${t.email})`),
     check("leader_status", sql`${t.status} in ('active', 'inactive')`),
     isolation(t.unitId),
   ],
