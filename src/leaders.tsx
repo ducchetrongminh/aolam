@@ -450,35 +450,77 @@ leaders.post("/don-vi/:unit/huynh-truong/:id/xoa", async (c) => {
 });
 
 // Leaving is the same as being set Đã nghỉ (AC D1); open to every active leader.
+// The last active manager cannot leave (AC P8): say so on the page itself instead of after the
+// button, and point to the step that unblocks it (invite someone when alone, else pick a manager).
+const Actions = (p: { c: Ctx; children: unknown }) => (
+  <div class="mt-6 flex flex-col gap-3 md:flex-row">
+    {p.children as never}
+    <a href={`${base(p.c)}/`} class={`${btnSecondary} w-full md:w-auto`}>
+      Quay lại
+    </a>
+  </div>
+);
+
+async function leaveBlocked(c: Ctx, status: 200 | 409) {
+  const u = c.var.unit;
+  const active = (
+    await u.tx.select({ id: leader.id }).from(leader).where(eq(leader.status, "active"))
+  ).length;
+  const alone = active <= 1;
+  return c.html(
+    <Layout title="Chưa rời được" loggedIn>
+      <PageTitle eyebrow={u.unitName}>Chưa rời được</PageTitle>
+      <p class="mt-3 text-lg text-stone-700">
+        {alone
+          ? "Bạn là Huynh trưởng duy nhất của đơn vị. Hãy mời một Huynh trưởng khác tham gia và làm người quản lý, rồi quay lại."
+          : "Bạn là người quản lý đang sinh hoạt cuối cùng. Hãy gán một Huynh trưởng khác làm người quản lý, rồi quay lại."}
+      </p>
+      <Actions c={c}>
+        <a href={alone ? `${base(c)}/moi` : list(c)} class={`${btnPrimary} w-full md:w-auto`}>
+          {alone ? "Mời Huynh trưởng" : "Chọn người quản lý"}
+        </a>
+      </Actions>
+    </Layout>,
+    status,
+  );
+}
+
 leaders.get("/don-vi/:unit/roi", async (c) => {
   const u = c.var.unit;
-  if ((await otherManagers(u.tx, u.leader.id)) === 0)
-    return c.html(
-      <Page c={c} title="Chưa rời được" back={`${base(c)}/`}>
-        <p class={`${notice} mt-4 mb-2`}>
-          Bạn là người quản lý đang sinh hoạt cuối cùng. {LAST_MANAGER_HINT}
-        </p>
-      </Page>,
-      409,
-    );
+  if ((await otherManagers(u.tx, u.leader.id)) === 0) return leaveBlocked(c, 200);
+  const [pos, assigned, me] = await Promise.all([
+    u.tx.select({ id: position.id }).from(position).where(eq(position.leaderId, u.leader.id)),
+    u.tx
+      .select({ id: troopAssignment.leaderId })
+      .from(troopAssignment)
+      .where(eq(troopAssignment.leaderId, u.leader.id)),
+    u.tx.select({ a: leader.isAdmin }).from(leader).where(eq(leader.id, u.leader.id)),
+  ]);
+  const holds = pos.length > 0 || assigned.length > 0 || me[0]?.a === true;
   return c.html(
-    <Page c={c} title="Rời đơn vị?" back={`${base(c)}/`}>
-      <p class="mt-3 text-stone-600">
-        Bạn sẽ mất chức vụ và không vào được đơn vị này nữa. Người quản lý đưa bạn lại được khi cần.
+    <Layout title="Rời đơn vị?" loggedIn>
+      <PageTitle eyebrow={u.unitName}>Rời đơn vị?</PageTitle>
+      <p class="mt-3 text-lg text-stone-600">
+        Bạn sẽ không vào được đơn vị này nữa. Người quản lý đưa bạn lại được khi cần.
       </p>
-      <form method="post" action={`${base(c)}/roi`}>
-        <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-          Rời đơn vị
-        </button>
-      </form>
-    </Page>,
+      {holds && (
+        <p class="mt-3 text-lg text-stone-600">Chức vụ và Đoàn phụ trách của bạn cũng được gỡ.</p>
+      )}
+      <Actions c={c}>
+        <form method="post" action={`${base(c)}/roi`} class="contents">
+          <button type="submit" class={`${btnDanger} w-full md:w-auto`}>
+            Rời đơn vị
+          </button>
+        </form>
+      </Actions>
+    </Layout>,
   );
 });
 
 leaders.post("/don-vi/:unit/roi", async (c) => {
   const u = c.var.unit;
   await u.tx.execute(sql`select id from unit for update`);
-  if ((await otherManagers(u.tx, u.leader.id)) === 0) return refuse(c, LAST_MANAGER, `${base(c)}/`);
+  if ((await otherManagers(u.tx, u.leader.id)) === 0) return leaveBlocked(c, 409);
   await retire(u.tx, u.leader.id);
-  return c.redirect("/don-vi-cua-toi", 303);
+  return c.redirect("/don-vi-cua-toi?thong-bao=da-roi", 303);
 });
