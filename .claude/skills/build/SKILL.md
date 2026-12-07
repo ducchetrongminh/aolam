@@ -16,4 +16,5 @@ argument-hint: <spec number [task id] | issue number>
    real; rerun checks. Security findings you can't fix go in the PR for the PO.
 5. Tick the task, update stale docs, and update `CLAUDE.md` if you learned a command
    or gotcha a future session needs.
-6. Open a draft PR from the template with the test output and screenshots.
+6. Open a draft PR from the template with the test output and screenshots. Screenshots go
+   to the `screenshots` branch, never into the PR (see "Screenshots for PRs" in `CLAUDE.md`).
