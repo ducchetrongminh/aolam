@@ -8,6 +8,7 @@ import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU } from "./db/schema";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, card, Layout, notice, PageTitle } from "./layout";
+import { pendingCount, requests } from "./requests";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean };
 
@@ -188,9 +189,11 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
 units.use("/don-vi/:unit/*", requireLogin, unitGuard);
 units.use("/don-vi/:unit", requireLogin, unitGuard);
 units.route("/", invite);
+units.route("/", requests);
 
-const home = (c: import("hono").Context<UnitEnv>) => {
+const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
+  const pending = u.roles.isManager ? await pendingCount(u.tx) : 0;
   return c.html(
     <Layout title={u.unitName} loggedIn>
       <PageTitle eyebrow="Đơn vị">{u.unitName}</PageTitle>
@@ -198,6 +201,14 @@ const home = (c: import("hono").Context<UnitEnv>) => {
         <p class="text-stone-600">Xin chào,</p>
         <p class="text-xl font-semibold">{u.leader.fullName}</p>
       </div>
+      {pending > 0 && (
+        <a
+          href={`/don-vi/${u.unitId}/yeu-cau`}
+          class={`${card} mt-6 block border-brand-600 bg-brand-50 font-semibold`}
+        >
+          {pending} yêu cầu tham gia đang chờ duyệt
+        </a>
+      )}
       {u.roles.isManager && (
         <a href={`/don-vi/${u.unitId}/moi`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
           Mời Huynh trưởng
