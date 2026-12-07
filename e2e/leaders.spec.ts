@@ -71,8 +71,9 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     // The last manager cannot leave.
     await page.getByRole("link", { name: "Rời đơn vị" }).click();
     await checkPhoneLayout(page);
-    await page.getByRole("button", { name: "Rời đơn vị" }).click();
-    await expect(page.getByText("ít nhất một người quản lý")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Chưa rời được" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Chọn người quản lý" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Rời đơn vị" })).toHaveCount(0);
     await checkPhoneLayout(page);
   } finally {
     await db.query(`delete from unit where id = $1`, [id]);

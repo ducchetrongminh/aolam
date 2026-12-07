@@ -151,6 +151,14 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
           trưởng của đơn vị gửi.
         </p>
       )}
+      {c.req.query("thong-bao") === "da-roi" && (
+        <p
+          role="status"
+          class="mt-6 rounded-2xl border border-brand-100 bg-brand-50 p-4 text-base text-stone-800 md:max-w-xl"
+        >
+          Bạn đã rời đơn vị.
+        </p>
+      )}
       {mine.length > 0 && (
         <nav class="mt-4 md:max-w-xl">
           {mine.map((m) => (

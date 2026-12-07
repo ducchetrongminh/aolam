@@ -230,9 +230,13 @@ describe("leave the unit (D1)", () => {
   it("becomes Đã nghỉ, leaves Đơn vị của tôi, other units unaffected", async () => {
     await seedLeader(owner, B, ANN);
     const cookie = await login(ANN);
-    expect(await (await get(`/don-vi/${A}/roi`, cookie)).text()).toContain("Rời đơn vị");
+    const confirm = await (await get(`/don-vi/${A}/roi`, cookie)).text();
+    expect(confirm).toContain("Rời đơn vị?");
+    expect(confirm).toContain(`action="/don-vi/${A}/roi"`);
+    expect(confirm).not.toContain("cũng được gỡ"); // no position or Đoàn to lose
     const res = await post(`/don-vi/${A}/roi`, cookie);
     expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/don-vi-cua-toi?thong-bao=da-roi");
     expect((await row(ann)).status).toBe("inactive");
     expect((await get(`/don-vi/${A}/`, cookie)).status).toBe(302);
     const mine = await (await get(`/don-vi-cua-toi`, cookie)).text();
@@ -247,11 +251,34 @@ describe("leave the unit (D1)", () => {
     expect(await positions(thao)).toBe(0);
   });
 
-  it("the last manager cannot leave", async () => {
+  it("the confirm page warns when positions or admin would go", async () => {
+    const html = await (await get(`/don-vi/${A}/roi`, await login(THAO))).text();
+    expect(html).toContain("Chức vụ và Đoàn phụ trách của bạn cũng được gỡ.");
+  });
+
+  it("the last manager cannot leave: told on the page, no confirm button, POST refused", async () => {
     await owner.query(`update leader set status = 'inactive' where email = $1`, [THAO]);
+    const page = await get(`/don-vi/${A}/roi`, await login(MGR));
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("Chưa rời được");
+    expect(html).toContain("người quản lý đang sinh hoạt cuối cùng");
+    expect(html).not.toContain(`action="/don-vi/${A}/roi"`);
     const res = await post(`/don-vi/${A}/roi`, await login(MGR));
     expect(res.status).toBe(409);
+    expect(await res.text()).toContain("Chưa rời được");
     expect((await row(mgr)).status).toBe("active");
+  });
+
+  it("alone in the unit: asked to invite someone", async () => {
+    await owner.query(`update leader set status = 'inactive' where unit_id = $1 and email <> $2`, [
+      A,
+      MGR,
+    ]);
+    const html = await (await get(`/don-vi/${A}/roi`, await login(MGR))).text();
+    expect(html).toContain("Huynh trưởng duy nhất");
+    expect(html).toContain(`href="/don-vi/${A}/moi"`);
+    expect((await post(`/don-vi/${A}/roi`, await login(MGR))).status).toBe(409);
   });
 
   it("two managers leaving together: one is refused", async () => {

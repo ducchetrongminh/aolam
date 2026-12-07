@@ -181,6 +181,14 @@ describe("Đơn vị của tôi (L3, I4)", () => {
     expect(html).toContain("Bạn không vào được đơn vị đó");
   });
 
+  it("confirms after leaving a unit, once, via the notice code", async () => {
+    const html = await (await call("/don-vi-cua-toi?thong-bao=da-roi", await login(ME))).text();
+    expect(html).toContain("Bạn đã rời đơn vị.");
+    expect(await (await call("/don-vi-cua-toi", await login(ME))).text()).not.toContain(
+      "Bạn đã rời đơn vị.",
+    );
+  });
+
   it("my_units returns only kind, ids and unit name, for the session's own email (I4)", async () => {
     const cookie = await login(ME);
     const token = cookie.split("session=")[1];

@@ -290,6 +290,9 @@ Rời đơn vị, xóa đơn vị thử (PO, 06/12/2026)
   quản lý đổi trạng thái; đơn vị biến khỏi "Đơn vị của tôi" của họ; các đơn vị khác không bị ảnh
   hưởng. KHI họ là người quản lý đang sinh hoạt cuối cùng THÌ không rời được và được báo gán người
   quản lý khác trước, hoặc xóa đơn vị nếu đơn vị chưa có Đoàn sinh.
+  Trang xác nhận báo điều đó ngay (không có nút Rời đơn vị), kèm nút tới bước cần làm (mời Huynh
+  trưởng nếu chỉ có một mình, hoặc chọn người quản lý khác); xác nhận xong thì quay về "Đơn vị của
+  tôi" kèm dòng "Bạn đã rời đơn vị."; nếu họ có chức vụ hay Đoàn phụ trách, trang xác nhận nói sẽ gỡ.
 - [ ] KHI người quản lý bấm "Xóa đơn vị" ở đơn vị chưa có Đoàn sinh nào (kể cả Đã nghỉ) THÌ phải xác
   nhận hai lần (lần hai gõ lại tên đơn vị); sau đó không còn dữ liệu nào của đơn vị: Huynh trưởng,
   chức vụ, Đoàn, Đội/Chúng/Đàn, danh sách email, yêu cầu, link; đơn vị biến khỏi "Đơn vị của tôi"
