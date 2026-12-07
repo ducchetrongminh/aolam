@@ -103,13 +103,16 @@ fix the setting and re-run the failed job.
    paste the full address
    `https://aolam.<subdomain>.workers.dev/dang-nhap/google/phan-hoi` → **Create**.
    Copy the **Client ID** and **Client secret**.
-4. Give them to the Worker as secrets (never put them in the repository). Each command asks
-   you to paste the value:
+4. Give them to the Worker as secrets (never put them in the repository). No local checkout
+   is needed; the Worker `aolam` exists after the first deploy (step 4 above):
+   Cloudflare dashboard → **Workers & Pages** → click **aolam** → **Settings** →
+   **Variables and Secrets** → **Add**. Add two entries, type **Secret** (not "Text"):
+   - Name `GOOGLE_CLIENT_ID`, value: the Client ID from step 5.3.
+   - Name `GOOGLE_CLIENT_SECRET`, value: the Client secret from step 5.3.
 
-   ```sh
-   npx wrangler secret put GOOGLE_CLIENT_ID --env production
-   npx wrangler secret put GOOGLE_CLIENT_SECRET --env production
-   ```
+   Press **Deploy** (or **Save**) when the page offers it. Secrets survive later deploys.
+   (With a local checkout: `npx wrangler secret put GOOGLE_CLIENT_ID --env production`, same for
+   `GOOGLE_CLIENT_SECRET`.) Do not add a variable named `TEST_LOGIN`.
 5. Open the site and log in with a listed email. The deploy workflow fails if `TEST_LOGIN` is
    in `wrangler.jsonc` or a production secret, and the code ignores it when `APP_ENV` is
    `production`.
