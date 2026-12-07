@@ -15,10 +15,10 @@ test("create a unit end to end", async ({ page }, testInfo) => {
     await expect(page).toHaveURL("/don-vi-cua-toi");
     await page.getByRole("link", { name: "Tạo đơn vị mới" }).click();
 
-    await page.getByLabel("Tỉnh / thành phố").selectOption({ label: "Thành phố Hà Nội" });
+    await page.getByLabel("Tỉnh / thành phố").selectOption({ label: "Thành phố Huế" });
     await checkPhoneLayout(page);
     await page.getByRole("button", { name: "Tiếp tục" }).click();
-    await page.getByLabel("Phường / xã").selectOption({ label: "Phường Ba Đình" });
+    await page.getByLabel("Phường / xã").selectOption({ label: "Phường Thuận Hóa" });
     await page.getByRole("button", { name: "Tiếp tục" }).click();
 
     // Step 2: unit info. Errors first: nothing filled in.
