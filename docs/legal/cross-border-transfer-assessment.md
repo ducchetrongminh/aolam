@@ -22,9 +22,9 @@ tiết, người đại diện: mục 1–2 của hồ sơ đánh giá tác đ�
 | Bên nhận | Việc làm | Nơi | Dữ liệu tiếp cận |
 |---|---|---|---|
 | Neon, Inc. (Hoa Kỳ), hạ tầng Amazon Web Services | Lưu trữ cơ sở dữ liệu | Singapore (AWS `ap-southeast-1`) | Toàn bộ dữ liệu ở mục 3 |
-| Cloudflare, Inc. (Hoa Kỳ) | Chạy ứng dụng, kết nối cơ sở dữ liệu (Hyperdrive, tắt bộ nhớ đệm) | Mạng máy chủ toàn cầu, gồm cả máy chủ tại Việt Nam; không cam kết vị trí | Dữ liệu trong từng yêu cầu khi Huynh trưởng xem hoặc nhập |
-| Cloudflare, Inc. — R2 (khi có sao lưu, ADR 0010) | Lưu bản sao lưu **đã mã hóa**; khóa giải mã do dự án giữ | `[khu vực]` | Không đọc được nội dung |
-| Google LLC (Hoa Kỳ) | Đăng nhập: Huynh trưởng đăng nhập bằng tài khoản Google của chính họ; ứng dụng chỉ nhận lại email đã xác minh | Toàn cầu | Email của Huynh trưởng (Google vốn đã có) |
+| Cloudflare, Inc. (Hoa Kỳ) | Chạy ứng dụng, kết nối cơ sở dữ liệu (Hyperdrive, tắt bộ nhớ đệm truy vấn); nhật ký yêu cầu (IP, đường dẫn) | Mạng máy chủ toàn cầu; không chọn được nơi xử lý | Dữ liệu trong từng yêu cầu khi Huynh trưởng xem hoặc nhập |
+| Google LLC (Hoa Kỳ) | Đăng nhập: Huynh trưởng đăng nhập bằng tài khoản Google của chính họ; ứng dụng chỉ giữ lại email đã xác minh | Toàn cầu | Thông tin tài khoản Google của Huynh trưởng (Google vốn đã có) |
+| Nơi chạy và nơi lưu bản sao lưu (chốt trước khi dùng dữ liệu thật, ADR 0009, 0010) | Tạo bản sao lưu từ Neon, mã hóa, lưu giữ | `[vd. GitHub Actions (Hoa Kỳ) chạy, Cloudflare R2 lưu — chốt và điền]` | Nơi chạy thấy dữ liệu chưa mã hóa trong lúc sao lưu; nơi lưu chỉ giữ bản đã mã hóa, khóa do dự án giữ |
 
 Không có bên nhận nào khác. Dự án không bán, không chia sẻ dữ liệu cho mục đích riêng của
 các bên nhận.
@@ -40,11 +40,12 @@ tuổi), họ tên và số điện thoại phụ huynh. Quy mô: khoảng 50 ng
   vì dự án không có kinh phí; gói miễn phí của các nhà cung cấp trên không có máy chủ tại
   Việt Nam (ADR 0009).
 - Thời hạn: suốt thời gian ứng dụng chạy trên các nhà cung cấp này, đến khi PO quyết định
-  khác (ADR 0010). Nếu chuyển về máy chủ tại Việt Nam, dữ liệu ở nước ngoài được xóa và hồ
-  sơ được cập nhật.
+  khác (ADR 0010). Nếu chuyển về máy chủ tại Việt Nam, hồ sơ được cập nhật; việc xóa dữ liệu
+  còn ở nước ngoài lúc đó do PO quyết `[đề xuất: xóa]`.
 
 ## 5. Sự đồng ý về việc chuyển ra nước ngoài
-Mẫu đồng ý mà đơn vị dùng với Huynh trưởng và với cha mẹ/người giám hộ Đoàn sinh nêu rõ: dữ
+Mẫu đồng ý (chưa soạn; ADR 0010) mà đơn vị dùng với Huynh trưởng, Đoàn sinh người lớn, và
+cha mẹ/người giám hộ Đoàn sinh nêu rõ: dữ
 liệu được lưu tại **Singapore** và xử lý qua mạng máy chủ quốc tế của Cloudflare, các bên
 nhận ở mục 2, và quyền rút lại sự đồng ý (spec trang giới thiệu, điều khoản, mẫu đồng ý;
 ADR 0010).
@@ -57,7 +58,7 @@ ADR 0010).
   0006, 0007).
 - Chỉ `[số người]` người của dự án giữ quyền quản trị Cloudflare, Neon; bật xác thực hai
   bước `[xác nhận]`.
-- Bản sao lưu mã hóa trước khi rời Neon; khóa do dự án giữ.
+- Bản sao lưu được mã hóa ngay tại nơi chạy sao lưu, trước khi lưu giữ; khóa do dự án giữ.
 
 ## 7. Rủi ro riêng của việc chuyển ra nước ngoài
 | Rủi ro | Biện pháp |
@@ -65,7 +66,7 @@ ADR 0010).
 | Cơ quan nước ngoài yêu cầu nhà cung cấp cung cấp dữ liệu | Nhà cung cấp công bố chính sách xử lý yêu cầu của cơ quan nhà nước `[đính kèm]`; dữ liệu tối thiểu (mục 4 hồ sơ xử lý) |
 | Nhà cung cấp đổi gói miễn phí, ngừng dịch vụ, khóa tài khoản | Sao lưu ngoài Neon; ứng dụng chạy được trên máy chủ khác không cần sửa logic (ADR 0007); quy trình chuyển trong runbook |
 | Sự cố bảo mật tại nhà cung cấp | Nhà cung cấp thông báo theo DPA; dự án thông báo cơ quan có thẩm quyền và các đơn vị theo thời hạn luật định `[đối chiếu]` |
-| Không kiểm soát được máy chủ Cloudflare nào xử lý yêu cầu | Chấp nhận; nêu trong mẫu đồng ý; dữ liệu không lưu lại tại Cloudflare (bộ nhớ đệm truy vấn tắt) |
+| Không kiểm soát được máy chủ Cloudflare nào xử lý yêu cầu | Chấp nhận; nêu trong mẫu đồng ý. Kết quả truy vấn không được lưu đệm (Hyperdrive tắt bộ nhớ đệm); nhật ký yêu cầu của Cloudflare theo chính sách của họ `[đối chiếu]` |
 
 ## 8. Cập nhật
 Cập nhật hồ sơ (Điều 22) khi đổi nhà cung cấp hoặc khu vực, thêm loại dữ liệu (spec mới),
