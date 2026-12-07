@@ -33,7 +33,7 @@ test("log in lands in my only unit; menu works; log out", async ({ page }, testI
     await page.screenshot({ path: `test-results/my-units-${testInfo.project.name}.png` });
 
     await page.getByRole("button", { name: "Đăng xuất" }).click();
-    await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Đăng nhập bằng Google" })).toBeVisible();
     await page.goto(`/don-vi/${id}/`);
     await expect(page).toHaveURL(/\/dang-nhap\?next=/);
   } finally {

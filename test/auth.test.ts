@@ -171,21 +171,44 @@ describe("login page", () => {
   const page = async (u: string) =>
     (await call("/dang-nhap?next=/don-vi/x", { headers: { "user-agent": u } })).text();
 
-  it("explains how to leave an in-app browser; Android gets a Chrome button", async () => {
+  it("in an in-app browser the Google button is hidden and a warning shows", async () => {
     const a = await page(ua.zaloAndroid);
-    expect(a).toContain("Chrome hoặc Safari");
+    expect(a).toContain("Google không cho đăng nhập trong Zalo hay Facebook.");
+    expect(a).toContain("Hãy mở trang này bằng Chrome hoặc Safari.");
+    expect(a).not.toContain("Đăng nhập bằng Google");
+    expect(a).not.toContain("/dang-nhap/google");
     expect(a).toContain(
       "intent://localhost/dang-nhap?next=/don-vi/x#Intent;scheme=http;package=com.android.chrome",
     );
+    expect(a).not.toContain("Mở bằng Safari");
     const i = await page(ua.zaloIos);
-    expect(i).toContain("Chrome hoặc Safari");
+    expect(i).toContain("Google không cho đăng nhập trong Zalo hay Facebook.");
+    expect(i).not.toContain("Đăng nhập bằng Google");
+    expect(i).toContain("Trên iPhone: bấm biểu tượng chia sẻ, chọn “Mở bằng Safari”.");
     expect(i).not.toContain("intent://");
+    const fb = await page(
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148 [FBAN/FBIOS;FBAV/430]",
+    );
+    expect(fb).toContain("Mở bằng Safari");
   });
 
-  it("a normal browser just gets the Google button carrying `next`", async () => {
+  it("a normal browser gets the Google button carrying `next`, and the footer", async () => {
     const p = await page(ua.chrome);
-    expect(p).not.toContain("Chrome hoặc Safari");
+    expect(p).not.toContain("Hãy mở trang này bằng");
+    expect(p).toContain("Đăng nhập bằng Google");
     expect(p).toContain("/dang-nhap/google?next=%2Fdon-vi%2Fx");
+    expect(p).toContain("Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.");
+    expect(p).not.toContain("Dùng tài khoản Google của bạn");
+  });
+});
+
+describe("landing page", () => {
+  it("one button straight to Google, no marketing line", async () => {
+    const h = await (await call("/")).text();
+    expect(h).toContain('href="/dang-nhap/google"');
+    expect(h).not.toContain('href="/dang-nhap"');
+    expect(h).not.toContain("gọn trên điện thoại");
+    expect(h).toContain("Ứng dụng cộng đồng, không phải sản phẩm chính thức");
   });
 });
 

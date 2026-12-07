@@ -25,10 +25,8 @@ app.get("/", async (c, next) => {
     <Layout title="Trang chủ" footer>
       <div class="py-6 md:max-w-2xl md:py-10">
         <PageTitle>Quản lý sinh hoạt cho đơn vị Gia Đình Phật Tử</PageTitle>
-        <p class="mt-4 text-stone-600">
-          Danh sách Huynh trưởng và Đoàn sinh của đơn vị bạn, gọn trên điện thoại.
-        </p>
-        <a href="/dang-nhap" class={`${btnPrimary} mt-8 w-full md:w-auto`}>
+        <p class="mt-4 text-stone-600">Danh sách Huynh trưởng và Đoàn sinh của đơn vị bạn.</p>
+        <a href="/dang-nhap/google" class={`${btnPrimary} mt-8 w-full md:w-auto`}>
           Đăng nhập bằng Google
         </a>
       </div>
