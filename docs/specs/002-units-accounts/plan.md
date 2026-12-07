@@ -1,14 +1,15 @@
 # Plan 002: Units, accounts, login, roles
 
-Spec: `./spec.md`. Depends on ADR 0006 (isolation), and on ADRs 0007 (stack), 0008 (login)
-and 0009 (hosting), all Proposed. Acceptance criteria are referred to by the IDs in
+Spec: `./spec.md`. Depends on ADR 0006 (isolation) and ADR 0008 (login), Proposed, and
+ADRs 0007 (stack) and 0009 (hosting), Accepted. Acceptance criteria are referred to by the IDs in
 "Testing" below, in spec order.
 
 ## Approach
-A Next.js app in TypeScript with Drizzle and PostgreSQL (ADR 0007). Pages are Server
-Components; every write is a Server Action validated with Zod, so forms work before
-JavaScript loads. Client components only for "Chia sẻ" (Web Share API) and "Sao chép"
-(Clipboard API), with a visible link as fallback.
+A Hono app in TypeScript on Cloudflare Workers, with Drizzle and PostgreSQL (ADR 0007,
+ADR 0009). Pages are HTML rendered on the server with Hono JSX; every form posts to a
+normal route that validates its input with Zod, so everything works without JavaScript.
+Small inline scripts only for "Chia sẻ" (Web Share API) and "Sao chép" (Clipboard API),
+with a visible link as fallback.
 
 **Identity and sessions (ADR 0008).** Google login through openid-client, with our own
 `Session` table; a session holds only the verified, lowercased email. There is no user
@@ -16,20 +17,14 @@ table: a person exists in the data only as `Leader`, `AllowedEmail` or `JoinRequ
 rows, each inside one unit. The app role cannot read `Session` directly; it goes through
 the session functions under Data, keyed by the hash of the cookie's token.
 
-**Cookies.** Server Components cannot set cookies, so the Next.js middleware (`proxy.ts`
-since Next.js 16) does it on every page request: it renews the session cookie's 30-day
+**Cookies.** A Hono middleware on every request renews the session cookie's 30-day
 lifetime (AC L6) and puts the unit of a `/u/<unit_id>/…` path first in `recent_units`.
 The session row's expiry is extended in the database when the session is read.
 
-**Code shape (for testing).** Each page and Server Action is a thin Next.js wrapper:
-it reads the session cookie, then calls a plain function `(session, input)` that holds
-all the logic. Integration tests call those plain functions directly; anything that
-depends on cookies, redirects or Next.js itself is tested end to end with Playwright.
-
 **Unit context and isolation (ADR 0006, ADR 0007).** Every unit page lives under
 `/u/<unit_id>/…`, so the unit comes from the page itself, never from a session-wide
-"selected unit" (AC L4). One function, `withUnit(session, unitId, fn)`, called by every unit page and every unit
-Server Action (a layout does not protect the actions under it):
+"selected unit" (AC L4). One function, `withUnit(session, unitId, fn)`, called
+by every unit route (pages and form posts alike):
 1. requires a session (otherwise redirect to login with `next`);
 2. opens a transaction and sets `app.unit_id` to the URL's unit (transaction-local);
 3. loads the active `Leader` with the session's email. If there is none (unit missing,
@@ -67,8 +62,7 @@ vị của tôi". The cookie grants nothing by itself.
 
 **Expiry jobs.** `purge_expired()` (an owner function, see Data) deletes join requests
 older than 30 days (AC J9) and expired sessions in every unit; run as the app role
-without it, the policies would hide every row. The server's cron calls it daily with
-`psql`, so no Node tooling is needed in the deployed image (T12). Pages and functions also treat requests older than 30 days
+without it, the policies would hide every row. A daily Workers cron trigger calls it. Pages and functions also treat requests older than 30 days
 as absent, so the result is exact even if the job runs late.
 
 **Terms (AC C1–C2).** The terms text is a separate spec that must be done before real use.
@@ -119,7 +113,7 @@ someone else.
 | `session_create(token_hash, email)` | Creates a 30-day session. The only function that takes an email: called right after Google's ID token is checked | Login (L1, L6) |
 | `session_email(token_hash)` | The session's email, extending its expiry; nothing if expired | Every request |
 | `session_delete(token_hash)` | Deletes the session | Logout (L7) |
-| `purge_expired()` | Deletes expired sessions and join requests older than 30 days | Daily cron (J9) |
+| `purge_expired()` | Deletes expired sessions and join requests older than 30 days | Daily cron trigger (J9) |
 | `my_units(token_hash)` | Id and name of units where the email is an active leader; id, unit name of own pending requests | "Đơn vị của tôi", landing (L2, L3) |
 | `unit_by_token(join_token, token_hash)` | Id, name, province, commune of the unit with that join token, or nothing; plus the caller's status there when logged in: none, allowlisted, pending, inactive, active. Lets the page skip the name form for pending, inactive and active people | Join link page (J2–J7) |
 | `units_in_commune(code)` | Name, temple address, month/year created | Create unit page (C3, C4) |
@@ -155,10 +149,11 @@ English (ADR 0004).
 
 ## Testing
 Vitest against a real PostgreSQL, queries running as the app role. "Int" = an
-integration test that calls the plain function behind a page or Server Action with a test
-session (real database, row-level security, permissions). "E2E" = Playwright against the
-production build, logging in through the test login of ADR 0008; it covers cookies,
-redirects and each flow once through the browser.
+integration test that sends a request through the Hono app (`app.request()`) with a test
+session cookie (real routes, middleware, cookies, database, row-level security,
+permissions). "E2E" = Playwright against the built Worker running locally (`wrangler
+dev`), logging in through the test login of ADR 0008; it covers each flow once through
+the browser.
 "DB" = a test of SQL functions and policies directly. "UI" = a Playwright check in CI at
 360px: no horizontal scroll, every link and button at least 44×44px, on every screen of the
 task (run once per task, extended as screens are added). Google is mocked in tests; one
@@ -171,13 +166,13 @@ nothing in B.
 
 | AC | Spec criterion (short) | Test | Task |
 |---|---|---|---|
-| L1 | Not logged in → login, then back to the page | E2E, Int (`withUnit` without session) | T2, T3 |
+| L1 | Not logged in → login, then back to the page | Int, E2E | T2, T3 |
 | L2 | Landing order: most recent unit on device still active in → only unit → Đơn vị của tôi | Int | T3 |
 | L3 | Đơn vị của tôi: units, pending requests with cancel, create; empty-state hint, no other names | Int, DB | T3, T5 |
 | L4 | Page acts on its own unit; old tab of A saves into A | Int | T3 |
 | L5 | Đã nghỉ / deleted mid-work → next request blocked, back to Đơn vị của tôi; other units fine | Int | T3, T7 |
-| L6 | Login lasts 30 days from last use | DB (`session_email` expiry, renewal), E2E (cookie renewed) | T2 |
-| L7 | Logout ends the session on that device | E2E, DB | T2 |
+| L6 | Login lasts 30 days from last use | DB (`session_email` expiry, renewal), Int (cookie renewed) | T2 |
+| L7 | Logout ends the session on that device | Int, DB | T2 |
 | C1 | Create unit with all fields → first leader, admin, chosen positions, enters unit | Int | T4 |
 | C2 | Missing field / terms not accepted → error per field; terms viewable | Int | T4 |
 | C3 | Existing units in the chosen commune, with reminder, no buttons | Int, DB | T4 |
@@ -207,7 +202,7 @@ nothing in B.
 | P8 | Change that leaves no active manager → refused with reason | Int | T7, T8 |
 | P9 | Only one active manager → reminder on their home page | Int | T8 |
 | P10 | Deleting a Đoàn removes its positions and giao tạm | DB (cascade) | T9 |
-| P11 | Non-manager denied every manager action, also by direct request; buttons hidden | Int (each manager Server Action called directly without rights) | T5–T10 |
+| P11 | Non-manager denied every manager action, also by direct request; buttons hidden | Int (each manager route posted directly without rights) | T5–T10 |
 | R1 | Leaders list: active, sorted by given name then family name, with details | Int | T7 |
 | R2 | Đã nghỉ list (managers); reactivating gives no positions | Int | T7 |
 | R3 | Edit own name; managers edit anyone's; others refused | Int | T7 |
@@ -224,9 +219,10 @@ nothing in B.
 
 ## Decisions
 - ADR 0006: unit isolation (Proposed; needs acceptance).
-- ADR 0007: TypeScript, Next.js, Drizzle, PostgreSQL with row-level security (Proposed).
+- ADR 0007: TypeScript, Hono, Drizzle, PostgreSQL with row-level security (Accepted).
 - ADR 0008: Google login with openid-client, own sessions, no user table (Proposed).
-- ADR 0009: hosting on a server in Vietnam (Proposed; blocks only T12).
+- ADR 0009: free tiers first (Cloudflare Workers, Neon in Singapore); data location
+  decided before real data (Accepted).
 
 ## Risks
 - **Zalo's in-app browser may block Google login.** Google refuses OAuth inside embedded

@@ -64,8 +64,9 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 
 ## Open decisions (PO has not decided yet — do not assume)
 
-- Tech stack, hosting, database, auth → will become an ADR (PO already chose Google
-  login for users, spec 002). Until then, no app code,
-  no CI. When it is decided, add build/test/run commands to this file.
+- Stack and hosting are decided: TypeScript, Hono, Drizzle, PostgreSQL with row-level
+  security (ADR 0007); Cloudflare Workers and Neon free tiers, test data only until the
+  PO decides where real data lives (ADR 0009). Still Proposed: unit isolation (ADR 0006)
+  and login (ADR 0008). Build/test/run commands get added here in spec 002 task T1.
 - Which unit-level operations come after the Đoàn sinh list; whether boards (Phân ban)
   need exports — fill `docs/domain/` as the PO shares them.

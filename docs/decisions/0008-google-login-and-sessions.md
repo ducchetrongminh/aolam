@@ -17,8 +17,8 @@ browsers ("disallowed_useragent"), which may include Zalo's; users then have to 
 link in Chrome or Safari.
 
 ## Options
-1. **Better Auth, or Auth.js with a database adapter.** Pros: the most used login
-   libraries for Next.js; configuration only. Cons: they create a user row (and an
+1. **Better Auth, or Auth.js with a database adapter.** Pros: the most used TypeScript
+   login libraries (both work with Hono); configuration only. Cons: they create a user row (and an
    account row) for everyone who ever logs in, which conflicts with "store nothing"
    unless we purge them; they bring flows we don't need (passwords, email links, account
    linking) that must stay switched off.
@@ -53,12 +53,13 @@ Option 3 (proposed).
 - Server-side sessions in a `Session` table: the cookie holds a random 256-bit token, the
   table stores only its SHA-256 hash, the email and the expiry. Cookie `Secure`,
   `HttpOnly`, `SameSite=Lax`; logout deletes the row. 30 days from last use: the database
-  expiry is extended when the session is read, and the Next.js middleware re-sets the
-  cookie's lifetime on page requests (Server Components cannot set cookies). The app role
+  expiry is extended when the session is read, and a Hono middleware re-sets the
+  cookie's lifetime on every request. The app role
   reaches the table only through owner functions (ADR 0007); a daily purge removes
   expired rows.
-- The session holds only the email (no user table). Unit access and roles are read from the database on
-  every request, so a revoked role or a "Đã nghỉ" status takes effect on the next request.
+- The session holds only the email (no user table). Unit access and roles are read from
+  the database on every request, so a revoked role or a "Đã nghỉ" status takes effect
+  on the next request.
 - After login the user returns to the page they first asked for (same-site paths only).
 - A separate long-lived cookie remembers the units recently opened on the device (unit
   ids only, newest first) for spec 002's landing rule; it survives logout and grants

@@ -1,24 +1,26 @@
 # Tasks 002: Units, accounts, login, roles
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the plan's
-"Testing" table. T1–T11 need ADRs 0006, 0007 and 0008 Accepted; T12 also needs ADR 0009.
+"Testing" table. ADRs 0007 and 0009 are Accepted. Every task needs ADR 0006 Accepted; T2–T12 also need
+ADR 0008.
 Each task updates `docs/domain/glossary.md` with the code names it introduces.
 
-- [ ] T1 Project skeleton: Next.js + TypeScript strict, Drizzle, Tailwind, Biome, Vitest,
-  Playwright; environment variables validated with Zod; PostgreSQL with owner and app
-  roles, tests running as the app role, `withUnit`, catalog test for row-level security
-  and the app role's rights (no ownership, membership, superuser or bypass); shared Vietnamese mobile layout; Playwright phone-layout
-  check; GitHub Actions CI (type check, lint, tests, build); `docker compose` for local
-  PostgreSQL. Update `CLAUDE.md` (stack, build/test/run commands; close the "Open
-  decisions" item) — covers I4 (catalog test), G1 (layout)
+- [ ] T1 Project skeleton: Hono on Cloudflare Workers (Wrangler), TypeScript strict,
+  Drizzle with `pg`, Zod, Tailwind CLI, Biome, Vitest, Playwright; environment variables
+  validated with Zod; PostgreSQL with owner and app roles, tests running as the app role,
+  `withUnit`, catalog test for row-level security and the app role's rights (no
+  ownership, superuser, bypass, or membership in a role with any of them); shared
+  Vietnamese mobile layout; Playwright phone-layout check; GitHub Actions CI (type
+  check, lint, tests, build); `docker compose` for local PostgreSQL. Update `CLAUDE.md`
+  (stack, build/test/run commands) — covers I4 (catalog test), G1 (layout)
 - [ ] T2 Google login (openid-client), `Session` table and session functions, middleware
   (cookie renewal, `recent_units`), 30-day sliding sessions, logout, return to the page
   first asked for, in-app-browser help on the login page, test login for E2E — covers
   L1, L6, L7
 - [ ] T3 `Unit`, `Leader`, `Position` (Thường vụ kinds) tables with row-level security;
-  `withUnit` guard on unit pages and actions (unit from URL, active-leader check, role
-  flags); unit home page; `my_units` (units part); "Đơn vị của tôi"; landing rule and `recent_units` cookie —
-  covers L1–L5, I1–I4
+  `withUnit` guard on unit routes (unit from URL, active-leader check, role flags); unit
+  home page; `my_units` (units part); "Đơn vị của tôi"; landing rule and `recent_units`
+  cookie — covers L1–L5, I1–I4
 - [ ] T4 Province/commune reference data (official 2025 list, source cited);
   `units_in_commune`; terms placeholder page; "Tạo đơn vị" — covers C1–C5, I1, I4
 - [ ] T5 Join link and allowlist: `AllowedEmail`, `JoinRequest`, `unit_by_token`,
@@ -38,8 +40,9 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
 - [ ] T11 In the same PR that adds spec 001's `Member` (with `unit_id` `ON DELETE
   RESTRICT`): hide "Xóa đơn vị" and refuse deletion when the unit has any Đoàn sinh —
   covers D3
-- [ ] T12 Deployment per ADR 0009: production compose file, HTTPS, automatic security
-  updates, nightly encrypted backup off the server, restore drill, uptime alert, daily
-  jobs, runbook in `docs/operations/` (added to `CLAUDE.md`'s "Where things live"). Needs
-  the PO's server account, domain and Google OAuth client — no AC; required before real
-  use
+- [ ] T12 Deployment per ADR 0009: Cloudflare Worker, Neon (Singapore) with owner and app
+  roles created by SQL, Hyperdrive with caching off (checked), daily cron trigger,
+  GitHub Actions deploy (migrate, then deploy) on merge to `main`, nightly encrypted
+  backup to R2, restore drill, runbook in `docs/operations/` (added to `CLAUDE.md`'s
+  "Where things live"). Needs the PO's Cloudflare, Neon and Google OAuth accounts — no
+  AC; real data only after the PO decides its location (ADR 0009)
