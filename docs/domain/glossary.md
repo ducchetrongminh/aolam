@@ -89,3 +89,4 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Tỉnh/thành phố, Phường/xã | `Province`, `Commune` | Danh sách hành chính 2 cấp hiện hành (34 tỉnh/thành, 3.321 xã/phường/đặc khu); đơn vị chọn khi tạo, chỉ để phân biệt (PO, spec 002). |
 | Điều khoản dữ liệu | `Unit.termsVersion` | Người tạo đơn vị đồng ý khi tạo; ứng dụng ghi ai, bản nào, lúc nào. Nội dung do spec riêng; tạm là bản nháp (spec 002). |
 | Rời đơn vị | `retire()` | Huynh trưởng tự chuyển mình sang Đã nghỉ; giống người quản lý đổi trạng thái: mất chức vụ, quyền Quản trị viên, phụ trách Đoàn; hồ sơ còn; đơn vị luôn còn ít nhất một người quản lý đang sinh hoạt (PO, spec 002). |
+| Chức vụ then chốt | `canGrantKeyRoles` | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên: chỉ những người này gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên; không ai tự gán cho mình (PO, spec 002). |

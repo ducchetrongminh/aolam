@@ -128,6 +128,7 @@ positions.post("/don-vi/:unit/huynh-truong/:id/chuc-vu", async (c) => {
   if (current?.status !== "active")
     return refuse(c, "Huynh trưởng này đã nghỉ, không gán được chức vụ.", here);
 
+  if (body.act !== "go" && body.act !== "gan") return c.redirect(here, 303);
   if (body.act === "go") {
     const ok = await keepsManager(tx, async (t) => {
       if (isAdmin) await t.update(leader).set({ isAdmin: false }).where(eq(leader.id, l.id));
@@ -169,7 +170,10 @@ positions.post("/don-vi/:unit/huynh-truong/:id/chuc-vu", async (c) => {
     await tx
       .insert(position)
       .values({ unitId: u.unitId, leaderId: l.id, kind: kind as Kind })
-      .onConflictDoNothing();
+      .onConflictDoNothing({
+        target: [position.leaderId, position.kind],
+        where: sql`troop_id is null`,
+      });
   }
   return c.redirect(here, 303);
 });
