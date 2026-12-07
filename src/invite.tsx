@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -177,7 +177,7 @@ invite.post("/don-vi/:unit/moi/email", async (c) => {
 invite.post("/don-vi/:unit/moi/email/:id/xoa", async (c) => {
   const id = c.req.param("id");
   // Row-level security limits this to the unit; an id of another unit deletes nothing.
-  if (UUID.test(id)) await c.var.unit.tx.delete(allowedEmail).where(and(eq(allowedEmail.id, id)));
+  if (UUID.test(id)) await c.var.unit.tx.delete(allowedEmail).where(eq(allowedEmail.id, id));
   return c.redirect(`/don-vi/${c.var.unit.unitId}/moi`, 303);
 });
 

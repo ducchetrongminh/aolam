@@ -30,8 +30,8 @@ async function standing(c: { var: AppEnv["Variables"] }, token: string) {
   );
 }
 
-const Invalid = () => (
-  <Layout title="Link không dùng được" loggedIn>
+const Invalid = ({ loggedIn }: { loggedIn: boolean }) => (
+  <Layout title="Link không dùng được" loggedIn={loggedIn}>
     <PageTitle>Link không dùng được</PageTitle>
     <p class="mt-3 text-stone-600">
       Link này đã được đổi hoặc không đúng. Hãy xin link mới từ Huynh trưởng của đơn vị.
@@ -44,7 +44,7 @@ export const join = new Hono<AppEnv>();
 join.get("/tham-gia/:token", async (c) => {
   const token = c.req.param("token");
   const s = await standing(c, token);
-  if (!s) return c.html(<Invalid />, 404);
+  if (!s) return c.html(<Invalid loggedIn={!!c.var.email} />, 404);
   const place = `${s.commune_name}, ${s.province_name}`;
   const page = (body: unknown, title = s.unit_name) =>
     c.html(
@@ -130,7 +130,7 @@ join.post("/tham-gia/:token", requireLogin, async (c) => {
   const dharma =
     typeof body.dharmaName === "string" ? body.dharmaName.trim().replace(/\s+/g, " ") : "";
   const s = await standing(c, token);
-  if (!s) return c.html(<Invalid />, 404);
+  if (!s) return c.html(<Invalid loggedIn={!!c.var.email} />, 404);
   if (s.status === "none" || s.status === "allowlisted") {
     if (!full || full.length > 200 || dharma.length > 200)
       return c.html(
