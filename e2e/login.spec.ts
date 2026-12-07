@@ -21,8 +21,8 @@ test("log in lands in my only unit; menu works; log out", async ({ page }, testI
     [id, EMAIL],
   );
   try {
-    await page.goto(`/test-dang-nhap?email=${EMAIL}`);
-    await expect(page).toHaveURL(`/u/${id}/`);
+    await page.goto(`/dang-nhap-thu-nghiem?email=${EMAIL}`);
+    await expect(page).toHaveURL(`/don-vi/${id}/`);
     await expect(page.getByRole("heading", { name: "GĐPT Thử Nghiệm" })).toBeVisible();
     await expect(page.getByText("Nguyễn Văn Thử")).toBeVisible();
     await checkPhoneLayout(page);
@@ -35,7 +35,7 @@ test("log in lands in my only unit; menu works; log out", async ({ page }, testI
 
     await page.getByRole("button", { name: "Đăng xuất" }).click();
     await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
-    await page.goto(`/u/${id}/`);
+    await page.goto(`/don-vi/${id}/`);
     await expect(page).toHaveURL(/\/dang-nhap\?next=/);
   } finally {
     await db.query(`delete from unit where id = $1`, [id]);

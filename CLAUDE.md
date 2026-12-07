@@ -91,7 +91,7 @@ Every new unit table needs row-level security and a policy, or `test/isolation.t
 A new `SECURITY DEFINER` function the app role may call must be added to `APP_FUNCTIONS`
 in `test/isolation.test.ts`, or the catalog test fails.
 Local login without Google: `TEST_LOGIN=1` (set for E2E in `playwright.config.ts`) enables
-`/test-dang-nhap?email=…`; never set it, or `GOOGLE_*`, in production (ADR 0008).
+`/dang-nhap-thu-nghiem?email=…`; never set it, or `GOOGLE_*`, in production (ADR 0008).
 
 ## Open decisions (PO has not decided yet — do not assume)
 

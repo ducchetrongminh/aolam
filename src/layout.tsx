@@ -38,7 +38,7 @@ export function Layout(props: { title: string; loggedIn?: boolean; children?: Ch
       </head>
       <body class="flex min-h-screen flex-col bg-white text-lg text-stone-900 antialiased">
         <header class="border-b border-stone-200">
-          <div class="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-2 px-4 py-2 md:px-8">
+          <div class="flex w-full flex-wrap items-center gap-x-2 px-4 py-2 md:px-8">
             <a
               href="/"
               class="mr-auto inline-flex min-h-12 items-center gap-2 text-lg font-bold text-brand-700"

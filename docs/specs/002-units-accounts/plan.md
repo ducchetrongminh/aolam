@@ -18,11 +18,11 @@ rows, each inside one unit. The app role cannot read `Session` directly; it goes
 the session functions under Data, keyed by the hash of the cookie's token.
 
 **Cookies.** A Hono middleware on every request renews the session cookie's 30-day
-lifetime (AC L6) and puts the unit of a `/u/<unit_id>/…` path first in `recent_units`.
+lifetime (AC L6) and puts the unit of a `/don-vi/<unit_id>/…` path first in `recent_units`.
 The session row's expiry is extended in the database when the session is read.
 
 **Unit context and isolation (ADR 0006, ADR 0007).** Every unit page lives under
-`/u/<unit_id>/…`, so the unit comes from the page itself, never from a session-wide
+`/don-vi/<unit_id>/…`, so the unit comes from the page itself, never from a session-wide
 "selected unit" (AC L4). One function, `withUnit(session, unitId, fn)`, called
 by every unit route (pages and form posts alike):
 1. requires a session (otherwise redirect to login with `next`);
@@ -132,20 +132,20 @@ the `md` breakpoint (768px) to 1920px; tap targets ≥ 44×44px at every size.
 | Route | Screen | Who |
 |---|---|---|
 | `/` | Home: login button; logged-in users go to their landing unit | Anyone |
-| `/dang-nhap`, `/dang-nhap/google/callback`, `/dang-xuat` | Login (with in-app-browser help), callback, logout | Anyone |
+| `/dang-nhap`, `/dang-nhap/google/phan-hoi`, `/dang-xuat` | Login (with in-app-browser help), callback, logout | Anyone |
 | `/don-vi-cua-toi` | Đơn vị của tôi: own units, pending requests (cancel), "Tạo đơn vị mới", or the "Mở link đơn vị…" hint | Logged in |
 | `/tao-don-vi` | Create unit: province → commune → existing units in that commune + reminder → form, terms checkbox | Logged in |
-| `/dieu-khoan` | Terms text (placeholder until its spec); behind login like every page but `/` and `/j/<token>` (AC L1). The intro-page spec may make it public | Logged in |
-| `/j/<token>` | Join link page: unit name, province, commune, login; then name form; "Đang chờ duyệt" / inactive / invalid link messages | Anyone |
-| `/u/<unit>/` | Unit home: pending request count and single-manager reminder for managers | Active leader |
-| `/u/<unit>/huynh-truong` | Leaders list (active); `?trang-thai=da-nghi` for managers | Active leader |
-| `/u/<unit>/huynh-truong/<id>` | Leader detail: edit name/dharma name; managers: positions, admin, giao tạm, status, delete | Leader (own) / managers |
-| `/u/<unit>/moi` | Mời Huynh trưởng: link, share, copy, "Đổi link"; allowlist add/remove | Managers |
-| `/u/<unit>/yeu-cau` | Join requests: approve / reject | Managers |
-| `/u/<unit>/thong-tin` | Unit info edit; "Xóa đơn vị" when no Đoàn sinh | Managers |
-| `/u/<unit>/roi-don-vi` | Leave unit (confirm) | Active leader |
+| `/dieu-khoan` | Terms text (placeholder until its spec); behind login like every page but `/` and `/tham-gia/<token>` (AC L1). The intro-page spec may make it public | Logged in |
+| `/tham-gia/<token>` | Join link page: unit name, province, commune, login; then name form; "Đang chờ duyệt" / inactive / invalid link messages | Anyone |
+| `/don-vi/<unit>/` | Unit home: pending request count and single-manager reminder for managers | Active leader |
+| `/don-vi/<unit>/huynh-truong` | Leaders list (active); `?trang-thai=da-nghi` for managers | Active leader |
+| `/don-vi/<unit>/huynh-truong/<id>` | Leader detail: edit name/dharma name; managers: positions, admin, giao tạm, status, delete | Leader (own) / managers |
+| `/don-vi/<unit>/moi` | Mời Huynh trưởng: link, share, copy, "Đổi link"; allowlist add/remove | Managers |
+| `/don-vi/<unit>/yeu-cau` | Join requests: approve / reject | Managers |
+| `/don-vi/<unit>/thong-tin` | Unit info edit; "Xóa đơn vị" when no Đoàn sinh | Managers |
+| `/don-vi/<unit>/roi-don-vi` | Leave unit (confirm) | Active leader |
 
-Paths are Vietnamese without diacritics because users see them in Zalo; code names stay
+Paths are Vietnamese without diacritics and hyphenated (`don-vi`, `tao-don-vi`; PO, 2026-12-07: no `u`, `j` or English words) because users see them in Zalo; code names stay
 English (ADR 0004).
 
 ## Testing

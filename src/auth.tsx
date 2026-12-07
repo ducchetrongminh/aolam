@@ -63,7 +63,7 @@ export const requireLogin = createMiddleware<AppEnv>(async (c, next) => {
 export const recentUnits = createMiddleware<AppEnv>(async (c, next) => {
   await next();
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  const id = /^\/u\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1]?.toLowerCase();
+  const id = /^\/don-vi\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1]?.toLowerCase();
   if (!id || !UUID.test(id) || c.res.status !== 200) return;
   const old = (getCookie(c, "recent_units") ?? "")
     .split(",")
@@ -141,7 +141,7 @@ auth.get("/dang-nhap", (c) => {
 // Flow data (state, nonce, PKCE verifier, where to return) rides in a 10-minute cookie.
 auth.get("/dang-nhap/google", async (c) => {
   const flow = google.newFlow();
-  const redirectUri = new URL("/dang-nhap/google/callback", c.req.url).href;
+  const redirectUri = new URL("/dang-nhap/google/phan-hoi", c.req.url).href;
   let to: string;
   try {
     to = await google.authorizationUrl(c.var.env, redirectUri, flow);
@@ -156,14 +156,14 @@ auth.get("/dang-nhap/google", async (c) => {
   const next = safeNext(c.req.query("next"));
   setCookie(c, "oauth", JSON.stringify({ ...flow, next }), {
     ...cookieOpts(600),
-    path: "/dang-nhap/google/callback",
+    path: "/dang-nhap/google/phan-hoi",
   });
   return c.redirect(to);
 });
 
-auth.get("/dang-nhap/google/callback", async (c) => {
+auth.get("/dang-nhap/google/phan-hoi", async (c) => {
   const raw = getCookie(c, "oauth");
-  deleteCookie(c, "oauth", { path: "/dang-nhap/google/callback" });
+  deleteCookie(c, "oauth", { path: "/dang-nhap/google/phan-hoi" });
   const fail = (m: string) => c.html(<Problem title="Chưa đăng nhập được">{m}</Problem>, 400);
   let flow: google.Flow & { next?: string };
   try {
@@ -183,7 +183,7 @@ auth.get("/dang-nhap/google/callback", async (c) => {
 });
 
 // Local runs, screenshots and E2E only; a 404 anywhere else, checked on every request (ADR 0008).
-auth.get("/test-dang-nhap", async (c) => {
+auth.get("/dang-nhap-thu-nghiem", async (c) => {
   const e = c.var.env;
   const email = c.req.query("email");
   if (e.TEST_LOGIN !== "1" || e.APP_ENV === "production" || !email) return c.notFound();

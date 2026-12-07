@@ -48,8 +48,8 @@ beforeEach(async () => {
 });
 
 async function login(): Promise<string> {
-  const start = await call("/dang-nhap/google?next=/u/x");
-  const res = await call("/dang-nhap/google/callback?code=c&state=S", {
+  const start = await call("/dang-nhap/google?next=/don-vi/x");
+  const res = await call("/dang-nhap/google/phan-hoi?code=c&state=S", {
     headers: { cookie: cookieHeader(start) },
   });
   return cookieHeader(res);
@@ -57,7 +57,7 @@ async function login(): Promise<string> {
 
 describe("Google login (L1, L6, L7)", () => {
   it("starts the flow with a short-lived HttpOnly cookie and goes to Google", async () => {
-    const res = await call("/dang-nhap/google?next=/u/x");
+    const res = await call("/dang-nhap/google?next=/don-vi/x");
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toContain("https://google.test/auth");
     expect(cookies(res).oauth).toMatch(/HttpOnly.*Secure|Secure.*HttpOnly/i);
@@ -65,12 +65,12 @@ describe("Google login (L1, L6, L7)", () => {
   });
 
   it("callback creates a session, stores only the token's hash, returns to the page asked for", async () => {
-    const start = await call("/dang-nhap/google?next=/u/x");
-    const res = await call("/dang-nhap/google/callback?code=c&state=S", {
+    const start = await call("/dang-nhap/google?next=/don-vi/x");
+    const res = await call("/dang-nhap/google/phan-hoi?code=c&state=S", {
       headers: { cookie: cookieHeader(start) },
     });
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("/u/x");
+    expect(res.headers.get("location")).toBe("/don-vi/x");
     const s = cookies(res).session;
     expect(s).toMatch(/HttpOnly/i);
     expect(s).toMatch(/Secure/i);
@@ -88,13 +88,13 @@ describe("Google login (L1, L6, L7)", () => {
     const start = await call("/dang-nhap/google");
     const headers = { cookie: cookieHeader(start) };
     fake.claims = { email: "a@b.vn", emailVerified: false };
-    expect((await call("/dang-nhap/google/callback?code=c", { headers })).status).toBe(400);
+    expect((await call("/dang-nhap/google/phan-hoi?code=c", { headers })).status).toBe(400);
     fake.claims = { emailVerified: true };
-    expect((await call("/dang-nhap/google/callback?code=c", { headers })).status).toBe(400);
+    expect((await call("/dang-nhap/google/phan-hoi?code=c", { headers })).status).toBe(400);
     fake.fail = true;
-    expect((await call("/dang-nhap/google/callback?code=c", { headers })).status).toBe(400);
+    expect((await call("/dang-nhap/google/phan-hoi?code=c", { headers })).status).toBe(400);
     fake.fail = false;
-    expect((await call("/dang-nhap/google/callback?code=c")).status).toBe(400);
+    expect((await call("/dang-nhap/google/phan-hoi?code=c")).status).toBe(400);
     expect((await owner.query(`select 1 from session`)).rowCount).toBe(0);
   });
 
@@ -107,7 +107,7 @@ describe("Google login (L1, L6, L7)", () => {
       "/\n/evil.test",
     ]) {
       const start = await call(`/dang-nhap/google?next=${encodeURIComponent(bad)}`);
-      const res = await call("/dang-nhap/google/callback?code=c", {
+      const res = await call("/dang-nhap/google/phan-hoi?code=c", {
         headers: { cookie: cookieHeader(start) },
       });
       expect(res.headers.get("location"), bad).toBe("/");
@@ -143,9 +143,9 @@ describe("Google login (L1, L6, L7)", () => {
 
 describe("test login (ADR 0008)", () => {
   it("works when TEST_LOGIN=1", async () => {
-    const res = await call("/test-dang-nhap?email=Ht@Example.com&next=/u/x");
+    const res = await call("/dang-nhap-thu-nghiem?email=Ht@Example.com&next=/don-vi/x");
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("/u/x");
+    expect(res.headers.get("location")).toBe("/don-vi/x");
     expect((await owner.query(`select email from session`)).rows[0].email).toBe("ht@example.com");
   });
 
@@ -155,7 +155,7 @@ describe("test login (ADR 0008)", () => {
       { DATABASE_URL: APP_URL, TEST_LOGIN: "0" },
       { DATABASE_URL: APP_URL, TEST_LOGIN: "1", APP_ENV: "production" },
     ]) {
-      expect((await call("/test-dang-nhap?email=a@b.vn", {}, e)).status).toBe(404);
+      expect((await call("/dang-nhap-thu-nghiem?email=a@b.vn", {}, e)).status).toBe(404);
     }
     expect((await owner.query(`select 1 from session`)).rowCount).toBe(0);
   });
@@ -169,13 +169,13 @@ describe("login page", () => {
     chrome: "Mozilla/5.0 (Linux; Android 13) AppleWebKit Chrome/120 Mobile Safari/537.36",
   };
   const page = async (u: string) =>
-    (await call("/dang-nhap?next=/u/x", { headers: { "user-agent": u } })).text();
+    (await call("/dang-nhap?next=/don-vi/x", { headers: { "user-agent": u } })).text();
 
   it("explains how to leave an in-app browser; Android gets a Chrome button", async () => {
     const a = await page(ua.zaloAndroid);
     expect(a).toContain("Chrome hoặc Safari");
     expect(a).toContain(
-      "intent://localhost/dang-nhap?next=/u/x#Intent;scheme=http;package=com.android.chrome",
+      "intent://localhost/dang-nhap?next=/don-vi/x#Intent;scheme=http;package=com.android.chrome",
     );
     const i = await page(ua.zaloIos);
     expect(i).toContain("Chrome hoặc Safari");
@@ -185,7 +185,7 @@ describe("login page", () => {
   it("a normal browser just gets the Google button carrying `next`", async () => {
     const p = await page(ua.chrome);
     expect(p).not.toContain("Chrome hoặc Safari");
-    expect(p).toContain("/dang-nhap/google?next=%2Fu%2Fx");
+    expect(p).toContain("/dang-nhap/google?next=%2Fdon-vi%2Fx");
   });
 });
 
@@ -199,16 +199,16 @@ describe("middleware on a scratch app (L1, recent_units)", () => {
   });
   scratch.use(sessionMiddleware);
   scratch.use(recentUnits);
-  scratch.use("/u/*", requireLogin);
-  scratch.get("/u/:id/", (c) => c.text(`hi ${c.var.email}`));
+  scratch.use("/don-vi/*", requireLogin);
+  scratch.get("/don-vi/:id/", (c) => c.text(`hi ${c.var.email}`));
   const s = (path: string, cookie = "") =>
     scratch.request(`http://localhost${path}`, { headers: { cookie } }, env);
 
   it("sends a logged-out visitor to login and remembers the page (L1)", async () => {
-    const res = await s(`/u/${unit}/?x=1`);
+    const res = await s(`/don-vi/${unit}/?x=1`);
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe(
-      `/dang-nhap?next=${encodeURIComponent(`/u/${unit}/?x=1`)}`,
+      `/dang-nhap?next=${encodeURIComponent(`/don-vi/${unit}/?x=1`)}`,
     );
     expect(cookies(res).recent_units).toBeUndefined();
   });
@@ -216,20 +216,20 @@ describe("middleware on a scratch app (L1, recent_units)", () => {
   it("puts opened units first, once each, at most 10", async () => {
     const session = await login();
     let c = session;
-    let res = await s(`/u/${unit}/`, c);
+    let res = await s(`/don-vi/${unit}/`, c);
     expect(await res.text()).toBe("hi teo@example.com");
     expect(cookies(res).recent_units).toContain(`recent_units=${unit};`);
     c = `${session}; recent_units=${unit}`;
-    res = await s(`/u/${unit2}/`, c);
+    res = await s(`/don-vi/${unit2}/`, c);
     expect(cookies(res).recent_units).toContain(`recent_units=${unit2}%2C${unit};`);
     c = `${session}; recent_units=${unit2},${unit}`;
-    res = await s(`/u/${unit}/`, c);
+    res = await s(`/don-vi/${unit}/`, c);
     expect(cookies(res).recent_units).toContain(`recent_units=${unit}%2C${unit2};`);
     const many = Array.from(
       { length: 12 },
       (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
     );
-    res = await s(`/u/${unit}/`, `${session}; recent_units=${many.join(",")}`);
+    res = await s(`/don-vi/${unit}/`, `${session}; recent_units=${many.join(",")}`);
     const v = decodeURIComponent(cookies(res).recent_units.split("=")[1].split(";")[0]);
     expect(v.split(",")).toHaveLength(10);
   });

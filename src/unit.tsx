@@ -43,7 +43,7 @@ class Rollback extends Error {}
 export const NO_ACCESS = "/don-vi-cua-toi?thong-bao=khong-vao-duoc";
 
 /**
- * Guards every `/u/<unit>/…` route, pages and form posts alike (plan 002). The unit comes
+ * Guards every `/don-vi/<unit>/…` route, pages and form posts alike (plan 002). The unit comes
  * from the URL only; the request runs in one transaction with `app.unit_id` set, so
  * row-level security hides other units. The session's email must be an active leader there.
  * Roles are read from the database on every request, never cached.
@@ -112,7 +112,7 @@ units.get("/", requireLogin, async (c) => {
   const unit =
     recent.map((id) => mine.find((m) => m.unit_id === id)).find(Boolean) ??
     (mine.length === 1 ? mine[0] : undefined);
-  return c.redirect(unit ? `/u/${unit.unit_id}/` : "/don-vi-cua-toi");
+  return c.redirect(unit ? `/don-vi/${unit.unit_id}/` : "/don-vi-cua-toi");
 });
 
 units.get("/don-vi-cua-toi", requireLogin, async (c) => {
@@ -132,7 +132,7 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
           {mine.map((m) => (
             <li>
               <a
-                href={`/u/${m.unit_id}/`}
+                href={`/don-vi/${m.unit_id}/`}
                 class="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3 font-semibold shadow-sm transition-colors hover:border-brand-600 hover:bg-brand-50"
               >
                 <span>{m.unit_name}</span>
@@ -159,8 +159,8 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
   );
 });
 
-units.use("/u/:unit/*", requireLogin, unitGuard);
-units.use("/u/:unit", requireLogin, unitGuard);
+units.use("/don-vi/:unit/*", requireLogin, unitGuard);
+units.use("/don-vi/:unit", requireLogin, unitGuard);
 
 const home = (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
@@ -174,5 +174,5 @@ const home = (c: import("hono").Context<UnitEnv>) => {
     </Layout>,
   );
 };
-units.get("/u/:unit", home);
-units.get("/u/:unit/", home);
+units.get("/don-vi/:unit", home);
+units.get("/don-vi/:unit/", home);

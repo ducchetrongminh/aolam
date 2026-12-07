@@ -22,7 +22,7 @@ const ME = "me@example.com";
 
 /** Logs in through the test login; returns the cookie header. */
 async function login(email: string, extra = ""): Promise<string> {
-  const res = await call(`/test-dang-nhap?email=${encodeURIComponent(email)}`);
+  const res = await call(`/dang-nhap-thu-nghiem?email=${encodeURIComponent(email)}`);
   const s = res.headers.getSetCookie().find((c) => c.startsWith("session="));
   return [s?.split(";")[0], extra].filter(Boolean).join("; ");
 }
@@ -57,32 +57,34 @@ describe("roles (P1, P2 flags)", () => {
 
 describe("unit pages (L1, L3, L4, I2, I3)", () => {
   it("logged out → login with the page to return to (L1)", async () => {
-    const res = await call(`/u/${A}/`);
+    const res = await call(`/don-vi/${A}/`);
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe(`/dang-nhap?next=${encodeURIComponent(`/u/${A}/`)}`);
+    expect(res.headers.get("location")).toBe(
+      `/dang-nhap?next=${encodeURIComponent(`/don-vi/${A}/`)}`,
+    );
   });
 
   it("an active leader sees the unit name on top and their own record there (L4, I3)", async () => {
     const cookie = await login(ME);
-    const a = await (await call(`/u/${A}/`, cookie)).text();
+    const a = await (await call(`/don-vi/${A}/`, cookie)).text();
     expect(a).toContain("Đơn vị A");
     expect(a).toContain("Tên Ở A");
     expect(a).not.toContain("Tên Ở B");
-    const b = await (await call(`/u/${B}`, cookie)).text(); // no trailing slash works too
+    const b = await (await call(`/don-vi/${B}`, cookie)).text(); // no trailing slash works too
     expect(b).toContain("Tên Ở B");
     expect(b).not.toContain("Đơn vị A");
   });
 
   it("the open unit is the URL's, whatever the device remembers (L4)", async () => {
     const cookie = await login(ME, `recent_units=${B}`);
-    expect(await (await call(`/u/${A}/`, cookie)).text()).toContain("Tên Ở A");
+    expect(await (await call(`/don-vi/${A}/`, cookie)).text()).toContain("Tên Ở A");
   });
 
   it("not a member, nonexistent and malformed ids all get the same answer (I2)", async () => {
     const cookie = await login(ME);
     const answers = await Promise.all(
       [C, crypto.randomUUID(), "not-a-uuid"].map(async (id) => {
-        const r = await call(`/u/${id}/`, cookie);
+        const r = await call(`/don-vi/${id}/`, cookie);
         return [r.status, r.headers.get("location"), await r.text()];
       }),
     );
@@ -94,7 +96,7 @@ describe("unit pages (L1, L3, L4, I2, I3)", () => {
 
   it("goes with every sub-path, so no unit route can skip the guard (I1)", async () => {
     const cookie = await login(ME);
-    for (const path of [`/u/${C}/x`, `/u/${C}/huynh-truong/${A}`, `/u/${C}/a/b/c`]) {
+    for (const path of [`/don-vi/${C}/x`, `/don-vi/${C}/huynh-truong/${A}`, `/don-vi/${C}/a/b/c`]) {
       const r = await call(path, cookie);
       expect([path, r.status, r.headers.get("location")]).toEqual([
         path,
@@ -106,21 +108,21 @@ describe("unit pages (L1, L3, L4, I2, I3)", () => {
 
   it("Đã nghỉ or deleted mid-work → blocked on the next request, other units fine (L5)", async () => {
     const cookie = await login(ME);
-    expect((await call(`/u/${A}/`, cookie)).status).toBe(200);
+    expect((await call(`/don-vi/${A}/`, cookie)).status).toBe(200);
     await owner.query(`update leader set status = 'inactive' where unit_id = $1`, [A]);
-    const r = await call(`/u/${A}/`, cookie);
+    const r = await call(`/don-vi/${A}/`, cookie);
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toBe("/don-vi-cua-toi?thong-bao=khong-vao-duoc");
-    expect((await call(`/u/${B}/`, cookie)).status).toBe(200);
+    expect((await call(`/don-vi/${B}/`, cookie)).status).toBe(200);
     await owner.query(`delete from leader where unit_id = $1`, [B]);
-    expect((await call(`/u/${B}/`, cookie)).status).toBe(302);
+    expect((await call(`/don-vi/${B}/`, cookie)).status).toBe(302);
   });
 
   it("remembers opened units on the device, only after a successful entry", async () => {
     const cookie = await login(ME);
-    const ok = await call(`/u/${A}/`, cookie);
+    const ok = await call(`/don-vi/${A}/`, cookie);
     expect(ok.headers.getSetCookie().join()).toContain(`recent_units=${A}`);
-    const no = await call(`/u/${C}/`, cookie);
+    const no = await call(`/don-vi/${C}/`, cookie);
     expect(no.headers.getSetCookie().join()).not.toContain("recent_units");
   });
 });
@@ -176,13 +178,13 @@ describe("landing after login (L2)", () => {
 
   it("most recent unit on the device where still active, else the only unit, else the list", async () => {
     const cookie = await login(ME);
-    expect(await where(`${cookie}; recent_units=${B},${A}`)).toBe(`/u/${B}/`);
+    expect(await where(`${cookie}; recent_units=${B},${A}`)).toBe(`/don-vi/${B}/`);
     // C is remembered but they are not in it; the next remembered one wins.
-    expect(await where(`${cookie}; recent_units=${C},${A}`)).toBe(`/u/${A}/`);
+    expect(await where(`${cookie}; recent_units=${C},${A}`)).toBe(`/don-vi/${A}/`);
     await owner.query(`update leader set status = 'inactive' where unit_id = $1`, [B]);
     // Only A is left: it is the only unit.
-    expect(await where(`${cookie}; recent_units=${B}`)).toBe(`/u/${A}/`);
-    expect(await where(cookie)).toBe(`/u/${A}/`);
+    expect(await where(`${cookie}; recent_units=${B}`)).toBe(`/don-vi/${A}/`);
+    expect(await where(cookie)).toBe(`/don-vi/${A}/`);
     await owner.query(`update leader set status = 'active' where unit_id = $1`, [B]);
     // Two units, nothing remembered (or junk): the list.
     expect(await where(cookie)).toBe("/don-vi-cua-toi");
