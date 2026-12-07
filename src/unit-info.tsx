@@ -37,38 +37,69 @@ async function form(
     address: row?.templeAddress ?? "",
   };
   const base = `/don-vi/${u.unitId}`;
+  const cls = (e?: string) => (e ? `${input} border-red-700!` : input);
   return c.html(
     <Layout title="Thông tin đơn vị" loggedIn>
       <PageTitle eyebrow={u.unitName}>Thông tin đơn vị</PageTitle>
-      <p class="mt-2 flex flex-wrap items-center text-stone-600">
-        {place?.c}, {place?.p}
-        <a class={linkBtn} href={`${base}/thong-tin/noi`}>
-          Đổi nơi
-        </a>
-      </p>
-      <form method="post" action={`${base}/thong-tin`} novalidate>
+      {c.req.query("da-luu") === "1" && status === 200 && (
+        <p
+          role="status"
+          class="mt-4 rounded-2xl border border-brand-600 bg-brand-50 p-4 font-semibold text-brand-800 md:max-w-xl"
+        >
+          Đã lưu.
+        </p>
+      )}
+      <form method="post" action={`${base}/thong-tin`} novalidate class="md:max-w-xl">
         <Field id="name" label="Tên đơn vị" error={errors.name}>
-          <input class={input} name="name" id="name" value={v.name} maxlength={200} />
+          <input
+            class={cls(errors.name)}
+            name="name"
+            id="name"
+            value={v.name}
+            maxlength={200}
+            aria-invalid={errors.name ? "true" : undefined}
+          />
         </Field>
         <Field id="templeName" label="Tên tự viện" error={errors.templeName}>
           <input
-            class={input}
+            class={cls(errors.templeName)}
             name="templeName"
             id="templeName"
             value={v.templeName}
             maxlength={200}
+            aria-invalid={errors.templeName ? "true" : undefined}
           />
         </Field>
-        <Field id="address" label="Địa chỉ tự viện" error={errors.address}>
-          <input class={input} name="address" id="address" value={v.address} maxlength={300} />
+        <Field id="address" label="Địa chỉ tự viện" hint="Số nhà, tên đường" error={errors.address}>
+          <input
+            class={cls(errors.address)}
+            name="address"
+            id="address"
+            value={v.address}
+            maxlength={300}
+            aria-invalid={errors.address ? "true" : undefined}
+          />
         </Field>
-        <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-          Lưu
-        </button>
+        <div class="mt-5">
+          <p class="font-semibold">Phường / xã</p>
+          <div class="mt-1 flex min-h-12 items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 pl-4 pr-1">
+            <span>
+              {place?.c}, {place?.p}
+            </span>
+            <a class={linkBtn} href={`${base}/thong-tin/noi`} aria-label="Đổi nơi">
+              Đổi
+            </a>
+          </div>
+        </div>
+        <div class="mt-8 flex flex-col gap-3 md:flex-row">
+          <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
+            Lưu
+          </button>
+          <a href={`${base}/`} class={`${btnSecondary} w-full md:w-auto`}>
+            Quay lại
+          </a>
+        </div>
       </form>
-      <a href={`${base}/`} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
-        Quay lại
-      </a>
     </Layout>,
     status,
   );
@@ -86,13 +117,13 @@ unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
   const errors: Errors = {};
   if (!v.name) errors.name = "Hãy nhập tên đơn vị.";
   if (!v.templeName) errors.templeName = "Hãy nhập tên tự viện.";
-  if (!v.address) errors.address = "Hãy nhập địa chỉ tự viện (số nhà, tên đường).";
+  if (!v.address) errors.address = "Hãy nhập địa chỉ tự viện.";
   if (Object.keys(errors).length > 0) return form(c, v, errors, 400);
   await c.var.unit.tx
     .update(unit)
     .set({ name: v.name, templeName: v.templeName, templeAddress: v.address })
     .where(eq(unit.id, c.var.unit.unitId));
-  return c.redirect(`/don-vi/${c.var.unit.unitId}/`, 303);
+  return c.redirect(`/don-vi/${c.var.unit.unitId}/thong-tin?da-luu=1`, 303);
 });
 
 // Changing the place: province first, then commune (the same two steps as creating a unit).

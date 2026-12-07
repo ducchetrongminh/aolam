@@ -77,7 +77,10 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await checkPhoneLayout(page);
     await page.getByLabel("Tên đơn vị").fill("GĐPT Tên Mới");
     await page.getByRole("button", { name: "Lưu" }).click();
-    await expect(page.getByRole("heading", { name: "GĐPT Tên Mới" })).toBeVisible();
+    await expect(page.getByText("Đã lưu.")).toBeVisible();
+    await expect(page.getByText("GĐPT Tên Mới", { exact: true })).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("link", { name: "Quay lại" }).click();
 
     // The last manager cannot leave.
     await page.getByRole("link", { name: "Rời đơn vị" }).click();

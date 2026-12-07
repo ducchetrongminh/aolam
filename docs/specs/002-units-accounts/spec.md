@@ -245,6 +245,8 @@ Thông tin đơn vị
 - [ ] KHI người quản lý sửa tên đơn vị, tên tự viện, tỉnh/thành, phường/xã hoặc địa chỉ tự viện THÌ phải đủ các
   ô bắt buộc như khi tạo; lưu xong thì tên mới hiện trong ứng dụng, ở trang link đơn vị, và đơn vị
   hiện ở danh sách trang tạo đơn vị theo phường/xã mới.
+- [ ] KHI lưu thông tin đơn vị thành công THÌ vẫn ở trang đó và thấy "Đã lưu."; KHI thiếu ô bắt buộc THÌ ô
+  đó được tô đỏ kèm lý do, các ô còn lại giữ nguyên những gì đã nhập.
 
 Chức vụ, Quản trị viên, phụ trách Đoàn
 - [ ] KHI người quản lý gán một chức vụ Thường vụ cho Huynh trưởng THÌ từ yêu cầu kế tiếp người đó
