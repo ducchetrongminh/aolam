@@ -139,12 +139,12 @@ describe("join requests for managers (J8, J10, J11)", () => {
 
   it("J11: the unit home shows the pending count to managers, nothing when there is none", async () => {
     const cookie = await login(MANAGER);
-    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain("yêu cầu");
+    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain("Yêu cầu tham gia");
     await request(A, NEWBIE);
     await request(A, "n2@example.com");
     await request(B, "n3@example.com");
     const html = await (await get(`/don-vi/${A}/`, cookie)).text();
-    expect(html).toContain("2 yêu cầu tham gia đang chờ duyệt");
+    expect(html).toMatch(/Yêu cầu tham gia[\s\S]*?>2</);
     expect(html).toContain(`/don-vi/${A}/yeu-cau`);
   });
 

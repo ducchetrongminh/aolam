@@ -37,6 +37,24 @@ export const Field = (p: {
 );
 
 /** A bold page title with an optional small line above it. */
+// One row per destination on a hub page, with a count badge when something waits (skill `uiux`).
+export const NavRow = (p: { href: string; count?: number; children: Child }) => (
+  <a
+    href={p.href}
+    class="flex min-h-14 items-center gap-3 border-b border-stone-200 px-1 py-4 text-lg font-semibold hover:bg-stone-50"
+  >
+    {p.children}
+    {p.count ? (
+      <span class="min-w-7 rounded-full bg-brand-700 px-2.5 py-0.5 text-center text-base font-bold text-white">
+        {p.count}
+      </span>
+    ) : null}
+    <span aria-hidden="true" class="ml-auto text-2xl text-stone-500">
+      ›
+    </span>
+  </a>
+);
+
 export const PageTitle = (p: { eyebrow?: string; children?: Child }) => (
   <div>
     {p.eyebrow && (

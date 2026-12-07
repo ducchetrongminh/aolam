@@ -7,7 +7,16 @@ import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU, troopAssignment } from "./db/schema";
 import { invite } from "./invite";
-import { btnPrimary, btnSecondary, card, Layout, linkBtn, notice, PageTitle } from "./layout";
+import {
+  btnPrimary,
+  btnSecondary,
+  card,
+  Layout,
+  linkBtn,
+  NavRow,
+  notice,
+  PageTitle,
+} from "./layout";
 import { leaders, managerCount } from "./leaders";
 import { positions } from "./positions";
 import { pendingCount, requests } from "./requests";
@@ -215,41 +224,28 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
   const alone = u.roles.isManager && (await managerCount(u.tx)) === 1;
   return c.html(
     <Layout title={u.unitName} loggedIn>
-      <PageTitle eyebrow="Đơn vị">{u.unitName}</PageTitle>
-      <div class={`${card} mt-6 bg-brand-50`}>
-        <p class="text-stone-600">Xin chào,</p>
-        <p class="text-xl font-semibold">{u.leader.fullName}</p>
-      </div>
+      <PageTitle>{u.unitName}</PageTitle>
       {alone && (
-        <p class={`${notice} mt-6`}>
+        <p class={`${notice} mt-4`}>
           Đơn vị chỉ có một người quản lý. Nếu bạn mất tài khoản Google, đơn vị sẽ không ai quản lý
           được. Hãy gán thêm một người.
         </p>
       )}
-      {pending > 0 && (
-        <a
-          href={`/don-vi/${u.unitId}/yeu-cau`}
-          class={`${card} mt-6 block border-brand-600 bg-brand-50 font-semibold`}
-        >
-          {pending} yêu cầu tham gia đang chờ duyệt
-        </a>
-      )}
-      <div class="mt-6 flex flex-col gap-3 md:flex-row">
-        <a href={`/don-vi/${u.unitId}/huynh-truong`} class={`${btnSecondary} w-full md:w-auto`}>
-          Huynh trưởng
-        </a>
+      <nav class="mt-4">
+        {pending > 0 && (
+          <NavRow href={`/don-vi/${u.unitId}/yeu-cau`} count={pending}>
+            Yêu cầu tham gia
+          </NavRow>
+        )}
+        <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
         {u.roles.isManager && (
           <>
-            <a href={`/don-vi/${u.unitId}/moi`} class={`${btnSecondary} w-full md:w-auto`}>
-              Mời Huynh trưởng
-            </a>
-            <a href={`/don-vi/${u.unitId}/thong-tin`} class={`${btnSecondary} w-full md:w-auto`}>
-              Thông tin đơn vị
-            </a>
+            <NavRow href={`/don-vi/${u.unitId}/moi`}>Mời Huynh trưởng</NavRow>
+            <NavRow href={`/don-vi/${u.unitId}/thong-tin`}>Thông tin đơn vị</NavRow>
           </>
         )}
-      </div>
-      <a href={`/don-vi/${u.unitId}/roi`} class={`${linkBtn} mt-6`}>
+      </nav>
+      <a href={`/don-vi/${u.unitId}/roi`} class={`${linkBtn} mt-4 -ml-3`}>
         Rời đơn vị
       </a>
     </Layout>,
