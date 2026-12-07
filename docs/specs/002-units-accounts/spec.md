@@ -61,7 +61,7 @@ Khi tạo đơn vị, ứng dụng ghi lại ai đã đồng ý điều khoản 
 | Thông tin | Bắt buộc | Dùng để |
 |---|---|---|
 | Họ và tên | Có | Nhận diện trong đơn vị |
-| Pháp danh | Có (PO, 07/12/2026) | Nhận diện |
+| Pháp danh | Không; riêng người tạo đơn vị phải nhập khi tạo (PO, 07/12/2026) | Nhận diện |
 | Email (tài khoản Google) | Có | Đăng nhập; mọi Huynh trưởng đang sinh hoạt của đơn vị thấy — đã được nhận vào đơn vị là được tin cậy (PO, 06/12/2026) |
 | Trạng thái: Đang sinh hoạt / Đã nghỉ | Có (mặc định Đang sinh hoạt) | Chỉ Đang sinh hoạt mới đăng nhập được; giữ hồ sơ khi nghỉ để đưa lại được (PO) |
 
@@ -176,7 +176,8 @@ Tạo đơn vị
 - [ ] KHI chọn chức vụ cho mình (màn hình 4) THÌ chọn được: các chức vụ Thường vụ (nhiều chức vụ
   được); và một trong Đoàn trưởng, Đoàn phó, Huynh trưởng Tập sự. Chọn Đoàn trưởng hoặc Đoàn phó
   THÌ phải chọn tiếp Đoàn nào trong các Đoàn vừa nhập (PO, 07/12/2026). Không chọn chức vụ nào
-  cũng được; chức vụ khác do người quản lý khác gán sau. KHI Đoàn đã chọn bị bỏ ở màn hình 3 THÌ
+  cũng được; không kiểm tra chồng chéo giữa các chức vụ (vd. Tập sự cùng chức vụ Thường vụ): người
+  dùng tự chịu trách nhiệm (PO, 07/12/2026); chức vụ khác do người quản lý khác gán sau. KHI Đoàn đã chọn bị bỏ ở màn hình 3 THÌ
   phải chọn lại Đoàn.
 - [ ] KHI mở màn hình các Đoàn THÌ có sẵn 6 Đoàn như bảng ở "Quản trị viên, chức vụ, phụ trách
   Đoàn"; sửa tên, ngành, giới tính, bỏ, thêm Đoàn được; tạo đơn vị mà không sửa gì THÌ đơn vị có
@@ -202,10 +203,10 @@ Link đơn vị, danh sách email, yêu cầu tham gia
   phường/xã và nút đăng nhập Google; không thấy dữ liệu nào khác. KHI link đã bị đổi THÌ chỉ thấy
   báo link không dùng được, không thấy tên đơn vị.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email có trong danh sách email của đơn vị đó THÌ điền họ
-  tên, pháp danh (bắt buộc) rồi vào ngay với tư cách Huynh trưởng không chức vụ; email đó
+  tên, pháp danh (không bắt buộc) rồi vào ngay với tư cách Huynh trưởng không chức vụ; email đó
   rời khỏi danh sách email.
 - [ ] KHI mở link đơn vị và đăng nhập bằng email không có trong danh sách, không phải Huynh trưởng
-  của đơn vị đó THÌ điền họ tên, pháp danh (bắt buộc) để gửi yêu cầu tham gia, rồi thấy "Đang
+  của đơn vị đó THÌ điền họ tên, pháp danh (không bắt buộc) để gửi yêu cầu tham gia, rồi thấy "Đang
   chờ duyệt"; chưa xem được gì của đơn vị.
 - [ ] KHI người có yêu cầu đang chờ ở đơn vị A mở link đơn vị A THÌ thấy "Đang chờ duyệt", không
   gửi thêm yêu cầu.
