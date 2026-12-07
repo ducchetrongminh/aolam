@@ -49,20 +49,11 @@ paper, Excel or Google Sheets, which will be migrated.
 - A new user could do the step without reading the spec; empty, error and long-list states look right.
 - Check phone and laptop screenshots of each step, in order, as a first-time user would see them.
 
-## Screenshots for PRs
+## Screenshots
 
-Never commit screenshots to a feature branch or `main`. Keep them on the orphan branch
-`screenshots` (never merged), as `<task or PR>/<neutral-name>.png`:
-
-```bash
-git worktree add --detach ../aolam-shots && cd ../aolam-shots
-git checkout --orphan screenshots 2>/dev/null || git checkout screenshots   # first time: orphan
-mkdir -p t5 && cp /path/to/g1-p.png t5/ && git add t5 && git commit -m "t5 shots" && git push -u origin screenshots
-```
-
-In the PR comment use one `<img src="https://raw.githubusercontent.com/<owner>/<repo>/<sha on screenshots>/t5/g1-p.png" width="360">`
-per paragraph (no markdown images, no tables; GitHub rewrites some file names, so use neutral ones) and
-check the `<img>` count in the comment's `body_html`.
+Never commit screenshots, and don't embed them in the PR. After viewing them yourself, show them
+to the PO in the session (`SendUserFile`, fake data only, one per screen and state, phone and
+laptop, in step order). The PR lists which screens were shown.
 
 ## Where things live
 
