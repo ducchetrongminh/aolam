@@ -15,5 +15,9 @@ export type Env = z.infer<typeof schema>;
 
 /** Reads the Worker bindings once per request; throws a readable error if one is missing. */
 export function parseEnv(raw: unknown): Env {
-  return schema.parse(raw);
+  // Production reaches the database through the Hyperdrive binding (ADR 0009); it wins.
+  const hyper = (raw as { HYPERDRIVE?: { connectionString?: string } } | null)?.HYPERDRIVE;
+  return schema.parse(
+    hyper?.connectionString ? { ...(raw as object), DATABASE_URL: hyper.connectionString } : raw,
+  );
 }

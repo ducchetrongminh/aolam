@@ -75,6 +75,7 @@ laptop, in step order).
 | Decisions | `docs/decisions/NNNN-title.md` (MADR, numbered, immutable once accepted) |
 | Feature specs | `docs/specs/NNN-feature/` — `spec.md`, `plan.md`, `tasks.md` |
 | Templates | `docs/templates/` |
+| Deploy and operate (runbook) | `docs/operations/runbook.md` |
 | Bugs / small requests | GitHub Issues |
 
 ## Workflow
