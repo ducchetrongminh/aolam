@@ -108,31 +108,33 @@ auth.get("/dang-nhap", (c) => {
   const inApp = IN_APP.test(ua);
   const url = new URL(c.req.url);
   const chrome = `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=${url.protocol.slice(0, -1)};package=com.android.chrome;end`;
+  const android = /Android/i.test(ua);
   return c.html(
-    <Layout title="Đăng nhập">
+    <Layout title="Đăng nhập" footer>
       <div class="md:max-w-xl">
         <PageTitle>Đăng nhập</PageTitle>
-        <p class="mt-3 text-stone-600">Dùng tài khoản Google của bạn để vào đơn vị.</p>
-        {inApp && (
+        {inApp ? (
           <div class={`${notice} mt-6`}>
-            <p class="font-semibold">Bạn đang mở trong ứng dụng khác (Zalo, Facebook…).</p>
-            <p class="mt-2">
-              Google không cho đăng nhập ở đây. Hãy mở trang này bằng Chrome hoặc Safari: bấm nút ⋯
-              (hoặc biểu tượng chia sẻ) ở góc màn hình, rồi chọn “Mở bằng trình duyệt”.
-            </p>
-            {/Android/i.test(ua) && (
+            <p class="font-semibold">Google không cho đăng nhập trong Zalo hay Facebook.</p>
+            <p class="mt-1">Hãy mở trang này bằng Chrome hoặc Safari.</p>
+            {android ? (
               <a href={chrome} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
                 Mở bằng Chrome
               </a>
+            ) : (
+              <p class="mt-3 text-stone-600">
+                Trên iPhone: bấm biểu tượng chia sẻ, chọn “Mở bằng Safari”.
+              </p>
             )}
           </div>
+        ) : (
+          <a
+            href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
+            class={`${btnPrimary} mt-8 w-full md:w-auto`}
+          >
+            Đăng nhập bằng Google
+          </a>
         )}
-        <a
-          href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
-          class={`${btnPrimary} mt-8 w-full md:w-auto`}
-        >
-          Đăng nhập bằng Google
-        </a>
       </div>
     </Layout>,
   );
