@@ -67,8 +67,8 @@ Repository → **Settings → Secrets and variables → Actions**.
 
 ### 4. First deploy
 
-**Actions → Deploy → Run workflow** is not offered (it runs on merge), so merge any change
-to `main`, or push an empty-diff doc edit through a PR. Watch **Actions → Deploy**: it creates
+The deploy runs on every merge to `main` once `DEPLOY_ENABLED` is set, so the next merge is
+the first deploy (it can be any PR). Watch **Actions → Deploy**: it creates
 the tables, then publishes the Worker at `https://aolam.<subdomain>.workers.dev`. The
 page opens, but Google login does not work until step 5. If a step fails, the log says which;
 fix the setting and re-run the failed job.
