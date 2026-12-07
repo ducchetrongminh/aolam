@@ -3,6 +3,9 @@ import type pg from "pg";
 // ADR 0007's one policy, as pg_get_expr prints it with spaces removed.
 const POLICY = "(unit_id=(NULLIF(current_setting('app.unit_id'::text,true),''::text))::uuid)";
 
+// The same policy on `unit`, which is keyed by its own id.
+const UNIT_POLICY = POLICY.replace("unit_id", "id");
+
 /**
  * Catalog check of ADR 0007: returns what is wrong with the database's isolation setup
  * (empty = fine). The app role must be unable to bypass row-level security, and every
@@ -66,6 +69,19 @@ export async function isolationProblems(
     if (!t.relrowsecurity) problems.push(`${t.relname} has unit_id but no row-level security`);
     if (Number(t.policies) === 0) problems.push(`${t.relname} has unit_id but no standard policy`);
   }
+
+  // `unit` has no unit_id column; it is isolated by its own id.
+  const unit = await q(
+    `select c.relrowsecurity,
+       (select count(*) from pg_policy p where p.polrelid = c.oid and p.polpermissive
+          and p.polcmd = '*' and p.polroles = '{0}'
+          and replace(pg_get_expr(p.polqual, p.polrelid), ' ', '') = $1) as policies
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relname = 'unit'`,
+    [UNIT_POLICY],
+  );
+  if (unit[0] && (!unit[0].relrowsecurity || Number(unit[0].policies) === 0))
+    problems.push("unit has no row-level security or no standard policy");
 
   // Functions the app role may call: only the listed ones (T2 onwards).
   const funcs = await q(

@@ -8,7 +8,10 @@ import type { Env } from "./env";
 import * as google from "./google";
 import { Layout } from "./layout";
 
-export type AppEnv = { Bindings: Record<string, unknown>; Variables: { env: Env; email?: string } };
+export type AppEnv = {
+  Bindings: Record<string, unknown>;
+  Variables: { env: Env; email?: string; tokenHash?: string };
+};
 type Ctx = Context<AppEnv>;
 
 const MONTH = 30 * 24 * 3600; // login lasts 30 days from last use (spec 002, AC L6)
@@ -40,6 +43,7 @@ export const sessionMiddleware = createMiddleware<AppEnv>(async (c, next) => {
     );
     if (email) {
       c.set("email", email);
+      c.set("tokenHash", th);
       setCookie(c, "session", token, cookieOpts(MONTH));
     } else deleteCookie(c, "session", { path: "/" });
   }

@@ -16,7 +16,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   (cookie renewal, `recent_units`), 30-day sliding sessions, logout, return to the page
   first asked for, in-app-browser help on the login page, test login for E2E — covers
   L1, L6, L7
-- [ ] T3 `Unit`, `Leader`, `Position` (Thường vụ kinds) tables with row-level security;
+- [x] T3 `Unit`, `Leader`, `Position` (Thường vụ kinds) tables with row-level security;
   `withUnit` guard on unit routes (unit from URL, active-leader check, role flags); unit
   home page; `my_units` (units part); "Đơn vị của tôi"; landing rule and `recent_units`
   cookie — covers L1–L5, I1–I4

@@ -1,16 +1,43 @@
 import { expect, test } from "@playwright/test";
+import pg from "pg";
+import { checkPhoneLayout } from "./layout";
 
-// L1, L7 through the browser, using the test login (ADR 0008; Google is not involved).
-test("log in, stay logged in on reload, log out", async ({ page }) => {
-  await page.goto("/test-dang-nhap?email=ht@example.com");
-  await expect(page.getByText("Đã đăng nhập: ht@example.com")).toBeVisible();
-  await page.screenshot({ path: "test-results/home-logged-in.png" });
+const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
+const EMAIL = "e2e-ht@example.com";
 
-  await page.reload();
-  await expect(page.getByText("ht@example.com")).toBeVisible();
+// L1, L2, L7 through the browser, using the test login (ADR 0008; Google is not involved).
+test("log in lands in my only unit; menu works; log out", async ({ page }) => {
+  const db = new pg.Client({ connectionString: OWNER });
+  await db.connect();
+  const id = crypto.randomUUID();
+  await db.query(
+    `insert into unit (id, name, commune, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
+     values ($1, 'GĐPT Thử Nghiệm', '00001', '1 Test', $2, 'draft', now(), $3)`,
+    [id, crypto.randomUUID(), EMAIL],
+  );
+  await db.query(
+    `insert into leader (unit_id, email, full_name) values ($1, $2, 'Nguyễn Văn Thử')`,
+    [id, EMAIL],
+  );
+  try {
+    await page.goto(`/test-dang-nhap?email=${EMAIL}`);
+    await expect(page).toHaveURL(`/u/${id}/`);
+    await expect(page.getByText("Xin chào, Nguyễn Văn Thử")).toBeVisible();
+    await expect(page.getByText("GĐPT Thử Nghiệm")).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.screenshot({ path: "test-results/unit-home.png" });
 
-  await page.getByRole("button", { name: "Đăng xuất" }).click();
-  await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
-  await page.reload();
-  await expect(page.getByText("ht@example.com")).toBeHidden();
+    await page.getByRole("link", { name: "Đơn vị của tôi" }).click();
+    await expect(page.getByRole("link", { name: "GĐPT Thử Nghiệm" })).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.screenshot({ path: "test-results/my-units.png" });
+
+    await page.getByRole("button", { name: "Đăng xuất" }).click();
+    await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+    await page.goto(`/u/${id}/`);
+    await expect(page).toHaveURL(/\/dang-nhap\?next=/);
+  } finally {
+    await db.query(`delete from unit where id = $1`, [id]);
+    await db.end();
+  }
 });

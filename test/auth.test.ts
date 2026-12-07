@@ -116,7 +116,7 @@ describe("Google login (L1, L6, L7)", () => {
 
   it("a request with the session is logged in and renews the cookie's 30 days (L6)", async () => {
     const cookie = await login();
-    const res = await call("/", { headers: { cookie } });
+    const res = await call("/don-vi-cua-toi", { headers: { cookie } });
     expect(await res.text()).toContain("teo@example.com");
     expect(cookies(res).session).toContain(`Max-Age=${30 * 24 * 3600}`);
   });
@@ -126,6 +126,7 @@ describe("Google login (L1, L6, L7)", () => {
     await owner.query(`update session set expires_at = now() - interval '1 minute'`);
     const res = await call("/", { headers: { cookie } });
     expect(await res.text()).toContain("Đăng nhập");
+    expect(res.status).toBe(200);
     expect(cookies(res).session).toMatch(/Max-Age=0|Expires=Thu, 01 Jan 1970/i);
   });
 
@@ -134,8 +135,9 @@ describe("Google login (L1, L6, L7)", () => {
     const res = await call("/dang-xuat", { method: "POST", headers: { cookie } });
     expect(res.status).toBe(302);
     expect((await owner.query(`select 1 from session`)).rowCount).toBe(0);
-    const again = await call("/", { headers: { cookie } });
-    expect(await again.text()).not.toContain("teo@example.com");
+    const again = await call("/don-vi-cua-toi", { headers: { cookie } });
+    expect(again.status).toBe(302);
+    expect(again.headers.get("location")).toContain("/dang-nhap");
   });
 });
 

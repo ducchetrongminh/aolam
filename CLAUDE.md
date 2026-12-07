@@ -87,8 +87,8 @@ Gotchas: migrations run as `aolam_owner`, the app and tests as `aolam_app` (URLs
 to the local ones; override with `MIGRATE_DATABASE_URL`, `DATABASE_URL`). Where Playwright's
 browser is missing, set `CHROMIUM_PATH` to a Chromium binary. Biome ignores Markdown.
 Every new unit table needs row-level security and a policy, or `test/isolation.test.ts` fails.
-A new `SECURITY DEFINER` function the app role may call must be added to `SESSION_FUNCTIONS`
-(rename it as the list grows) in `test/isolation.test.ts`, or the catalog test fails.
+A new `SECURITY DEFINER` function the app role may call must be added to `APP_FUNCTIONS`
+in `test/isolation.test.ts`, or the catalog test fails.
 Local login without Google: `TEST_LOGIN=1` (set for E2E in `playwright.config.ts`) enables
 `/test-dang-nhap?email=…`; never set it, or `GOOGLE_*`, in production (ADR 0008).
 
