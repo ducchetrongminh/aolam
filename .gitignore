@@ -5,3 +5,4 @@ dist/
 public/app.css
 test-results/
 playwright-report/
+node_modules

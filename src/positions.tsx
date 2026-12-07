@@ -322,11 +322,9 @@ async function detail(c: Ctx, l: typeof leader.$inferSelect, naming?: Naming, st
       {isManager && !own && (
         <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center">
           {l.status === "active" && (
-            <form method="post" action={`${here}/nghi`}>
-              <button type="submit" class={`${btnSecondary} w-full md:w-auto`}>
-                Cho nghỉ
-              </button>
-            </form>
+            <a href={`${here}/nghi`} class={`${btnSecondary} w-full md:w-auto`}>
+              Cho nghỉ
+            </a>
           )}
           <a href={`${here}/xoa`} class={`${linkBtn} text-red-700`}>
             Xóa hẳn

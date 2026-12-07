@@ -6,8 +6,13 @@ const base =
   "inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors md:min-h-12";
 export const btnPrimary = `${base} bg-brand-700 text-white hover:bg-brand-800`;
 export const btnSecondary = `${base} border border-stone-300 bg-white text-stone-800 hover:bg-stone-50`;
+export const btnOutline = `${base} border border-brand-700 bg-white text-brand-700 hover:bg-brand-50`;
+// Irreversible actions only (deleting a person); everything else is green or plain.
 export const btnDanger = `${base} bg-red-700 text-white hover:bg-red-800`;
 export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
+// Result of the step the person just took, shown on the page they land on.
+export const banner =
+  "mt-5 rounded-2xl border border-brand-600/40 bg-brand-50 p-4 text-base text-stone-800";
 export const notice =
   "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
 export const success = "rounded-2xl bg-brand-100 p-4 text-base text-stone-900";

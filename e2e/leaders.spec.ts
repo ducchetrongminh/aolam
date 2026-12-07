@@ -65,13 +65,18 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await page.getByRole("link", { name: "Sửa chức vụ" }).click();
     await remove("Thủ quỹ").click();
     await page.getByRole("link", { name: "Xong" }).click();
+    await page.getByRole("link", { name: "Cho nghỉ" }).click();
+    await checkPhoneLayout(page);
     await page.getByRole("button", { name: "Cho nghỉ" }).click();
-    await expect(page.getByText("Trần Văn Bình")).toHaveCount(0);
+    await expect(page.getByText("Đã cho Trần Văn Bình nghỉ.")).toBeVisible();
+    await checkPhoneLayout(page);
     await page.getByRole("link", { name: "Đã nghỉ" }).click();
     await expect(page.getByText("Trần Văn Bình")).toBeVisible();
     await checkPhoneLayout(page);
     await page.getByRole("button", { name: "Đưa lại" }).click();
     await expect(page.getByText("Chưa có ai nghỉ.")).toBeVisible();
+    await expect(page.getByText(/Đã đưa Trần Văn Bình lại sinh hoạt/)).toBeVisible();
+    await checkPhoneLayout(page);
 
     await page.goto(`/don-vi/${id}/thong-tin`);
     await checkPhoneLayout(page);
@@ -84,9 +89,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
 
     // The last manager cannot leave.
     await page.getByRole("link", { name: "Rời đơn vị" }).click();
-    await checkPhoneLayout(page);
-    await page.getByRole("button", { name: "Rời đơn vị" }).click();
-    await expect(page.getByText("ít nhất một người quản lý")).toBeVisible();
+    await expect(page.getByText("người quản lý đang sinh hoạt cuối cùng")).toBeVisible();
     await checkPhoneLayout(page);
   } finally {
     await db.query(`delete from unit where id = $1`, [id]);
