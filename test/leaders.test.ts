@@ -281,13 +281,19 @@ describe("unit info (U1)", () => {
     expect(bad.status).toBe(400);
     const html = await bad.text();
     expect(html).toContain("Hãy nhập tên đơn vị.");
-    expect(html).toContain("Hãy nhập địa chỉ tự viện");
+    expect(html).toContain("Hãy nhập địa chỉ tự viện.");
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).not.toContain("Đã lưu.");
     const ok = await post(`/don-vi/${A}/thong-tin`, cookie, {
       name: "GĐPT Tên Mới",
       templeName: "Chùa Mới",
       address: "2 Mới",
     });
     expect(ok.status).toBe(303);
+    expect(ok.headers.get("location")).toBe(`/don-vi/${A}/thong-tin?da-luu=1`);
+    const saved = await (await get(`/don-vi/${A}/thong-tin?da-luu=1`, cookie)).text();
+    expect(saved).toContain("Đã lưu.");
+    expect(await (await get(`/don-vi/${A}/thong-tin`, cookie)).text()).not.toContain("Đã lưu.");
     expect(await (await get(`/don-vi/${A}/`, cookie)).text()).toContain("GĐPT Tên Mới");
     expect(await (await get(`/don-vi/${A}/huynh-truong`, cookie)).text()).toContain("GĐPT Tên Mới");
   });
