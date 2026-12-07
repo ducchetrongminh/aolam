@@ -53,7 +53,7 @@ paper, Excel or Google Sheets, which will be migrated.
 
 Never commit screenshots, and don't embed them in the PR. After viewing them yourself, show them
 to the PO in the session (`SendUserFile`, fake data only, one per screen and state, phone and
-laptop, in step order). The PR lists which screens were shown.
+laptop, in step order).
 
 ## Where things live
 
