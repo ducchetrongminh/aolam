@@ -7,7 +7,7 @@
 - Closes #
 
 ## Evidence
-<!-- Test command + output; screenshots for UI changes (fake data only). -->
+<!-- Test command + output -->
 
 ## Checklist
 - [ ] Follows `docs/constitution.md`

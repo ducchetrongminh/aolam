@@ -49,6 +49,12 @@ paper, Excel or Google Sheets, which will be migrated.
 - A new user could do the step without reading the spec; empty, error and long-list states look right.
 - Check phone and laptop screenshots of each step, in order, as a first-time user would see them.
 
+## Screenshots
+
+Never commit screenshots, and don't embed them in the PR. After viewing them yourself, show them
+to the PO in the session (`SendUserFile`, fake data only, one per screen and state, phone and
+laptop, in step order).
+
 ## Where things live
 
 | What | Where |
