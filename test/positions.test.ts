@@ -150,12 +150,17 @@ describe("who may change what (P3, P11)", () => {
     const forAdmin = await (
       await get(`/don-vi/${A}/huynh-truong/${id.plain}`, await login(ADMIN))
     ).text();
-    expect(forAdmin.match(/>Gán</g)?.length).toBe(5); // all but Gia trưởng and Thủ quỹ (held by others), plus admin
+    const offered = (html: string) =>
+      [...html.matchAll(/<option value="([^"]+)"(?! disabled)/g)].map((m) => m[1]).sort();
+    // all but Gia trưởng and Thủ quỹ (held by others), plus admin
+    expect(offered(forAdmin)).toEqual(
+      ["admin", "deputy_head_leader", "head_leader", "secretary", "trainee_leader"].sort(),
+    );
     const forTreas = await (
       await get(`/don-vi/${A}/huynh-truong/${id.plain}`, await login(TREAS))
     ).text();
     expect(forTreas).toContain("chỉ do Gia trưởng");
-    expect(forTreas.match(/>Gán</g)?.length).toBe(2); // Liên Đoàn phó and Tập sự only
+    expect(offered(forTreas)).toEqual(["deputy_head_leader", "trainee_leader"]); // no key roles
   });
 });
 

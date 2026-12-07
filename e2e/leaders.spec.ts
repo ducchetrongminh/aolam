@@ -40,7 +40,9 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     // Positions: give Thủ quỹ, then remove it; a second manager lifts the single-manager reminder.
     await page.getByRole("link", { name: "Quản lý" }).first().click();
     const row = (n: string) => page.locator("li", { hasText: n }).first();
-    await row("Thủ quỹ").getByRole("button", { name: "Gán" }).click();
+    await page.getByText("Thêm chức vụ").click();
+    await page.getByLabel("Chức vụ", { exact: true }).selectOption({ label: "Thủ quỹ" });
+    await page.getByRole("button", { name: "Lưu" }).click();
     await expect(row("Thủ quỹ").getByRole("button", { name: "Gỡ" })).toBeVisible();
     await checkPhoneLayout(page);
     await page.goto(`/don-vi/${id}/`);

@@ -1,9 +1,10 @@
 import { and, eq, sql } from "drizzle-orm";
+import type { Context } from "hono";
 import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { leader, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
-import { btnPrimary, btnSecondary, card, Layout, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, card, input, Layout, PageTitle } from "./layout";
 import { find, keepsManager, LAST_MANAGER, list, missing, Page, refuse } from "./leaders";
 import type { UnitEnv } from "./unit";
 
@@ -20,6 +21,10 @@ export const positions = new Hono<UnitEnv>();
 positions.use("/don-vi/:unit/huynh-truong/:id", managersOnly);
 positions.use("/don-vi/:unit/huynh-truong/:id/chuc-vu", managersOnly);
 positions.use("/don-vi/:unit/huynh-truong/:id/doan", managersOnly);
+positions.use("/don-vi/:unit/huynh-truong/:id/them", managersOnly);
+
+type Ctx = Context<UnitEnv>;
+type Body = Record<string, unknown>;
 
 type TroopRole = "troop_leader" | "assistant_troop_leader" | "temp";
 const TROOP_ROLES: readonly TroopRole[] = ["troop_leader", "assistant_troop_leader", "temp"];
@@ -34,14 +39,7 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
   const u = c.var.unit;
   const l = await find(c);
   if (!l) return missing(c);
-  const held = await u.tx
-    .select({ kind: position.kind, leaderId: position.leaderId, name: leader.fullName })
-    .from(position)
-    .innerJoin(leader, eq(leader.id, position.leaderId));
-  const troops = (await u.tx.select().from(troop)).sort((a, b) =>
-    a.name.localeCompare(b.name, "vi"),
-  );
-  const heldTroop = await u.tx
+  const everyone = await u.tx
     .select({
       kind: position.kind,
       troopId: position.troopId,
@@ -49,34 +47,91 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
       name: leader.fullName,
     })
     .from(position)
-    .innerJoin(leader, eq(leader.id, position.leaderId))
-    .where(sql`${position.troopId} is not null`);
+    .innerJoin(leader, eq(leader.id, position.leaderId));
+  const troops = (await u.tx.select().from(troop)).sort((a, b) =>
+    a.name.localeCompare(b.name, "vi"),
+  );
+  const troopName = new Map(troops.map((t) => [t.id, t.name]));
   const given = await u.tx.select().from(troopAssignment).where(eq(troopAssignment.leaderId, l.id));
   const here = `${list(c)}/${l.id}`;
+  const keyRights = u.roles.canGrantKeyRoles;
   // Only people without key rights are barred from giving themselves a position (spec 002).
-  const noSelf = l.id === u.leader.id && !u.roles.canGrantKeyRoles;
-  const keyHidden = !u.roles.canGrantKeyRoles;
-  const Row = (p: { id: string; text: string; has: boolean; other?: string }) => {
-    const key = KEY.includes(p.id);
-    const canChange = (!key || u.roles.canGrantKeyRoles) && (p.has || !noSelf) && !p.other;
-    return (
-      <li class={`${card} flex items-center justify-between gap-3`}>
-        <div>
-          <p class="font-semibold">{p.text}</p>
-          {p.other && <p class="text-base text-stone-600">Đang là {p.other}</p>}
-        </div>
-        {canChange && (
-          <form method="post" action={`${here}/chuc-vu`}>
-            <input type="hidden" name="kind" value={p.id} />
-            <input type="hidden" name="act" value={p.has ? "go" : "gan"} />
-            <button type="submit" class={p.has ? btnSecondary : btnPrimary}>
-              {p.has ? "Gỡ" : "Gán"}
-            </button>
-          </form>
-        )}
-      </li>
-    );
-  };
+  const noSelf = l.id === u.leader.id && !keyRights;
+
+  // What the person holds now, each with a Gỡ button; what is not held is offered in one drop-down.
+  type Held = { text: string; kind: string; troop?: string; role?: TroopRole; key: boolean };
+  const holds: Held[] = [
+    ...(l.isAdmin ? [{ text: "Quản trị viên", kind: "admin", key: true }] : []),
+    ...everyone
+      .filter((h) => h.leaderId === l.id && !h.troopId)
+      .map((h) => ({ text: label(h.kind as Kind), kind: h.kind, key: KEY.includes(h.kind) })),
+    ...everyone
+      .filter((h) => h.leaderId === l.id && h.troopId)
+      .map((h) => ({
+        text: `${TROOP_ROLE_LABEL[h.kind as TroopRole]} · ${troopName.get(h.troopId as string)}`,
+        kind: h.kind,
+        troop: h.troopId as string,
+        role: h.kind as TroopRole,
+        key: false,
+      })),
+    ...given.map((g) => ({
+      text: `${TROOP_ROLE_LABEL.temp} · ${troopName.get(g.troopId)}`,
+      kind: "temp",
+      troop: g.troopId,
+      role: "temp" as TroopRole,
+      key: false,
+    })),
+  ];
+
+  type Choice = { value: string; text: string; off?: string };
+  const general: Choice[] = [];
+  const mine = (k: string) =>
+    everyone.some((h) => h.kind === k && h.leaderId === l.id && !h.troopId);
+  for (const k of KINDS) {
+    if (mine(k) || (KEY.includes(k) && !keyRights)) continue;
+    const other = SINGLE.includes(k)
+      ? everyone.find((h) => h.kind === k && h.leaderId !== l.id)?.name
+      : undefined;
+    general.push({ value: k, text: label(k), off: other && `đang là ${other}` });
+  }
+  if (!l.isAdmin && keyRights) general.push({ value: "admin", text: "Quản trị viên" });
+  const perTroop = troops.map((t) => {
+    const here_ = everyone.filter((h) => h.troopId === t.id);
+    const mineHere =
+      here_.some((h) => h.leaderId === l.id) || given.some((g) => g.troopId === t.id);
+    const lead = here_.find((h) => h.kind === "troop_leader");
+    const assist = here_.filter((h) => h.kind === "assistant_troop_leader");
+    const choices: Choice[] = mineHere
+      ? []
+      : [
+          {
+            value: `troop_leader|${t.id}`,
+            text: TROOP_ROLE_LABEL.troop_leader,
+            off: lead && `đang là ${lead.name}`,
+          },
+          {
+            value: `assistant_troop_leader|${t.id}`,
+            text: TROOP_ROLE_LABEL.assistant_troop_leader,
+            off:
+              assist.length >= MAX_ASSISTANTS
+                ? `đã đủ ${MAX_ASSISTANTS} người: ${assist.map((a) => a.name).join(", ")}`
+                : undefined,
+          },
+          { value: `temp|${t.id}`, text: TROOP_ROLE_LABEL.temp },
+        ];
+    return { name: t.name, choices };
+  });
+  const canAdd =
+    l.status === "active" &&
+    !noSelf &&
+    [...general, ...perTroop.flatMap((g) => g.choices)].some((o) => !o.off);
+  const Opt = (o: Choice) => (
+    <option value={o.value} disabled={!!o.off}>
+      {o.text}
+      {o.off ? ` (${o.off})` : ""}
+    </option>
+  );
+
   return c.html(
     <Layout title={l.fullName} loggedIn>
       <PageTitle eyebrow={u.unitName}>{l.fullName}</PageTitle>
@@ -85,87 +140,63 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
       {l.status === "active" && (
         <section class="mt-6">
           <h2 class="text-xl font-bold">Chức vụ</h2>
+          {holds.length === 0 && <p class="mt-3 text-stone-600">Chưa có chức vụ.</p>}
+          <ul class="mt-3 grid gap-3">
+            {holds.map((h) => (
+              <li class={`${card} flex items-center justify-between gap-3`}>
+                <p class="font-semibold">{h.text}</p>
+                {(!h.key || keyRights) && (
+                  <form method="post" action={`${here}${h.troop ? "/doan" : "/chuc-vu"}`}>
+                    {h.troop ? (
+                      <>
+                        <input type="hidden" name="troop" value={h.troop} />
+                        <input type="hidden" name="role" value={h.role} />
+                      </>
+                    ) : (
+                      <input type="hidden" name="kind" value={h.kind} />
+                    )}
+                    <input type="hidden" name="act" value="go" />
+                    <button type="submit" class={btnSecondary}>
+                      Gỡ
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
           {noSelf && (
-            <p class="mt-1 text-base text-stone-600">
+            <p class="mt-3 text-base text-stone-600">
               Bạn không tự gán chức vụ cho chính mình được.
             </p>
           )}
-          {keyHidden && (
-            <p class="mt-1 text-base text-stone-600">
+          {!keyRights && (
+            <p class="mt-3 text-base text-stone-600">
               Gia trưởng, Liên Đoàn trưởng, Thư ký và Quản trị viên chỉ do Gia trưởng, Liên Đoàn
               trưởng, Thư ký hoặc Quản trị viên gán, gỡ.
             </p>
           )}
-          <ul class="mt-3 grid gap-3">
-            {KINDS.map((k) => {
-              const mine = held.some((h) => h.kind === k && h.leaderId === l.id);
-              const other = SINGLE.includes(k)
-                ? held.find((h) => h.kind === k && h.leaderId !== l.id)?.name
-                : undefined;
-              return <Row id={k} text={label(k)} has={mine} other={other} />;
-            })}
-            <Row id="admin" text="Quản trị viên" has={l.isAdmin} />
-          </ul>
-        </section>
-      )}
-      {l.status === "active" && troops.length > 0 && (
-        <section class="mt-8">
-          <h2 class="text-xl font-bold">Phụ trách Đoàn</h2>
-          <ul class="mt-3 grid gap-3">
-            {troops.map((t) => {
-              const inTroop = (kind: string) =>
-                heldTroop.filter((h) => h.troopId === t.id && h.kind === kind);
-              const sub = (role: TroopRole, has: boolean, other?: string) => {
-                const canChange = (has || !noSelf) && !other;
-                return (
-                  <div class="flex items-center justify-between gap-3">
-                    <div>
-                      <p>{TROOP_ROLE_LABEL[role]}</p>
-                      {other && <p class="text-base text-stone-600">{other}</p>}
-                    </div>
-                    {canChange && (
-                      <form method="post" action={`${here}/doan`}>
-                        <input type="hidden" name="troop" value={t.id} />
-                        <input type="hidden" name="role" value={role} />
-                        <input type="hidden" name="act" value={has ? "go" : "gan"} />
-                        <button type="submit" class={has ? btnSecondary : btnPrimary}>
-                          {has ? "Gỡ" : "Gán"}
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                );
-              };
-              const lead = inTroop("troop_leader")[0];
-              const assist = inTroop("assistant_troop_leader");
-              const myAssist = assist.some((a) => a.leaderId === l.id);
-              const inCharge =
-                lead?.leaderId === l.id || myAssist || given.some((g) => g.troopId === t.id);
-              const hasTemp = given.some((g) => g.troopId === t.id);
-              return (
-                <li class={`${card} grid gap-3`}>
-                  <p class="font-semibold">{t.name}</p>
-                  {sub(
-                    "troop_leader",
-                    lead?.leaderId === l.id,
-                    lead && lead.leaderId !== l.id ? `Đang là ${lead.name}` : undefined,
-                  )}
-                  {sub(
-                    "assistant_troop_leader",
-                    myAssist,
-                    !myAssist && assist.length >= MAX_ASSISTANTS
-                      ? `Đã đủ ${MAX_ASSISTANTS} người: ${assist.map((a) => a.name).join(", ")}`
-                      : undefined,
-                  )}
-                  {sub(
-                    "temp",
-                    hasTemp,
-                    !hasTemp && inCharge ? "Đang phụ trách Đoàn này" : undefined,
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          {canAdd && (
+            <details class="mt-3">
+              <summary class={`${btnPrimary} cursor-pointer list-none`}>Thêm chức vụ</summary>
+              <form method="post" action={`${here}/them`} class="mt-3 grid gap-3">
+                <label class="sr-only" for="choice">
+                  Chức vụ
+                </label>
+                <select name="choice" id="choice" class={input} required>
+                  <option value="">Chọn chức vụ</option>
+                  <optgroup label="Chức vụ chung">{general.map(Opt)}</optgroup>
+                  {perTroop
+                    .filter((g) => g.choices.length > 0)
+                    .map((g) => (
+                      <optgroup label={g.name}>{g.choices.map(Opt)}</optgroup>
+                    ))}
+                </select>
+                <button type="submit" class={btnPrimary}>
+                  Lưu
+                </button>
+              </form>
+            </details>
+          )}
         </section>
       )}
       <div class="mt-8 flex flex-col gap-3 md:flex-row">
@@ -190,12 +221,11 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
   );
 });
 
-positions.post("/don-vi/:unit/huynh-truong/:id/chuc-vu", async (c) => {
+async function setPosition(c: Ctx, body: Body) {
   const u = c.var.unit;
   const l = await find(c);
   if (!l) return missing(c);
   const here = `${list(c)}/${l.id}`;
-  const body = await c.req.parseBody();
   const kind = typeof body.kind === "string" ? body.kind : "";
   const isAdmin = kind === "admin";
   if (!isAdmin && !KINDS.includes(kind as Kind)) return c.redirect(here, 303);
@@ -262,17 +292,16 @@ positions.post("/don-vi/:unit/huynh-truong/:id/chuc-vu", async (c) => {
       });
   }
   return c.redirect(here, 303);
-});
+}
 
 // Đoàn trưởng, Đoàn phó and giao tạm of one Đoàn. Spec 002: one Đoàn trưởng, at most 2 Đoàn phó,
 // no one both in the same Đoàn, giao tạm only for someone not already in charge. A new position
 // replaces the person's giao tạm of that Đoàn, which would otherwise be left behind unseen.
-positions.post("/don-vi/:unit/huynh-truong/:id/doan", async (c) => {
+async function setTroopRole(c: Ctx, body: Body) {
   const u = c.var.unit;
   const l = await find(c);
   if (!l) return missing(c);
   const here = `${list(c)}/${l.id}`;
-  const body = await c.req.parseBody();
   const role = TROOP_ROLES.find((r) => r === body.role);
   const act = body.act === "gan" || body.act === "go" ? body.act : undefined;
   const troopId = typeof body.troop === "string" ? body.troop : "";
@@ -346,4 +375,19 @@ positions.post("/don-vi/:unit/huynh-truong/:id/doan", async (c) => {
     .where(and(eq(troopAssignment.leaderId, l.id), eq(troopAssignment.troopId, t.id)));
   await tx.insert(position).values({ unitId: u.unitId, leaderId: l.id, kind: role, troopId: t.id });
   return stay();
+}
+
+positions.post("/don-vi/:unit/huynh-truong/:id/chuc-vu", async (c) =>
+  setPosition(c, await c.req.parseBody()),
+);
+positions.post("/don-vi/:unit/huynh-truong/:id/doan", async (c) =>
+  setTroopRole(c, await c.req.parseBody()),
+);
+// The "Thêm chức vụ" drop-down: one value, `kind` or `role|troop`, always an assignment.
+positions.post("/don-vi/:unit/huynh-truong/:id/them", async (c) => {
+  const choice = String((await c.req.parseBody()).choice ?? "");
+  const [what = "", troopId = ""] = choice.split("|");
+  return troopId
+    ? setTroopRole(c, { role: what, troop: troopId, act: "gan" })
+    : setPosition(c, { kind: what, act: "gan" });
 });

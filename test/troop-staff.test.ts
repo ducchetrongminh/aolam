@@ -295,9 +295,37 @@ describe("who may (P11, I1) and the page", () => {
     const cookie = await login(ADMIN);
     const page = await (await get(`/don-vi/${A}/huynh-truong/${id.l3}`, cookie)).text();
     expect(page).toContain("Đoàn 1");
-    expect(page).toContain("Đang là Huynh Trưởng Thường");
+    expect(page).toContain("Đoàn trưởng (đang là Huynh Trưởng Thường)");
+    expect(page).toMatch(/value="troop_leader\|[^"]+" disabled/);
+    expect(page).toContain("Chưa có chức vụ");
+    const held = await (await get(`/don-vi/${A}/huynh-truong/${id.plain}`, cookie)).text();
+    expect(held).toContain("Đoàn trưởng · Đoàn 1");
+    expect(held).not.toContain("Chưa có chức vụ");
     const list = await (await get(`/don-vi/${A}/huynh-truong`, cookie)).text();
     expect(list).toContain("Giao tạm Đoàn 1");
     expect(list).toContain("Đoàn trưởng Đoàn 1");
+  });
+});
+
+describe("the Thêm chức vụ drop-down", () => {
+  const them = async (as: string, target: string, choice: string) =>
+    post(`/don-vi/${A}/huynh-truong/${id[target]}/them`, await login(as), { choice });
+
+  it("assigns a general position or a Đoàn role from one value; junk changes nothing", async () => {
+    expect((await them(ADMIN, "plain", "treasurer")).status).toBe(409); // held by Thủ Quỹ
+    expect((await them(ADMIN, "plain", "trainee_leader")).status).toBe(303);
+    expect((await them(ADMIN, "l2", `assistant_troop_leader|${troopId.t1}`)).status).toBe(303);
+    expect(await kindsIn(id.l2 as string, troopId.t1 as string)).toEqual([
+      "assistant_troop_leader",
+    ]);
+    expect((await them(ADMIN, "l3", `temp|${troopId.t2}`)).status).toBe(303);
+    expect(await given(id.l3 as string)).toBe(1);
+    for (const junk of ["", "x", "x|y", "troop_leader|nope"])
+      expect((await them(ADMIN, "l3", junk)).status).toBe(303);
+    expect(await given(id.l3 as string)).toBe(1);
+  });
+
+  it("a non-manager is refused", async () => {
+    expect((await them(PLAIN, "l2", "trainee_leader")).status).toBe(403);
   });
 });

@@ -32,31 +32,34 @@ test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, 
       .locator("li", { hasText: "Trần Văn An" })
       .getByRole("link", { name: "Quản lý" })
       .click();
-    const troop = (n: string) => page.locator("li", { hasText: n }).first();
-    await expect(page.getByRole("heading", { name: "Phụ trách Đoàn" })).toBeVisible();
+    await expect(page.getByText("Chưa có chức vụ")).toBeVisible();
+    await checkPhoneLayout(page);
+    const add = async (label: string, group: string) => {
+      await page.getByText("Thêm chức vụ").click();
+      const value = await page
+        .locator(`optgroup[label="${group}"] option`, { hasText: label })
+        .getAttribute("value");
+      await page.locator("#choice").selectOption(value as string);
+      await page.getByRole("button", { name: "Lưu" }).click();
+      await expect(page.locator("li", { hasText: `${label} · ${group}` })).toBeVisible();
+    };
+    await add("Đoàn trưởng", "Đoàn Thiện Minh");
     await checkPhoneLayout(page);
 
-    await troop("Đoàn Thiện Minh")
-      .locator("div", { hasText: /^Đoàn trưởng/ })
-      .getByRole("button", { name: "Gán" })
-      .click();
-    await expect(troop("Đoàn Thiện Minh").getByRole("button", { name: "Gỡ" })).toHaveCount(1);
-    await checkPhoneLayout(page);
-
-    // The Đoàn trưởng seat is taken: the other leader sees who holds it.
+    // The Đoàn trưởng seat is taken: the other leader cannot pick it, but can be given giao tạm.
     await page.getByRole("link", { name: "Quay lại" }).click();
     await page
       .locator("li", { hasText: "Phạm Thị Bình" })
       .getByRole("link", { name: "Quản lý" })
       .click();
-    await expect(page.getByText("Đang là Trần Văn An")).toBeVisible();
-    await troop("Đoàn Thiện Minh")
-      .locator("div", { hasText: /^Giao tạm/ })
-      .getByRole("button", { name: "Gán" })
-      .click();
-    await expect(troop("Đoàn Thiện Minh").getByRole("button", { name: "Gỡ" })).toHaveCount(1);
-    await troop("Đoàn Thiện Minh").getByRole("button", { name: "Gỡ" }).click();
-    await expect(troop("Đoàn Thiện Minh").getByRole("button", { name: "Gỡ" })).toHaveCount(0);
+    await page.getByText("Thêm chức vụ").click();
+    await expect(page.locator("#choice option", { hasText: "đang là Trần Văn An" })).toBeDisabled();
+    await page.locator("#choice").selectOption({ label: "Giao tạm" });
+    await page.getByRole("button", { name: "Lưu" }).click();
+    const temp = page.locator("li", { hasText: /Giao tạm · Đoàn/ });
+    await expect(temp).toBeVisible();
+    await temp.getByRole("button", { name: "Gỡ" }).click();
+    await expect(page.getByText("Chưa có chức vụ")).toBeVisible();
   } finally {
     await db.query(`delete from unit where id = $1`, [id]);
     await db.end();
