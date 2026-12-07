@@ -6,7 +6,7 @@ import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU } from "./db/schema";
-import { Layout } from "./layout";
+import { btnPrimary, btnSecondary, card, Layout, notice, PageTitle } from "./layout";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean };
 
@@ -119,34 +119,37 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
   const mine = await myUnits(c);
   return c.html(
     <Layout title="Đơn vị của tôi" loggedIn>
-      <h1 class="text-2xl font-bold">Đơn vị của tôi</h1>
-      <p class="mt-1 text-base text-stone-600">Đã đăng nhập: {c.var.email}</p>
+      <PageTitle>Đơn vị của tôi</PageTitle>
+      <p class="mt-2 text-base text-stone-500">Đã đăng nhập: {c.var.email}</p>
       {c.req.query("thong-bao") === "khong-vao-duoc" && (
-        <p role="alert" class="mt-4 rounded border-2 border-amber-600 bg-white p-3">
+        <p role="alert" class={`${notice} mt-6`}>
           Bạn không vào được đơn vị đó. Hãy chọn một đơn vị trong danh sách, hoặc mở link do Huynh
           trưởng của đơn vị gửi.
         </p>
       )}
       {mine.length > 0 ? (
-        <ul class="mt-4 space-y-2">
+        <ul class="mt-6 space-y-3">
           {mine.map((m) => (
             <li>
               <a
                 href={`/u/${m.unit_id}/`}
-                class="flex min-h-11 items-center rounded border border-sky-800 bg-white px-4"
+                class="flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3 font-semibold shadow-sm transition-colors hover:border-brand-600 hover:bg-brand-50"
               >
-                {m.unit_name}
+                <span>{m.unit_name}</span>
+                <span aria-hidden="true" class="text-2xl text-brand-700">
+                  ›
+                </span>
               </a>
             </li>
           ))}
         </ul>
       ) : (
-        <p class="mt-4">Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi.</p>
+        <div class={`${card} mt-6 bg-brand-50`}>
+          <p>Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi.</p>
+          <p class="mt-1 text-base text-stone-600">Hoặc tạo một đơn vị mới cho Gia đình của bạn.</p>
+        </div>
       )}
-      <a
-        href="/tao-don-vi"
-        class="mt-6 inline-flex min-h-11 items-center rounded bg-sky-800 px-4 text-white"
-      >
+      <a href="/tao-don-vi" class={`${mine.length > 0 ? btnSecondary : btnPrimary} mt-8 w-full`}>
         Tạo đơn vị mới
       </a>
     </Layout>,
@@ -159,8 +162,12 @@ units.use("/u/:unit", requireLogin, unitGuard);
 const home = (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
   return c.html(
-    <Layout title={u.unitName} unitName={u.unitName} loggedIn>
-      <h1 class="text-2xl font-bold">Xin chào, {u.leader.fullName}</h1>
+    <Layout title={u.unitName} loggedIn>
+      <PageTitle eyebrow="Đơn vị">{u.unitName}</PageTitle>
+      <div class={`${card} mt-6 bg-brand-50`}>
+        <p class="text-stone-600">Xin chào,</p>
+        <p class="text-xl font-semibold">{u.leader.fullName}</p>
+      </div>
     </Layout>,
   );
 };

@@ -1,43 +1,71 @@
 import type { Child } from "hono/jsx";
 
-const btn = "inline-flex min-h-11 items-center rounded px-3";
+// Shared look (PO: bright, clean, minimal, green). Everything is at least 48px tall: users
+// are of all ages, mostly on phones (constitution IX).
+const base =
+  "inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors";
+export const btnPrimary = `${base} bg-brand-700 text-white hover:bg-brand-800`;
+export const btnSecondary = `${base} border border-stone-300 bg-white text-stone-800 hover:bg-stone-50`;
+export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
+export const notice =
+  "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
+
+/** A bold page title with an optional small line above it. */
+export const PageTitle = (p: { eyebrow?: string; children?: Child }) => (
+  <div>
+    {p.eyebrow && (
+      <p class="text-sm font-semibold uppercase tracking-wide text-brand-700">{p.eyebrow}</p>
+    )}
+    <h1 class="text-3xl font-bold leading-tight tracking-tight text-stone-900">{p.children}</h1>
+  </div>
+);
 
 /**
- * Shared mobile layout: 360px-first, one column, large tap targets (constitution IX).
- * `unitName` is the open unit (shown first on every unit page); `loggedIn` adds the menu.
+ * Shared mobile layout: 360px-first, one column. `loggedIn` adds the menu. Unit pages put the
+ * unit's name in their title (`PageTitle`), the first thing on the page.
  */
-export function Layout(props: {
-  title: string;
-  unitName?: string;
-  loggedIn?: boolean;
-  children?: Child;
-}) {
+export function Layout(props: { title: string; loggedIn?: boolean; children?: Child }) {
   return (
     <html lang="vi">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#ffffff" />
         <title>{props.title} · Áo Lam</title>
         <link rel="stylesheet" href="/app.css" />
       </head>
-      <body class="min-h-screen bg-amber-50 text-lg text-stone-900 flex flex-col">
-        <header class="bg-sky-800 px-4 py-2 text-white">
-          <div class="font-bold min-h-11 flex items-center">{props.unitName ?? "Áo Lam"}</div>
-          {props.loggedIn && (
-            <nav class="flex flex-wrap items-center gap-2 text-base">
-              <a href="/don-vi-cua-toi" class={`${btn} underline`}>
-                Đơn vị của tôi
-              </a>
-              <form method="post" action="/dang-xuat">
-                <button type="submit" class={`${btn} underline`}>
-                  Đăng xuất
-                </button>
-              </form>
-            </nav>
-          )}
+      <body class="flex min-h-screen flex-col bg-white text-lg text-stone-900 antialiased">
+        <header class="border-b border-stone-200">
+          <div class="mx-auto flex w-full max-w-xl flex-wrap items-center gap-x-2 px-4 py-2">
+            <a
+              href="/"
+              class="mr-auto inline-flex min-h-12 items-center gap-2 text-lg font-bold text-brand-700"
+            >
+              <span class="inline-block size-3 rounded-full bg-brand-600" aria-hidden="true" />
+              Áo Lam
+            </a>
+            {props.loggedIn && (
+              <nav class="flex items-center gap-1 text-base font-medium">
+                <a
+                  href="/don-vi-cua-toi"
+                  class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
+                >
+                  Đơn vị của tôi
+                </a>
+                <form method="post" action="/dang-xuat">
+                  <button
+                    type="submit"
+                    class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
+                  >
+                    Đăng xuất
+                  </button>
+                </form>
+              </nav>
+            )}
+          </div>
         </header>
-        <main class="mx-auto w-full max-w-xl flex-1 px-4 py-6">{props.children}</main>
-        <footer class="px-4 py-4 text-center text-sm text-stone-600">
+        <main class="mx-auto w-full max-w-xl flex-1 px-4 py-8">{props.children}</main>
+        <footer class="border-t border-stone-200 px-4 py-5 text-center text-sm text-stone-500">
           Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
         </footer>
       </body>

@@ -6,7 +6,7 @@ import { createMiddleware } from "hono/factory";
 import { withDb } from "./db/client";
 import type { Env } from "./env";
 import * as google from "./google";
-import { Layout } from "./layout";
+import { btnPrimary, card, Layout, notice, PageTitle } from "./layout";
 
 export type AppEnv = {
   Bindings: Record<string, unknown>;
@@ -92,12 +92,9 @@ const IN_APP = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|\bLine\/|; wv\)/i;
 
 const Problem = (p: { title: string; children: string }) => (
   <Layout title="Đăng nhập">
-    <h1 class="text-2xl font-bold">{p.title}</h1>
-    <p class="mt-3">{p.children}</p>
-    <a
-      href="/dang-nhap"
-      class="mt-6 inline-flex min-h-11 items-center rounded bg-sky-800 px-4 text-white"
-    >
+    <PageTitle>{p.title}</PageTitle>
+    <p class="mt-3 text-stone-600">{p.children}</p>
+    <a href="/dang-nhap" class={`${btnPrimary} mt-8 w-full`}>
       Thử đăng nhập lại
     </a>
   </Layout>
@@ -113,19 +110,17 @@ auth.get("/dang-nhap", (c) => {
   const chrome = `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=${url.protocol.slice(0, -1)};package=com.android.chrome;end`;
   return c.html(
     <Layout title="Đăng nhập">
-      <h1 class="text-2xl font-bold">Đăng nhập</h1>
+      <PageTitle>Đăng nhập</PageTitle>
+      <p class="mt-3 text-stone-600">Dùng tài khoản Google của bạn để vào đơn vị.</p>
       {inApp && (
-        <div class="mt-4 rounded border-2 border-amber-600 bg-white p-4">
-          <p class="font-bold">Bạn đang mở trong ứng dụng khác (Zalo, Facebook…).</p>
+        <div class={`${notice} mt-6`}>
+          <p class="font-semibold">Bạn đang mở trong ứng dụng khác (Zalo, Facebook…).</p>
           <p class="mt-2">
             Google không cho đăng nhập ở đây. Hãy mở trang này bằng Chrome hoặc Safari: bấm nút ⋯
             (hoặc biểu tượng chia sẻ) ở góc màn hình, rồi chọn “Mở bằng trình duyệt”.
           </p>
           {/Android/i.test(ua) && (
-            <a
-              href={chrome}
-              class="mt-3 inline-flex min-h-11 items-center rounded bg-sky-800 px-4 text-white"
-            >
+            <a href={chrome} class={`${btnPrimary} mt-4 w-full`}>
               Mở bằng Chrome
             </a>
           )}
@@ -133,7 +128,7 @@ auth.get("/dang-nhap", (c) => {
       )}
       <a
         href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
-        class="mt-6 inline-flex min-h-11 items-center rounded bg-sky-800 px-4 text-white"
+        class={`${btnPrimary} mt-8 w-full`}
       >
         Đăng nhập bằng Google
       </a>

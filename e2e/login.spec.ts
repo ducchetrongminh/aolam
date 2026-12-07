@@ -22,8 +22,8 @@ test("log in lands in my only unit; menu works; log out", async ({ page }) => {
   try {
     await page.goto(`/test-dang-nhap?email=${EMAIL}`);
     await expect(page).toHaveURL(`/u/${id}/`);
-    await expect(page.getByText("Xin chào, Nguyễn Văn Thử")).toBeVisible();
-    await expect(page.getByText("GĐPT Thử Nghiệm")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "GĐPT Thử Nghiệm" })).toBeVisible();
+    await expect(page.getByText("Nguyễn Văn Thử")).toBeVisible();
     await checkPhoneLayout(page);
     await page.screenshot({ path: "test-results/unit-home.png" });
 
