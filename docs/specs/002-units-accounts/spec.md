@@ -202,6 +202,8 @@ Tạo đơn vị
 Link đơn vị, danh sách email, yêu cầu tham gia
 - [ ] KHI người quản lý mở trang "Mời Huynh trưởng" THÌ thấy link đơn vị, nút chia sẻ (qua Zalo hoặc
   ứng dụng khác trên điện thoại) và nút sao chép.
+  KHI danh sách email còn trống THÌ có dòng "Chưa có email nào."; KHI email thêm vào sai THÌ lỗi hiện
+  ngay cạnh ô nhập và con trỏ ở ô đó.
 - [ ] KHI người chưa đăng nhập mở link đơn vị còn hiệu lực THÌ thấy tên đơn vị, tỉnh/thành,
   phường/xã và nút đăng nhập Google; không thấy dữ liệu nào khác. KHI link đã bị đổi THÌ chỉ thấy
   báo link không dùng được, không thấy tên đơn vị.
@@ -233,6 +235,7 @@ Link đơn vị, danh sách email, yêu cầu tham gia
   khỏi danh sách thì được, nếu người đó chưa vào.
 - [ ] KHI người quản lý bấm "Đổi link" (vd. khi link bị lộ) và xác nhận THÌ link cũ không dùng được
   nữa; yêu cầu đang chờ và danh sách email giữ nguyên.
+  Sau khi đổi, trang "Mời Huynh trưởng" báo "Đã đổi link".
 
 Thông tin đơn vị
 - [ ] KHI người quản lý sửa tên đơn vị, tên tự viện, tỉnh/thành, phường/xã hoặc địa chỉ tự viện THÌ phải đủ các

@@ -214,6 +214,8 @@ describe("Mời Huynh trưởng (J1, J12, J13, P11)", () => {
     const html = await (await get(moi(), cookie)).text();
     expect(html).toContain(`http://localhost/tham-gia/${TA}`);
     expect(html).toContain("Đổi link");
+    expect(html).toContain("Chưa có email nào.");
+    expect(html).not.toContain("Đã đổi link");
     expect(await (await get(`/don-vi/${A}/`, cookie)).text()).toContain("Mời Huynh trưởng");
   });
 
@@ -231,8 +233,10 @@ describe("Mời Huynh trưởng (J1, J12, J13, P11)", () => {
       await post(`${moi()}/email`, { email: "x@example.com" }, cookie),
       await post(`${moi()}/email/${id}/xoa`, {}, cookie),
       await post(`${moi()}/doi-link`, {}, cookie),
-    ])
+    ]) {
       expect(res.status).toBe(403);
+      expect(await res.text()).toContain("Thường vụ và Quản trị viên");
+    }
     expect((await owner.query(`select email from allowed_email`)).rows).toEqual([
       { email: "keep@example.com" },
     ]);
@@ -251,7 +255,9 @@ describe("Mời Huynh trưởng (J1, J12, J13, P11)", () => {
 
     it("adds a valid email in lower case and lists it", async () => {
       const cookie = await login(MANAGER);
-      expect((await add("  New.Person@Gmail.com ", cookie)).status).toBe(303);
+      const res = await add("  New.Person@Gmail.com ", cookie);
+      expect(res.status).toBe(303);
+      expect(res.headers.get("location")).toContain("/moi#email");
       expect((await owner.query(`select email from allowed_email`)).rows).toEqual([
         { email: "new.person@gmail.com" },
       ]);
@@ -345,9 +351,12 @@ describe("Mời Huynh trưởng (J1, J12, J13, P11)", () => {
     await post(`/tham-gia/${TA}`, { fullName: "Chờ" }, asker);
     const cookie = await login(MANAGER);
     expect(await (await get(`${moi()}/doi-link`, cookie)).text()).toContain(
-      "Link cũ sẽ không dùng được",
+      "Link cũ sẽ không mở được nữa",
     );
-    expect((await post(`${moi()}/doi-link`, {}, cookie)).status).toBe(303);
+    const reset = await post(`${moi()}/doi-link`, {}, cookie);
+    expect(reset.status).toBe(303);
+    expect(reset.headers.get("location")).toContain("/moi?da-doi=1");
+    expect(await (await get(`${moi()}?da-doi=1`, cookie)).text()).toContain("Đã đổi link");
     const now = (await owner.query(`select join_token from unit where id = $1`, [A])).rows[0]
       .join_token;
     expect(now).not.toBe(TA);
