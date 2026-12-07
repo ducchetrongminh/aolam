@@ -24,6 +24,14 @@ paper, Excel or Google Sheets, which will be migrated.
   - Product decisions are the PO's: propose with options and a recommendation, never
     treat your own proposal as approved.
 
+## Working style
+
+- Be brief: say the point first, no recap of what the PO can see in the diff.
+- Subagents only for a step that needs one: a skill or agent (`spec-reviewer`, `/security-review`,
+  broad research). One step per subagent. Put everything it needs in the prompt (paths, decisions,
+  criteria, what to return) so it reads only what it must. Cheap model for mechanical steps.
+- Do small things yourself: commit, push, open the PR, tick a task, a one-line fix.
+
 ## Rules (full list: `docs/constitution.md` — it wins over everything else)
 
 - No code without an **Approved** spec (`docs/specs/NNN-*/spec.md`, `Trạng thái: Approved`).
