@@ -97,7 +97,10 @@ fix the setting and re-run the failed job.
    **Testing**. Under **Test users** add the Google emails allowed to log in (max 100). Only
    these people can log in, so no real data arrives by accident (ADR 0009).
 3. **Credentials → Create credentials → OAuth client ID** → type **Web application** →
-   under **Authorized redirect URIs** add
+   the form has two similar sections. Leave **Authorized JavaScript origins** empty (the app
+   logs in on the server; that field rejects any address with a path, with the error "Invalid
+   Origin: URIs must not contain a path"). Under **Authorized redirect URIs** → **Add URI**,
+   paste the full address
    `https://aolam.<subdomain>.workers.dev/dang-nhap/google/phan-hoi` → **Create**.
    Copy the **Client ID** and **Client secret**.
 4. Give them to the Worker as secrets (never put them in the repository). Each command asks
