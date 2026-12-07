@@ -5,6 +5,9 @@ Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/6
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/4; ADR 0006 (cách ly dữ liệu
 giữa các đơn vị); spec 001 (phần Quyền); quy trình `docs/domain/processes/leaders-and-positions.md`;
 `NQ III.15.4.b–c`, `NQ III.16.4`, `NQ VI.30.2`.
+Sửa đổi: 07/12/2026 — khi xóa hẳn Huynh trưởng đã đồng ý điều khoản dữ liệu lúc tạo đơn vị,
+email của họ vẫn giữ trong bản ghi đồng ý điều khoản, làm bằng chứng đồng ý (PO, trả lời câu hỏi
+ở https://github.com/ducchetrongminh/aolam/pull/9).
 Phụ thuộc: spec trang giới thiệu (dòng "không chính thức", nội dung điều khoản) phải xong trước
 khi đơn vị thật dùng ứng dụng (PO, 06/12/2026). Spec 001 được sửa kèm theo (Quản trị viên, người
 quản lý giao tạm) ở một PR riêng.

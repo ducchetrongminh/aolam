@@ -1,8 +1,7 @@
 # Tasks 002: Units, accounts, login, roles
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the plan's
-"Testing" table. ADRs 0007 and 0009 are Accepted. Every task needs ADR 0006 Accepted; T2–T12 also need
-ADR 0008.
+"Testing" table. ADRs 0006–0009 are Accepted; tasks can start in order.
 Each task updates `docs/domain/glossary.md` with the code names it introduces.
 
 - [ ] T1 Project skeleton: Hono on Cloudflare Workers (Wrangler), TypeScript strict,
@@ -30,8 +29,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
 - [ ] T6 Join requests for managers: list, approve, reject, pending count on unit home,
   `purge_expired()` — covers J8, J9 (expiry), J10, J11, P11, I1
 - [ ] T7 Leaders list, Đã nghỉ list, edit names, set status, delete leader, leave unit,
-  edit unit info, last-manager guard; terms record on leader delete as the PO decides
-  (plan, Risks) — covers R1–R5, D1, U1, L5, P8, P11, I1, I3
+  edit unit info, last-manager guard; terms record kept on leader delete (plan, Risks) — covers R1–R5, D1, U1, L5, P8, P11, I1, I3
 - [ ] T8 Thường vụ positions and admin: assign/remove, who may grant key positions, no
   self-grant, single-holder rule, single-manager reminder — covers P1–P4, P7–P9, P11, I1
 - [ ] T9 `Troop` table (spec 001 fields, no screens); Đoàn trưởng / Đoàn phó positions and

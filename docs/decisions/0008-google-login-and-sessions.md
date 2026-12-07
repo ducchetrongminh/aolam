@@ -1,8 +1,8 @@
 # 0008. Google login and sessions without a user table
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-06
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-07, PR #9)
 
 ## Context
 Spec 002 (Approved): Huynh trưởng log in only with Google (PO). A login lasts 30 days
@@ -44,7 +44,7 @@ link in Chrome or Safari.
    the same session code as option 3.
 
 ## Decision
-Option 3 (proposed).
+Option 3.
 - Scopes `openid email` only (no name, no photo: constitution VI). Accept only tokens with
   `email_verified`; store the email lowercased.
 - Authorization code flow with PKCE, `state` and `nonce`, all checked by openid-client,

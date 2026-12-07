@@ -1,7 +1,7 @@
 # Plan 002: Units, accounts, login, roles
 
-Spec: `./spec.md`. Depends on ADR 0006 (isolation) and ADR 0008 (login), Proposed, and
-ADRs 0007 (stack) and 0009 (hosting), Accepted. Acceptance criteria are referred to by the IDs in
+Spec: `./spec.md`. Depends on ADRs 0006 (isolation), 0007 (stack), 0008 (login) and 0009
+(hosting), all Accepted. Acceptance criteria are referred to by the IDs in
 "Testing" below, in spec order.
 
 ## Approach
@@ -89,7 +89,7 @@ with the policy `unit_id = NULLIF(current_setting('app.unit_id', true), '')::uui
 |---|---|---|
 | `Province` | `code`, `name` | Reference data, no unit. Official 2-level administrative list (34 provinces), loaded by a data migration with its source cited |
 | `Commune` (Phường/xã) | `code`, `name`, `province` | Same; about 3,300 rows |
-| `Unit` | `id`, `name`, `commune`, `temple_address`, `join_token` (unique, random 128-bit), `created_at`, `terms_version`, `terms_accepted_at`, `terms_accepted_by_email`* | Spec "Đơn vị"; terms record per spec. Open question for the PO: what happens to `terms_accepted_by_email` when that leader is deleted (Risks) |
+| `Unit` | `id`, `name`, `commune`, `temple_address`, `join_token` (unique, random 128-bit), `created_at`, `terms_version`, `terms_accepted_at`, `terms_accepted_by_email`* | Spec "Đơn vị"; terms record per spec. `terms_accepted_by_email` is kept when that leader is deleted (PO, Risks) |
 | `Leader` | `id`, `unit_id`, `email`*, `full_name`*, `dharma_name`*, `status` (active / inactive), `is_admin`, `created_at` | Unique (`unit_id`, `email`) |
 | `Position` | `id`, `unit_id`, `leader`, `kind`, `troop` (null for Thường vụ) | `kind` ∈ unit_head, head_leader, deputy_head_leader, secretary, treasurer, troop_leader, assistant_troop_leader. Partial unique indexes: one per unit for unit_head, head_leader, secretary, treasurer; one troop_leader per troop; one row per (leader, troop) for troop positions (no one is both Đoàn trưởng and Đoàn phó). "At most 2 Đoàn phó" is checked under the unit lock. Cascade on `troop` delete (AC P10) |
 | `TroopAssignment` (giao tạm) | `id`, `unit_id`, `leader`, `troop` | Unique (`leader`, `troop`); cascade on `troop` delete |
@@ -218,9 +218,9 @@ nothing in B.
 | G1 | Vietnamese UI, 360px, 44×44px targets | UI, review | T1–T10 |
 
 ## Decisions
-- ADR 0006: unit isolation (Proposed; needs acceptance).
+- ADR 0006: unit isolation (Accepted).
 - ADR 0007: TypeScript, Hono, Drizzle, PostgreSQL with row-level security (Accepted).
-- ADR 0008: Google login with openid-client, own sessions, no user table (Proposed).
+- ADR 0008: Google login with openid-client, own sessions, no user table (Accepted).
 - ADR 0009: free tiers first (Cloudflare Workers, Neon in Singapore); data location
   decided before real data (Accepted).
 
@@ -244,13 +244,8 @@ nothing in B.
   a way to update it.
 - **Spec 001 coupling:** T9 creates `Troop` ahead of plan 001; plan 001 must reuse it,
   not redefine it.
-- **Terms record vs deleting a leader (question for the PO).** The unit records who
-  accepted the terms (spec, "Đơn vị"), but deleting a leader must leave "không còn dữ liệu
-  nào của người đó trong đơn vị" (AC R5). If the creator is deleted, the two rules collide.
-  Options: (a) keep the email in the terms record as legal proof of consent, the one
-  exception to R5 (recommended: consent records are what the law asks the controller to
-  be able to show); (b) erase it and keep only version and time. Until the PO answers, T7
-  builds (a) and the PR says so.
-- **"Store nothing" reading:** we treat the login session (email, expires, deleted on
-  logout) as not "storing something about them". If the PO reads the spec more strictly,
-  sessions would have to live in a signed cookie instead (weaker logout).
+- **Terms record vs deleting a leader (decided).** PO, 2026-12-07: when the leader who
+  accepted the terms is deleted, their email stays in the terms record as proof of
+  consent, the one exception to AC R5 (spec amended).
+- **"Store nothing" reading (decided).** PO, 2026-12-07: the login session (email only,
+  expires, deleted on logout) is allowed.

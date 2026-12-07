@@ -4,7 +4,7 @@ Những người và vai trò sử dụng hoặc chịu ảnh hưởng bởi ứ
 `processes/` ghi rõ các tác nhân tham gia. Thuật ngữ xem [glossary.md](glossary.md).
 
 Ứng dụng dùng chung cho mọi đơn vị cơ sở, do dự án cộng đồng vận hành; các đơn vị không
-thấy dữ liệu của nhau (ADR 0006, đề xuất). Bất kỳ Huynh trưởng nào, có hay không có chức vụ, cũng tạo được đơn vị của mình (PO). **Mọi Huynh trưởng đang sinh
+thấy dữ liệu của nhau (ADR 0006). Bất kỳ Huynh trưởng nào, có hay không có chức vụ, cũng tạo được đơn vị của mình (PO). **Mọi Huynh trưởng đang sinh
 hoạt của đơn vị đăng nhập được, kể cả không giữ chức vụ; Đoàn sinh, phụ huynh thì không** (PO,
 06/12/2026). Cột "Là ai" lấy
 từ Nội quy; cột "Cần gì từ ứng dụng" ghi theo các spec đã có.
