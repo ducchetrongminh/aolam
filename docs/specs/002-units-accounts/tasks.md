@@ -25,7 +25,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   creator's positions. The `Troop` table and the Đoàn position kinds (with `troop`) move here
   from T9, because the create page enters Đoàn (spec amended after this plan was written) —
   covers C1–C5, I1, I4
-- [ ] T5 Join link and allowlist: `AllowedEmail`, `JoinRequest`, `unit_by_token`,
+- [x] T5 Join link and allowlist: `AllowedEmail`, `JoinRequest`, `unit_by_token`,
   `join_unit`, `cancel_my_request`; join link page and its messages; pending requests in
   "Đơn vị của tôi"; "Mời Huynh trưởng" (share, copy, Đổi link, allowlist add/remove) —
   covers L3 (requests), J1–J7, J9 (cancel), J12, J13, P11, I1, I4

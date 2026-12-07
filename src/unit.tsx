@@ -6,6 +6,7 @@ import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
 import { leader, position, THUONG_VU } from "./db/schema";
+import { invite } from "./invite";
 import { btnPrimary, btnSecondary, card, Layout, notice, PageTitle } from "./layout";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean };
@@ -30,7 +31,7 @@ export type UnitContext = {
   leader: { id: string; fullName: string };
   roles: Roles;
 };
-type UnitEnv = {
+export type UnitEnv = {
   Bindings: AppEnv["Bindings"];
   Variables: AppEnv["Variables"] & { unit: UnitContext };
 };
@@ -91,14 +92,20 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
   if (denied) return c.redirect(NO_ACCESS);
 });
 
-type MyUnit = { unit_id: string; unit_name: string };
+type MyUnit = {
+  kind: "member" | "pending";
+  unit_id: string;
+  unit_name: string;
+  request_id: string | null;
+};
 async function myUnits(c: { var: AppEnv["Variables"] }): Promise<MyUnit[]> {
   const th = c.var.tokenHash;
   if (!th) return [];
   return withDb(
     c.var.env.DATABASE_URL,
     async (db) =>
-      (await db.execute(sql`select unit_id, unit_name from my_units(${th})`)).rows as MyUnit[],
+      (await db.execute(sql`select kind, unit_id, unit_name, request_id from my_units(${th})`))
+        .rows as MyUnit[],
   );
 }
 
@@ -107,7 +114,7 @@ export const units = new Hono<UnitEnv>();
 // Landing after login (AC L2): the most recent unit on this device where the person is still
 // active → the only unit → "Đơn vị của tôi".
 units.get("/", requireLogin, async (c) => {
-  const mine = await myUnits(c);
+  const mine = (await myUnits(c)).filter((m) => m.kind === "member");
   const recent = (getCookie(c, "recent_units") ?? "").split(",");
   const unit =
     recent.map((id) => mine.find((m) => m.unit_id === id)).find(Boolean) ??
@@ -116,7 +123,9 @@ units.get("/", requireLogin, async (c) => {
 });
 
 units.get("/don-vi-cua-toi", requireLogin, async (c) => {
-  const mine = await myUnits(c);
+  const all = await myUnits(c);
+  const mine = all.filter((m) => m.kind === "member");
+  const pending = all.filter((m) => m.kind === "pending");
   return c.html(
     <Layout title="Đơn vị của tôi" loggedIn>
       <PageTitle>Đơn vị của tôi</PageTitle>
@@ -143,11 +152,28 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : pending.length === 0 ? (
         <div class={`${card} mt-6 bg-brand-50`}>
           <p>Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi.</p>
           <p class="mt-1 text-base text-stone-600">Hoặc tạo một đơn vị mới cho Gia đình của bạn.</p>
         </div>
+      ) : null}
+      {pending.length > 0 && (
+        <section class="mt-8">
+          <h2 class="text-xl font-bold">Đang chờ duyệt</h2>
+          <ul class="mt-3 grid gap-3 md:grid-cols-2">
+            {pending.map((m) => (
+              <li class="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3">
+                <span class="font-semibold">{m.unit_name}</span>
+                <form method="post" action={`/yeu-cau/${m.request_id}/huy`}>
+                  <button type="submit" class={btnSecondary}>
+                    Hủy yêu cầu
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <a
         href="/tao-don-vi"
@@ -161,6 +187,7 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
 
 units.use("/don-vi/:unit/*", requireLogin, unitGuard);
 units.use("/don-vi/:unit", requireLogin, unitGuard);
+units.route("/", invite);
 
 const home = (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
@@ -171,6 +198,11 @@ const home = (c: import("hono").Context<UnitEnv>) => {
         <p class="text-stone-600">Xin chào,</p>
         <p class="text-xl font-semibold">{u.leader.fullName}</p>
       </div>
+      {u.roles.isManager && (
+        <a href={`/don-vi/${u.unitId}/moi`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+          Mời Huynh trưởng
+        </a>
+      )}
     </Layout>,
   );
 };

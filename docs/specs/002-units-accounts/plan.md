@@ -114,7 +114,7 @@ someone else.
 | `session_email(token_hash)` | The session's email, extending its expiry; nothing if expired | Every request |
 | `session_delete(token_hash)` | Deletes the session | Logout (L7) |
 | `purge_expired()` | Deletes expired sessions and join requests older than 30 days | Daily cron trigger (J9) |
-| `my_units(token_hash)` | Id and name of units where the email is an active leader; id, unit name of own pending requests | "Đơn vị của tôi", landing (L2, L3) |
+| `my_units(token_hash)` | Rows of `kind` (`member` or `pending`), unit id, unit name, request id (pending only): units where the email is an active leader, and its own pending requests | "Đơn vị của tôi", landing (L2, L3) |
 | `unit_by_token(join_token, token_hash)` | Id, name, province, commune of the unit with that join token, or nothing; plus the caller's status there when logged in: none, allowlisted, pending, inactive, active. Lets the page skip the name form for pending, inactive and active people | Join link page (J2–J7) |
 | `units_in_commune(code)` | Unit name, temple name, temple address | Create unit page (C3, C4) |
 | `join_unit(join_token, token_hash, full_name, dharma_name)` | One of: joined (allowlist matched, leader created, allowlist row removed), requested, already_pending, inactive, already_member; or invalid link | Join flow (J3–J7) |

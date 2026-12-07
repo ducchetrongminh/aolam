@@ -92,6 +92,20 @@
       "when": 1796622557895,
       "tag": "0012_units_in_commune_temple",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796623952094,
+      "tag": "0013_allowed_email_join_request",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796623952680,
+      "tag": "0014_join_functions",
+      "breakpoints": true
     }
   ]
 }

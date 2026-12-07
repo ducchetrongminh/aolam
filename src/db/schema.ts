@@ -80,6 +80,43 @@ export const leader = pgTable(
   ],
 );
 
+// Emails that join the unit directly (no approval) and requests waiting for a manager (T5).
+export const allowedEmail = pgTable(
+  "allowed_email",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    unitId: uuid("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.unitId, t.email),
+    check("allowed_email_lower", sql`${t.email} = lower(${t.email})`),
+    isolation(t.unitId),
+  ],
+);
+
+export const joinRequest = pgTable(
+  "join_request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    unitId: uuid("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    fullName: text("full_name").notNull(),
+    dharmaName: text("dharma_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.unitId, t.email),
+    check("join_request_email_lower", sql`${t.email} = lower(${t.email})`),
+    isolation(t.unitId),
+  ],
+);
+
 // Đoàn (spec 001). Created in T4 because "Tạo đơn vị" enters the first Đoàn; screens: plan 001.
 export const BRANCHES = ["dong", "thieu", "thanh"] as const; // Đồng, Thiếu, Thanh
 export const GENDERS = ["nam", "nu", "chung"] as const; // Nam, Nữ, Chung

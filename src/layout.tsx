@@ -10,6 +10,32 @@ export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
 export const notice =
   "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
 
+// A text link that is still a 44px+ tap target.
+export const linkBtn =
+  "inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl px-3 text-base font-semibold text-brand-700 underline";
+export const input =
+  "mt-1 block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base";
+export const Field = (p: {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: string;
+  children: unknown;
+}) => (
+  <div class="mt-5">
+    <label for={p.id} class="block font-semibold">
+      {p.label}
+      {p.hint && <span class="block text-sm font-normal text-stone-500">{p.hint}</span>}
+    </label>
+    {p.children as never}
+    {p.error && (
+      <span role="alert" class="mt-1 block text-base font-normal text-red-700">
+        {p.error}
+      </span>
+    )}
+  </div>
+);
+
 /** A bold page title with an optional small line above it. */
 export const PageTitle = (p: { eyebrow?: string; children?: Child }) => (
   <div>
