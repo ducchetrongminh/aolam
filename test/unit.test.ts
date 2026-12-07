@@ -161,11 +161,15 @@ describe("Đơn vị của tôi (L3, I4)", () => {
     expect(html).not.toContain("Đơn vị C");
     expect(html).toContain("Tạo đơn vị mới");
     expect(html).toContain("Đăng xuất");
+    expect(html).toContain(`href="/don-vi/${A}/"`);
+    expect(html).not.toContain("Đã đăng nhập");
+    expect(html).not.toContain(ME);
   });
 
   it("with no unit: the hint and the create button, no unit names (L3)", async () => {
     const html = await (await call("/don-vi-cua-toi", await login("nobody@example.com"))).text();
-    expect(html).toContain("Mở link đơn vị do Huynh trưởng của đơn vị bạn gửi");
+    expect(html).toContain("Bạn chưa thuộc đơn vị nào.");
+    expect(html).toContain("Bạn đang đăng nhập bằng nobody@example.com");
     expect(html).toContain("Tạo đơn vị mới");
     expect(html).not.toMatch(/Đơn vị [ABC]/);
   });
