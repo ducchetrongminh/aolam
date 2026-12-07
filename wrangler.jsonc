@@ -4,5 +4,6 @@
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
   // Static files (the compiled CSS). Production adds the Hyperdrive binding in T12.
+  "triggers": { "crons": ["17 20 * * *"] },
   "assets": { "directory": "public" }
 }

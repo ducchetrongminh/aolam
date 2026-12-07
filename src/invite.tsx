@@ -13,12 +13,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // "Mời Huynh trưởng" (spec 002): the unit's link and the list of emails that join without approval.
 // Managers only; checked here for pages and posts alike, on top of the unit guard.
-const managersOnly = createMiddleware<UnitEnv>(async (c, next) => {
+export const managersOnly = createMiddleware<UnitEnv>(async (c, next) => {
   if (!c.var.unit.roles.isManager)
     return c.html(
       <Layout title="Không có quyền" loggedIn>
         <PageTitle>Bạn không có quyền làm việc này</PageTitle>
-        <p class="mt-3 text-stone-600">Chỉ người quản lý của đơn vị mới mời được Huynh trưởng.</p>
+        <p class="mt-3 text-stone-600">Chỉ người quản lý của đơn vị mới làm được việc này.</p>
         <a href={`/don-vi/${c.var.unit.unitId}/`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
           Về trang đơn vị
         </a>

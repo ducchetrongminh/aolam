@@ -53,8 +53,18 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
     await guest.getByRole("link", { name: "Đơn vị của tôi" }).click();
     await expect(guest.getByText(`GĐPT Mời ${p}`)).toBeVisible();
     await checkPhoneLayout(guest);
-    await guest.getByRole("button", { name: "Hủy yêu cầu" }).click();
-    await expect(guest.getByText("Hủy yêu cầu")).toBeHidden();
+
+    // The manager sees the count on the unit home, opens the list and approves.
+    await mgr.goto(`/don-vi/${id}/`);
+    await mgr.getByRole("link", { name: "1 yêu cầu tham gia đang chờ duyệt" }).click();
+    await expect(mgr.getByText("Trần Văn Mới")).toBeVisible();
+    await checkPhoneLayout(mgr);
+    await mgr.getByRole("button", { name: "Duyệt" }).click();
+    await expect(mgr.getByText("Chưa có yêu cầu nào")).toBeVisible();
+    await checkPhoneLayout(mgr);
+    await guest.reload();
+    await expect(guest.getByRole("button", { name: "Hủy yêu cầu" })).toBeHidden();
+    await expect(guest.getByRole("link", { name: new RegExp(`GĐPT Mời ${p}`) })).toBeVisible();
 
     // A listed email joins at once.
     const listed = await (await browser.newContext(testInfo.project.use)).newPage();

@@ -29,7 +29,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   `join_unit`, `cancel_my_request`; join link page and its messages; pending requests in
   "Đơn vị của tôi"; "Mời Huynh trưởng" (share, copy, Đổi link, allowlist add/remove) —
   covers L3 (requests), J1–J7, J9 (cancel), J12, J13, P11, I1, I4
-- [ ] T6 Join requests for managers: list, approve, reject, pending count on unit home,
+- [x] T6 Join requests for managers: list, approve, reject, pending count on unit home,
   `purge_expired()` — covers J8, J9 (expiry), J10, J11, P11, I1
 - [ ] T7 Leaders list, Đã nghỉ list, edit names, set status, delete leader, leave unit,
   edit unit info, last-manager guard; terms record kept on leader delete (plan, Risks) — covers R1–R5, D1, U1, L5, P8, P11, I1, I3
