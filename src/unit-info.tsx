@@ -90,7 +90,8 @@ unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
   if (Object.keys(errors).length > 0) return form(c, v, errors, 400);
   await c.var.unit.tx
     .update(unit)
-    .set({ name: v.name, templeName: v.templeName, templeAddress: v.address });
+    .set({ name: v.name, templeName: v.templeName, templeAddress: v.address })
+    .where(eq(unit.id, c.var.unit.unitId));
   return c.redirect(`/don-vi/${c.var.unit.unitId}/`, 303);
 });
 
@@ -158,6 +159,6 @@ unitInfo.post("/don-vi/:unit/thong-tin/noi", async (c) => {
   const code = clean((await c.req.parseBody()).xa);
   const found = (await u.tx.select().from(commune).where(eq(commune.code, code)))[0];
   if (!found) return c.redirect(`/don-vi/${u.unitId}/thong-tin/noi`, 303);
-  await u.tx.update(unit).set({ commune: found.code });
+  await u.tx.update(unit).set({ commune: found.code }).where(eq(unit.id, u.unitId));
   return c.redirect(`/don-vi/${u.unitId}/thong-tin`, 303);
 });
