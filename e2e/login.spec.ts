@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { OWNER } from "./env";
 import { checkPhoneLayout } from "./layout";
-
-const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
 
 // L1, L2, L7 through the browser, using the test login (ADR 0008; Google is not involved).
 test("log in lands in my only unit; menu works; log out", async ({ page }, testInfo) => {

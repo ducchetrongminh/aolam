@@ -102,7 +102,9 @@ PostgreSQL 16 where you run `createdb aolam` and `psql -f docker/roles.sql`).
 
 Gotchas: migrations run as `aolam_owner`, the app and tests as `aolam_app` (URLs default
 to the local ones; override with `MIGRATE_DATABASE_URL`, `DATABASE_URL`). Where Playwright's
-browser is missing, set `CHROMIUM_PATH` to a Chromium binary. Biome ignores Markdown.
+browser is missing, set `CHROMIUM_PATH` to a Chromium binary. Parallel sessions on one machine must not share
+the database or port 8787: create a private one (as a superuser: `create database <name> owner aolam_owner`) and set `MIGRATE_DATABASE_URL`, `DATABASE_URL` and `E2E_PORT` for
+`npm run db:migrate`, `npm test` and `npm run e2e`. Biome ignores Markdown.
 Every new unit table needs row-level security and a policy, or `test/isolation.test.ts` fails.
 A new `SECURITY DEFINER` function the app role may call must be added to `APP_FUNCTIONS`
 in `test/isolation.test.ts`, or the catalog test fails.

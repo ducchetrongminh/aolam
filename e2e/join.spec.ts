@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { OWNER } from "./env";
 import { checkPhoneLayout } from "./layout";
-
-const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
 
 // T5 through the browser: a manager invites, a newcomer asks to join, then cancels.
 test("invite by link and by email; request, pending, cancel", async ({ browser }, testInfo) => {

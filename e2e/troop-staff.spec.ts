@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
+import { OWNER } from "./env";
 import { checkPhoneLayout } from "./layout";
-
-const OWNER = "postgres://aolam_owner:aolam_owner@localhost:5432/aolam";
 
 // T9 through the browser: Đoàn trưởng, Đoàn phó and giao tạm on a leader's page.
 test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, testInfo) => {
