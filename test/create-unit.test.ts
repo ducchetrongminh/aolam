@@ -74,7 +74,6 @@ const units = async () => (await owner.query(`select count(*)::int as n from uni
 describe("pages (C2, C3)", () => {
   it("logged out → login", async () => {
     expect((await call("/tao-don-vi")).headers.get("location")).toContain("/dang-nhap?next=");
-    expect((await call("/dieu-khoan")).status).toBe(302);
   });
 
   it("walks province → commune → form, no JavaScript needed", async () => {
@@ -101,8 +100,28 @@ describe("pages (C2, C3)", () => {
     expect(html).not.toContain("Tên đơn vị");
   });
 
-  it("shows the terms placeholder behind login", async () => {
-    expect(await (await get("/dieu-khoan")).text()).toContain("Điều khoản dữ liệu");
+  it("the terms are public (PO, 07/12/2026)", async () => {
+    const out = await call("/dieu-khoan");
+    expect(out.status).toBe(200);
+    const html = await out.text();
+    expect(html).toContain("Điều khoản dữ liệu");
+    expect(html).toContain("Bản nháp");
+    expect(html).not.toContain("Đăng xuất");
+    expect(html).not.toContain("Tạo đơn vị mới");
+  });
+
+  it("logged in: a way back to creating a unit, or to the open tab when coming from the wizard", async () => {
+    expect(await (await get("/dieu-khoan")).text()).toContain('href="/tao-don-vi"');
+    const r = await call("/dieu-khoan", {
+      headers: { cookie, referer: "http://localhost/tao-don-vi" },
+    });
+    const html = await r.text();
+    expect(html).toContain("Đóng tab này");
+    expect(html).not.toContain('href="/tao-don-vi"');
+    const other = await call("/dieu-khoan", {
+      headers: { cookie, referer: "http://localhost/tao-don-vi-khac" },
+    });
+    expect(await other.text()).toContain('href="/tao-don-vi"');
   });
 });
 
