@@ -3,8 +3,19 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Daily purge_expired() (T6); it needs the production DATABASE_URL binding from T12.
+  // Daily purge_expired() (T6): expired sessions and join requests older than 30 days.
   "triggers": { "crons": ["17 20 * * *"] },
-  // Static files (the compiled CSS). Production adds the Hyperdrive binding in T12.
-  "assets": { "directory": "public" }
+  // Static files (the compiled CSS).
+  "assets": { "directory": "public" },
+  // Production (ADR 0009): `wrangler deploy --env production`, run by .github/workflows/deploy.yml.
+  // Local dev and tests use the top level and pass DATABASE_URL themselves. Never put TEST_LOGIN
+  // or secrets here: Google keys are Worker secrets (docs/operations/runbook.md).
+  "env": {
+    "production": {
+      "name": "aolam",
+      "vars": { "APP_ENV": "production" },
+      // The workflow replaces the placeholder with the Hyperdrive config id (caching off).
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "HYPERDRIVE_ID" }]
+    }
+  }
 }

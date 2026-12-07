@@ -1,0 +1,43 @@
+name: Deploy
+# ADR 0009: on merge to main, migrate as the owner role, then deploy the Worker.
+# Off until the PO has set up the accounts (docs/operations/runbook.md): set the repository
+# variable DEPLOY_ENABLED to "true" and add the secrets and variables listed there.
+on:
+  push:
+    branches: [main]
+concurrency: deploy
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Production must not have the test login (ADR 0008)
+        run: |
+          test -n "${{ vars.HYPERDRIVE_ID }}" || { echo "Variable HYPERDRIVE_ID is not set"; exit 1; }
+          if grep -v '^\s*//' wrangler.jsonc | grep -q TEST_LOGIN; then
+            echo "TEST_LOGIN is set in wrangler.jsonc"; exit 1
+          fi
+          # A failing `secret list` fails the step, except on the very first deploy (no Worker yet).
+          # Plain variables are overwritten from wrangler.jsonc on every deploy, so only secrets matter.
+          out=$(npx wrangler secret list --env production 2>&1) || {
+            if echo "$out" | grep -qiE "not found|10007"; then out=""; else echo "$out"; exit 1; fi
+          }
+          if echo "$out" | grep -q TEST_LOGIN; then
+            echo "TEST_LOGIN is a production secret; delete it"; exit 1
+          fi
+      - run: npm run css
+      - name: Migrate (owner role)
+        run: npm run db:migrate
+        env:
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+      - name: Deploy
+        run: |
+          sed -i "s/HYPERDRIVE_ID/${{ vars.HYPERDRIVE_ID }}/" wrangler.jsonc
+          npx wrangler deploy --env production

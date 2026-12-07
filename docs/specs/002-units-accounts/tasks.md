@@ -48,5 +48,5 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   sets `TEST_LOGIN`; Google OAuth consent screen in "Testing" with listed test accounts;
   check after a few idle days that Hyperdrive does not keep Neon awake (compute-hours
   cap); runbook in `docs/operations/` (added to `CLAUDE.md`'s "Where things live").
-  Needs the PO's Cloudflare, Neon and Google accounts — no AC. Backups and a restore
+  Needs the PO's Cloudflare, Neon and Google accounts — no AC. Repo side done (config, deploy workflow off until `DEPLOY_ENABLED`, runbook); account setup and the idle-days check are the PO's steps in the runbook, so this stays unticked until they are done. Backups and a restore
   drill come before real data (ADR 0010)
