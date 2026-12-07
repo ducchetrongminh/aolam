@@ -9,6 +9,7 @@ export const btnSecondary = `${base} border border-stone-300 bg-white text-stone
 export const card = "rounded-2xl border border-stone-200 bg-white p-5 shadow-sm";
 export const notice =
   "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
+export const success = "rounded-2xl bg-brand-100 p-4 text-base text-stone-900";
 
 // A text link that is still a 44px+ tap target.
 export const linkBtn =
