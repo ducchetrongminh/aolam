@@ -7,7 +7,7 @@
 - Closes #
 
 ## Evidence
-<!-- Test command + output; for UI changes, list the screens shown to the PO in the session (screenshots are not stored). -->
+<!-- Test command + output -->
 
 ## Checklist
 - [ ] Follows `docs/constitution.md`
