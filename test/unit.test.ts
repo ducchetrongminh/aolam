@@ -152,7 +152,7 @@ describe("Đơn vị của tôi (L3, I4)", () => {
     expect(html).toContain("Bạn không vào được đơn vị đó");
   });
 
-  it("my_units returns only id and name, for the session's own email (I4)", async () => {
+  it("my_units returns only kind, ids and unit name, for the session's own email (I4)", async () => {
     const cookie = await login(ME);
     const token = cookie.split("session=")[1];
     const th = [
@@ -162,7 +162,7 @@ describe("Đơn vị của tôi (L3, I4)", () => {
       .join("");
     await withDb(APP_URL, async (db) => {
       const r = await db.execute(`select * from my_units('${th}')`);
-      expect(Object.keys(r.rows[0] ?? {})).toEqual(["unit_id", "unit_name"]);
+      expect(Object.keys(r.rows[0] ?? {})).toEqual(["kind", "unit_id", "unit_name", "request_id"]);
       expect(r.rows.map((x) => x.unit_name)).toEqual(["Đơn vị A", "Đơn vị B"]);
       expect((await db.execute(`select * from my_units('wrong')`)).rows).toEqual([]);
     });

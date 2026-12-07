@@ -3,7 +3,17 @@ import { Hono } from "hono";
 import { type AppEnv, requireLogin } from "./auth";
 import { withDb, withUnit } from "./db/client";
 import { commune, leader, position, province, THUONG_VU, TRAINEE, troop, unit } from "./db/schema";
-import { btnPrimary, btnSecondary, card, Layout, notice, PageTitle } from "./layout";
+import {
+  btnPrimary,
+  btnSecondary,
+  card,
+  Field,
+  input,
+  Layout,
+  linkBtn,
+  notice,
+  PageTitle,
+} from "./layout";
 
 export const BRANCH_LABEL = { dong: "Đồng", thieu: "Thiếu", thanh: "Thanh" } as const;
 export const GENDER_LABEL = { nam: "Nam", nu: "Nữ", chung: "Chung" } as const;
@@ -248,32 +258,6 @@ export async function createUnit(url: string, email: string, communeCode: string
   );
   return id;
 }
-
-// A text link that is still a 44px+ tap target.
-const linkBtn =
-  "inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl px-3 text-base font-semibold text-brand-700 underline";
-const input =
-  "mt-1 block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base";
-const Field = (p: {
-  id: string;
-  label: string;
-  error?: string;
-  hint?: string;
-  children: unknown;
-}) => (
-  <div class="mt-5">
-    <label for={p.id} class="block font-semibold">
-      {p.label}
-      {p.hint && <span class="block text-sm font-normal text-stone-500">{p.hint}</span>}
-    </label>
-    {p.children as never}
-    {p.error && (
-      <span role="alert" class="mt-1 block text-base font-normal text-red-700">
-        {p.error}
-      </span>
-    )}
-  </div>
-);
 
 const Pick = (p: {
   name: string;

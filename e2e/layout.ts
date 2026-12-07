@@ -11,6 +11,7 @@ export async function checkPhoneLayout(page: Page) {
   for (const el of await page
     .locator("a, button, input:not([type=hidden]), select, textarea")
     .all()) {
+    if (!(await el.isVisible())) continue; // e.g. the Share button where the browser cannot share
     // A checkbox is tapped through its label, so the label's box is the tap target.
     const type = await el.getAttribute("type");
     const target =
