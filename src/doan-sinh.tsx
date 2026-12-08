@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
+import { raw } from "hono/html";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
 import { btnPrimary, btnSecondary, Layout, lozenge, notice, PageTitle } from "./layout";
@@ -161,6 +162,15 @@ const COLUMNS: {
   },
 ];
 const DEFAULT_COLUMNS = ["dharma", "tuoi", "doan", "nhom", "bac", "dien-thoai"];
+// Closes the Lọc and Cột panels on a click outside, on Escape, or when the other one opens.
+const POPOVER_SCRIPT = `
+const pops = [...document.querySelectorAll("details[data-popover]")];
+const close = (except) => { for (const d of pops) if (d !== except) d.open = false; };
+document.addEventListener("click", (e) => {
+  const inside = pops.find((d) => d.contains(e.target));
+  close(inside);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(null); });`;
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
@@ -482,7 +492,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
               </svg>
             </button>
           </div>
-          <details open={activeFilters > 0}>
+          <details data-popover open={activeFilters > 0}>
             <summary class={iconBtn} aria-label="Lọc" title="Lọc">
               <Icon d={ICON.filter} />
               {activeFilters > 0 && (
@@ -535,7 +545,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
             </div>
           </details>
           {view === "bang" && (
-            <details class="hidden md:block">
+            <details data-popover class="hidden md:block">
               <summary class={iconBtn} aria-label="Chọn cột" title="Chọn cột">
                 <Icon d={ICON.columns} />
               </summary>
@@ -572,6 +582,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         </div>
       </div>
       {body as never}
+      <script>{raw(POPOVER_SCRIPT)}</script>
     </Layout>,
   );
 });

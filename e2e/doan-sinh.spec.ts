@@ -83,6 +83,14 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
       await page.getByRole("link", { name: "Xem dạng bảng" }).click();
       await expect(page.locator("table")).toBeVisible();
       await shot("2b-table");
+      // The panels close on a click outside and on Escape.
+      await page.getByLabel("Lọc", { exact: true }).click();
+      await expect(page.locator("select[name=bac]")).toBeVisible();
+      await page.getByRole("heading", { name: "Đoàn sinh" }).click();
+      await expect(page.locator("select[name=bac]")).toBeHidden();
+      await page.getByLabel("Lọc", { exact: true }).click();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("select[name=bac]")).toBeHidden();
       await page.getByLabel("Chọn cột").click();
       await page.getByLabel("Ngày gia nhập").check();
       await shot("2c-table-columns");
