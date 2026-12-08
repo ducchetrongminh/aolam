@@ -215,6 +215,11 @@ will be written first.
   change after a ngày lên bậc or a new ngày trúng cách (my reading: proposal with a confirm, not an
   automatic change).
 - Squads change kind with the Đoàn's gender (spec 001, Q2).
+- Chuyển Đoàn only to a Đoàn of the member's gender or Chung (AC E14; PO, build of T6–T8); only
+  Đoàn sinh đang sinh hoạt are moved (my reading: restore first).
+- Marking a Đoàn sinh Đã nghỉ / Đã chuyển đi drops a trưởng/phó role and keeps the group (AC S1).
+- One tu học save with both a changed ngày lên bậc and a new ngày trúng cách proposes the later bậc
+  in the `NQ V.24` order (`proposeLevel`).
 
 ## Risks
 - **Children's personal data (constitution VI, ADR 0010).** This is the first feature that stores

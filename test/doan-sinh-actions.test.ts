@@ -362,6 +362,17 @@ describe("status and delete (T7)", () => {
     expect(res.status).toBe(303);
     expect(await row(ids.an)).toBeUndefined();
     expect((await get(u(`/doan-sinh/${ids.an}`), SECRETARY)).status).toBe(404);
+    // No row of any table still names the person (S2, DB).
+    const cols = await owner.query(
+      `select table_name from information_schema.columns
+        where table_schema = 'public' and column_name = 'member_id'`,
+    );
+    for (const { table_name } of cols.rows)
+      expect(
+        (await owner.query(`select count(*) from "${table_name}" where member_id = $1`, [ids.an]))
+          .rows[0].count,
+        table_name,
+      ).toBe("0");
   });
 
   it("A2: ids of unit B, or of a Huynh trưởng, are missing and nothing changes", async () => {
@@ -469,6 +480,28 @@ describe("chuyển Đoàn (T8)", () => {
     expect(
       (await post(u(`/doan-sinh/${ids.an}/chuyen-doan`), SECRETARY, { doan: tThanh })).status,
     ).toBe(303);
+    expect(await (await get(u(`/doan-sinh/${ids.an}`), PLAIN)).text()).toContain(
+      "ngoài độ tuổi của ngành (19–50 tuổi)",
+    );
+  });
+
+  it("E10: into a Đồng Đoàn any Đàn is offered and kept; a resting member is not moved", async () => {
+    const sDan = await seedSquad(owner, A, tDong, "Bồ Câu", "dan");
+    const form = await (
+      await get(u(`/doan-sinh/${ids.lan}/chuyen-doan?doan=${tDong}`), SECRETARY)
+    ).text();
+    expect(form).toContain("Đàn Bồ Câu");
+    expect(
+      (await post(u(`/doan-sinh/${ids.lan}/chuyen-doan`), SECRETARY, { doan: tDong, squad: sDan }))
+        .status,
+    ).toBe(303);
+    expect((await row(ids.lan)).squad_id).toBe(sDan);
+    await owner.query(`update member set status = 'inactive' where id = $1`, [ids.an]);
+    expect((await get(u(`/doan-sinh/${ids.an}/chuyen-doan`), SECRETARY)).status).toBe(409);
+    expect(
+      (await post(u(`/doan-sinh/${ids.an}/chuyen-doan`), SECRETARY, { doan: t2 })).status,
+    ).toBe(409);
+    expect((await row(ids.an)).troop_id).toBe(t1);
   });
 
   it("A2: a Đoàn or group of unit B is missing, nothing changes", async () => {

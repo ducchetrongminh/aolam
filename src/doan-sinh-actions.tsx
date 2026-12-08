@@ -471,6 +471,19 @@ const TransferForm = (p: { c: Ctx; m: DoanSinh; to: Troop; groups: Squad[]; erro
   );
 };
 
+/** Only a Đoàn sinh đang sinh hoạt is moved (the button shows for them only). */
+const restingRefused = (c: Ctx, m: DoanSinh) =>
+  c.html(
+    <Layout title="Chưa chuyển được" loggedIn>
+      <PageTitle eyebrow={m.fullName}>Chưa chuyển được</PageTitle>
+      <p class="mt-4 text-stone-700">Hãy đưa Đoàn sinh lại sinh hoạt trước khi chuyển Đoàn.</p>
+      <a href={detail(c, m)} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+        Quay lại
+      </a>
+    </Layout>,
+    409,
+  );
+
 /** Chuyển Đoàn goes only to a Đoàn of the member's gender or a Chung one (PO, 08/12/2026; AC E14). */
 const troopFits = (t: Troop, gender: string | null) => t.gender === "chung" || t.gender === gender;
 
@@ -484,6 +497,7 @@ doanSinhActions.get("/don-vi/:unit/doan-sinh/:id/chuyen-doan", async (c) => {
   if (!f) return notFound(c);
   const { m } = f;
   if (!canTransfer(c.var.unit.roles)) return forbidden(c, detail(c, m));
+  if (m.status !== "active") return restingRefused(c, m);
   const others = (await c.var.unit.tx.select().from(troop))
     .filter((t) => t.id !== m.troopId && troopFits(t, m.gender))
     .sort((a, b) => collator.compare(a.name, b.name));
@@ -523,6 +537,7 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/chuyen-doan", async (c) => {
   if (!f) return notFound(c);
   const { m } = f;
   if (!canTransfer(c.var.unit.roles)) return forbidden(c, detail(c, m));
+  if (m.status !== "active") return restingRefused(c, m);
   const body = await c.req.parseBody();
   const to = await findTroop(c, clean(body.doan));
   if (!to || to.id === m.troopId) return notFound(c);
