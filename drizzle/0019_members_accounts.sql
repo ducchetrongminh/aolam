@@ -41,6 +41,8 @@ ALTER TABLE "troop_assignment" DROP CONSTRAINT "troop_assignment_unit_id_leader_
 ALTER TABLE "position" RENAME COLUMN "leader_id" TO "member_id";--> statement-breakpoint
 ALTER TABLE "troop_assignment" RENAME COLUMN "leader_id" TO "member_id";--> statement-breakpoint
 ALTER TABLE "troop_assignment" RENAME CONSTRAINT "troop_assignment_leader_id_troop_id_unique" TO "troop_assignment_member_id_troop_id_unique";--> statement-breakpoint
+ALTER INDEX "position_leader_kind" RENAME TO "position_member_kind";--> statement-breakpoint
+ALTER INDEX "position_leader_troop" RENAME TO "position_member_troop";--> statement-breakpoint
 ALTER TABLE "position" ADD COLUMN "member_kind" text DEFAULT 'huynh_truong' NOT NULL;--> statement-breakpoint
 ALTER TABLE "troop_assignment" ADD COLUMN "member_kind" text DEFAULT 'huynh_truong' NOT NULL;--> statement-breakpoint
 ALTER TABLE "position" ADD CONSTRAINT "member_kind_huynh_truong" CHECK ("position"."member_kind" = 'huynh_truong');--> statement-breakpoint

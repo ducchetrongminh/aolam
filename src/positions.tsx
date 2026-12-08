@@ -5,7 +5,17 @@ import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { account, member, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
 import { Avatar, btnPrimary, btnSecondary, Field, input, Layout, linkBtn, lozenge } from "./layout";
-import { keepsManager, LAST_MANAGER, list, managerOrSelf, missing, Page, refuse } from "./leaders";
+import {
+  find,
+  keepsManager,
+  LAST_MANAGER,
+  type Leader,
+  list,
+  managerOrSelf,
+  missing,
+  Page,
+  refuse,
+} from "./leaders";
 import type { UnitEnv } from "./unit";
 
 type Kind = (typeof THUONG_VU)[number] | typeof TRAINEE;
@@ -37,39 +47,12 @@ const TROOP_ROLE_LABEL: Record<TroopRole, string> = {
 const MAX_ASSISTANTS = 2;
 
 /** A Huynh trưởng with the login data (email, admin flag) of their account. */
-type Person = {
-  id: string;
-  fullName: string;
-  dharmaName: string | null;
-  status: "active" | "inactive";
-  email: string;
-  isAdmin: boolean;
-};
 const huynhTruong = (id: string) => and(eq(member.id, id), eq(member.kind, "huynh_truong"));
-
-async function find(c: Ctx): Promise<Person | undefined> {
-  const id = c.req.param("id") ?? "";
-  if (!UUID.test(id)) return undefined;
-  return (
-    await c.var.unit.tx
-      .select({
-        id: member.id,
-        fullName: member.fullName,
-        dharmaName: member.dharmaName,
-        status: member.status,
-        email: account.email,
-        isAdmin: account.isAdmin,
-      })
-      .from(member)
-      .innerJoin(account, eq(account.memberId, member.id))
-      .where(huynhTruong(id))
-  )[0];
-}
 
 type Naming = { fullName: string; dharmaName: string; error?: string };
 
 /** The leader's page: identity with inline name edit, positions, and the manager's actions. */
-async function detail(c: Ctx, l: Person, naming?: Naming, status = 200) {
+async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
   const u = c.var.unit;
   const isManager = u.roles.isManager;
   const own = l.id === u.leader.id;

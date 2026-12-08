@@ -142,6 +142,7 @@ const LAST_MANAGER_HINT = "Hãy gán chức vụ quản lý cho một Huynh trư
 export const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
 export const list = (c: Ctx) => `${base(c)}/huynh-truong`;
 
+export type Leader = NonNullable<Awaited<ReturnType<typeof find>>>;
 export async function find(c: Ctx) {
   const id = c.req.param("id") ?? "";
   return UUID.test(id)

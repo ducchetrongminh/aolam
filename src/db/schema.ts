@@ -222,11 +222,11 @@ export const position = pgTable(
     uniqueIndex("position_single_holder")
       .on(t.unitId, t.kind)
       .where(sql`${t.kind} in ('unit_head', 'head_leader', 'secretary', 'treasurer')`),
-    uniqueIndex("position_leader_kind").on(t.memberId, t.kind).where(sql`${t.troopId} is null`),
+    uniqueIndex("position_member_kind").on(t.memberId, t.kind).where(sql`${t.troopId} is null`),
     // One Đoàn trưởng per Đoàn (AC P4) and no one is both Đoàn trưởng and Đoàn phó, nor holds
     // either twice, in the same Đoàn (AC P5). "At most 2 Đoàn phó" is checked under the unit lock.
     uniqueIndex("position_troop_leader").on(t.troopId).where(sql`${t.kind} = 'troop_leader'`),
-    uniqueIndex("position_leader_troop")
+    uniqueIndex("position_member_troop")
       .on(t.memberId, t.troopId)
       .where(sql`${t.troopId} is not null`),
     isolation(t.unitId),

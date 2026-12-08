@@ -489,8 +489,8 @@
           "method": "btree",
           "with": {}
         },
-        "position_leader_kind": {
-          "name": "position_leader_kind",
+        "position_member_kind": {
+          "name": "position_member_kind",
           "columns": [
             {
               "expression": "member_id",
@@ -527,8 +527,8 @@
           "method": "btree",
           "with": {}
         },
-        "position_leader_troop": {
-          "name": "position_leader_troop",
+        "position_member_troop": {
+          "name": "position_member_troop",
           "columns": [
             {
               "expression": "member_id",
