@@ -293,7 +293,8 @@ describe("dates are typed and shown as dd/mm/yyyy", () => {
     );
     const form = await (await get(u(`/doan-sinh/them?doan=${t1}`), cookie[SECRETARY])).text();
     expect(form).toContain('placeholder="dd/mm/yyyy"');
-    expect(form).not.toContain('type="date"');
+    expect(form).toContain("data-pick"); // calendar button, shown by script
+    expect(form).toContain('type="date"'); // the hidden native picker that fills the text field
     const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh" }).format(
       new Date(),
     );

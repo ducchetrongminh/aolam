@@ -79,6 +79,17 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await expect(page.getByText("Sen Hồng · 2")).toBeVisible();
     await expect(page.getByText("Đủ 3 tháng, chưa phát nguyện")).toBeVisible();
     await shot("2-list");
+    await page.getByRole("link", { name: "Bảng", exact: true }).click();
+    await expect(page.locator("table")).toBeVisible();
+    await shot("2b-table");
+    await page.getByText("Chọn cột").click();
+    await page.getByLabel("Ngày gia nhập").check();
+    await shot("2c-table-columns");
+    await page.getByRole("button", { name: "Áp dụng" }).click();
+    await expect(page.getByRole("columnheader", { name: "Ngày gia nhập" })).toBeVisible();
+    await page.getByRole("link", { name: /^Tuổi/ }).click();
+    await shot("2d-table-sorted");
+    await page.getByRole("link", { name: "Danh sách", exact: true }).click();
     await page.getByLabel("Tìm theo tên hoặc pháp danh").fill("duc");
     await page.getByRole("button", { name: "Tìm" }).click();
     await expect(page.getByText("Nguyễn Văn An")).toHaveCount(0);
@@ -95,6 +106,16 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await expect(page.getByText("Hãy nhập họ và tên")).toBeVisible();
     await shot("7-add-errors");
     await page.getByLabel("Họ và tên").fill("Phạm Văn Mới");
+    // The calendar fills the field as dd/mm/yyyy (the popup itself cannot be driven here).
+    await expect(page.getByRole("button", { name: "Chọn ngày" }).first()).toBeVisible();
+    await page
+      .locator("[data-native]")
+      .first()
+      .evaluate((el: HTMLInputElement) => {
+        el.value = "2000-01-31";
+        el.dispatchEvent(new Event("change"));
+      });
+    await expect(page.getByLabel("Ngày sinh")).toHaveValue("31/01/2000");
     await page.getByLabel("Ngày sinh").fill("01/01/2000");
     await page.getByLabel("Nam", { exact: true }).check();
     await page.getByLabel("Số điện thoại phụ huynh").fill("0912 345 678");

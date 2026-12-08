@@ -104,6 +104,7 @@ export function Layout(props: {
   title: string;
   loggedIn?: boolean;
   footer?: boolean;
+  wide?: boolean; // tables use the full width
   children?: Child;
 }) {
   return (
@@ -145,7 +146,9 @@ export function Layout(props: {
             )}
           </div>
         </header>
-        <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-8 md:px-8 md:py-14">
+        <main
+          class={`mx-auto w-full ${props.wide ? "max-w-none" : "max-w-4xl"} flex-1 px-4 py-8 md:px-8 md:py-14`}
+        >
           {props.children}
         </main>
         {props.footer && (

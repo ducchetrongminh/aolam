@@ -1,6 +1,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { raw } from "hono/html";
 import type { Tx } from "./db/client";
 import { member, squad, troop } from "./db/schema";
 import { branchWithGender, type DoanSinh } from "./doan-sinh";
@@ -17,7 +18,7 @@ import {
 } from "./layout";
 import { isLevel, type LevelCode, levelsOf, smallestLevel } from "./levels";
 import { canEditMember } from "./member-access";
-import { formatDate, parseInputDate, profileDateErrors, todayVN } from "./member-rules";
+import { formatDate, MIN_DATE, parseInputDate, profileDateErrors, todayVN } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 
@@ -114,6 +115,9 @@ const Text = (p: {
   </Field>
 );
 
+// A date is typed as dd/mm/yyyy, or picked from the browser's calendar (a button the script below
+// reveals; without JavaScript the person just types). The field always shows dd/mm/yyyy; only the
+// calendar popup itself follows the browser's language.
 const DateField = (p: {
   id: keyof Values;
   label: string;
@@ -121,20 +125,58 @@ const DateField = (p: {
   e: Record<string, string>;
 }) => (
   <Field id={p.id} label={p.label} error={p.e[p.id]}>
-    <input
-      id={p.id}
-      name={p.id}
-      type="text"
-      inputmode="numeric"
-      placeholder="dd/mm/yyyy"
-      autocomplete="off"
-      maxlength={10}
-      value={p.v[p.id]}
-      class={inputCls(p.e[p.id])}
-      aria-invalid={p.e[p.id] ? "true" : undefined}
-    />
+    <div class="mt-1 flex gap-2" data-date>
+      <input
+        id={p.id}
+        name={p.id}
+        type="text"
+        inputmode="numeric"
+        placeholder="dd/mm/yyyy"
+        autocomplete="off"
+        maxlength={10}
+        value={p.v[p.id]}
+        class={`${inputCls(p.e[p.id])} mt-0 min-w-0 flex-1`}
+        aria-invalid={p.e[p.id] ? "true" : undefined}
+      />
+      <span class="relative">
+        <button
+          type="button"
+          hidden
+          data-pick
+          class="inline-flex min-h-12 items-center rounded-xl border border-stone-300 bg-white px-4 text-base font-semibold hover:bg-stone-50"
+        >
+          Chọn ngày
+        </button>
+        <input
+          type="date"
+          tabindex={-1}
+          aria-hidden="true"
+          data-native
+          min={MIN_DATE}
+          max={todayVN()}
+          class="pointer-events-none absolute inset-0 opacity-0"
+        />
+      </span>
+    </div>
   </Field>
 );
+
+const DATE_SCRIPT = `
+for (const box of document.querySelectorAll("[data-date]")) {
+  const text = box.querySelector("input[type=text]");
+  const native = box.querySelector("[data-native]");
+  const button = box.querySelector("[data-pick]");
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    const m = /^(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4})$/.exec(text.value.trim());
+    if (m) native.value = m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+    if (native.showPicker) native.showPicker(); else native.focus();
+  });
+  native.addEventListener("change", () => {
+    const [y, mo, d] = native.value.split("-");
+    if (y) text.value = d + "/" + mo + "/" + y;
+  });
+}`;
 
 const Form = (p: {
   c: Ctx;
@@ -252,6 +294,7 @@ const Form = (p: {
         </a>
       </div>
     </form>
+    <script>{raw(DATE_SCRIPT)}</script>
   </Layout>
 );
 

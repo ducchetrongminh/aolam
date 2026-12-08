@@ -250,3 +250,69 @@ describe("detail (V4, V5, V6, E4)", () => {
     );
   });
 });
+
+describe("table view, columns, filters, sort (PO, 08/12/2026)", () => {
+  const bang = (qs = "") => get(u(`/doan-sinh?dang=bang${qs}`), cookie);
+
+  it("the table shows one row per person with the default columns; the list stays the default", async () => {
+    expect(await (await get(u("/doan-sinh"), cookie)).text()).not.toContain("<table");
+    const html = await (await bang()).text();
+    expect(html).toContain("<table");
+    for (const head of ["Họ và tên", "Pháp danh", "Tuổi", "Đoàn", "Đội/Chúng/Đàn", "Bậc đang học"])
+      expect(html, head).toContain(head);
+    expect(html).not.toContain("Phạm Nghỉ"); // resting ones are not in the active table
+    expect(html).toContain("4 Đoàn sinh");
+    expect(html).toContain('aria-current="true"');
+  });
+
+  it("remembers the view and the chosen columns for the next visit", async () => {
+    const first = await bang("&cot=gia-nhap&cot=gioi-tinh");
+    const cookies = first.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0])
+      .join("; ");
+    expect(cookies).toContain("ds-dang=bang");
+    const again = await (await get(u("/doan-sinh"), `${cookie}; ${cookies}`)).text();
+    expect(again).toContain("<table");
+    expect(again).toContain("Ngày gia nhập");
+    expect(again).toContain("Giới tính");
+    expect(again).not.toContain("Điện thoại phụ huynh</a>");
+    // Back to the list, and the table is no longer chosen.
+    const back = await get(u("/doan-sinh?dang=ds"), cookie);
+    expect(await back.text()).not.toContain("<table");
+  });
+
+  it("columns show dates as dd/mm/yyyy and the phone as a tel: link", async () => {
+    await owner.query(
+      `update member set joined_on = '2019-03-04', guardian_phone = '0901 234 567' where id = $1`,
+      [ids.an],
+    );
+    const html = await (await bang("&cot=gia-nhap&cot=dien-thoai")).text();
+    expect(html).toContain("04/03/2019");
+    expect(html).toContain('href="tel:0901234567"');
+  });
+
+  it("filters by giới tính and bậc apply to the table and to the list", async () => {
+    const girls = await (await bang("&gt=nu")).text();
+    expect(girls).toContain("Lê Thị Bình");
+    expect(girls).not.toContain("Nguyễn Văn An");
+    const level = await (await get(u("/doan-sinh?bac=so_thien"), cookie)).text();
+    expect(level).toContain("Nguyễn Văn An");
+    expect(level).not.toContain("Lê Thị Bình");
+    expect(await (await bang("&bac=nonsense")).text()).toContain("Lê Thị Bình"); // unknown value ignored
+  });
+
+  it("sorts by a column, both ways, ties by name", async () => {
+    const asc = await (await bang("&sx=tuoi")).text();
+    // Older first (earlier birth date): the 2012-born before the 2018-born.
+    expect(asc.indexOf("Nguyễn Văn An")).toBeLessThan(asc.indexOf("Hoàng Mới"));
+    const desc = await (await bang("&sx=tuoi&h=giam")).text();
+    expect(desc.indexOf("Hoàng Mới")).toBeLessThan(desc.indexOf("Nguyễn Văn An"));
+    expect((await bang("&sx=__proto__")).status).toBe(200);
+  });
+
+  it("A2: the table never shows another unit's people", async () => {
+    const html = await (await bang()).text();
+    expect(html).not.toContain("Người Đơn Vị B");
+  });
+});

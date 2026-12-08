@@ -55,9 +55,9 @@ already does. The list shows everyone, no pagination; if units grow far past a f
 the first thing to revisit (Risks).
 
 **No-JavaScript choices** (UI, decided here, reviewed with screenshots in the PRs):
-- *Date fields:* one text field `dd/mm/yyyy` (`parseInputDate`; the native `<input type="date">` shows the
-  browser's own order, e.g. mm/dd/yyyy, so it is not used; PO, 08/12/2026) per
-  date, range 1900-01-01 … today checked on the server, no "year only" mode (PO, 08/12/2026): when only the year is known the user picks 1 January.
+- *Date fields:* one text field `dd/mm/yyyy` (`parseInputDate`) per date, plus a "Chọn ngày" button (revealed by
+  a few lines of script) that opens the browser's calendar through a hidden native date input and writes the
+  pick back as dd/mm/yyyy; without JavaScript one just types (PO, 08/12/2026), range 1900-01-01 … today checked on the server, no "year only" mode (PO, 08/12/2026): when only the year is known the user picks 1 January.
 - *Choosing a Đoàn, then its Đội/Chúng/Đàn:* two steps. "Thêm Đoàn sinh" and "Chuyển Đoàn" first
   show the Đoàn as a list of rows (or go straight on when there is only one); the form after it
   offers only that Đoàn's groups, each labelled with its kind (Đội, Chúng, Đàn). The server
@@ -119,7 +119,7 @@ Skill `uiux` is run before each screen task (list, form, empty state, permission
 
 | Route | Screen | Who |
 |---|---|---|
-| `/don-vi/<u>/doan-sinh` | List of Đoàn sinh đang sinh hoạt, grouped Đoàn → group → "Chưa xếp", count per group, search box (`?q=`), Đoàn filter (`?doan=`); `?trang-thai=da-nghi` shows "Đã nghỉ / chuyển đi" | Every leader |
+| `/don-vi/<u>/doan-sinh` | List of Đoàn sinh đang sinh hoạt (`?dang=bang`: a table with chosen columns `?cot=`, sort `?sx=&h=`, filters `?q= doan= gt= bac=`; view and columns remembered in cookies `ds-dang`, `ds-cot`; server-rendered, no table library), grouped Đoàn → group → "Chưa xếp", count per group, search box (`?q=`), Đoàn filter (`?doan=`); `?trang-thai=da-nghi` shows "Đã nghỉ / chuyển đi" | Every leader |
 | `/don-vi/<u>/doan-sinh/them` | Add: Đoàn picker, then the form | `isManager` |
 | `/don-vi/<u>/doan-sinh/<id>` | Detail: whole profile, age, ngành with gender, chính thức or not, bậc đang học, tu học by date, warnings, reminder, `tel:` link; buttons by right | Every leader |
 | `/don-vi/<u>/doan-sinh/<id>/sua` | Edit profile, group and role (not the Đoàn) | `canEditMember` |
