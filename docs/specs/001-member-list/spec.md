@@ -69,7 +69,7 @@ danh sách theo yêu cầu PO (06/12/2026).
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; thêm bậc đã có thì không lưu và báo sửa dòng cũ. Mỗi trại chỉ có một dòng: ghi lại trại đã có thì thay năm và kết quả của dòng đó (PO, 08/12/2026). **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so như ở
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; mỗi trại chỉ có một dòng, ghi lại thì thay năm và kết quả (PO, 08/12/2026). **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so như ở
 "Ngày chỉ biết năm"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
@@ -187,7 +187,7 @@ Quá trình tu học
 - [ ] KHI thêm hoặc sửa một dòng trại huấn luyện THÌ chọn được trại của bất kỳ ngành nào,
   nhóm như trên.
 - [ ] KHI Đoàn sinh chuyển sang Đoàn ngành khác THÌ quá trình tu học cũ vẫn giữ nguyên.
-- [ ] KHI thêm một bậc mà Đoàn sinh đã có THÌ không lưu và được báo sửa dòng đã có; KHI thêm một trại đã có THÌ dòng đó được thay bằng năm và kết quả mới, không có dòng thứ hai.
+- [ ] KHI mở quá trình tu học của Đoàn sinh THÌ mỗi bậc và mỗi trại có đúng một chỗ ghi; bậc, trại đã ghi hiện sẵn, ghi lại là thay, xóa ô là bỏ ghi; không có hai dòng cho cùng một bậc hoặc một trại.
 - [ ] KHI sửa hoặc xóa một dòng trong quá trình tu học THÌ bậc hiện tại tính lại đúng.
 
 Nghỉ, chuyển đi, xóa

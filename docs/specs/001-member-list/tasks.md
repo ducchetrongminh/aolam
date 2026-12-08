@@ -13,8 +13,8 @@ committed).
   rename, change gender (with the "N Đoàn sinh sẽ khác giới tính" step; the count is a stub
   returning 0 until T2), delete Đoàn, create, rename, delete group; unit home row "Đoàn" —
   covers A1, A2, A3 (Đoàn and group part), A5, Q1, Q2 (Đoàn side), Q3
-- [ ] T2 Data and rules, no new screen: `Member`, `MemberLevel`, `MemberCamp` tables with the
-  RESTRICT rules and checks, `MEMBER_GENDERS`, `src/member-rules.ts` and `src/levels.ts` (fold,
+- [ ] T2 Data and rules, no new screen: `Member` table (tu học columns included, generated from
+  `LEVELS` and `CAMPS`) with the RESTRICT rules and checks, `MEMBER_GENDERS`, `src/member-rules.ts` and `src/levels.ts` (fold,
   partial dates, current bậc, age, warnings, reminder, sort; unit-tested), glossary reconciled
   with the schema; the real count in the Đoàn gender-change step replaces T1's stub; refuse
   deleting a Đoàn or group that has Đoàn sinh; spec 002 T11: hide "Xóa đơn vị" and refuse deletion
@@ -31,9 +31,9 @@ committed).
 - [ ] T5 Edit Đoàn sinh: same form, Đoàn fixed; in-charge rights (own Đoàn only, giao tạm, right
   ends when removed); role dropped when the group changes; changing gender while in an Đội/Chúng
   asks first — covers A2, A6, A7, E4, E7–E13 (E12: group change)
-- [ ] T6 Quá trình tu học: add, edit, delete bậc and camp rows (any ngành, grouped, current ngành
-  first), exam date, year-only ngày lên bậc, current bậc recomputed — covers A2, A3, A6, A7, E2,
-  E3, E4, E5, L1, L2, L4, L5
+- [ ] T6 Quá trình tu học: one page per Đoàn sinh with the 12 bậc (grouped by ngành, current
+  ngành first) and 3 camps, record, overwrite or empty each; exam date, year-only ngày lên bậc,
+  current bậc recomputed — covers A2, A3, A6, A7, E2, E3, E4, E5, L1, L2, L4, L5
 - [ ] T7 Status and delete: Đã nghỉ / Đã chuyển đi / restore, delete for good with a second
   confirmation — covers A2, A3, A6, A7, S1, S2
 - [ ] T8 Chuyển Đoàn: key roles only, role dropped, optional group (same group rules, age and
