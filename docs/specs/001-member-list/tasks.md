@@ -30,7 +30,7 @@ committed).
   part), E1–E4, E7–E10
 - [ ] T5 Edit Đoàn sinh: same form, Đoàn fixed; in-charge rights (own Đoàn only, giao tạm, right
   ends when removed); role dropped when the group changes; changing gender while in an Đội/Chúng
-  asks first — covers A2, A6, A7, E4, E7–E12 (group change), E11
+  asks first — covers A2, A6, A7, E4, E7–E12 (E12: group change)
 - [ ] T6 Quá trình tu học: add, edit, delete bậc and camp rows (any ngành, grouped, current ngành
   first), exam date, year-only ngày lên bậc, current bậc recomputed — covers A2, A3, A6, A7, E2,
   E3, E4, E5, L1, L2, L4
