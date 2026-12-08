@@ -4,6 +4,8 @@ Trạng thái: Approved
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/7
 Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm" (spec 001): ô chỉ ghi năm được đọc là 01/01 của năm đó, kèm
 cảnh báo. Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
+Sửa đổi: 08/12/2026 — thay ví dụ X/Y ở "Trùng" (còn sót từ "ngày chỉ biết năm"). Phê duyệt sửa
+đổi: khi PO merge PR của plan 003.
 Liên quan: https://github.com/ducchetrongminh/aolam/issues/5; spec 001 (hồ sơ Đoàn sinh,
 quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `docs/constitution.md` VI.
@@ -262,9 +264,10 @@ Trùng
   trùng; KHI "Nguyễn Thị Hoà" có trong ứng dụng và file có "Nguyễn Thị Hòa" (hoặc cùng chữ
   nhưng gõ bằng Unicode tổ hợp) cùng ngày sinh THÌ là trùng.
 - [ ] KHI dòng X trùng một Đoàn sinh đã có và cũng trùng dòng Y trong file THÌ X vào "Đã có";
-  Y chỉ vào "Đã có" nếu chính Y trùng một Đoàn sinh đã có, không thì Y được xét tiếp như thường
-  (vd. đã có A sinh 15/08/2012; X sinh "2012", Y sinh 01/03/2012: X "Đã có", Y "Sẽ thêm"). Mỗi
-  dòng chỉ được tính ở một nhóm (thứ tự ở "Xem trước, lỗi, trùng").
+  Y chỉ vào "Đã có" nếu chính Y trùng một Đoàn sinh đã có, không thì Y được xét tiếp như thường.
+  Vì ngày sinh luôn là ngày đủ, Y trùng X mà X trùng Đoàn sinh A thì Y cũng trùng A, nên Y cũng vào
+  "Đã có"; quy tắc (3) chỉ xảy ra khi không dòng nào trong các dòng trùng nhau có trong ứng dụng.
+  Mỗi dòng chỉ được tính ở một nhóm (thứ tự ở "Xem trước, lỗi, trùng").
 - [ ] KHI hai dòng trở lên trong file trùng nhau (theo cách trên) THÌ mọi dòng đó lỗi "Trùng
   với dòng …".
 
