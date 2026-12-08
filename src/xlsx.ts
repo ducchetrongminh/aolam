@@ -18,10 +18,12 @@ export class FileError extends Error {
 }
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
-/** Total uncompressed bytes read from one `.xlsx` (ZIP bomb guard). */
-export const MAX_UNZIPPED_BYTES = 30 * 1024 * 1024;
+/** Total uncompressed bytes read from one `.xlsx` (ZIP bomb guard; 100 rows need far less). */
+export const MAX_UNZIPPED_BYTES = 10 * 1024 * 1024;
 /** Rows with a value, header included (spec: at most 100 Đoàn sinh rows per file, PO 08/12/2026). */
 export const MAX_ROWS = 101;
+/** Compressed bytes handed to the decompressor at a time. */
+const INFLATE_PIECE = 8192;
 /** Columns read per row; the template has 28, cells further right are dropped. */
 export const MAX_COLS = 256;
 
@@ -111,10 +113,21 @@ class Zip {
       return;
     }
     if (e.method !== 8) throw broken();
-    const reader = new Blob([data as BlobPart])
-      .stream()
-      .pipeThrough(new DecompressionStream("deflate-raw"))
-      .getReader();
+    // Fed in small pieces, pulled only when needed: deflate expands at most ~1,032×, so one piece
+    // never yields more than ~8 MB before the size check below runs (a whole-file chunk could
+    // inflate a ZIP bomb in one go).
+    let at = 0;
+    const source = new ReadableStream<BufferSource>(
+      {
+        pull(ctl) {
+          if (at >= data.length) return ctl.close();
+          ctl.enqueue(data.slice(at, at + INFLATE_PIECE));
+          at += INFLATE_PIECE;
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const reader = source.pipeThrough(new DecompressionStream("deflate-raw")).getReader();
     try {
       for (;;) {
         let r: ReadableStreamReadResult<Uint8Array>;
@@ -154,7 +167,7 @@ const XML_ESCAPES = /&(#x[0-9a-f]+|#[0-9]+|[a-z]+);|_x([0-9a-f]{4})_/gi;
 function decodeOne(m: string, ref: string | undefined, hex: string | undefined): string {
   if (hex) return String.fromCharCode(parseInt(hex, 16));
   if (!ref) return m;
-  if (ref.charCodeAt(0) !== 35) return ENTITIES[ref] ?? m; // not "#"
+  if (ref.charCodeAt(0) !== 35) return Object.hasOwn(ENTITIES, ref) ? (ENTITIES[ref] as string) : m; // not "#"
   const cp =
     ref[1] === "x" || ref[1] === "X" ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
   return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
@@ -170,7 +183,8 @@ function attr(s: string, name: string): string | undefined {
 
 function attrs(s: string): Record<string, string> {
   const out: Record<string, string> = Object.create(null);
-  for (const m of s.matchAll(/([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
+  // Starts only after a space: a long word without "=" is not retried at each of its letters.
+  for (const m of s.matchAll(/(?:^|\s)([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
     const key = (m[1] ?? "").replace(/^\w+:/, ""); // drop the namespace prefix
     out[key] = decodeXml(m[3] ?? m[4] ?? "");
   }
@@ -229,12 +243,16 @@ const first = (xml: string, name: string) => elementAt(xml, name, 0);
 
 /** The text of a `<si>` or `<is>`: every `<t>`, rich-text runs joined, phonetic runs left out. */
 function richText(xml: string): string {
-  const skip = [...elements(xml, "rPh")];
-  let out = "";
-  for (const t of elements(xml, "t")) {
-    if (skip.some((r) => t.start >= r.start && t.end <= r.end)) continue;
-    out += decodeXml(t.body ?? "");
+  // Drop the phonetic runs first (one pass), then join the text of every <t> that is left.
+  let body = "";
+  let from = 0;
+  for (const r of elements(xml, "rPh")) {
+    body += xml.slice(from, r.start);
+    from = r.end;
   }
+  body += xml.slice(from);
+  let out = "";
+  for (const t of elements(body, "t")) out += decodeXml(t.body ?? "");
   return out;
 }
 
@@ -247,10 +265,11 @@ const BUILTIN_DATE_FORMATS = new Set([
 
 /** Whether a custom number format shows a date: a d or y outside quotes, brackets and escapes. */
 export function isDateFormat(code: string): boolean {
+  if (code.length > 255) return false; // Excel's own limit; also bounds the scans below
   const bare = code
     .replace(/"[^"]*"/g, "")
     .replace(/\\./g, "")
-    .replace(/\[[^\]]*\]/g, "")
+    .replace(/\[[^\]]*(?:\]|$)/g, "")
     .split(";")[0];
   return /[dy]/i.test(bare ?? "");
 }
@@ -312,6 +331,8 @@ async function relationships(zip: Zip, path: string) {
   return [...elements(await zip.text(file), "Relationship")].map((r) => attrs(r.tag));
 }
 
+/** Highest shared-string index a cell may use (bounds memory: an index makes us build the list). */
+const MAX_SHARED = 100_000;
 /** Rows of a sheet are cut into pieces of at most this size; a larger single row is broken. */
 const MAX_PENDING = 2 * 1024 * 1024;
 
@@ -347,6 +368,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<Row[]> {
   const ssIter = elements(ssText, "si");
   const shared: string[] = [];
   const sharedAt = (i: number): string | undefined => {
+    if (i >= MAX_SHARED) throw broken(); // 100 rows never need this many strings
     while (shared.length <= i) {
       const next = ssIter.next();
       if (next.done) return undefined;
@@ -403,32 +425,46 @@ export async function readXlsx(bytes: Uint8Array): Promise<Row[]> {
       }
     }
   };
-  // The sheet is read as it unzips, cut after the last complete row of what has arrived.
-  let pending = "";
+  // The sheet is read as it unzips, cut after the last complete row of what has arrived. Each
+  // chunk is searched once, with a short tail of the previous text for a tag cut in two; the
+  // pieces are joined only at a cut (joining or regex-searching the growing text on every chunk
+  // would be quadratic: V8 flattens it each time).
+  let parts: string[] = [];
+  let size = 0;
+  let tail = "";
   for await (const chunk of zip.chunks(sheetPath)) {
-    pending += chunk;
-    const cut = lastRowEnd(pending);
-    if (cut > 0) {
-      readRows(pending.slice(0, cut));
-      pending = pending.slice(cut);
+    const win = tail + chunk;
+    const end = lastRowEnd(win);
+    if (end > 0) {
+      const all = parts.join("") + chunk;
+      const cut = size - tail.length + end;
+      readRows(all.slice(0, cut));
+      const rest = all.slice(cut);
+      parts = [rest];
+      size = rest.length;
+      tail = rest.slice(-ROW_END_OVERLAP);
+    } else {
+      parts.push(chunk);
+      size += chunk.length;
+      tail = win.slice(-ROW_END_OVERLAP);
     }
-    if (pending.length > MAX_PENDING) throw broken();
+    if (size > MAX_PENDING) throw broken();
   }
-  readRows(pending);
+  readRows(parts.join(""));
   return rows;
 }
 
-/** The index just after the last `</row>` (any prefix) in `xml`, or 0. */
+/** A `</row>` end tag, with a namespace prefix of at most 64 characters. */
+const ROW_END = /<\/(?:[\w.-]{1,64}:)?row>/g;
+/** Longest `</prefix:row>`: a tag cut by a chunk boundary is found again on the next scan. */
+const ROW_END_OVERLAP = 72;
+
+/** The index just after the last `</row>` in `xml`, or 0. Forward, linear. */
 function lastRowEnd(xml: string): number {
-  let i = xml.length;
-  for (;;) {
-    i = xml.lastIndexOf("row>", i - 1);
-    if (i < 0) return 0;
-    const before = xml.lastIndexOf("<", i);
-    if (before >= 0 && xml[before + 1] === "/" && /^<\/(?:[\w.-]+:)?$/.test(xml.slice(before, i)))
-      return i + 4;
-    if (i === 0) return 0;
-  }
+  ROW_END.lastIndex = 0;
+  let end = 0;
+  for (let m = ROW_END.exec(xml); m; m = ROW_END.exec(xml)) end = m.index + m[0].length;
+  return end;
 }
 
 function toCell(

@@ -527,3 +527,66 @@ describe("edge-case files (rules asserted in T2)", () => {
     expect(nfd?.v).not.toBe("Phạm   Thị Hòa");
   });
 });
+
+describe("crafted files stay fast and bounded (security review of T1)", () => {
+  const fast = async (p: Promise<unknown>, ms = 300) => {
+    const t0 = performance.now();
+    const c = await code(p);
+    expect(performance.now() - t0).toBeLessThan(ms);
+    return c;
+  };
+  const withFile = (
+    name: string,
+    data: string,
+    base = workbook({ sheet: '<row r="1"><c r="A1"><v>1</v></c></row>' }),
+  ) => writeZip(base.map((f) => (f.name === name ? { name, data } : f)));
+
+  it("a long attribute-less word in a tag", async () => {
+    const rels = `<Relationships><Relationship ${"a".repeat(200_000)}/></Relationships>`;
+    // No usable relationship: the reader falls back to xl/workbook.xml and reads the file.
+    expect(await fast(readXlsx(withFile("_rels/.rels", rels)))).toBe("ok");
+  });
+
+  it("many fake row ends in the sheet", async () => {
+    const sheet = `<worksheet ${NS}><sheetData><${"row>".repeat(100_000)}</sheetData></worksheet>`;
+    expect(["broken", "ok"]).toContain(
+      await fast(readXlsx(withFile("xl/worksheets/first.xml", sheet))),
+    );
+  });
+
+  it("one huge cell that never ends its row (was quadratic: the growing text was re-flattened)", async () => {
+    const sheet = `<row r="1"><c r="A1" t="inlineStr"><is><t>${"ạ".repeat(6_000_000)}</t></is></c></row>`;
+    const file = await deflatedZip(
+      workbook({ sheet }).map((f) => ({ name: f.name, data: enc(f.data) })),
+    );
+    expect(await fast(readXlsx(file), 1000)).toBe("broken");
+  });
+
+  it("a shared string with many phonetic runs", async () => {
+    const si = "<rPh/><t>a</t>".repeat(20_000);
+    const file = xlsx({ sheet: '<row r="1"><c r="A1" t="s"><v>0</v></c></row>', shared: [si] });
+    expect(await fast(readXlsx(file))).toBe("ok");
+    expect((await readXlsx(file))[0]?.cells[0]).toEqual(text("a".repeat(20_000)));
+  });
+
+  it("a custom number format full of unclosed brackets", async () => {
+    const t0 = performance.now();
+    expect(isDateFormat("[".repeat(80_000))).toBe(false);
+    expect(isDateFormat("[".repeat(200))).toBe(false);
+    expect(performance.now() - t0).toBeLessThan(50);
+  });
+
+  it("a shared-string index far past what 100 rows need", async () => {
+    const file = xlsx({
+      sheet: '<row r="1"><c r="A1" t="s"><v>6000000</v></c></row>',
+      shared: ["<t>a</t>"],
+    });
+    expect(await fast(readXlsx(file))).toBe("broken");
+  });
+
+  it("entity names of Object.prototype are not decoded", () => {
+    expect(decodeXml("&constructor;&toString;&__proto__;")).toBe(
+      "&constructor;&toString;&__proto__;",
+    );
+  });
+});

@@ -14,7 +14,7 @@ UI-checklist review of phone and laptop screenshots (shown in the session, never
 - [x] T1 File reading: `src/xlsx.ts` (ZIP reader on `DecompressionStream`, first sheet, shared and
   inline strings, date-cell detection from styles, 1904 system; ZIP writer with stored entries for
   T2) and `src/csv.ts` (strict UTF-8, BOM, `,` or `;`, RFC 4180 quotes); limits (5 MB,
-  30 MB decompressed, 100 data rows (PO, 08/12/2026), empty rows ignored) and error codes; fixtures generated in
+  10 MB decompressed, 100 data rows (PO, 08/12/2026), empty rows ignored) and error codes; fixtures generated in
   tests plus real-writer files (openpyxl, LibreOffice) with fake data; CPU time of a
   1,000-row file recorded (it led to the 100-row limit) — covers F3, F4, F5, F6, R7, Y2 (reader side)
 - [ ] T2 Import rules, no screen: `src/import-rows.ts` (`IMPORT_COLUMNS` from `LEVELS`/`CAMPS`,

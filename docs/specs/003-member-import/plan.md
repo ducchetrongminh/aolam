@@ -26,7 +26,9 @@ the same right as adding a Đoàn sinh) and answers 403 otherwise, before readin
    The XML is scanned with `indexOf` only (no backtracking regex), an unclosed element is
    `broken`, and the sheet is read chunk by chunk as it unzips, so a big file stops at row 102
    without unzipping the rest. Limits: file ≤ 5 MB (checked from the upload's size before reading
-   it); total decompressed size ≤ 30 MB and one row ≤ 2 MB (past either: `broken`, ZIP bombs);
+   it); total decompressed size ≤ 10 MB, one row ≤ 2 MB, shared-string index < 100,000, custom
+   number formats ≤ 255 characters (past any: `broken`; ZIP bombs and crafted files stay under
+   about 100 ms and bounded memory, tested);
    ≤ 100 rows with any
    value besides the header (PO, 08/12/2026, was 1,000; empty rows do not count, so a Google
    Sheets file with 1,000 empty rows passes, AC F6).
