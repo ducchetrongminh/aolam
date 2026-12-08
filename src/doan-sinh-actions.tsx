@@ -455,7 +455,7 @@ const TransferForm = (p: { c: Ctx; m: DoanSinh; to: Troop; groups: Squad[]; erro
         )}
         {p.m.squadRole && (
           <p class="mt-4 text-stone-700">
-            Vai trò {p.m.squadRole === "leader" ? "trưởng" : "phó"} ở nhóm cũ sẽ được bỏ.
+            Vai trò {p.m.squadRole === "leader" ? "trưởng" : "phó"} ở Đội/Chúng/Đàn cũ sẽ được bỏ.
           </p>
         )}
         <div class="mt-8 flex flex-col gap-3 md:flex-row">

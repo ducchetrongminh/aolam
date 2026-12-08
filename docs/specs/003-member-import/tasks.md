@@ -17,7 +17,7 @@ UI-checklist review of phone and laptop screenshots (shown in the session, never
   10 MB decompressed, 100 data rows (PO, 08/12/2026), empty rows ignored) and error codes; fixtures generated in
   tests plus real-writer files (openpyxl, LibreOffice) with fake data; CPU time of a
   1,000-row file recorded (it led to the 100-row limit) — covers F3, F4, F5, F6, R7, Y2 (reader side)
-- [ ] T2 Import rules, no screen: `src/import-rows.ts` (`IMPORT_COLUMNS` from `LEVELS`/`CAMPS`,
+- [x] T2 Import rules, no screen: `src/import-rows.ts` (`IMPORT_COLUMNS` from `LEVELS`/`CAMPS`,
   loose header matching, value parsing, `nameKey`, `parsePhone`, `longDate`, `classify` with the
   spec's order (1)–(5), groups to create, current bậc, warnings and errors in Vietnamese,
   `fingerprint`); name length limits moved from `doan-sinh-form.tsx` to `member-rules.ts`;

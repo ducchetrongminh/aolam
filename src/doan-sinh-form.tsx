@@ -18,7 +18,14 @@ import {
 } from "./layout";
 import { isLevel, type LevelCode, levelsOf, smallestLevel } from "./levels";
 import { canEditMember } from "./member-access";
-import { formatDate, MIN_DATE, parseInputDate, profileDateErrors, todayVN } from "./member-rules";
+import {
+  formatDate,
+  MIN_DATE,
+  NAME_MAX,
+  parseInputDate,
+  profileDateErrors,
+  todayVN,
+} from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 
@@ -30,7 +37,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
 const collator = new Intl.Collator("vi");
-const NAME_MAX = 100;
 
 export const doanSinhForm = new Hono<UnitEnv>();
 // Adding is for managers (A3); editing checks `canEditMember` for the member's own Đoàn.

@@ -7,8 +7,26 @@ import { FileError, MAX_FILE_BYTES, type Row, readXlsx } from "./xlsx";
 
 export { FileError, type Row };
 
+/**
+ * Text cells are cut to this many characters. Every template value longer than 100 is refused or
+ * dropped anyway, so the cut changes no result; it bounds the work of the later layers, which
+ * normalise every cell (one shared string can fill every cell of an .xlsx).
+ */
+export const MAX_CELL_CHARS = 1000;
+
 /** Rows with a value of the file's first sheet, or a `FileError` with a code. */
 export async function readTable(name: string, bytes: Uint8Array): Promise<Row[]> {
+  const rows = await readRows(name, bytes);
+  for (const r of rows)
+    for (let i = 0; i < r.cells.length; i++) {
+      const c = r.cells[i];
+      if (c?.t === "text" && c.v.length > MAX_CELL_CHARS)
+        r.cells[i] = { t: "text", v: c.v.slice(0, MAX_CELL_CHARS) };
+    }
+  return rows;
+}
+
+async function readRows(name: string, bytes: Uint8Array): Promise<Row[]> {
   if (bytes.length > MAX_FILE_BYTES) throw new FileError("too_big");
   const ext = /\.([a-z0-9]+)$/i.exec(name.trim())?.[1]?.toLowerCase();
   const ole = bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0;

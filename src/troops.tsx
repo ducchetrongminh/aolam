@@ -71,7 +71,7 @@ const Page = (p: { c: Ctx; title: string; eyebrow?: string; children?: unknown }
   </Layout>
 );
 
-const missing = (c: Ctx, what: "Đoàn" | "nhóm") =>
+const missing = (c: Ctx, what: "Đoàn" | "squad") =>
   c.html(
     <Page c={c} title="Không tìm thấy">
       <p class="mt-3 mb-6 text-stone-700">
@@ -655,7 +655,7 @@ const RenameGroup = (p: {
 
 troops.get("/don-vi/:unit/nhom/:id", async (c) => {
   const g = await findSquad(c);
-  if (!g) return missing(c, "nhóm");
+  if (!g) return missing(c, "squad");
   const no = NEED_RIGHT(c, g.troop);
   if (no) return no;
   return c.html(<RenameGroup c={c} g={g} name={g.name} />);
@@ -663,7 +663,7 @@ troops.get("/don-vi/:unit/nhom/:id", async (c) => {
 
 troops.post("/don-vi/:unit/nhom/:id", async (c) => {
   const g = await findSquad(c);
-  if (!g) return missing(c, "nhóm");
+  if (!g) return missing(c, "squad");
   const no = NEED_RIGHT(c, g.troop);
   if (no) return no;
   const tx = c.var.unit.tx;
@@ -693,7 +693,7 @@ const squadBlocked = (c: Ctx, g: Squad & { troop: Troop }, n: number) =>
 
 troops.get("/don-vi/:unit/nhom/:id/xoa", async (c) => {
   const g = await findSquad(c);
-  if (!g) return missing(c, "nhóm");
+  if (!g) return missing(c, "squad");
   const n = await countInSquad(c.var.unit.tx, g.id);
   if (n > 0) return squadBlocked(c, g, n);
   return c.html(
@@ -711,7 +711,7 @@ troops.get("/don-vi/:unit/nhom/:id/xoa", async (c) => {
 
 troops.post("/don-vi/:unit/nhom/:id/xoa", async (c) => {
   const g = await findSquad(c);
-  if (!g) return missing(c, "nhóm");
+  if (!g) return missing(c, "squad");
   const n = await countInSquad(c.var.unit.tx, g.id);
   if (n > 0) return squadBlocked(c, g, n);
   await c.var.unit.tx.delete(squad).where(eq(squad.id, g.id));

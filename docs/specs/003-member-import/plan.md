@@ -31,7 +31,9 @@ the same right as adding a Đoàn sinh) and answers 403 otherwise, before readin
    about 100 ms and bounded memory, tested);
    ≤ 100 rows with any
    value besides the header (PO, 08/12/2026, was 1,000; empty rows do not count, so a Google
-   Sheets file with 1,000 empty rows passes, AC F6).
+   Sheets file with 1,000 empty rows passes, AC F6). `readTable` cuts every text cell to 1,000 characters
+   (`MAX_CELL_CHARS`): every template value over 100 is refused or dropped anyway, and it bounds
+   layers 2 and 3, which normalise every cell (one shared string can fill all 25,856 cells).
    Errors are codes (`unsupported`, `xls`, `broken`, `too_big`, `too_many_rows`, `not_utf8`), never
    cell values, so nothing personal can reach a log through an error message.
 2. *Cells → parsed rows* (`src/import-rows.ts`, pure). `IMPORT_COLUMNS` is the template's column

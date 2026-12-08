@@ -447,7 +447,7 @@ describe("chuyển Đoàn (T8)", () => {
     ).text();
     expect(form).toContain("Đội Tùng");
     expect(form).not.toContain("Chúng Mai"); // a boy is offered no Chúng
-    expect(form).toContain("Vai trò trưởng ở nhóm cũ sẽ được bỏ.");
+    expect(form).toContain("Vai trò trưởng ở Đội/Chúng/Đàn cũ sẽ được bỏ.");
     let res = await post(u(`/doan-sinh/${ids.an}/chuyen-doan`), SECRETARY, {
       doan: t2,
       squad: sChung,

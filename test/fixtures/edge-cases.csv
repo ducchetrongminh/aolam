@@ -1,5 +1,5 @@
 ﻿Họ và tên;Pháp danh;Ngày sinh;Giới tính;Đoàn;Đội / Chúng / Đàn;Ngày gia nhập;Ngày phát nguyện;Họ tên phụ huynh;Số điện thoại phụ huynh;Mở Mắt;Cánh Mềm;Chân Cứng;Tung Bay;Hướng Thiện;Sơ Thiện;Trung Thiện;Chánh Thiện;Hòa;Minh;Kiến;Trực;Tuyết Sơn;Anoma – Ni Liên;Tu Đạt Đa – Tỳ Xá Khư;Tuyết Sơn trúng cách;Anoma – Ni Liên trúng cách;Tu Đạt Đa – Tỳ Xá Khư trúng cách;Trường hợp
-Trần Văn An;Minh An;15/08/2014;Nam;Oanh Vũ Nam;Đàn Sen;2019;15/08/2020;Trần Văn Bố;912345678;01/09/2019;2020;;;;;;;;;;;2021;;;Có;;;hợp lệ, đủ cột, nhóm mới Đàn Sen
+Trần Văn An;Minh An;15/08/2014;Nam;Oanh Vũ Nam;Đàn Sen;2019;15/08/2020;Trần Văn Bố;912345678;01/09/2019;2020;;;;;;;;;;;2021;;;Có;;;hợp lệ, đủ cột, Đàn Sen mới
   nguyễn  văn đức ;;15/08/2012;Nam;Oanh Vũ Nam;;;;;;;;;;;;;;;;;;;;;;;;trùng Đoàn sinh đã có (hoa thường, khoảng trắng)
 Nguyen Van Duc;;15/08/2012;Nam;Oanh Vũ Nam;;;;;;;;;;;;;;;;;;;;;;;;khác dấu, không trùng
 Nguyễn Thị Hòa;;01/03/2011;Nữ;Oanh Vũ Nữ;;;;;;;;;;;;;;;;;;;;;;;;trùng người đã nghỉ, bỏ dấu kiểu mới
@@ -19,13 +19,13 @@ Võ Văn Hải;;1899;Nam;Oanh Vũ Nam;;;;;;;;;;;;;;;;;;;;;;;;năm ngoài khoản
 Đặng Văn Minh;;02/02/2013;Nam;Nam Oanh Vũ;;;;;;;;;;;;;;;;;;;;;;;;tên Đoàn đảo chữ
 Đặng Văn Nam;;02/02/2010;Nam;thiếu nam;;;;;;;;;;;;;;;;;;;;;;;;tên Đoàn chữ thường
 Đặng Thị Oanh;;02/02/2010;Nữ;Thiếu Nam;;;;;;;;;;;;;;;;;;;;;;;;nữ ở Đoàn Nam
-Đặng Thị Phương;;02/02/2010;Nữ;Thiếu Nam;đội bạch hổ;;;;;;;;;;;;;;;;;;;;;;;nhóm có sẵn khác giới tính
-Bùi Thị Quyên;;03/03/2010;Nữ;Thiếu Nữ;Chúng Mai;;;;;;;;;;;;;;;;;;;;;;;nhóm mới ở Đoàn Nữ, có nữ
-Bùi Văn Sang;;03/03/2010;Nam;Thiếu Nữ;Chúng Lan;;;;;;;;;;;;;;;;;;;;;;;nhóm mới ở Đoàn Nữ, chỉ có nam
-Bùi Văn Tài;;03/03/2000;Nam;Thanh Chung;Đội Trộn;;;;;;;;;;;;;;;;;;;;;;;nhóm mới ở Đoàn Chung, có nam
-Bùi Thị Uyên;;03/03/2000;Nữ;Thanh Chung;Đội Trộn;;;;;;;;;;;;;;;;;;;;;;;nhóm mới ở Đoàn Chung, có nữ
-Cao Văn Vinh;;04/04/2014;Nam;Oanh Vũ Nam;Đàn Hoa;;;;;;;;;;;;;;;;;;;;;;;nhóm mới Đàn Hoa
-Cao Văn Xuân;;04/04/2014;Nam;Oanh Vũ Nam;Đàn Hòa;;;;;;;;;;;;;;;;;;;;;;;nhóm mới Đàn Hòa (khác Đàn Hoa)
+Đặng Thị Phương;;02/02/2010;Nữ;Thiếu Nam;đội bạch hổ;;;;;;;;;;;;;;;;;;;;;;;Đội có sẵn khác giới tính
+Bùi Thị Quyên;;03/03/2010;Nữ;Thiếu Nữ;Chúng Mai;;;;;;;;;;;;;;;;;;;;;;;Chúng mới ở Đoàn Nữ, có nữ
+Bùi Văn Sang;;03/03/2010;Nam;Thiếu Nữ;Chúng Lan;;;;;;;;;;;;;;;;;;;;;;;Chúng mới ở Đoàn Nữ, chỉ có nam
+Bùi Văn Tài;;03/03/2000;Nam;Thanh Chung;Đội Trộn;;;;;;;;;;;;;;;;;;;;;;;Đội/Chúng mới ở Đoàn Chung, có nam
+Bùi Thị Uyên;;03/03/2000;Nữ;Thanh Chung;Đội Trộn;;;;;;;;;;;;;;;;;;;;;;;Đội/Chúng mới ở Đoàn Chung, có nữ
+Cao Văn Vinh;;04/04/2014;Nam;Oanh Vũ Nam;Đàn Hoa;;;;;;;;;;;;;;;;;;;;;;;Đàn Hoa mới
+Cao Văn Xuân;;04/04/2014;Nam;Oanh Vũ Nam;Đàn Hòa;;;;;;;;;;;;;;;;;;;;;;;Đàn Hòa mới (khác Đàn Hoa)
 Cao Văn Yên;;04/04/2014;Nam;Oanh Vũ Nam;;;;;0912345678 / 0987654321;;;;;;;;;;;;;;;;;;;hai số điện thoại
 Cao Văn An;;05/04/2014;Nam;Oanh Vũ Nam;;;;;+84 912 345 678;;;;;;;;;;;;;;;;;;;số +84 có khoảng trắng
 Cao Văn Bảo;;06/04/2014;Nam;Oanh Vũ Nam;;;;;12345;;;;;;;;;;;;;;;;;;;số điện thoại quá ngắn

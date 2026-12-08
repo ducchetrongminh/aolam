@@ -259,7 +259,7 @@ describe("add (T4)", () => {
     }
   });
 
-  it("A2: a Đoàn or group of unit B under A's URL is like a missing one; nothing is created", async () => {
+  it("A2: a Đoàn or squad of unit B under A's URL is like a missing one; nothing is created", async () => {
     const tb = (await owner.query(`select id from troop where unit_id = $1`, [B])).rows[0].id;
     const res = await post(
       u("/doan-sinh/them"),
@@ -272,10 +272,10 @@ describe("add (T4)", () => {
     const viaGroup = await post(
       u("/doan-sinh/them"),
       cookie[SECRETARY] as string,
-      valid({ name: "Nhóm B", squad: sb }),
+      valid({ name: "Qua Đội B", squad: sb }),
     );
     expect(viaGroup.status).toBe(422);
-    expect(await rowsNamed("Nhóm B")).toHaveLength(0);
+    expect(await rowsNamed("Qua Đội B")).toHaveLength(0);
   });
 });
 
