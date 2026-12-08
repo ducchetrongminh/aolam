@@ -303,7 +303,12 @@ describe("creating a unit (C1, C4, C5)", () => {
       terms_accepted_by_email: "creator@example.com",
     });
     expect(u.join_token).toMatch(/^[0-9a-f]{32}$/);
-    const leaders = (await owner.query(`select * from leader where unit_id = $1`, [id])).rows;
+    const leaders = (
+      await owner.query(
+        `select m.*, a.email, a.is_admin from member m join account a on a.member_id = m.id where m.unit_id = $1`,
+        [id],
+      )
+    ).rows;
     expect(leaders).toHaveLength(1);
     expect(leaders[0]).toMatchObject({
       email: "creator@example.com",
@@ -345,12 +350,12 @@ describe("creating a unit (C1, C4, C5)", () => {
     const home = await (await get(to)).text();
     expect(home).toContain("GĐPT Chánh Pháp");
     // C5: nothing else in the new unit.
-    for (const t of ["leader", '"position"', "troop"])
+    for (const t of ["member", "account", '"position"', "troop"])
       expect(
         (await owner.query(`select 1 from ${t} where unit_id = $1`, [id])).rowCount,
       ).toBeGreaterThanOrEqual(0);
     expect(
-      (await owner.query(`select count(*)::int n from leader where unit_id = $1`, [id])).rows[0].n,
+      (await owner.query(`select count(*)::int n from member where unit_id = $1`, [id])).rows[0].n,
     ).toBe(1);
   });
 
@@ -513,7 +518,7 @@ describe("database", () => {
       }),
     ).rejects.toThrow();
     expect(await units()).toBe(0);
-    for (const table of ["leader", "troop", '"position"'])
+    for (const table of ["member", "account", "troop", '"position"'])
       expect((await owner.query(`select 1 from ${table}`)).rowCount).toBe(0);
   });
 
@@ -549,11 +554,12 @@ describe("database", () => {
   it("a Đoàn position needs a Đoàn and a Thường vụ one must not have one; deleting a Đoàn removes its positions", async () => {
     const res = await post(body({ rank: "troop_leader", rankTroop: "0" }));
     const id = (res.headers.get("location") ?? "").split("/")[2];
-    const leaderId = (await owner.query(`select id from leader where unit_id = $1`, [id])).rows[0]
-      .id;
+    const leaderId = (
+      await owner.query(`select id from member where unit_id = $1 and kind = 'huynh_truong'`, [id])
+    ).rows[0].id;
     await expect(
       owner.query(
-        `insert into "position" (unit_id, leader_id, kind) values ($1, $2, 'troop_leader')`,
+        `insert into "position" (unit_id, member_id, kind) values ($1, $2, 'troop_leader')`,
         [id, leaderId],
       ),
     ).rejects.toThrow(/position_kind/);
@@ -561,7 +567,7 @@ describe("database", () => {
       .rows[0].id;
     await expect(
       owner.query(
-        `insert into "position" (unit_id, leader_id, kind, troop_id) values ($1, $2, 'secretary', $3)`,
+        `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'secretary', $3)`,
         [id, leaderId, troopId],
       ),
     ).rejects.toThrow(/position_kind/);

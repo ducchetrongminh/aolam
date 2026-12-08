@@ -29,11 +29,15 @@ export async function seedLeader(
   o: { name?: string; status?: "active" | "inactive"; admin?: boolean; positions?: string[] } = {},
 ): Promise<string> {
   const { rows } = await owner.query(
-    `insert into leader (unit_id, email, full_name, status, is_admin) values ($1, $2, $3, $4, $5) returning id`,
-    [unitId, email, o.name ?? email, o.status ?? "active", o.admin ?? false],
+    `insert into member (unit_id, kind, full_name, status) values ($1, 'huynh_truong', $2, $3) returning id`,
+    [unitId, o.name ?? email, o.status ?? "active"],
+  );
+  await owner.query(
+    `insert into account (unit_id, member_id, email, is_admin) values ($1, $2, $3, $4)`,
+    [unitId, rows[0].id, email, o.admin ?? false],
   );
   for (const kind of o.positions ?? [])
-    await owner.query(`insert into "position" (unit_id, leader_id, kind) values ($1, $2, $3)`, [
+    await owner.query(`insert into "position" (unit_id, member_id, kind) values ($1, $2, $3)`, [
       unitId,
       rows[0].id,
       kind,

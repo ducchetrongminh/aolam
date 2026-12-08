@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { OWNER } from "./env";
+import { OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
 // T9 through the browser: Đoàn trưởng, Đoàn phó and giao tạm on a leader's page.
@@ -19,10 +19,11 @@ test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, 
     `insert into troop (unit_id, name, branch, gender) values ($1, 'Đoàn Thiện Minh', 'thieu', 'nam'), ($1, 'Đoàn Thiện Hạnh', 'thieu', 'nu')`,
     [id],
   );
-  await db.query(
-    `insert into leader (unit_id, email, full_name, is_admin) values ($1, $2, 'Lê Quản Lý', true), ($1, $3, 'Trần Văn An', false), ($1, $4, 'Phạm Thị Bình', false)`,
-    [id, MGR, `e2e-tan-${p}@example.com`, `e2e-tbinh-${p}@example.com`],
-  );
+  await seedLeaders(db, id, [
+    { email: MGR, name: "Lê Quản Lý", admin: true },
+    { email: `e2e-tan-${p}@example.com`, name: "Trần Văn An" },
+    { email: `e2e-tbinh-${p}@example.com`, name: "Phạm Thị Bình" },
+  ]);
   try {
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);

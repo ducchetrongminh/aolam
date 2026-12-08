@@ -75,7 +75,7 @@ beforeEach(async () => {
     [A],
   );
   await owner.query(
-    `insert into troop_assignment (unit_id, leader_id, troop_id) values ($1, $2, $3)`,
+    `insert into troop_assignment (unit_id, member_id, troop_id) values ($1, $2, $3)`,
     [A, mgr, troop.rows[0].id],
   );
 });
@@ -115,7 +115,8 @@ describe("delete a unit (D2)", () => {
     expect(Object.values(left).every((n) => n === 0)).toBe(true);
     expect(Object.keys(left)).toEqual(
       expect.arrayContaining([
-        "leader",
+        "member",
+        "account",
         "position",
         "troop",
         "troop_assignment",
@@ -123,7 +124,7 @@ describe("delete a unit (D2)", () => {
         "join_request",
       ]),
     );
-    expect((await leftOver(B)).leader).toBe(1);
+    expect((await leftOver(B)).member).toBe(1);
     expect((await get(`/don-vi/${A}/`, cookie)).status).toBe(302);
     const mine = await (await get(`/don-vi-cua-toi?thong-bao=da-xoa`, cookie)).text();
     expect(mine).not.toContain(NAME);

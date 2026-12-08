@@ -1,10 +1,10 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { leader, position, THUONG_VU, troop, troopAssignment } from "./db/schema";
+import { account, member, position, THUONG_VU, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
 import {
   Avatar,
@@ -13,9 +13,6 @@ import {
   btnOutline,
   btnPrimary,
   btnSecondary,
-  card,
-  Field,
-  input,
   Layout,
   linkBtn,
   lozenge,
@@ -34,9 +31,10 @@ export async function otherManagers(tx: Tx, exceptId: string): Promise<number> {
     sql`, `,
   );
   const r = await tx.execute(sql`
-    select count(*)::int as n from leader l
-    where l.status = 'active' and l.id <> ${exceptId}
-      and (l.is_admin or exists (select 1 from "position" p where p.leader_id = l.id and p.kind in (${kinds})))`);
+    select count(*)::int as n from member m
+    join account a on a.unit_id = m.unit_id and a.member_id = m.id
+    where m.kind = 'huynh_truong' and m.status = 'active' and m.id <> ${exceptId}
+      and (a.is_admin or exists (select 1 from "position" p where p.member_id = m.id and p.kind in (${kinds})))`);
   return Number(r.rows[0]?.n ?? 0);
 }
 
@@ -63,10 +61,38 @@ export async function keepsManager(tx: Tx, change: (t: Tx) => Promise<void>): Pr
 
 /** Đã nghỉ: access ends, positions, giao tạm and admin go, the profile stays (AC R4). */
 export async function retire(tx: Tx, id: string) {
-  await tx.delete(position).where(eq(position.leaderId, id));
-  await tx.delete(troopAssignment).where(eq(troopAssignment.leaderId, id));
-  await tx.update(leader).set({ status: "inactive", isAdmin: false }).where(eq(leader.id, id));
+  await tx.delete(position).where(eq(position.memberId, id));
+  await tx.delete(troopAssignment).where(eq(troopAssignment.memberId, id));
+  await tx
+    .update(account)
+    .set({ isAdmin: false })
+    .where(and(eq(account.memberId, id), inArray(account.memberId, huynhTruongIds(tx))));
+  await tx
+    .update(member)
+    .set({ status: "inactive" })
+    .where(and(eq(member.id, id), eq(member.kind, "huynh_truong")));
 }
+
+/** Ids of the unit's Huynh trưởng (never a Đoàn sinh). */
+const huynhTruongIds = (tx: Tx) =>
+  tx.select({ id: member.id }).from(member).where(eq(member.kind, "huynh_truong"));
+
+/** A Huynh trưởng: the member joined with their account (ADR 0011). Reads only `huynh_truong`. */
+const leaderFields = {
+  id: member.id,
+  fullName: member.fullName,
+  dharmaName: member.dharmaName,
+  status: member.status,
+  email: account.email,
+  isAdmin: account.isAdmin,
+};
+const selectLeaders = (tx: Tx) =>
+  tx
+    .select(leaderFields)
+    .from(member)
+    .innerJoin(account, and(eq(account.unitId, member.unitId), eq(account.memberId, member.id)));
+const leaderWhere = (...more: (ReturnType<typeof eq> | undefined)[]) =>
+  and(eq(member.kind, "huynh_truong"), ...more);
 
 export const leaders = new Hono<UnitEnv>();
 for (const path of [
@@ -119,7 +145,7 @@ export const list = (c: Ctx) => `${base(c)}/huynh-truong`;
 export async function find(c: Ctx) {
   const id = c.req.param("id") ?? "";
   return UUID.test(id)
-    ? (await c.var.unit.tx.select().from(leader).where(eq(leader.id, id)))[0]
+    ? (await selectLeaders(c.var.unit.tx).where(leaderWhere(eq(member.id, id))))[0]
     : undefined;
 }
 export const missing = (c: Ctx) =>
@@ -148,18 +174,18 @@ async function rolesByLeader(tx: Tx) {
   const positions = await tx.select().from(position);
   const given = await tx.select().from(troopAssignment);
   const admins = new Set(
-    (await tx.select().from(leader)).filter((l) => l.isAdmin).map((l) => l.id),
+    (await selectLeaders(tx).where(leaderWhere(eq(account.isAdmin, true)))).map((l) => l.id),
   );
   return (id: string) => [
     ...(admins.has(id) ? ["Quản trị viên"] : []),
     ...positions
-      .filter((p) => p.leaderId === id)
+      .filter((p) => p.memberId === id)
       .map((p) =>
         p.kind in POSITION_LABEL
           ? POSITION_LABEL[p.kind as keyof typeof POSITION_LABEL]
           : `${RANK_LABEL[p.kind as keyof typeof RANK_LABEL]}${p.troopId ? ` ${troops.get(p.troopId) ?? ""}` : ""}`,
       ),
-    ...given.filter((g) => g.leaderId === id).map((g) => `Giao tạm ${troops.get(g.troopId) ?? ""}`),
+    ...given.filter((g) => g.memberId === id).map((g) => `Giao tạm ${troops.get(g.troopId) ?? ""}`),
   ];
 }
 
@@ -167,7 +193,7 @@ async function rolesByLeader(tx: Tx) {
 async function flashed(c: Ctx, param: string, status: "active" | "inactive") {
   const id = c.req.query(param) ?? "";
   if (!UUID.test(id)) return undefined;
-  const l = (await c.var.unit.tx.select().from(leader).where(eq(leader.id, id)))[0];
+  const l = (await selectLeaders(c.var.unit.tx).where(leaderWhere(eq(member.id, id))))[0];
   return l?.status === status ? l : undefined;
 }
 
@@ -177,7 +203,7 @@ const bannerAction =
 
 leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
   const u = c.var.unit;
-  const all = await u.tx.select().from(leader);
+  const all = await selectLeaders(u.tx).where(leaderWhere());
   const rows = all.filter((l) => l.status === "active");
   const retired = all.length - rows.length;
   rows.sort(byGivenName);
@@ -254,7 +280,7 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
 });
 
 leaders.get("/don-vi/:unit/huynh-truong/da-nghi", async (c) => {
-  const rows = (await c.var.unit.tx.select().from(leader)).filter((l) => l.status === "inactive");
+  const rows = await selectLeaders(c.var.unit.tx).where(leaderWhere(eq(member.status, "inactive")));
   rows.sort(byGivenName);
   const back = await flashed(c, "da-dua-lai", "active");
   return c.html(
@@ -310,7 +336,10 @@ leaders.post("/don-vi/:unit/huynh-truong/:id/dua-lai", async (c) => {
   const l = await find(c);
   if (!l) return missing(c);
   // Back as a leader without positions: retiring removed them (AC R2).
-  await c.var.unit.tx.update(leader).set({ status: "active" }).where(eq(leader.id, l.id));
+  await c.var.unit.tx
+    .update(member)
+    .set({ status: "active" })
+    .where(and(eq(member.id, l.id), eq(member.kind, "huynh_truong")));
   return c.redirect(`${list(c)}/da-nghi?da-dua-lai=${l.id}`, 303);
 });
 
@@ -445,7 +474,7 @@ leaders.post("/don-vi/:unit/huynh-truong/:id/xoa", async (c) => {
   await tx.execute(sql`select id from unit for update`);
   if (l.status === "active" && (await otherManagers(tx, l.id)) === 0)
     return c.html(<Delete c={c} l={l} blocked />, 409);
-  await tx.delete(leader).where(eq(leader.id, l.id)); // positions go with it (cascade)
+  await tx.delete(member).where(and(eq(member.id, l.id), eq(member.kind, "huynh_truong"))); // account, positions and giao tạm go with it (cascade)
   return c.redirect(l.status === "active" ? list(c) : `${list(c)}/da-nghi`, 303);
 });
 
@@ -464,7 +493,10 @@ const Actions = (p: { c: Ctx; children: unknown }) => (
 async function leaveBlocked(c: Ctx, status: 200 | 409) {
   const u = c.var.unit;
   const active = (
-    await u.tx.select({ id: leader.id }).from(leader).where(eq(leader.status, "active"))
+    await u.tx
+      .select({ id: member.id })
+      .from(member)
+      .where(and(eq(member.kind, "huynh_truong"), eq(member.status, "active")))
   ).length;
   const alone = active <= 1;
   return c.html(
@@ -492,12 +524,12 @@ leaders.get("/don-vi/:unit/roi", async (c) => {
   const u = c.var.unit;
   if ((await otherManagers(u.tx, u.leader.id)) === 0) return leaveBlocked(c, 200);
   const [pos, assigned, me] = await Promise.all([
-    u.tx.select({ id: position.id }).from(position).where(eq(position.leaderId, u.leader.id)),
+    u.tx.select({ id: position.id }).from(position).where(eq(position.memberId, u.leader.id)),
     u.tx
-      .select({ id: troopAssignment.leaderId })
+      .select({ id: troopAssignment.memberId })
       .from(troopAssignment)
-      .where(eq(troopAssignment.leaderId, u.leader.id)),
-    u.tx.select({ a: leader.isAdmin }).from(leader).where(eq(leader.id, u.leader.id)),
+      .where(eq(troopAssignment.memberId, u.leader.id)),
+    u.tx.select({ a: account.isAdmin }).from(account).where(eq(account.memberId, u.leader.id)),
   ]);
   const holds = pos.length > 0 || assigned.length > 0 || me[0]?.a === true;
   return c.html(

@@ -48,9 +48,9 @@ async function request(unit: string, email: string, name = "Người mới", dha
 const leaders = async (unit = A) =>
   (
     await owner.query(
-      `select email, full_name, dharma_name, status, is_admin,
-        (select count(*) from "position" p where p.leader_id = l.id)::int as positions
-       from leader l where unit_id = $1 and email = $2`,
+      `select a.email, m.full_name, m.dharma_name, m.status, a.is_admin,
+        (select count(*) from "position" p where p.member_id = m.id)::int as positions
+       from member m join account a on a.member_id = m.id where m.unit_id = $1 and a.email = $2`,
       [unit, NEWBIE],
     )
   ).rows;

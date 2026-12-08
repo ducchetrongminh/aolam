@@ -38,9 +38,37 @@ beforeEach(async () => {
   await seedLeader(owner, C, "other@example.com");
 });
 
+describe("members of kind doan_sinh (ADR 0011)", () => {
+  it("cannot hold a position, and an account of one does not let anyone in", async () => {
+    const { rows } = await owner.query(
+      `insert into member (unit_id, kind, full_name) values ($1, 'doan_sinh', 'Em') returning id`,
+      [A],
+    );
+    await expect(
+      owner.query(
+        `insert into "position" (unit_id, member_id, kind) values ($1, $2, 'secretary')`,
+        [A, rows[0].id],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      owner.query(
+        `insert into "position" (unit_id, member_id, member_kind, kind) values ($1, $2, 'doan_sinh', 'secretary')`,
+        [A, rows[0].id],
+      ),
+    ).rejects.toThrow();
+    await owner.query(
+      `insert into account (unit_id, member_id, email) values ($1, $2, 'em@example.com')`,
+      [A, rows[0].id],
+    );
+    const res = await call(`/don-vi/${A}/`, await login("em@example.com"));
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toContain("khong-vao-duoc");
+  });
+});
+
 describe("leader email", () => {
   it("must be lowercase, because sessions carry lowercased emails", async () => {
-    await expect(seedLeader(owner, A, "Mixed@Example.com")).rejects.toThrow(/leader_email_lower/);
+    await expect(seedLeader(owner, A, "Mixed@Example.com")).rejects.toThrow(/account_email_lower/);
   });
 });
 
@@ -134,12 +162,12 @@ describe("unit pages (L1, L3, L4, I2, I3)", () => {
   it("Đã nghỉ or deleted mid-work → blocked on the next request, other units fine (L5)", async () => {
     const cookie = await login(ME);
     expect((await call(`/don-vi/${A}/`, cookie)).status).toBe(200);
-    await owner.query(`update leader set status = 'inactive' where unit_id = $1`, [A]);
+    await owner.query(`update member set status = 'inactive' where unit_id = $1`, [A]);
     const r = await call(`/don-vi/${A}/`, cookie);
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toBe("/don-vi-cua-toi?thong-bao=khong-vao-duoc");
     expect((await call(`/don-vi/${B}/`, cookie)).status).toBe(200);
-    await owner.query(`delete from leader where unit_id = $1`, [B]);
+    await owner.query(`delete from member where unit_id = $1`, [B]);
     expect((await call(`/don-vi/${B}/`, cookie)).status).toBe(302);
   });
 
@@ -154,7 +182,7 @@ describe("unit pages (L1, L3, L4, I2, I3)", () => {
 
 describe("Đơn vị của tôi (L3, I4)", () => {
   it("lists only my active units and no other unit's name", async () => {
-    await owner.query(`update leader set status = 'inactive' where unit_id = $1`, [B]);
+    await owner.query(`update member set status = 'inactive' where unit_id = $1`, [B]);
     const html = await (await call("/don-vi-cua-toi", await login(ME))).text();
     expect(html).toContain("Đơn vị A");
     expect(html).not.toContain("Đơn vị B");
@@ -218,11 +246,11 @@ describe("landing after login (L2)", () => {
     expect(await where(`${cookie}; recent_units=${B},${A}`)).toBe(`/don-vi/${B}/`);
     // C is remembered but they are not in it; the next remembered one wins.
     expect(await where(`${cookie}; recent_units=${C},${A}`)).toBe(`/don-vi/${A}/`);
-    await owner.query(`update leader set status = 'inactive' where unit_id = $1`, [B]);
+    await owner.query(`update member set status = 'inactive' where unit_id = $1`, [B]);
     // Only A is left: it is the only unit.
     expect(await where(`${cookie}; recent_units=${B}`)).toBe(`/don-vi/${A}/`);
     expect(await where(cookie)).toBe(`/don-vi/${A}/`);
-    await owner.query(`update leader set status = 'active' where unit_id = $1`, [B]);
+    await owner.query(`update member set status = 'active' where unit_id = $1`, [B]);
     // Two units, nothing remembered (or junk): the list.
     expect(await where(cookie)).toBe("/don-vi-cua-toi");
     expect(await where(`${cookie}; recent_units=junk,${crypto.randomUUID()}`)).toBe(
@@ -238,10 +266,10 @@ describe("row-level security on the unit tables (as the app role)", () => {
       const names = async (id: string, table: string) =>
         (await withUnit(db, id, (tx) => tx.execute(`select * from ${table}`))).rows.length;
       expect(await names(A, "unit")).toBe(1);
-      expect(await names(A, "leader")).toBe(1);
-      expect(await names(C, "leader")).toBe(1);
+      expect(await names(A, "member")).toBe(1);
+      expect(await names(C, "member")).toBe(1);
       expect((await db.execute(`select * from unit`)).rows).toEqual([]);
-      expect((await db.execute(`select * from leader`)).rows).toEqual([]);
+      expect((await db.execute(`select * from member`)).rows).toEqual([]);
     }));
 
   it("refuses to write another unit's rows, or a position across units", () =>
@@ -249,15 +277,18 @@ describe("row-level security on the unit tables (as the app role)", () => {
       await expect(
         withUnit(db, A, (tx) =>
           tx.execute(
-            `insert into leader (unit_id, email, full_name) values ('${B}', 'x@example.com', 'x')`,
+            `insert into member (unit_id, kind, full_name) values ('${B}', 'huynh_truong', 'x')`,
           ),
         ),
       ).rejects.toThrow();
-      const { rows } = await owner.query(`select id from leader where unit_id = $1`, [B]);
+      const { rows } = await owner.query(
+        `select id from member where unit_id = $1 and kind = 'huynh_truong'`,
+        [B],
+      );
       await expect(
         withUnit(db, A, (tx) =>
           tx.execute(
-            `insert into "position" (unit_id, leader_id, kind) values ('${A}', '${rows[0].id}', 'secretary')`,
+            `insert into "position" (unit_id, member_id, kind) values ('${A}', '${rows[0].id}', 'secretary')`,
           ),
         ),
       ).rejects.toThrow();

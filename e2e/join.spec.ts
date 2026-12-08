@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { OWNER } from "./env";
+import { OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
 // T5 through the browser: a manager invites, a newcomer asks to join, then cancels.
@@ -18,10 +18,7 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
      values ($1, $2, '00004', 'Chùa Test', '1 Test', $3, 'draft', now(), $4)`,
     [id, `GĐPT Mời ${p}`, token, MANAGER],
   );
-  await db.query(
-    `insert into leader (unit_id, email, full_name, is_admin) values ($1, $2, 'Nguyễn Quản Lý', true)`,
-    [id, MANAGER],
-  );
+  await seedLeaders(db, id, [{ email: MANAGER, name: "Nguyễn Quản Lý", admin: true }]);
   try {
     const mgr = await (await browser.newContext(testInfo.project.use)).newPage();
     await mgr.goto(`/dang-nhap-thu-nghiem?email=${MANAGER}`);

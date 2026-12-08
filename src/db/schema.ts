@@ -55,27 +55,56 @@ export const unit = pgTable(
   (t) => [isolation(t.id)],
 );
 
-export const leader = pgTable(
-  "leader",
+// Every member of the unit (ADR 0011): a Đoàn sinh or a Huynh trưởng. Spec 001 adds the Đoàn
+// sinh columns. `status` is also what lets a person log in: an `account` works only while its
+// member is active.
+export const MEMBER_KINDS = ["doan_sinh", "huynh_truong"] as const;
+
+export const member = pgTable(
+  "member",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     unitId: uuid("unit_id")
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
-    email: text("email").notNull(),
+    kind: text("kind").$type<(typeof MEMBER_KINDS)[number]>().notNull(),
     fullName: text("full_name").notNull(),
     dharmaName: text("dharma_name"),
     status: text("status").$type<"active" | "inactive">().notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Lets child tables point at a member of the same unit only.
+    unique().on(t.unitId, t.id),
+    // ... and at a member of a given kind (position, troop_assignment: Huynh trưởng only).
+    unique().on(t.unitId, t.id, t.kind),
+    check("member_kind", sql`${t.kind} in ('doan_sinh', 'huynh_truong')`),
+    check("member_status", sql`${t.status} in ('active', 'inactive')`),
+    isolation(t.unitId),
+  ],
+);
+
+// Login data, only for the people invited to the web app (ADR 0011, 0008): the verified email is
+// the identity and is looked up here.
+export const account = pgTable(
+  "account",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    unitId: uuid("unit_id").notNull(),
+    memberId: uuid("member_id").notNull().unique(),
+    email: text("email").notNull(),
     isAdmin: boolean("is_admin").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    // Deleting the member deletes the account.
+    foreignKey({
+      columns: [t.unitId, t.memberId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("cascade"),
     unique().on(t.unitId, t.email),
-    // Lets `position` point at a leader of the same unit only.
-    unique().on(t.unitId, t.id),
     // Sessions carry lowercased emails (ADR 0008); a mixed-case row would never match.
-    check("leader_email_lower", sql`${t.email} = lower(${t.email})`),
-    check("leader_status", sql`${t.status} in ('active', 'inactive')`),
+    check("account_email_lower", sql`${t.email} = lower(${t.email})`),
     isolation(t.unitId),
   ],
 );
@@ -164,7 +193,9 @@ export const position = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     unitId: uuid("unit_id").notNull(),
-    leaderId: uuid("leader_id").notNull(),
+    memberId: uuid("member_id").notNull(),
+    // Always 'huynh_truong': lets the foreign key below refuse a Đoàn sinh (ADR 0011).
+    memberKind: text("member_kind").$type<"huynh_truong">().notNull().default("huynh_truong"),
     kind: text("kind")
       .$type<(typeof THUONG_VU)[number] | (typeof TROOP_KINDS)[number] | typeof TRAINEE>()
       .notNull(),
@@ -172,9 +203,10 @@ export const position = pgTable(
   },
   (t) => [
     foreignKey({
-      columns: [t.unitId, t.leaderId],
-      foreignColumns: [leader.unitId, leader.id],
+      columns: [t.unitId, t.memberId, t.memberKind],
+      foreignColumns: [member.unitId, member.id, member.kind],
     }).onDelete("cascade"),
+    check("member_kind_huynh_truong", sql`${t.memberKind} = 'huynh_truong'`),
     // Deleting a Đoàn removes its positions (AC P10).
     foreignKey({
       columns: [t.unitId, t.troopId],
@@ -190,37 +222,39 @@ export const position = pgTable(
     uniqueIndex("position_single_holder")
       .on(t.unitId, t.kind)
       .where(sql`${t.kind} in ('unit_head', 'head_leader', 'secretary', 'treasurer')`),
-    uniqueIndex("position_leader_kind").on(t.leaderId, t.kind).where(sql`${t.troopId} is null`),
+    uniqueIndex("position_leader_kind").on(t.memberId, t.kind).where(sql`${t.troopId} is null`),
     // One Đoàn trưởng per Đoàn (AC P4) and no one is both Đoàn trưởng and Đoàn phó, nor holds
     // either twice, in the same Đoàn (AC P5). "At most 2 Đoàn phó" is checked under the unit lock.
     uniqueIndex("position_troop_leader").on(t.troopId).where(sql`${t.kind} = 'troop_leader'`),
     uniqueIndex("position_leader_troop")
-      .on(t.leaderId, t.troopId)
+      .on(t.memberId, t.troopId)
       .where(sql`${t.troopId} is not null`),
     isolation(t.unitId),
   ],
 );
 
 // Giao tạm (spec 002): a manager lets a Huynh trưởng be in charge of a Đoàn without holding a
-// position there. No end date. Removed with the Đoàn (cascade) and when the leader retires.
+// position there. No end date. Removed with the Đoàn (cascade) and when the member retires.
 export const troopAssignment = pgTable(
   "troop_assignment",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     unitId: uuid("unit_id").notNull(),
-    leaderId: uuid("leader_id").notNull(),
+    memberId: uuid("member_id").notNull(),
+    memberKind: text("member_kind").$type<"huynh_truong">().notNull().default("huynh_truong"),
     troopId: uuid("troop_id").notNull(),
   },
   (t) => [
     foreignKey({
-      columns: [t.unitId, t.leaderId],
-      foreignColumns: [leader.unitId, leader.id],
+      columns: [t.unitId, t.memberId, t.memberKind],
+      foreignColumns: [member.unitId, member.id, member.kind],
     }).onDelete("cascade"),
+    check("member_kind_huynh_truong", sql`${t.memberKind} = 'huynh_truong'`),
     foreignKey({
       columns: [t.unitId, t.troopId],
       foreignColumns: [troop.unitId, troop.id],
     }).onDelete("cascade"),
-    unique().on(t.leaderId, t.troopId),
+    unique().on(t.memberId, t.troopId),
     isolation(t.unitId),
   ],
 );

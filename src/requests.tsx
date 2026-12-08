@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Tx } from "./db/client";
-import { joinRequest, leader } from "./db/schema";
+import { account, joinRequest, member } from "./db/schema";
 import { fresh, managersOnly } from "./invite";
 import {
   Avatar,
@@ -52,7 +52,12 @@ requests.get("/don-vi/:unit/yeu-cau", async (c) => {
   // up by id inside the unit), rejecting cannot (the request is gone), AC J10 is the amber one.
   const approvedId = c.req.query("da-duyet") ?? "";
   const approved = UUID.test(approvedId)
-    ? (await u.tx.select().from(leader).where(eq(leader.id, approvedId)))[0]
+    ? (
+        await u.tx
+          .select()
+          .from(member)
+          .where(and(eq(member.id, approvedId), eq(member.kind, "huynh_truong")))
+      )[0]
     : undefined;
   const flash = c.req.query("thong-bao");
   return c.html(
@@ -135,12 +140,23 @@ requests.post("/don-vi/:unit/yeu-cau/:id/:action{duyet|tu-choi}", async (c) => {
   )[0];
   if (!r) return gone();
   if (c.req.param("action") !== "duyet") return c.redirect(`${back}?thong-bao=da-tu-choi`, 303);
+  // The unit lock above makes this check safe: no other writer adds this email meanwhile.
+  const taken = (
+    await u.tx.select({ id: account.id }).from(account).where(eq(account.email, r.email))
+  )[0];
+  if (taken) return c.redirect(back, 303);
   const made = (
     await u.tx
-      .insert(leader)
-      .values({ unitId: u.unitId, email: r.email, fullName: r.fullName, dharmaName: r.dharmaName })
-      .onConflictDoNothing()
-      .returning({ id: leader.id })
+      .insert(member)
+      .values({
+        unitId: u.unitId,
+        kind: "huynh_truong",
+        fullName: r.fullName,
+        dharmaName: r.dharmaName,
+      })
+      .returning({ id: member.id })
   )[0];
-  return c.redirect(made ? `${back}?da-duyet=${made.id}` : back, 303);
+  if (!made) throw new Error("member insert returned no row");
+  await u.tx.insert(account).values({ unitId: u.unitId, memberId: made.id, email: r.email });
+  return c.redirect(`${back}?da-duyet=${made.id}`, 303);
 });
