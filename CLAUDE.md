@@ -49,7 +49,8 @@ paper, Excel or Google Sheets, which will be migrated.
   phones (but laptops and desktops must work well too, constitution IX): clarity, readability and
   large tap targets beat visual flair. Look: bright, clean, minimal, green (`src/styles.css`).
 
-Before designing or reworking a screen, run `/uiux` (pattern sources, Atlassian first).
+Before designing or reworking a screen, run `/uiux` (pattern sources, Atlassian first), mock it as
+static HTML, show the PO and wait for their OK before writing UI code (`/build` step 2).
 
 ## UI checklist (run on every screenshot before a PR; the automated layout check does not cover it)
 

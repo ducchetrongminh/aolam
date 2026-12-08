@@ -241,7 +241,7 @@ const TuHocPage = (p: {
       <PageTitle eyebrow={p.m.fullName}>Quá trình tu học</PageTitle>
       <p class="mt-2 text-stone-600">Bậc hoặc trại chưa có thì để trống.</p>
       {Object.keys(p.e).length > 0 && (
-        <p role="alert" class={`${notice} mt-4`}>
+        <p role="alert" class={`${notice} mt-4 md:max-w-2xl`}>
           Chưa lưu được. Hãy sửa các ô báo đỏ.
         </p>
       )}
