@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readTable } from "../src/import-file";
+import { MAX_CELL_CHARS, readTable } from "../src/import-file";
 import {
   classify,
   fingerprint,
@@ -89,7 +89,9 @@ describe("comparing text: F7, D2, R3", () => {
     expect(nameKey("khoẻ")).toBe(nameKey("khỏe"));
     expect(nameKey("Hoàng")).toBe(nameKey("Hoàng")); // not syllable-final: unchanged
     expect(nameKey("Hoàng")).not.toBe(nameKey("Hòang"));
-    expect(nameKey("Quý")).toBe(nameKey("Quý"));
+    // Only oa, oe, uy move their tone, and not after q ("quý" is not "qúy"); "ua" is left alone.
+    expect(nameKey("Quý")).not.toBe(nameKey("Qúy"));
+    expect(nameKey("Lúa")).not.toBe(nameKey("Luá"));
   });
 });
 
@@ -249,11 +251,11 @@ describe("values: R1, R2, R4, R5, R6, R7, Y1, Y2", () => {
     });
     expect(j("01/01/2099")).toMatchObject({
       joined: undefined,
-      warnings: ["Ngày gia nhập: ngày gia nhập không thể ở tương lai. Đã bỏ."],
+      warnings: ["Ngày gia nhập: không thể ở tương lai, đã bỏ."],
     });
     expect(j("01/01/2010")).toMatchObject({
       joined: undefined,
-      warnings: ["Ngày gia nhập: ngày gia nhập không thể trước ngày sinh. Đã bỏ."],
+      warnings: ["Ngày gia nhập: không thể trước ngày sinh, đã bỏ."],
     });
     expect(j("01/09/2020", "01/09/2019")).toMatchObject({
       joined: undefined,
@@ -328,15 +330,15 @@ describe("quá trình tu học: L1, L2, L3", () => {
     expect(p.camps).toEqual({});
     expect(p.errors).toEqual([]);
     expect(p.warnings).toEqual([
-      "Mở Mắt: ngày lên bậc trước ngày sinh, đã bỏ.",
-      "Cánh Mềm: ngày lên bậc ở tương lai, đã bỏ.",
+      "Mở Mắt: ngày lên bậc không thể trước ngày sinh, đã bỏ.",
+      "Cánh Mềm: ngày lên bậc không thể ở tương lai, đã bỏ.",
       "Chân Cứng: không đọc được, đã bỏ.",
       "Tuyết Sơn: năm không đọc được hoặc ngoài 1900–2026, đã bỏ trại này.",
       "Anoma – Ni Liên trúng cách: ghi Có nhưng không có năm dự trại, đã bỏ.",
       "Tu Đạt Đa – Tỳ Xá Khư trúng cách: “Có lẽ” không phải Có hoặc Không, đã bỏ trại này.",
     ]);
     expect(parse({ "Tuyết Sơn": "2013" }).warnings).toEqual([
-      "Tuyết Sơn: năm dự trại trước năm sinh, đã bỏ trại này.",
+      "Tuyết Sơn: năm dự trại không thể trước năm sinh, đã bỏ trại này.",
     ]);
   });
 
@@ -380,6 +382,17 @@ describe("classification: D1, D3, D4, R3, R5", () => {
       parse({ "Họ và tên": "  nguyễn  văn ĐỨC ", "Ngày sinh": "15/08/2012", "Giới tính": "X" }),
     ]).rows;
     expect(rows[0]).toMatchObject({ status: "existing", errors: [] });
+  });
+
+  it("an existing row shows no warnings: it is skipped (D1)", () => {
+    const rows = run([
+      parse({
+        "Họ và tên": "Nguyễn Văn Đức",
+        "Ngày sinh": "15/08/2012",
+        "Số điện thoại phụ huynh": "1",
+      }),
+    ]).rows;
+    expect(rows[0]).toMatchObject({ status: "existing", warnings: [] });
   });
 
   it("a row equal to an existing one and to another row: both existing (D3, transitive)", () => {
@@ -480,7 +493,7 @@ describe("groups: S1–S6", () => {
     ]);
     expect(p.newSquads.map((s) => [s.name, s.kind])).toEqual([["Chúng Mai", "chung"]]);
     expect(p.rows[0]?.place).toBeUndefined();
-    expect(p.rows[0]?.warnings).toContain("Chúng Chúng Mai chỉ dành cho nữ. Xếp vào “Chưa xếp”.");
+    expect(p.rows[0]?.warnings).toContain("Nhóm “Chúng Mai” chỉ dành cho nữ. Xếp vào “Chưa xếp”.");
     expect(p.rows[1]?.place).toEqual({ newSquad: p.newSquads[0]?.key });
     expect(p.rows[2]?.place).toBeUndefined();
     expect(p.rows[2]?.warnings).toContain(
@@ -513,8 +526,41 @@ describe("groups: S1–S6", () => {
     expect(p.rows[0]?.place).toBeUndefined();
     expect(p.rows[0]?.warnings).toEqual([
       "Là nữ nhưng ở Đoàn Nam.",
-      "Đội Đội Bạch Hổ chỉ dành cho nam. Xếp vào “Chưa xếp”.",
+      "Nhóm “Đội Bạch Hổ” chỉ dành cho nam. Xếp vào “Chưa xếp”.",
     ]);
+  });
+
+  it("two groups of that name in the Đoàn → “Chưa xếp”; a name over 100 characters → “Chưa xếp”", () => {
+    const two = {
+      ...UNIT,
+      squads: [
+        ...UNIT.squads,
+        { id: "x", troopId: "th-nam", name: "đội bạch  hổ", kind: "doi" as const },
+      ],
+    };
+    const p = run([g("A", "Thiếu Nam", "Nam", "Đội Bạch Hổ", 2)], two);
+    expect(p.rows[0]?.place).toBeUndefined();
+    expect(p.rows[0]?.warnings).toEqual([
+      "Có nhiều nhóm tên “Đội Bạch Hổ” trong Đoàn. Xếp vào “Chưa xếp”.",
+    ]);
+    const long = run([g("A", "Thiếu Nam", "Nam", "Đ".repeat(101), 2)]);
+    expect(long.newSquads).toEqual([]);
+    expect(long.rows[0]?.warnings).toEqual([
+      "Đội / Chúng / Đàn: dài quá 100 ký tự, đã bỏ. Xếp vào “Chưa xếp”.",
+    ]);
+  });
+
+  it("a male in a Nữ Đoàn gets the mirror warning (S5)", () => {
+    expect(run([g("A", "Thiếu Nữ", "Nam", "", 2)]).rows[0]?.warnings).toEqual([
+      "Là nam nhưng ở Đoàn Nữ.",
+    ]);
+  });
+
+  it("a long value is quoted cut to 40 characters", () => {
+    const rows = run([parse({ "Giới tính": "x".repeat(60), Đoàn: "y".repeat(60) })]).rows;
+    expect(rows[0]?.errors[0]).toBe(
+      `Giới tính “${"x".repeat(40)}…” không đọc được: hãy ghi Nam hoặc Nữ.`,
+    );
   });
 
   it("a group named in another Đoàn is new in this one", () => {
@@ -546,6 +592,13 @@ describe("template: F2, Y3", () => {
     expect(readHeader(rows[0])).toMatchObject({ errors: [], ignored: [] });
   });
 
+  it("control characters in a Đoàn name are dropped; no Đoàn list when the unit has none", () => {
+    const body = new TextDecoder().decode(importTemplate(["Oanh\u0001 Vũ\uFFFE Nam"]));
+    expect(body).toContain(">Oanh Vũ Nam<");
+    expect(body).not.toMatch(/Oanh[^ ]|Vũ[^ ]/u); // nothing kept inside the words
+    expect(new TextDecoder().decode(importTemplate([]))).not.toContain("Các Đoàn của đơn vị");
+  });
+
   it("every column is Text (numFmt 49) and there is a “Hướng dẫn” sheet listing the unit's Đoàn", async () => {
     const file = importTemplate(["Oanh Vũ Nam", "Thiếu Nữ & <B>"]);
     const body = new TextDecoder().decode(file); // stored entries: the XML is readable as is
@@ -556,6 +609,21 @@ describe("template: F2, Y3", () => {
     expect(body).toContain("tối đa 100 dòng");
     // The second sheet is not what the import reads.
     expect((await readXlsx(file)).length).toBe(1);
+  });
+});
+
+describe("long cells: work is bounded (security review)", () => {
+  it("readTable cuts text cells to MAX_CELL_CHARS, so a file of one huge cell stays cheap", async () => {
+    const huge = "ạ".repeat(50_000); // 28 cells of 150 KB: a 4.2 MB file, under the 5 MB limit
+    const csv = new TextEncoder().encode(
+      `${HEADERS.join(",")}\n${HEADERS.map(() => huge).join(",")}\n`,
+    );
+    const rows = await readTable("a.csv", csv);
+    const longest = Math.max(...rows.flatMap((r) => r.cells.map((c) => String(c?.v ?? "").length)));
+    expect(longest).toBe(MAX_CELL_CHARS);
+    const t0 = performance.now();
+    classify(parseRows(rows, TODAY).rows, UNIT, TODAY);
+    expect(performance.now() - t0).toBeLessThan(100);
   });
 });
 
@@ -649,7 +717,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       expect(r("tên Đoàn chữ thường")).toMatchObject({ status: "add", troopId: "th-nam" });
       has("nữ ở Đoàn Nam", "Là nữ nhưng ở Đoàn Nam.");
       expect(r("nhóm có sẵn khác giới tính").place).toBeUndefined();
-      has("nhóm có sẵn khác giới tính", "Đội Đội Bạch Hổ chỉ dành cho nam.");
+      has("nhóm có sẵn khác giới tính", "Nhóm “Đội Bạch Hổ” chỉ dành cho nam.");
       expect(r("nhóm mới ở Đoàn Nữ, có nữ").place).toHaveProperty("newSquad");
       expect(r("nhóm mới ở Đoàn Nữ, chỉ có nam").place).toBeUndefined();
       has("nhóm mới ở Đoàn Chung, có nam", "có cả nam và nữ");
@@ -662,15 +730,12 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       );
       expect(r("số +84 có khoảng trắng").phone).toBe("0912345678");
       expect(r("số điện thoại quá ngắn").phone).toBeUndefined();
-      has(
-        "ngày gia nhập trước ngày sinh",
-        "Ngày gia nhập: ngày gia nhập không thể trước ngày sinh. Đã bỏ.",
-      );
+      has("ngày gia nhập trước ngày sinh", "Ngày gia nhập: không thể trước ngày sinh, đã bỏ.");
       expect([r("phát nguyện trước gia nhập").joined, r("phát nguyện trước gia nhập").vow]).toEqual(
         [undefined, undefined],
       );
-      has("ngày gia nhập ở tương lai", "không thể ở tương lai. Đã bỏ.");
-      has("ngày lên bậc trước ngày sinh", "Mở Mắt: ngày lên bậc trước ngày sinh, đã bỏ.");
+      has("ngày gia nhập ở tương lai", "Ngày gia nhập: không thể ở tương lai, đã bỏ.");
+      has("ngày lên bậc trước ngày sinh", "Mở Mắt: ngày lên bậc không thể trước ngày sinh, đã bỏ.");
       has("năm trại ở tương lai", "Tuyết Sơn: năm không đọc được");
       has("trúng cách Có mà không có năm", "ghi Có nhưng không có năm dự trại");
       has("trúng cách lạ", "“Có lẽ” không phải Có hoặc Không");

@@ -6,8 +6,16 @@ import { writeZip } from "./xlsx";
 // sheet "Hướng dẫn" with what each column takes and the unit's current Đoàn. Built per request by
 // our own ZIP writer (ADR 0013); inline strings only, so no shared-strings part.
 
+// Characters XML 1.0 does not allow (C0 controls other than tab, LF, CR) are dropped: a Đoàn name
+// is typed by a user, and one stray control character makes Excel call the file corrupt.
 const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  s
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: removing them is the point
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 const colName = (i: number) => {
   let s = "";
@@ -74,9 +82,7 @@ export function importTemplate(troopNames: string[]): Uint8Array {
     [
       "Dùng Google Sheets: mở file này bằng Google Sheets, điền, rồi chọn Tệp → Tải xuống → .xlsx hoặc .csv.",
     ],
-    [],
-    ["Các Đoàn của đơn vị:"],
-    ...troopNames.map((n) => [n]),
+    ...(troopNames.length ? [[], ["Các Đoàn của đơn vị:"], ...troopNames.map((n) => [n])] : []),
   ];
   const help = sheetXml(guide, { styleRow1: BOLD, widths: [30, 10, 70] });
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

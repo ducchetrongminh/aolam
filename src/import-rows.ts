@@ -10,10 +10,11 @@ import {
   parseInputDate,
   profileDateErrors,
   suggestLevel,
+  type TuHoc,
+  tuHocErrors,
   yearOf,
 } from "./member-rules";
 import type { Branch, Gender, SquadKind } from "./squads";
-import { SQUAD_LABEL } from "./squads";
 import type { Cell, Row } from "./xlsx";
 
 // Layers 2 and 3 of spec 003's import (plan 003): cells → parsed rows → classified preview. Pure:
@@ -101,13 +102,13 @@ export const looseKey = (s: string) =>
     .replace(/\s*([-–—/])\s*/g, (_m, d: string) => (d === "/" ? "/" : "-"));
 
 const TONE = "̣̀́̃̉"; // huyền, sắc, ngã, hỏi, nặng (NFD)
-const FINAL_PAIR = new RegExp(`([ou])([aey])([${TONE}])(?!\\p{L}|\\p{M})`, "gu");
+const FINAL_PAIR = new RegExp(`(?<!q)(o[ae]|uy)([${TONE}])(?!\\p{L}|\\p{M})`, "gu");
 
 /**
  * Names of people, Đoàn and groups (spec 003, "So tên"): case and extra spaces ignored, accents
  * kept ("Đức" ≠ "Duc", "Hoa" ≠ "Hòa"), the same letters typed as precomposed or combining Unicode
- * are equal, and the tone of a syllable-final oa, oe, uy goes on its first vowel, so "Hoà" (new
- * style) = "Hòa" (old style). Only for comparing; names are stored as typed.
+ * are equal, and the tone of a syllable-final oa, oe, uy (not after q: "quý") goes on its first
+ * vowel, so "Hoà" (new style) = "Hòa" (old style). Only for comparing; names are stored as typed.
  */
 export function nameKey(s: string): string {
   return s
@@ -115,7 +116,7 @@ export function nameKey(s: string): string {
     .toLowerCase()
     .trim()
     .replace(/\s+/g, " ")
-    .replace(FINAL_PAIR, "$1$3$2")
+    .replace(FINAL_PAIR, (_m, pair: string, tone: string) => pair[0] + tone + pair[1])
     .normalize("NFC");
 }
 
@@ -287,10 +288,15 @@ export function parseRow(row: Row, keys: Header["keys"], today: string): ParsedR
   const gk = g === undefined ? "" : looseKey(g);
   if (gk === "nam" || gk === "nu") p.gender = gk;
   else
-    p.errors.push(g ? `Giới tính “${g}” không đọc được: hãy ghi Nam hoặc Nữ.` : "Thiếu giới tính.");
+    p.errors.push(
+      g ? `Giới tính “${quote(g)}” không đọc được: hãy ghi Nam hoặc Nữ.` : "Thiếu giới tính.",
+    );
   p.troopText = text("troop");
   if (!p.troopText) p.errors.push("Thiếu tên Đoàn.");
-  p.squadText = text("squad");
+  const squad = text("squad");
+  if (squad && squad.length > NAME_MAX)
+    warn("squad", `dài quá ${NAME_MAX} ký tự, đã bỏ. Xếp vào “Chưa xếp”.`);
+  else p.squadText = squad;
 
   // Optional text.
   for (const [key, field] of [
@@ -319,12 +325,12 @@ export function parseRow(row: Row, keys: Header["keys"], today: string): ParsedR
   let joinedOn = joined.date;
   let vowOn = vow.date;
   if (joinedOn && own.joinedOn) {
-    warn("joined", `${lowerFirst(own.joinedOn)} Đã bỏ.`);
+    warn("joined", dropped(own.joinedOn, "Ngày gia nhập "));
     joinedOn = undefined;
   }
   const vowOwn = vowOn && profileDateErrors({ birthDate: p.birth, vowOn }, today).vowOn;
   if (vowOn && vowOwn) {
-    warn("vow", `${lowerFirst(vowOwn)} Đã bỏ.`);
+    warn("vow", dropped(vowOwn, "Ngày phát nguyện "));
     vowOn = undefined;
   }
   // …then a vow before the join date drops both (spec 003).
@@ -342,50 +348,60 @@ export function parseRow(row: Row, keys: Header["keys"], today: string): ParsedR
     yearNote("vow", vow);
   }
 
-  // Bậc: a date each; unreadable, future, before 1900 or before the birth date → dropped.
-  for (const l of LEVELS) {
-    const key = `lv:${l.code}` as const;
-    const r = readDate(cell.get(key), today);
+  // Bậc and trại: read here, checked by spec 001's `tuHocErrors`; an entry it refuses is dropped.
+  // A camp is a year and "trúng cách" Có / Không (empty = Không); a strange "trúng cách" value or
+  // a "Có" without a year drops that camp (spec 003). Warnings come in column order.
+  const lv = LEVELS.map((l) => ({ code: l.code, r: readDate(cell.get(`lv:${l.code}`), today) }));
+  const camps = CAMPS.map((k) => {
+    const passed = text(`passed:${k.code}`);
+    return {
+      code: k.code,
+      y: readYear(cell.get(`camp:${k.code}`), today),
+      passed,
+      pk: passed === undefined ? "khong" : looseKey(passed),
+    };
+  });
+  const t: TuHoc = { levels: {}, camps: {} };
+  for (const { code, r } of lv) if (r.date) t.levels[code] = { on: r.date };
+  for (const c of camps)
+    if (c.y.year !== undefined && (c.pk === "co" || c.pk === "khong"))
+      t.camps[c.code] = { year: c.y.year, passed: c.pk === "co" };
+  // Without a birth date the row is an error anyway; MIN_DATE keeps the other checks running.
+  const tuHoc = tuHocErrors(t, p.birth ?? MIN_DATE, today);
+  for (const { code, r } of lv) {
+    const key = `lv:${code}` as const;
+    const e = tuHoc[`${code}_on`];
     if (r.bad) warn(key, "không đọc được, đã bỏ.");
-    if (!r.date) continue;
-    if (r.date > today) warn(key, "ngày lên bậc ở tương lai, đã bỏ.");
-    else if (p.birth && r.date < p.birth) warn(key, "ngày lên bậc trước ngày sinh, đã bỏ.");
+    else if (!r.date) continue;
+    else if (e) warn(key, dropped(e));
     else {
-      p.levels[l.code] = r.date;
+      p.levels[code] = r.date;
       yearNote(key, r);
     }
   }
-
-  // Trại: a year, and "trúng cách" Có / Không (empty = Không). A strange "trúng cách" value or a
-  // "Có" without a year drops that camp (spec 003).
-  for (const k of CAMPS) {
-    const yKey = `camp:${k.code}` as const;
-    const pKey = `passed:${k.code}` as const;
-    const y = readYear(cell.get(yKey), today);
-    const passedText = text(pKey);
-    const pk = passedText === undefined ? "khong" : looseKey(passedText);
-    if (y.bad) {
-      warn(yKey, `năm không đọc được hoặc ngoài 1900–${yearOf(today)}, đã bỏ trại này.`);
-      continue;
-    }
-    if (pk !== "co" && pk !== "khong") {
-      warn(pKey, `“${passedText}” không phải Có hoặc Không, đã bỏ trại này.`);
-      continue;
-    }
-    if (y.year === undefined) {
-      if (pk === "co") warn(pKey, "ghi Có nhưng không có năm dự trại, đã bỏ.");
-      continue;
-    }
-    if (p.birth && y.year < yearOf(p.birth)) {
-      warn(yKey, "năm dự trại trước năm sinh, đã bỏ trại này.");
-      continue;
-    }
-    p.camps[k.code] = { year: y.year, passed: pk === "co" };
+  for (const { code, y, passed, pk } of camps) {
+    const e = tuHoc[`${code}_year`];
+    if (y.bad)
+      warn(`camp:${code}`, `năm không đọc được hoặc ngoài 1900–${yearOf(today)}, đã bỏ trại này.`);
+    else if (pk !== "co" && pk !== "khong")
+      warn(`passed:${code}`, `“${quote(passed ?? "")}” không phải Có hoặc Không, đã bỏ trại này.`);
+    else if (y.year === undefined) {
+      if (pk === "co") warn(`passed:${code}`, "ghi Có nhưng không có năm dự trại, đã bỏ.");
+    } else if (e) warn(`camp:${code}`, dropped(e, "", "đã bỏ trại này."));
+    else p.camps[code] = { year: y.year, passed: pk === "co" };
   }
   return p;
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** A cell's text quoted in a message, cut to 40 characters. */
+const quote = (s: string) => (s.length > 40 ? `${s.slice(0, 40)}…` : s);
+
+/** A spec 001 error as an import warning: "Ngày lên bậc không thể ở tương lai." → "ngày lên bậc
+ * không thể ở tương lai, đã bỏ." (`label`, when given, is cut first: the column already names it). */
+function dropped(error: string, label = "", tail = "đã bỏ."): string {
+  const e = error.startsWith(label) ? error.slice(label.length) : error;
+  return `${e.charAt(0).toLowerCase()}${e.slice(1).replace(/\.$/, "")}, ${tail}`;
+}
 
 /** The header and every non-empty data row of a file (layer 2). */
 export function parseRows(rows: Row[], today: string): { header: Header; rows: ParsedRow[] } {
@@ -449,6 +465,7 @@ export function classify(parsed: ParsedRow[], unit: UnitData, today: string): Pr
     else if (existing.has(dupKey(r) ?? "")) {
       r.status = "existing";
       r.errors = [];
+      r.warnings = [];
     } else open.push(r);
   }
   // (3): every row equal to another open row is an error naming the others.
@@ -477,8 +494,13 @@ export function classify(parsed: ParsedRow[], unit: UnitData, today: string): Pr
     const found = troopsByKey.get(nameKey(r.troopText)) ?? [];
     if (found.length === 1) r.troopId = found[0]?.id;
     else if (found.length > 1)
-      r.errors.push(`Có nhiều Đoàn tên “${r.troopText}”: hãy đổi tên một Đoàn trong ứng dụng.`);
-    else r.errors.push(`Không có Đoàn “${r.troopText}” trong đơn vị. Các Đoàn: ${troopNames}.`);
+      r.errors.push(
+        `Có nhiều Đoàn tên “${quote(r.troopText ?? "")}”: hãy đổi tên một Đoàn trong ứng dụng.`,
+      );
+    else
+      r.errors.push(
+        `Không có Đoàn “${quote(r.troopText ?? "")}” trong đơn vị. Các Đoàn: ${troopNames}.`,
+      );
   }
   // (4) and (5).
   for (const r of rows) if (r.status === "add" && r.errors.length) r.status = "error";
@@ -529,11 +551,7 @@ function placeInSquads(
     else if (found.length === 1) {
       const s = found[0] as UnitSquad;
       if (fits(s.kind, gender)) r.place = { squadId: s.id };
-      else
-        unplaced(
-          r,
-          `${SQUAD_LABEL[s.kind]} ${s.name} chỉ dành cho ${s.kind === "doi" ? "nam" : "nữ"}.`,
-        );
+      else unplaced(r, `Nhóm “${s.name}” chỉ dành cho ${s.kind === "doi" ? "nam" : "nữ"}.`);
     } else pending.set(k, [...(pending.get(k) ?? []), r]);
   }
   const created: NewSquad[] = [];
@@ -558,8 +576,7 @@ function placeInSquads(
     created.push({ key, troopId: t.id, name, kind });
     for (const r of rs)
       if (fits(kind, r.gender as "nam" | "nu")) r.place = { newSquad: key };
-      else
-        unplaced(r, `${SQUAD_LABEL[kind]} ${name} chỉ dành cho ${kind === "doi" ? "nam" : "nữ"}.`);
+      else unplaced(r, `Nhóm “${name}” chỉ dành cho ${kind === "doi" ? "nam" : "nữ"}.`);
   }
   return created;
 }
