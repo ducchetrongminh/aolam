@@ -227,8 +227,9 @@ unchanged; only the example is replaced by that sentence.
 
 ## Risks
 - **Workers CPU (10 ms on the free plan).** Parsing, classifying and rendering 1,000 rows may
-  exceed it (50 rows will not). T1 and T3 measure a 1,000-row file locally (`wrangler dev` CPU
-  time) and record it in the PR. If over: render the "Sẽ thêm" rows without warnings compactly,
+  exceed it. Measured in T1 (Node 22, reading only, 28 template columns, files from openpyxl and
+  LibreOffice): 50 rows ≈ 4 ms, 200 ≈ 10 ms, 400 ≈ 15 ms, 1,000 ≈ 35–45 ms. Rules and rendering
+  (T2, T3) add to that, so only small files fit the free plan; the PO decides before T3. If over: render the "Sẽ thêm" rows without warnings compactly,
   then lower the 1,000-row limit, or the Workers Paid plan (US$5/month) — limit and plan are the
   PO's decisions.
 - **Real-world files.** Excel, LibreOffice and Google Sheets write slightly different XML (shared

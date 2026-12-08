@@ -109,6 +109,7 @@ PostgreSQL 16 where you run `createdb aolam` and `psql -f docker/roles.sql`).
 | Run locally on :8787 (needs `DATABASE_URL`, see `playwright.config.ts`) | `npm run dev` |
 | Build (CSS + Worker dry run) | `npm run build` |
 | New migration | edit `src/db/schema.ts`, `npx drizzle-kit generate`; SQL functions: `--custom` |
+| Rebuild import test files (fake data; needs openpyxl and LibreOffice) | `python3 test/fixtures/make-fixtures.py` |
 
 Gotchas: migrations run as `aolam_owner`, the app and tests as `aolam_app` (URLs default
 to the local ones; override with `MIGRATE_DATABASE_URL`, `DATABASE_URL`). Where Playwright's
