@@ -80,20 +80,20 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await expect(page.getByText("Đủ 3 tháng, chưa phát nguyện")).toBeVisible();
     await shot("2-list");
     if (p === "desktop") {
-      await page.getByRole("link", { name: "Bảng", exact: true }).click();
+      await page.getByRole("link", { name: "Xem dạng bảng" }).click();
       await expect(page.locator("table")).toBeVisible();
       await shot("2b-table");
-      await page.getByText("Cột", { exact: true }).click();
+      await page.getByLabel("Chọn cột").click();
       await page.getByLabel("Ngày gia nhập").check();
       await shot("2c-table-columns");
       await page.getByRole("button", { name: "Áp dụng" }).click();
       await expect(page.getByRole("columnheader", { name: "Ngày gia nhập" })).toBeVisible();
       await page.getByRole("link", { name: /^Tuổi/ }).click();
       await shot("2d-table-sorted");
-      await page.getByRole("link", { name: "Danh sách", exact: true }).click();
+      await page.getByRole("link", { name: "Xem dạng danh sách" }).click();
     } else {
       // A phone has no table: the toggle is not offered, and a remembered table choice shows the list.
-      await expect(page.getByRole("link", { name: "Bảng", exact: true })).toBeHidden();
+      await expect(page.getByRole("link", { name: "Xem dạng bảng" })).toBeHidden();
     }
     await page.getByLabel("Tìm theo tên hoặc pháp danh").fill("duc");
     await page.getByRole("button", { name: "Tìm" }).click();
@@ -102,7 +102,7 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await page.getByLabel("Tìm theo tên hoặc pháp danh").fill("zzz");
     await page.getByRole("button", { name: "Tìm" }).click();
     await shot("4-search-empty");
-    await page.getByRole("link", { name: "Thêm Đoàn sinh" }).click();
+    await page.getByRole("link", { name: "Thêm", exact: true }).click();
     await expect(page.getByText("Thêm vào Đoàn nào?")).toBeVisible();
     await shot("5-add-pick");
     await page.getByRole("link", { name: /Đoàn Thiện Minh/ }).click();

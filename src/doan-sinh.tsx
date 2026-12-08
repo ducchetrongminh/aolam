@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
-import { btnPrimary, btnSecondary, Layout, linkBtn, lozenge, notice, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, Layout, lozenge, notice, PageTitle } from "./layout";
 import {
   CAMPS,
   isLevel,
@@ -232,22 +232,45 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
   const hidden = Object.entries(keep).flatMap(([k, v]) =>
     v ? [<input type="hidden" name={k} value={v} />] : [],
   );
-  const field =
-    "block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base md:w-56";
-  const activeFilters = [filter, gender, level].filter(Boolean).length;
-  const summaryBtn =
-    "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-white px-5 text-base font-semibold hover:bg-stone-50 md:w-auto";
-  const toggle = (label: string, key: "ds" | "bang") => (
+  const field = "block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base";
+  const activeFilters = [filter, gender, level, resting ? "x" : ""].filter(Boolean).length;
+  const iconBtn =
+    "relative inline-flex size-12 flex-none cursor-pointer list-none items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 [&::-webkit-details-marker]:hidden";
+  const panel =
+    "absolute inset-x-0 top-full z-10 mt-2 rounded-xl border border-stone-200 bg-white p-4 shadow-lg";
+  const Icon = (p: { d: string }) => (
+    <svg
+      viewBox="0 0 24 24"
+      class="size-6"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={p.d} />
+    </svg>
+  );
+  const toggle = (label: string, key: "ds" | "bang", d: string) => (
     <a
       href={qs({ dang: key })}
+      aria-label={label}
+      title={label}
       aria-current={view === key ? "true" : undefined}
-      class={`inline-flex min-h-12 flex-1 items-center justify-center px-5 text-base font-semibold md:flex-none ${
-        view === key ? "bg-brand-700 text-white" : "bg-white text-stone-800 hover:bg-stone-50"
+      class={`inline-flex size-12 items-center justify-center ${
+        view === key ? "bg-brand-700 text-white" : "bg-white text-stone-700 hover:bg-stone-50"
       }`}
     >
-      {label}
+      <Icon d={d} />
     </a>
   );
+  const ICON = {
+    filter: "M3 5h18l-7 8v6l-4 2v-8z",
+    columns: "M4 4h16v16H4zM9.5 4v16M14.5 4v16",
+    list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    table: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v14",
+  };
 
   let body: unknown;
   if (shown.length === 0) {
@@ -416,54 +439,59 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
 
   return c.html(
     <Layout title={resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"} loggedIn wide={view === "bang"}>
-      <PageTitle eyebrow={u.unitName}>{resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"}</PageTitle>
-      <div
-        class="mt-4 hidden overflow-hidden rounded-xl border border-stone-300 md:inline-flex"
-        role="group"
-        aria-label="Cách xem"
-      >
-        {toggle("Danh sách", "ds")}
-        {toggle("Bảng", "bang")}
+      <div class="flex items-end justify-between gap-4">
+        <PageTitle eyebrow={u.unitName}>{resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"}</PageTitle>
+        {canManageStructure(u.roles) && !resting && (
+          <a href={`${hrefBase}/them`} class={`${btnPrimary} flex-none`}>
+            Thêm
+          </a>
+        )}
       </div>
-      <form method="get" action={hrefBase} role="search" class="mt-4">
-        {resting && <input type="hidden" name="trang-thai" value="da-nghi" />}
-        <input type="hidden" name="dang" value={view} />
-        {view === "bang" && sortKey !== "ten" && <input type="hidden" name="sx" value={sortKey} />}
-        {view === "bang" && desc && <input type="hidden" name="h" value="giam" />}
-        <div class="relative">
-          <input
-            type="search"
-            name="q"
-            value={q}
-            aria-label="Tìm theo tên hoặc pháp danh"
-            placeholder="Tìm theo tên hoặc pháp danh"
-            maxlength={100}
-            class="block min-h-12 w-full rounded-xl border border-stone-300 bg-white py-0 pr-14 pl-4 text-base"
-          />
-          <button
-            type="submit"
-            aria-label="Tìm"
-            class="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-stone-600 hover:text-stone-900"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              class="size-6"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
+      <div class="relative mt-4 flex items-center gap-2">
+        <form method="get" action={hrefBase} role="search" class="contents">
+          <input type="hidden" name="dang" value={view} />
+          {view === "bang" && sortKey !== "ten" && (
+            <input type="hidden" name="sx" value={sortKey} />
+          )}
+          {view === "bang" && desc && <input type="hidden" name="h" value="giam" />}
+          <div class="relative min-w-0 flex-1">
+            <input
+              type="search"
+              name="q"
+              value={q}
+              aria-label="Tìm theo tên hoặc pháp danh"
+              placeholder="Tìm tên, pháp danh"
+              maxlength={100}
+              class="block min-h-12 w-full rounded-xl border border-stone-300 bg-white py-0 pr-14 pl-4 text-base"
+            />
+            <button
+              type="submit"
+              aria-label="Tìm"
+              class="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-stone-600 hover:text-stone-900"
             >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-          </button>
-        </div>
-        <div class="mt-3 flex flex-wrap items-start gap-3">
-          <details class="group min-w-0 flex-1 md:flex-none" open={activeFilters > 0}>
-            <summary class={`${summaryBtn} list-none`}>
-              {activeFilters > 0 ? `Lọc (${activeFilters})` : "Lọc"}
+              <svg
+                viewBox="0 0 24 24"
+                class="size-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
+          </div>
+          <details open={activeFilters > 0}>
+            <summary class={iconBtn} aria-label="Lọc" title="Lọc">
+              <Icon d={ICON.filter} />
+              {activeFilters > 0 && (
+                <span class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-brand-700 text-xs font-bold text-white">
+                  {activeFilters}
+                </span>
+              )}
             </summary>
-            <div class="mt-2 grid gap-3 rounded-xl border border-stone-200 p-4 md:w-[44rem] md:grid-cols-3">
+            <div class={`${panel} grid gap-3 md:grid-cols-2`}>
               {troops.length > 1 && (
                 <select name="doan" aria-label="Đoàn" class={field}>
                   <option value="">Tất cả các Đoàn</option>
@@ -495,15 +523,23 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
                   </optgroup>
                 ))}
               </select>
-              <button type="submit" class={`${btnPrimary} md:col-span-3 md:w-fit`}>
+              <select name="trang-thai" aria-label="Trạng thái" class={field}>
+                <option value="">Đang sinh hoạt</option>
+                <option value="da-nghi" selected={resting}>
+                  Đã nghỉ / chuyển đi
+                </option>
+              </select>
+              <button type="submit" class={`${btnPrimary} md:col-span-2 md:w-fit`}>
                 Áp dụng
               </button>
             </div>
           </details>
           {view === "bang" && (
-            <details class="hidden min-w-0 md:block">
-              <summary class={`${summaryBtn} list-none`}>Cột</summary>
-              <div class="mt-2 rounded-xl border border-stone-200 p-4 md:w-[44rem]">
+            <details class="hidden md:block">
+              <summary class={iconBtn} aria-label="Chọn cột" title="Chọn cột">
+                <Icon d={ICON.columns} />
+              </summary>
+              <div class={panel}>
                 <input type="hidden" name="cot" value="" />
                 <div class="grid gap-x-6 md:grid-cols-3">
                   {COLUMNS.map((col) => (
@@ -525,26 +561,17 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
               </div>
             </details>
           )}
-        </div>
-      </form>
-      {body as never}
-      <div class="mt-8 flex flex-col gap-3 md:flex-row">
-        {canManageStructure(u.roles) && !resting && (
-          <a href={`${hrefBase}/them`} class={`${btnPrimary} w-full md:w-auto`}>
-            Thêm Đoàn sinh
-          </a>
-        )}
-        <a
-          href={
-            resting
-              ? `${hrefBase}${qs({ "trang-thai": "" })}`
-              : `${hrefBase}${qs({ "trang-thai": "da-nghi" })}`
-          }
-          class={linkBtn}
+        </form>
+        <div
+          class="hidden flex-none overflow-hidden rounded-xl border border-stone-300 md:inline-flex"
+          role="group"
+          aria-label="Cách xem"
         >
-          {resting ? "Đang sinh hoạt" : "Đã nghỉ / chuyển đi"}
-        </a>
+          {toggle("Xem dạng danh sách", "ds", ICON.list)}
+          {toggle("Xem dạng bảng", "bang", ICON.table)}
+        </div>
       </div>
+      {body as never}
     </Layout>,
   );
 });
