@@ -26,7 +26,7 @@ const uuid = z.string().uuid();
 /**
  * Runs `fn` in a transaction where `app.unit_id` is set (transaction-local), so row-level
  * security shows only that unit's rows (ADR 0006, 0007). The only function besides
- * `createUnit` that sets it. T3 adds the session and active-leader check around this.
+ * `createUnit` that sets it. T3 adds the session and active-member check around this.
  */
 export async function withUnit<T>(db: Db, unitId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
   const id = uuid.parse(unitId);

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { OWNER } from "./env";
+import { OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
 // T7 through the browser: the leaders list, editing a name, Đã nghỉ and back, leaving, unit info.
@@ -16,10 +16,10 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
      values ($1, $2, '00004', 'Chùa Test', '1 Test', $3, 'draft', now(), $4)`,
     [id, `GĐPT Huynh trưởng ${p}`, crypto.randomUUID().replaceAll("-", ""), MGR],
   );
-  await db.query(
-    `insert into leader (unit_id, email, full_name, dharma_name, is_admin) values ($1, $2, 'Lê Quản Lý', 'Diệu Lý', true), ($1, $3, 'Trần Văn An', null, false)`,
-    [id, MGR, AN],
-  );
+  await seedLeaders(db, id, [
+    { email: MGR, name: "Lê Quản Lý", dharma: "Diệu Lý", admin: true },
+    { email: AN, name: "Trần Văn An" },
+  ]);
   try {
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);

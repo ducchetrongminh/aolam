@@ -50,7 +50,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   cap); runbook in `docs/operations/` (added to `CLAUDE.md`'s "Where things live").
   Needs the PO's Cloudflare, Neon and Google accounts — no AC. Repo side done (config, deploy workflow off until `DEPLOY_ENABLED`, runbook); account setup and the idle-days check are the PO's steps in the runbook, so this stays unticked until they are done. Backups and a restore
   drill come before real data (ADR 0010)
-- [ ] T13 Members and accounts (ADR 0011, Accepted): create `member` (kind, name,
+- [x] T13 Members and accounts (ADR 0011, Accepted): create `member` (kind, name,
   dharma name, status, the common profile columns) and `account` (`member_id`, `email`,
   `is_admin`); migrate `leader` rows into them (test data only); repoint `position`,
   `troop_assignment`, join approval, "Mời Huynh trưởng", leaders pages, `unitGuard`, `retire()`,

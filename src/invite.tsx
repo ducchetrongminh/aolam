@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { raw } from "hono/html";
 import { z } from "zod";
-import { allowedEmail, joinRequest, leader, unit } from "./db/schema";
+import { account, allowedEmail, joinRequest, member, unit } from "./db/schema";
 import {
   btnDanger,
   btnPrimary,
@@ -201,7 +201,13 @@ invite.post("/don-vi/:unit/moi/email", async (c) => {
   const email = parsed.data;
   // Lock the unit so two managers cannot add the same email, or add one that just joined.
   await tx.execute(sql`select id from unit for update`);
-  const l = (await tx.select({ s: leader.status }).from(leader).where(eq(leader.email, email)))[0];
+  const l = (
+    await tx
+      .select({ s: member.status })
+      .from(account)
+      .innerJoin(member, and(eq(member.unitId, account.unitId), eq(member.id, account.memberId)))
+      .where(eq(account.email, email))
+  )[0];
   if (l?.s === "active") return fail("Email này đã là Huynh trưởng của đơn vị.");
   if (l)
     return fail(

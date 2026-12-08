@@ -1,11 +1,11 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
-import { leader, position, THUONG_VU, troopAssignment } from "./db/schema";
+import { account, member, position, THUONG_VU, troopAssignment } from "./db/schema";
 import { deleteUnit } from "./delete-unit";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
@@ -57,7 +57,7 @@ export const NO_ACCESS = "/don-vi-cua-toi?thong-bao=khong-vao-duoc";
 /**
  * Guards every `/don-vi/<unit>/…` route, pages and form posts alike (plan 002). The unit comes
  * from the URL only; the request runs in one transaction with `app.unit_id` set, so
- * row-level security hides other units. The session's email must be an active leader there.
+ * row-level security hides other units. The session's email must be an active Huynh trưởng (member with an account) there.
  * Roles are read from the database on every request, never cached.
  */
 export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
@@ -71,9 +71,19 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
       withUnit(db, unitId.toLowerCase(), async (tx) => {
         const me = (
           await tx
-            .select({ id: leader.id, fullName: leader.fullName, isAdmin: leader.isAdmin })
-            .from(leader)
-            .where(sql`${leader.email} = ${email} and ${leader.status} = 'active'`)
+            .select({ id: member.id, fullName: member.fullName, isAdmin: account.isAdmin })
+            .from(account)
+            .innerJoin(
+              member,
+              and(eq(member.unitId, account.unitId), eq(member.id, account.memberId)),
+            )
+            .where(
+              and(
+                eq(account.email, email),
+                eq(member.status, "active"),
+                eq(member.kind, "huynh_truong"),
+              ),
+            )
         )[0];
         const unit = (await tx.execute(sql`select name from unit`)).rows[0];
         if (!me || !unit) {
@@ -83,11 +93,11 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
         const held = await tx
           .select({ kind: position.kind, troopId: position.troopId })
           .from(position)
-          .where(eq(position.leaderId, me.id));
+          .where(eq(position.memberId, me.id));
         const given = await tx
           .select({ troopId: troopAssignment.troopId })
           .from(troopAssignment)
-          .where(eq(troopAssignment.leaderId, me.id));
+          .where(eq(troopAssignment.memberId, me.id));
         c.set("unit", {
           tx,
           unitId: unitId.toLowerCase(),

@@ -40,9 +40,14 @@ const THAO = "thao@example.com"; // Thường vụ (secretary) in A
 const GONE = "gone@example.com"; // Đã nghỉ in A
 
 const row = async (id: string) =>
-  (await owner.query(`select * from leader where id = $1`, [id])).rows[0];
+  (
+    await owner.query(
+      `select m.*, a.email, a.is_admin from member m left join account a on a.member_id = m.id where m.id = $1`,
+      [id],
+    )
+  ).rows[0];
 const positions = async (id: string) =>
-  (await owner.query(`select kind from "position" where leader_id = $1`, [id])).rows.length;
+  (await owner.query(`select kind from "position" where member_id = $1`, [id])).rows.length;
 
 beforeEach(async () => {
   await owner.query(`delete from session`);
@@ -58,7 +63,7 @@ beforeEach(async () => {
 
 describe("leaders list (R1, I3)", () => {
   it("R1: active leaders only, by given name then family name, with details", async () => {
-    await owner.query(`update leader set dharma_name = 'Diệu An' where id = $1`, [ann]);
+    await owner.query(`update member set dharma_name = 'Diệu An' where id = $1`, [ann]);
     const html = await (await get(`/don-vi/${A}/huynh-truong`, await login(ANN))).text();
     const at = (s: string) => html.indexOf(s);
     // An < Quản Lý (Lý) < Thảo
@@ -73,8 +78,10 @@ describe("leaders list (R1, I3)", () => {
 
   it("a flash names only a leader in the matching state, never raw input", async () => {
     const cookie = await login(MGR);
-    const thao = (await owner.query(`select id from leader where email = $1`, [THAO])).rows[0].id;
-    const gone = (await owner.query(`select id from leader where email = $1`, [GONE])).rows[0].id;
+    const thao = (await owner.query(`select member_id as id from account where email = $1`, [THAO]))
+      .rows[0].id;
+    const gone = (await owner.query(`select member_id as id from account where email = $1`, [GONE]))
+      .rows[0].id;
     const at = async (q: string) => (await get(`/don-vi/${A}/huynh-truong${q}`, cookie)).text();
     expect(await at(`?da-nghi=${thao}`)).not.toContain("Đã cho"); // active, so not "just retired"
     expect(await at(`?da-nghi=${gone}`)).toContain("Đã cho Phạm Đã Nghỉ nghỉ.");
@@ -83,7 +90,10 @@ describe("leaders list (R1, I3)", () => {
   });
 
   it("the last manager is told on the confirm page, not after pressing the button", async () => {
-    await owner.query(`update leader set status = 'inactive' where email = $1`, [THAO]);
+    await owner.query(
+      `update member set status = 'inactive' where id in (select member_id from account where email = $1)`,
+      [THAO],
+    );
     const res = await get(`/don-vi/${A}/huynh-truong/${mgr}/nghi`, await login(MGR));
     expect(res.status).toBe(409);
     expect(await res.text()).toContain("người quản lý đang sinh hoạt cuối cùng");
@@ -184,7 +194,8 @@ describe("names (R3)", () => {
 
 describe("Đã nghỉ, reactivate, delete (R2, R4, R5, L5, P8, P11, I1)", () => {
   it("R4/L5: set Đã nghỉ removes positions and admin, keeps the profile, blocks the next request", async () => {
-    const thao = (await owner.query(`select id from leader where email = $1`, [THAO])).rows[0].id;
+    const thao = (await owner.query(`select member_id as id from account where email = $1`, [THAO]))
+      .rows[0].id;
     const cookie = await login(THAO);
     expect((await get(`/don-vi/${A}/`, cookie)).status).toBe(200);
     const confirm = await get(`/don-vi/${A}/huynh-truong/${thao}/nghi`, await login(MGR));
@@ -217,7 +228,8 @@ describe("Đã nghỉ, reactivate, delete (R2, R4, R5, L5, P8, P11, I1)", () => 
     const html = await (await get(`/don-vi/${A}/huynh-truong/da-nghi`, await login(MGR))).text();
     expect(html).toContain("Phạm Đã Nghỉ");
     expect(html).toContain("Đưa lại");
-    const gone = (await owner.query(`select id from leader where email = $1`, [GONE])).rows[0].id;
+    const gone = (await owner.query(`select member_id as id from account where email = $1`, [GONE]))
+      .rows[0].id;
     const res = await post(`/don-vi/${A}/huynh-truong/${gone}/dua-lai`, await login(MGR));
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toContain(`/da-nghi?da-dua-lai=${gone}`);
@@ -230,7 +242,8 @@ describe("Đã nghỉ, reactivate, delete (R2, R4, R5, L5, P8, P11, I1)", () => 
   });
 
   it("R5: delete asks first, then leaves nothing of the leader; the terms record stays", async () => {
-    const thao = (await owner.query(`select id from leader where email = $1`, [THAO])).rows[0].id;
+    const thao = (await owner.query(`select member_id as id from account where email = $1`, [THAO]))
+      .rows[0].id;
     await owner.query(`update unit set terms_accepted_by_email = $1 where id = $2`, [THAO, A]);
     const cookie = await login(MGR);
     const ask = await (await get(`/don-vi/${A}/huynh-truong/${thao}/xoa`, cookie)).text();
@@ -248,9 +261,11 @@ describe("Đã nghỉ, reactivate, delete (R2, R4, R5, L5, P8, P11, I1)", () => 
   });
 
   it("P8: the last active manager cannot be retired or deleted", async () => {
-    await owner.query(`update leader set status = 'inactive', is_admin = false where email = $1`, [
-      THAO,
-    ]);
+    await owner.query(
+      `update member set status = 'inactive' where id in (select member_id from account where email = $1)`,
+      [THAO],
+    );
+    await owner.query(`update account set is_admin = false where email = $1`, [THAO]);
     const cookie = await login(MGR);
     for (const act of ["nghi", "xoa"]) {
       const res = await post(`/don-vi/${A}/huynh-truong/${mgr}/${act}`, cookie);
@@ -268,7 +283,8 @@ describe("Đã nghỉ, reactivate, delete (R2, R4, R5, L5, P8, P11, I1)", () => 
 
   it("P11: a non-manager is refused every manager route, also by direct post", async () => {
     const cookie = await login(ANN);
-    const gone = (await owner.query(`select id from leader where email = $1`, [GONE])).rows[0].id;
+    const gone = (await owner.query(`select member_id as id from account where email = $1`, [GONE]))
+      .rows[0].id;
     for (const [m, path] of [
       ["get", `/huynh-truong/da-nghi`],
       ["post", `/huynh-truong/${mgr}/nghi`],
@@ -291,7 +307,9 @@ describe("Đã nghỉ, reactivate, delete (R2, R4, R5, L5, P8, P11, I1)", () => 
   });
 
   it("I1: an id of unit B under A's URL is the same as a missing id, even for a leader of both", async () => {
-    const inB = (await owner.query(`select id from leader where unit_id = $1`, [B])).rows[0].id;
+    const inB = (
+      await owner.query(`select id from member where unit_id = $1 and kind = 'huynh_truong'`, [B])
+    ).rows[0].id;
     const cookie = await login(MGR);
     const missing = crypto.randomUUID();
     for (const act of ["sua", "xoa"]) {
@@ -325,7 +343,8 @@ describe("leave the unit (D1)", () => {
   });
 
   it("a manager who leaves loses positions and admin", async () => {
-    const thao = (await owner.query(`select id from leader where email = $1`, [THAO])).rows[0].id;
+    const thao = (await owner.query(`select member_id as id from account where email = $1`, [THAO]))
+      .rows[0].id;
     const res = await post(`/don-vi/${A}/roi`, await login(THAO));
     expect(res.status).toBe(303);
     expect(await positions(thao)).toBe(0);
@@ -337,7 +356,10 @@ describe("leave the unit (D1)", () => {
   });
 
   it("the last manager cannot leave: told on the page, no confirm button, POST refused", async () => {
-    await owner.query(`update leader set status = 'inactive' where email = $1`, [THAO]);
+    await owner.query(
+      `update member set status = 'inactive' where id in (select member_id from account where email = $1)`,
+      [THAO],
+    );
     const page = await get(`/don-vi/${A}/roi`, await login(MGR));
     expect(page.status).toBe(200);
     const html = await page.text();
@@ -351,10 +373,10 @@ describe("leave the unit (D1)", () => {
   });
 
   it("alone in the unit: asked to invite someone", async () => {
-    await owner.query(`update leader set status = 'inactive' where unit_id = $1 and email <> $2`, [
-      A,
-      MGR,
-    ]);
+    await owner.query(
+      `update member set status = 'inactive' where unit_id = $1 and id not in (select member_id from account where email = $2)`,
+      [A, MGR],
+    );
     const html = await (await get(`/don-vi/${A}/roi`, await login(MGR))).text();
     expect(html).toContain("Huynh trưởng duy nhất");
     expect(html).toContain(`href="/don-vi/${A}/moi"`);
@@ -369,7 +391,7 @@ describe("leave the unit (D1)", () => {
     expect([x.status, y.status].sort()).toEqual([303, 409]);
     const n = (
       await owner.query(
-        `select count(*)::int n from leader where unit_id = $1 and status = 'active' and (is_admin or email = $2)`,
+        `select count(*)::int n from member m join account a on a.member_id = m.id where m.unit_id = $1 and m.status = 'active' and (a.is_admin or a.email = $2)`,
         [A, THAO],
       )
     ).rows[0].n;

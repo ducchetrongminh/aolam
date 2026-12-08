@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { OWNER } from "./env";
+import { OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
 // L1, L2, L7 through the browser, using the test login (ADR 0008; Google is not involved).
@@ -15,10 +15,7 @@ test("log in lands in my only unit; menu works; log out", async ({ page }, testI
      values ($1, 'GĐPT Thử Nghiệm', '00004', 'Chùa Test', '1 Test', $2, 'draft', now(), $3)`,
     [id, crypto.randomUUID(), EMAIL],
   );
-  await db.query(
-    `insert into leader (unit_id, email, full_name) values ($1, $2, 'Nguyễn Văn Thử')`,
-    [id, EMAIL],
-  );
+  await seedLeaders(db, id, [{ email: EMAIL, name: "Nguyễn Văn Thử" }]);
   try {
     await page.goto(`/dang-nhap-thu-nghiem?email=${EMAIL}`);
     await expect(page).toHaveURL(`/don-vi/${id}/`);

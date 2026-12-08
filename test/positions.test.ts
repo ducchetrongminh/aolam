@@ -41,10 +41,10 @@ const id: Record<string, string> = {};
 
 const kinds = async (leaderId: string) =>
   (
-    await owner.query(`select kind from "position" where leader_id = $1 order by kind`, [leaderId])
+    await owner.query(`select kind from "position" where member_id = $1 order by kind`, [leaderId])
   ).rows.map((r) => r.kind as string);
 const isAdmin = async (leaderId: string) =>
-  (await owner.query(`select is_admin from leader where id = $1`, [leaderId])).rows[0]
+  (await owner.query(`select is_admin from account where member_id = $1`, [leaderId])).rows[0]
     .is_admin as boolean;
 const act = (as: string, target: string, kind: string, a: "gan" | "go", unit = A) =>
   login(as).then((c) =>
@@ -178,13 +178,13 @@ describe("single holder (P4)", () => {
   it("the database refuses two holders even if the code did not check", async () => {
     await expect(
       owner.query(
-        `insert into "position" (unit_id, leader_id, kind) values ($1, $2, 'unit_head')`,
+        `insert into "position" (unit_id, member_id, kind) values ($1, $2, 'unit_head')`,
         [A, id.plain],
       ),
     ).rejects.toThrow(/position_single_holder/);
     // Same kind in another unit is fine.
     await owner.query(
-      `insert into "position" (unit_id, leader_id, kind) values ($1, $2, 'unit_head')`,
+      `insert into "position" (unit_id, member_id, kind) values ($1, $2, 'unit_head')`,
       [B, id.inB],
     );
   });
@@ -217,7 +217,7 @@ describe("single holder (P4)", () => {
 describe("the last manager (P8, P9)", () => {
   beforeEach(async () => {
     await owner.query(
-      `update leader set status = 'inactive' where unit_id = $1 and email in ($2, $3)`,
+      `update member set status = 'inactive' where id in (select member_id from account where unit_id = $1 and email in ($2, $3))`,
       [A, HEAD, TREAS],
     );
     await owner.query(`delete from "position" where unit_id = $1`, [A]);
@@ -251,7 +251,7 @@ describe("the last manager (P8, P9)", () => {
 
 describe("others (I1, Đã nghỉ)", () => {
   it("I1: an id of unit B under A's URL is a missing id, also for a leader of both", async () => {
-    await owner.query(`update leader set is_admin = true where id = $1`, [id.inB]);
+    await owner.query(`update account set is_admin = true where member_id = $1`, [id.inB]);
     const cookie = await login(ADMIN);
     const missing = crypto.randomUUID();
     const a = await get(`/don-vi/${A}/huynh-truong/${id.inB}`, cookie);
@@ -270,7 +270,7 @@ describe("others (I1, Đã nghỉ)", () => {
   });
 
   it("a leader who is Đã nghỉ cannot be given a position", async () => {
-    await owner.query(`update leader set status = 'inactive' where id = $1`, [id.other]);
+    await owner.query(`update member set status = 'inactive' where id = $1`, [id.other]);
     const res = await act(ADMIN, "other", "deputy_head_leader", "gan");
     expect(res.status).toBe(409);
     expect(await kinds(id.other as string)).toEqual([]);

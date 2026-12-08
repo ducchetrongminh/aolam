@@ -171,7 +171,10 @@ describe("join link page (J2–J7)", () => {
     );
     expect(res.status).toBe(303);
     const l = (
-      await owner.query(`select * from leader where unit_id = $1 and email = $2`, [A, NEWBIE])
+      await owner.query(
+        `select m.*, a.is_admin from member m join account a on a.member_id = m.id where m.unit_id = $1 and a.email = $2`,
+        [A, NEWBIE],
+      )
     ).rows;
     expect(l).toHaveLength(1);
     expect(l[0]).toMatchObject({
@@ -181,7 +184,7 @@ describe("join link page (J2–J7)", () => {
       is_admin: false,
     });
     expect(
-      (await owner.query(`select 1 from "position" where leader_id = $1`, [l[0].id])).rowCount,
+      (await owner.query(`select 1 from "position" where member_id = $1`, [l[0].id])).rowCount,
     ).toBe(0);
     expect(
       (await owner.query(`select 1 from allowed_email where unit_id = $1`, [A])).rowCount,
@@ -201,7 +204,7 @@ describe("join link page (J2–J7)", () => {
     expect(
       (
         await owner.query(
-          `select 1 from leader where unit_id = $1 and email = 'mixed@example.com'`,
+          `select 1 from account where unit_id = $1 and email = 'mixed@example.com'`,
           [A],
         )
       ).rowCount,
@@ -226,7 +229,7 @@ describe("join link page (J2–J7)", () => {
     await post(`/tham-gia/${TB}`, { fullName: "Sang B" }, cookie);
     expect(await requests(B)).toHaveLength(1);
     expect(
-      (await owner.query(`select 1 from leader where unit_id = $1 and email = $2`, [A, PLAIN]))
+      (await owner.query(`select 1 from account where unit_id = $1 and email = $2`, [A, PLAIN]))
         .rowCount,
     ).toBe(1);
   });
@@ -498,7 +501,7 @@ describe("requests older than 30 days count as absent before the purge runs (J9)
     expect(res.status).toBe(303);
     await post(`/tham-gia/${TA}`, { fullName: "Mới" }, await login(NEWBIE));
     expect(
-      (await owner.query(`select 1 from leader where email = $1`, [NEWBIE])).rows,
+      (await owner.query(`select 1 from account where email = $1`, [NEWBIE])).rows,
     ).toHaveLength(1);
     expect((await owner.query(`select 1 from join_request`)).rows).toHaveLength(0);
   });

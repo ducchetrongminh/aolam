@@ -2,13 +2,14 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
-import { leader, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
+import { account, member, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { managersOnly } from "./invite";
 import { Avatar, btnPrimary, btnSecondary, Field, input, Layout, linkBtn, lozenge } from "./layout";
 import {
   find,
   keepsManager,
   LAST_MANAGER,
+  type Leader,
   list,
   managerOrSelf,
   missing,
@@ -45,10 +46,13 @@ const TROOP_ROLE_LABEL: Record<TroopRole, string> = {
 };
 const MAX_ASSISTANTS = 2;
 
+/** A Huynh trưởng with the login data (email, admin flag) of their account. */
+const huynhTruong = (id: string) => and(eq(member.id, id), eq(member.kind, "huynh_truong"));
+
 type Naming = { fullName: string; dharmaName: string; error?: string };
 
 /** The leader's page: identity with inline name edit, positions, and the manager's actions. */
-async function detail(c: Ctx, l: typeof leader.$inferSelect, naming?: Naming, status = 200) {
+async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
   const u = c.var.unit;
   const isManager = u.roles.isManager;
   const own = l.id === u.leader.id;
@@ -56,16 +60,16 @@ async function detail(c: Ctx, l: typeof leader.$inferSelect, naming?: Naming, st
     .select({
       kind: position.kind,
       troopId: position.troopId,
-      leaderId: position.leaderId,
-      name: leader.fullName,
+      memberId: position.memberId,
+      name: member.fullName,
     })
     .from(position)
-    .innerJoin(leader, eq(leader.id, position.leaderId));
+    .innerJoin(member, eq(member.id, position.memberId));
   const troops = (await u.tx.select().from(troop)).sort((a, b) =>
     a.name.localeCompare(b.name, "vi"),
   );
   const troopName = new Map(troops.map((t) => [t.id, t.name]));
-  const given = await u.tx.select().from(troopAssignment).where(eq(troopAssignment.leaderId, l.id));
+  const given = await u.tx.select().from(troopAssignment).where(eq(troopAssignment.memberId, l.id));
   const here = `${list(c)}/${l.id}`;
   const keyRights = u.roles.canGrantKeyRoles;
   // Only people without key rights are barred from giving themselves a position (spec 002).
@@ -76,10 +80,10 @@ async function detail(c: Ctx, l: typeof leader.$inferSelect, naming?: Naming, st
   const holds: Held[] = [
     ...(l.isAdmin ? [{ text: "Quản trị viên", kind: "admin", key: true }] : []),
     ...everyone
-      .filter((h) => h.leaderId === l.id && !h.troopId)
+      .filter((h) => h.memberId === l.id && !h.troopId)
       .map((h) => ({ text: label(h.kind as Kind), kind: h.kind, key: KEY.includes(h.kind) })),
     ...everyone
-      .filter((h) => h.leaderId === l.id && h.troopId)
+      .filter((h) => h.memberId === l.id && h.troopId)
       .map((h) => ({
         text: `${TROOP_ROLE_LABEL[h.kind as TroopRole]} · ${troopName.get(h.troopId as string)}`,
         kind: h.kind,
@@ -99,11 +103,11 @@ async function detail(c: Ctx, l: typeof leader.$inferSelect, naming?: Naming, st
   type Choice = { value: string; text: string; off?: string };
   const general: Choice[] = [];
   const mine = (k: string) =>
-    everyone.some((h) => h.kind === k && h.leaderId === l.id && !h.troopId);
+    everyone.some((h) => h.kind === k && h.memberId === l.id && !h.troopId);
   for (const k of KINDS) {
     if (mine(k) || (KEY.includes(k) && !keyRights)) continue;
     const other = SINGLE.includes(k)
-      ? everyone.find((h) => h.kind === k && h.leaderId !== l.id)?.name
+      ? everyone.find((h) => h.kind === k && h.memberId !== l.id)?.name
       : undefined;
     general.push({ value: k, text: label(k), off: other && `đang là ${other}` });
   }
@@ -111,7 +115,7 @@ async function detail(c: Ctx, l: typeof leader.$inferSelect, naming?: Naming, st
   const perTroop = troops.map((t) => {
     const here_ = everyone.filter((h) => h.troopId === t.id);
     const mineHere =
-      here_.some((h) => h.leaderId === l.id) || given.some((g) => g.troopId === t.id);
+      here_.some((h) => h.memberId === l.id) || given.some((g) => g.troopId === t.id);
     const lead = here_.find((h) => h.kind === "troop_leader");
     const assist = here_.filter((h) => h.kind === "assistant_troop_leader");
     const choices: Choice[] = mineHere
@@ -379,9 +383,9 @@ positions.post("/don-vi/:unit/huynh-truong/:id/sua", async (c) => {
   const dharmaName = clean(body.dharmaName);
   if (!fullName) return detail(c, l, { fullName, dharmaName, error: "Hãy nhập họ và tên." }, 400);
   await c.var.unit.tx
-    .update(leader)
+    .update(member)
     .set({ fullName: fullName.slice(0, 200), dharmaName: dharmaName.slice(0, 200) || null })
-    .where(eq(leader.id, l.id));
+    .where(huynhTruong(l.id));
   return c.redirect(`${list(c)}/${l.id}`, 303);
 });
 
@@ -404,32 +408,33 @@ async function setPosition(c: Ctx, body: Body) {
     );
   const tx = u.tx;
   await tx.execute(sql`select id from unit for update`); // holders and the manager count
-  const current = (await tx.select().from(leader).where(eq(leader.id, l.id)))[0];
+  const current = (await tx.select().from(member).where(huynhTruong(l.id)))[0];
   if (current?.status !== "active")
     return refuse(c, "Huynh trưởng này đã nghỉ, không gán được chức vụ.", here);
 
   if (body.act !== "go" && body.act !== "gan") return c.redirect(here, 303);
   if (body.act === "go") {
     const ok = await keepsManager(tx, async (t) => {
-      if (isAdmin) await t.update(leader).set({ isAdmin: false }).where(eq(leader.id, l.id));
+      if (isAdmin)
+        await t.update(account).set({ isAdmin: false }).where(eq(account.memberId, l.id));
       else
         await t
           .delete(position)
-          .where(and(eq(position.leaderId, l.id), eq(position.kind, kind as Kind)));
+          .where(and(eq(position.memberId, l.id), eq(position.kind, kind as Kind)));
     });
     return ok ? c.redirect(here, 303) : refuse(c, LAST_MANAGER, here);
   }
 
   if (l.id === u.leader.id && !u.roles.canGrantKeyRoles)
     return refuse(c, "Bạn không tự gán chức vụ hoặc quyền này cho chính mình được.", here);
-  if (isAdmin) await tx.update(leader).set({ isAdmin: true }).where(eq(leader.id, l.id));
+  if (isAdmin) await tx.update(account).set({ isAdmin: true }).where(eq(account.memberId, l.id));
   else {
     if (SINGLE.includes(kind)) {
       const holder = (
         await tx
-          .select({ name: leader.fullName })
+          .select({ name: member.fullName })
           .from(position)
-          .innerJoin(leader, eq(leader.id, position.leaderId))
+          .innerJoin(member, eq(member.id, position.memberId))
           .where(and(eq(position.kind, kind as Kind)))
       )[0];
       if (
@@ -438,7 +443,7 @@ async function setPosition(c: Ctx, body: Body) {
           await tx
             .select()
             .from(position)
-            .where(and(eq(position.leaderId, l.id), eq(position.kind, kind as Kind)))
+            .where(and(eq(position.memberId, l.id), eq(position.kind, kind as Kind)))
         ).length
       )
         return refuse(
@@ -449,9 +454,9 @@ async function setPosition(c: Ctx, body: Body) {
     }
     await tx
       .insert(position)
-      .values({ unitId: u.unitId, leaderId: l.id, kind: kind as Kind })
+      .values({ unitId: u.unitId, memberId: l.id, kind: kind as Kind })
       .onConflictDoNothing({
-        target: [position.leaderId, position.kind],
+        target: [position.memberId, position.kind],
         where: sql`troop_id is null`,
       });
   }
@@ -472,18 +477,18 @@ async function setTroopRole(c: Ctx, body: Body) {
   if (!role || !act || !UUID.test(troopId)) return c.redirect(here, 303);
   const tx = u.tx;
   await tx.execute(sql`select id from unit for update`); // holders, the 2-Đoàn-phó count
-  const current = (await tx.select().from(leader).where(eq(leader.id, l.id)))[0];
+  const current = (await tx.select().from(member).where(huynhTruong(l.id)))[0];
   if (current?.status !== "active")
     return refuse(c, "Huynh trưởng này đã nghỉ, không gán được chức vụ.", here);
   const t = (await tx.select().from(troop).where(eq(troop.id, troopId)))[0];
   if (!t) return refuse(c, "Đoàn này không còn nữa.", here);
 
-  const mine = and(eq(position.leaderId, l.id), eq(position.troopId, t.id));
+  const mine = and(eq(position.memberId, l.id), eq(position.troopId, t.id));
   if (act === "go") {
     if (role === "temp")
       await tx
         .delete(troopAssignment)
-        .where(and(eq(troopAssignment.leaderId, l.id), eq(troopAssignment.troopId, t.id)));
+        .where(and(eq(troopAssignment.memberId, l.id), eq(troopAssignment.troopId, t.id)));
     else await tx.delete(position).where(and(mine, eq(position.kind, role)));
     return c.redirect(here, 303);
   }
@@ -491,23 +496,23 @@ async function setTroopRole(c: Ctx, body: Body) {
   if (l.id === u.leader.id && !u.roles.canGrantKeyRoles)
     return refuse(c, "Bạn không tự gán chức vụ cho chính mình được.", here);
   const inTroop = await tx
-    .select({ kind: position.kind, leaderId: position.leaderId, name: leader.fullName })
+    .select({ kind: position.kind, memberId: position.memberId, name: member.fullName })
     .from(position)
-    .innerJoin(leader, eq(leader.id, position.leaderId))
+    .innerJoin(member, eq(member.id, position.memberId))
     .where(eq(position.troopId, t.id));
-  const myKind = inTroop.find((h) => h.leaderId === l.id)?.kind;
+  const myKind = inTroop.find((h) => h.memberId === l.id)?.kind;
   const hasTemp = (
     await tx
       .select()
       .from(troopAssignment)
-      .where(and(eq(troopAssignment.leaderId, l.id), eq(troopAssignment.troopId, t.id)))
+      .where(and(eq(troopAssignment.memberId, l.id), eq(troopAssignment.troopId, t.id)))
   ).length;
   const stay = () => c.redirect(here, 303);
 
   if (role === "temp") {
     if (myKind || hasTemp)
       return refuse(c, `${l.fullName} đã phụ trách ${t.name}, không cần giao tạm.`, here);
-    await tx.insert(troopAssignment).values({ unitId: u.unitId, leaderId: l.id, troopId: t.id });
+    await tx.insert(troopAssignment).values({ unitId: u.unitId, memberId: l.id, troopId: t.id });
     return stay();
   }
   if (myKind === role) return stay();
@@ -536,8 +541,8 @@ async function setTroopRole(c: Ctx, body: Body) {
   }
   await tx
     .delete(troopAssignment)
-    .where(and(eq(troopAssignment.leaderId, l.id), eq(troopAssignment.troopId, t.id)));
-  await tx.insert(position).values({ unitId: u.unitId, leaderId: l.id, kind: role, troopId: t.id });
+    .where(and(eq(troopAssignment.memberId, l.id), eq(troopAssignment.troopId, t.id)));
+  await tx.insert(position).values({ unitId: u.unitId, memberId: l.id, kind: role, troopId: t.id });
   return stay();
 }
 

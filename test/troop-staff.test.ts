@@ -50,21 +50,21 @@ const addTroop = async (unit: string, name: string) =>
 const inCharge = async (leaderId: string, troop: string) =>
   (
     await owner.query(
-      `select (select count(*) from "position" where leader_id = $1 and troop_id = $2) +
-              (select count(*) from troop_assignment where leader_id = $1 and troop_id = $2) as n`,
+      `select (select count(*) from "position" where member_id = $1 and troop_id = $2) +
+              (select count(*) from troop_assignment where member_id = $1 and troop_id = $2) as n`,
       [leaderId, troop],
     )
   ).rows[0].n > 0;
 const kindsIn = async (leaderId: string, troop: string) =>
   (
-    await owner.query(`select kind from "position" where leader_id = $1 and troop_id = $2`, [
+    await owner.query(`select kind from "position" where member_id = $1 and troop_id = $2`, [
       leaderId,
       troop,
     ])
   ).rows.map((r) => r.kind as string);
 const given = async (leaderId: string) =>
   Number(
-    (await owner.query(`select count(*) from troop_assignment where leader_id = $1`, [leaderId]))
+    (await owner.query(`select count(*) from troop_assignment where member_id = $1`, [leaderId]))
       .rows[0].count,
   );
 const act = (as: string, target: string, troop: string, role: string, a: "gan" | "go", unit = A) =>
@@ -164,15 +164,15 @@ describe("Đoàn positions (P4, P5, P6)", () => {
     await act(ADMIN, "plain", "t1", "troop_leader", "gan");
     const bad = (sql: string, p: unknown[]) => expect(owner.query(sql, p)).rejects.toThrow();
     await bad(
-      `insert into "position" (unit_id, leader_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,
       [A, id.l2, troopId.t1],
     );
     await bad(
-      `insert into "position" (unit_id, leader_id, kind, troop_id) values ($1, $2, 'assistant_troop_leader', $3)`,
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'assistant_troop_leader', $3)`,
       [A, id.plain, troopId.t1],
     );
     await act(ADMIN, "l2", "t1", "temp", "gan");
-    await bad(`insert into troop_assignment (unit_id, leader_id, troop_id) values ($1, $2, $3)`, [
+    await bad(`insert into troop_assignment (unit_id, member_id, troop_id) values ($1, $2, $3)`, [
       A,
       id.l2,
       troopId.t1,
@@ -218,10 +218,10 @@ describe("rights read by the guard (P6, P7)", () => {
     const { rolesOf } = await import("../src/unit");
     const read = async (leaderId: string) => {
       const kinds = (
-        await owner.query(`select kind, troop_id from "position" where leader_id = $1`, [leaderId])
+        await owner.query(`select kind, troop_id from "position" where member_id = $1`, [leaderId])
       ).rows;
       const temp = (
-        await owner.query(`select troop_id from troop_assignment where leader_id = $1`, [leaderId])
+        await owner.query(`select troop_id from troop_assignment where member_id = $1`, [leaderId])
       ).rows;
       return rolesOf(
         false,

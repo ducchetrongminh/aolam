@@ -2,7 +2,17 @@ import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { type AppEnv, requireLogin } from "./auth";
 import { withDb, withUnit } from "./db/client";
-import { commune, leader, position, province, THUONG_VU, TRAINEE, troop, unit } from "./db/schema";
+import {
+  account,
+  commune,
+  member,
+  position,
+  province,
+  THUONG_VU,
+  TRAINEE,
+  troop,
+  unit,
+} from "./db/schema";
 import {
   btnPrimary,
   btnSecondary,
@@ -228,17 +238,17 @@ export async function createUnit(url: string, email: string, communeCode: string
       });
       const me = (
         await tx
-          .insert(leader)
+          .insert(member)
           .values({
             unitId: id,
-            email,
+            kind: "huynh_truong",
             fullName: v.fullName,
             dharmaName: v.dharmaName,
-            isAdmin: true,
           })
-          .returning({ id: leader.id })
+          .returning({ id: member.id })
       )[0];
-      if (!me) throw new Error("leader not created");
+      if (!me) throw new Error("member not created");
+      await tx.insert(account).values({ unitId: id, memberId: me.id, email, isAdmin: true });
       const made = await tx
         .insert(troop)
         .values(
@@ -246,10 +256,10 @@ export async function createUnit(url: string, email: string, communeCode: string
         )
         .returning({ id: troop.id });
       const positions = [
-        ...v.positions.map((kind) => ({ unitId: id, leaderId: me.id, kind })),
+        ...v.positions.map((kind) => ({ unitId: id, memberId: me.id, kind })),
         ...v.troops.flatMap((t, i) =>
           t.role && made[i]
-            ? [{ unitId: id, leaderId: me.id, kind: t.role, troopId: made[i].id }]
+            ? [{ unitId: id, memberId: me.id, kind: t.role, troopId: made[i].id }]
             : [],
         ),
       ];
