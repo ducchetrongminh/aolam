@@ -79,17 +79,22 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await expect(page.getByText("Sen Hồng · 2")).toBeVisible();
     await expect(page.getByText("Đủ 3 tháng, chưa phát nguyện")).toBeVisible();
     await shot("2-list");
-    await page.getByRole("link", { name: "Bảng", exact: true }).click();
-    await expect(page.locator("table")).toBeVisible();
-    await shot("2b-table");
-    await page.getByText("Chọn cột").click();
-    await page.getByLabel("Ngày gia nhập").check();
-    await shot("2c-table-columns");
-    await page.getByRole("button", { name: "Áp dụng" }).click();
-    await expect(page.getByRole("columnheader", { name: "Ngày gia nhập" })).toBeVisible();
-    await page.getByRole("link", { name: /^Tuổi/ }).click();
-    await shot("2d-table-sorted");
-    await page.getByRole("link", { name: "Danh sách", exact: true }).click();
+    if (p === "desktop") {
+      await page.getByRole("link", { name: "Bảng", exact: true }).click();
+      await expect(page.locator("table")).toBeVisible();
+      await shot("2b-table");
+      await page.getByText("Cột", { exact: true }).click();
+      await page.getByLabel("Ngày gia nhập").check();
+      await shot("2c-table-columns");
+      await page.getByRole("button", { name: "Áp dụng" }).click();
+      await expect(page.getByRole("columnheader", { name: "Ngày gia nhập" })).toBeVisible();
+      await page.getByRole("link", { name: /^Tuổi/ }).click();
+      await shot("2d-table-sorted");
+      await page.getByRole("link", { name: "Danh sách", exact: true }).click();
+    } else {
+      // A phone has no table: the toggle is not offered, and a remembered table choice shows the list.
+      await expect(page.getByRole("link", { name: "Bảng", exact: true })).toBeHidden();
+    }
     await page.getByLabel("Tìm theo tên hoặc pháp danh").fill("duc");
     await page.getByRole("button", { name: "Tìm" }).click();
     await expect(page.getByText("Nguyễn Văn An")).toHaveCount(0);
@@ -107,7 +112,7 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await shot("7-add-errors");
     await page.getByLabel("Họ và tên").fill("Phạm Văn Mới");
     // The calendar fills the field as dd/mm/yyyy (the popup itself cannot be driven here).
-    await expect(page.getByRole("button", { name: "Chọn ngày" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Chọn ngày từ lịch" }).first()).toBeVisible();
     await page
       .locator("[data-native]")
       .first()

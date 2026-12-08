@@ -55,7 +55,7 @@ already does. The list shows everyone, no pagination; if units grow far past a f
 the first thing to revisit (Risks).
 
 **No-JavaScript choices** (UI, decided here, reviewed with screenshots in the PRs):
-- *Date fields:* one text field `dd/mm/yyyy` (`parseInputDate`) per date, plus a "Chọn ngày" button (revealed by
+- *Date fields:* one text field `dd/mm/yyyy` (`parseInputDate`) per date, plus a calendar icon button at the end of the field (revealed by
   a few lines of script) that opens the browser's calendar through a hidden native date input and writes the
   pick back as dd/mm/yyyy; without JavaScript one just types (PO, 08/12/2026), range 1900-01-01 … today checked on the server, no "year only" mode (PO, 08/12/2026): when only the year is known the user picks 1 January.
 - *Choosing a Đoàn, then its Đội/Chúng/Đàn:* two steps. "Thêm Đoàn sinh" and "Chuyển Đoàn" first

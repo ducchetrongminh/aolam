@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
-import { btnPrimary, btnSecondary, Layout, lozenge, notice, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, Layout, linkBtn, lozenge, notice, PageTitle } from "./layout";
 import {
   CAMPS,
   isLevel,
@@ -234,6 +234,9 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
   );
   const field =
     "block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base md:w-56";
+  const activeFilters = [filter, gender, level].filter(Boolean).length;
+  const summaryBtn =
+    "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-stone-300 bg-white px-5 text-base font-semibold hover:bg-stone-50 md:w-auto";
   const toggle = (label: string, key: "ds" | "bang") => (
     <a
       href={qs({ dang: key })}
@@ -259,84 +262,86 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         </p>
       </div>
     );
-  } else if (view === "bang") {
-    const sortBy = sortKey === "ten" ? undefined : COLUMNS.find((col) => col.key === sortKey);
-    const rows = [...shown].sort(
-      (a, b) =>
-        (() => {
-          if (!sortBy) return compareNames(a.fullName, b.fullName);
-          const x = sortBy.sort(a, ref);
-          const y = sortBy.sort(b, ref);
-          return (x < y ? -1 : x > y ? 1 : 0) || compareNames(a.fullName, b.fullName);
-        })() * (desc ? -1 : 1),
-    );
-    const head = (key: string, label: string) => (
-      <th
-        scope="col"
-        class="border-b border-stone-300 bg-stone-50 p-0 text-left text-base font-semibold"
-      >
-        <a
-          href={qs({ sx: key, h: sortKey === key && !desc ? "giam" : "" })}
-          class="flex min-h-12 items-center gap-1 whitespace-nowrap px-3 hover:bg-stone-100"
-        >
-          {label}
-          {sortKey === key && <span aria-hidden="true">{desc ? "↓" : "↑"}</span>}
-        </a>
-      </th>
-    );
-    body = (
-      <div class="mt-4 overflow-x-auto rounded-xl border border-stone-200">
-        <p class="px-3 py-2 text-base text-stone-600">{rows.length} Đoàn sinh</p>
-        <table class="w-full min-w-max border-collapse text-left text-base">
-          <thead>
-            <tr>
-              {head("ten", "Họ và tên")}
-              {cols.map((col) => head(col.key, col.label))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((m) => (
-              <tr class="border-b border-stone-200 hover:bg-stone-50">
-                <th scope="row" class="p-0 text-left font-semibold">
-                  <a
-                    href={`${hrefBase}/${m.id}`}
-                    class="flex min-h-12 items-center px-3 py-2 text-brand-800 underline"
-                  >
-                    {m.fullName}
-                  </a>
-                  {resting && (
-                    <span class="block px-3 pb-2 text-stone-600">{STATUS_LABEL[m.status]}</span>
-                  )}
-                  {!resting && needsVowReminder(m, today) && (
-                    <span class="mb-2 ml-3 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">
-                      Đủ 3 tháng, chưa phát nguyện
-                    </span>
-                  )}
-                </th>
-                {cols.map((col) => {
-                  const text = col.cell(m, ref);
-                  return (
-                    <td class="px-3 py-2 whitespace-nowrap">
-                      {col.key === "dien-thoai" && text ? (
-                        <a
-                          href={`tel:${text.replace(/[^\d+]/g, "")}`}
-                          class="inline-flex min-h-12 items-center text-brand-700 underline"
-                        >
-                          {text}
-                        </a>
-                      ) : (
-                        text
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
   } else {
+    let tableEl: unknown;
+    if (view === "bang") {
+      const sortBy = sortKey === "ten" ? undefined : COLUMNS.find((col) => col.key === sortKey);
+      const rows = [...shown].sort(
+        (a, b) =>
+          (() => {
+            if (!sortBy) return compareNames(a.fullName, b.fullName);
+            const x = sortBy.sort(a, ref);
+            const y = sortBy.sort(b, ref);
+            return (x < y ? -1 : x > y ? 1 : 0) || compareNames(a.fullName, b.fullName);
+          })() * (desc ? -1 : 1),
+      );
+      const head = (key: string, label: string) => (
+        <th
+          scope="col"
+          class="border-b border-stone-300 bg-stone-50 p-0 text-left text-base font-semibold"
+        >
+          <a
+            href={qs({ sx: key, h: sortKey === key && !desc ? "giam" : "" })}
+            class="flex min-h-12 items-center gap-1 whitespace-nowrap px-3 hover:bg-stone-100"
+          >
+            {label}
+            {sortKey === key && <span aria-hidden="true">{desc ? "↓" : "↑"}</span>}
+          </a>
+        </th>
+      );
+      tableEl = (
+        <div class="mt-4 overflow-x-auto rounded-xl border border-stone-200">
+          <p class="px-3 py-2 text-base text-stone-600">{rows.length} Đoàn sinh</p>
+          <table class="w-full min-w-max border-collapse text-left text-base">
+            <thead>
+              <tr>
+                {head("ten", "Họ và tên")}
+                {cols.map((col) => head(col.key, col.label))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((m) => (
+                <tr class="border-b border-stone-200 hover:bg-stone-50">
+                  <th scope="row" class="p-0 text-left font-semibold">
+                    <a
+                      href={`${hrefBase}/${m.id}`}
+                      class="flex min-h-12 items-center px-3 py-2 text-brand-800 underline"
+                    >
+                      {m.fullName}
+                    </a>
+                    {resting && (
+                      <span class="block px-3 pb-2 text-stone-600">{STATUS_LABEL[m.status]}</span>
+                    )}
+                    {!resting && needsVowReminder(m, today) && (
+                      <span class="mb-2 ml-3 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">
+                        Đủ 3 tháng, chưa phát nguyện
+                      </span>
+                    )}
+                  </th>
+                  {cols.map((col) => {
+                    const text = col.cell(m, ref);
+                    return (
+                      <td class="px-3 py-2 whitespace-nowrap">
+                        {col.key === "dien-thoai" && text ? (
+                          <a
+                            href={`tel:${text.replace(/[^\d+]/g, "")}`}
+                            class="inline-flex min-h-12 items-center text-brand-700 underline"
+                          >
+                            {text}
+                          </a>
+                        ) : (
+                          text
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
     const groups = troops
       .map((t) => {
         const inTroop = shown.filter((m) => m.troopId === t.id);
@@ -353,7 +358,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         return { t, n: inTroop.length, parts };
       })
       .filter((g) => g.n > 0);
-    body = groups.map((g) => (
+    const listEl = groups.map((g) => (
       <section class="mt-8">
         <h2 class="text-xl font-bold">
           {g.t.name} <span class="font-normal text-stone-500">· {g.n}</span>
@@ -398,103 +403,130 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         ))}
       </section>
     ));
+    body =
+      view === "bang" ? (
+        <>
+          <div class="hidden md:block">{tableEl as never}</div>
+          <div class="md:hidden">{listEl}</div>
+        </>
+      ) : (
+        listEl
+      );
   }
 
   return c.html(
     <Layout title={resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"} loggedIn wide={view === "bang"}>
       <PageTitle eyebrow={u.unitName}>{resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"}</PageTitle>
       <div
-        class="mt-4 flex overflow-hidden rounded-xl border border-stone-300 md:inline-flex"
+        class="mt-4 hidden overflow-hidden rounded-xl border border-stone-300 md:inline-flex"
         role="group"
         aria-label="Cách xem"
       >
         {toggle("Danh sách", "ds")}
         {toggle("Bảng", "bang")}
       </div>
-      <form
-        method="get"
-        action={hrefBase}
-        class="mt-4 flex flex-col gap-3 md:flex-row md:flex-wrap"
-        role="search"
-      >
+      <form method="get" action={hrefBase} role="search" class="mt-4">
         {resting && <input type="hidden" name="trang-thai" value="da-nghi" />}
-        <input
-          type="search"
-          name="q"
-          value={q}
-          aria-label="Tìm theo tên hoặc pháp danh"
-          placeholder="Tìm theo tên hoặc pháp danh"
-          maxlength={100}
-          class="block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base"
-        />
-        {troops.length > 1 && (
-          <select name="doan" aria-label="Đoàn" class={field}>
-            <option value="">Tất cả các Đoàn</option>
-            {troops.map((t) => (
-              <option value={t.id} selected={t.id === filter}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        )}
-        <select name="gt" aria-label="Giới tính" class={field}>
-          <option value="">Nam và nữ</option>
-          <option value="nam" selected={gender === "nam"}>
-            Nam
-          </option>
-          <option value="nu" selected={gender === "nu"}>
-            Nữ
-          </option>
-        </select>
-        <select name="bac" aria-label="Bậc đang học" class={field}>
-          <option value="">Mọi bậc</option>
-          {(["dong", "thieu", "thanh"] as const).map((b) => (
-            <optgroup label={`Ngành ${BRANCH_LABEL[b]}`}>
-              {levelsOf(b).map((l) => (
-                <option value={l.code} selected={level === l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <input type="hidden" name="dang" value={view} />
         {view === "bang" && sortKey !== "ten" && <input type="hidden" name="sx" value={sortKey} />}
         {view === "bang" && desc && <input type="hidden" name="h" value="giam" />}
-        <button type="submit" class={`${btnSecondary} w-full md:w-auto`}>
-          Tìm
-        </button>
-      </form>
-      {view === "bang" && (
-        <details class="mt-3">
-          <summary class="inline-flex min-h-12 cursor-pointer items-center rounded-xl border border-stone-300 px-5 text-base font-semibold hover:bg-stone-50">
-            Chọn cột
-          </summary>
-          <form method="get" action={hrefBase} class="mt-2 rounded-xl border border-stone-200 p-4">
-            {hidden}
-            <input type="hidden" name="dang" value="bang" />
-            {sortKey !== "ten" && <input type="hidden" name="sx" value={sortKey} />}
-            {desc && <input type="hidden" name="h" value="giam" />}
-            <input type="hidden" name="cot" value="" />
-            <div class="grid gap-x-6 md:grid-cols-2">
-              {COLUMNS.map((col) => (
-                <label class="flex min-h-12 items-center gap-3">
-                  <input
-                    type="checkbox"
-                    name="cot"
-                    value={col.key}
-                    checked={colKeys.includes(col.key)}
-                    class="size-5"
-                  />
-                  {col.label}
-                </label>
-              ))}
+        <div class="relative">
+          <input
+            type="search"
+            name="q"
+            value={q}
+            aria-label="Tìm theo tên hoặc pháp danh"
+            placeholder="Tìm theo tên hoặc pháp danh"
+            maxlength={100}
+            class="block min-h-12 w-full rounded-xl border border-stone-300 bg-white py-0 pr-14 pl-4 text-base"
+          />
+          <button
+            type="submit"
+            aria-label="Tìm"
+            class="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-stone-600 hover:text-stone-900"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="size-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+        </div>
+        <div class="mt-3 flex flex-wrap items-start gap-3">
+          <details class="group min-w-0 flex-1 md:flex-none" open={activeFilters > 0}>
+            <summary class={`${summaryBtn} list-none`}>
+              {activeFilters > 0 ? `Lọc (${activeFilters})` : "Lọc"}
+            </summary>
+            <div class="mt-2 grid gap-3 rounded-xl border border-stone-200 p-4 md:w-[44rem] md:grid-cols-3">
+              {troops.length > 1 && (
+                <select name="doan" aria-label="Đoàn" class={field}>
+                  <option value="">Tất cả các Đoàn</option>
+                  {troops.map((t) => (
+                    <option value={t.id} selected={t.id === filter}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <select name="gt" aria-label="Giới tính" class={field}>
+                <option value="">Nam và nữ</option>
+                <option value="nam" selected={gender === "nam"}>
+                  Nam
+                </option>
+                <option value="nu" selected={gender === "nu"}>
+                  Nữ
+                </option>
+              </select>
+              <select name="bac" aria-label="Bậc đang học" class={field}>
+                <option value="">Mọi bậc</option>
+                {(["dong", "thieu", "thanh"] as const).map((b) => (
+                  <optgroup label={`Ngành ${BRANCH_LABEL[b]}`}>
+                    {levelsOf(b).map((l) => (
+                      <option value={l.code} selected={level === l.code}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <button type="submit" class={`${btnPrimary} md:col-span-3 md:w-fit`}>
+                Áp dụng
+              </button>
             </div>
-            <button type="submit" class={`${btnPrimary} mt-3 w-full md:w-auto`}>
-              Áp dụng
-            </button>
-          </form>
-        </details>
-      )}
+          </details>
+          {view === "bang" && (
+            <details class="hidden min-w-0 md:block">
+              <summary class={`${summaryBtn} list-none`}>Cột</summary>
+              <div class="mt-2 rounded-xl border border-stone-200 p-4 md:w-[44rem]">
+                <input type="hidden" name="cot" value="" />
+                <div class="grid gap-x-6 md:grid-cols-3">
+                  {COLUMNS.map((col) => (
+                    <label class="flex min-h-12 items-center gap-3">
+                      <input
+                        type="checkbox"
+                        name="cot"
+                        value={col.key}
+                        checked={colKeys.includes(col.key)}
+                        class="size-5"
+                      />
+                      {col.label}
+                    </label>
+                  ))}
+                </div>
+                <button type="submit" class={`${btnPrimary} mt-3 md:w-fit`}>
+                  Áp dụng
+                </button>
+              </div>
+            </details>
+          )}
+        </div>
+      </form>
       {body as never}
       <div class="mt-8 flex flex-col gap-3 md:flex-row">
         {canManageStructure(u.roles) && !resting && (
@@ -508,7 +540,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
               ? `${hrefBase}${qs({ "trang-thai": "" })}`
               : `${hrefBase}${qs({ "trang-thai": "da-nghi" })}`
           }
-          class={`${btnSecondary} w-full md:w-auto`}
+          class={linkBtn}
         >
           {resting ? "Đang sinh hoạt" : "Đã nghỉ / chuyển đi"}
         </a>

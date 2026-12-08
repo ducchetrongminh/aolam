@@ -125,7 +125,7 @@ const DateField = (p: {
   e: Record<string, string>;
 }) => (
   <Field id={p.id} label={p.label} error={p.e[p.id]}>
-    <div class="mt-1 flex gap-2" data-date>
+    <div class="relative mt-1" data-date>
       <input
         id={p.id}
         name={p.id}
@@ -135,28 +135,37 @@ const DateField = (p: {
         autocomplete="off"
         maxlength={10}
         value={p.v[p.id]}
-        class={`${inputCls(p.e[p.id])} mt-0 min-w-0 flex-1`}
+        class={`${inputCls(p.e[p.id])} mt-0 pr-14`}
         aria-invalid={p.e[p.id] ? "true" : undefined}
       />
-      <span class="relative">
-        <button
-          type="button"
-          hidden
-          data-pick
-          class="inline-flex min-h-12 items-center rounded-xl border border-stone-300 bg-white px-4 text-base font-semibold hover:bg-stone-50"
-        >
-          Chọn ngày
-        </button>
-        <input
-          type="date"
-          tabindex={-1}
+      <button
+        type="button"
+        hidden
+        data-pick
+        aria-label="Chọn ngày từ lịch"
+        class="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center rounded-r-xl text-stone-600 hover:text-stone-900"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
           aria-hidden="true"
-          data-native
-          min={MIN_DATE}
-          max={todayVN()}
-          class="pointer-events-none absolute inset-0 opacity-0"
-        />
-      </span>
+        >
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M3 10h18M8 3v4M16 3v4" />
+        </svg>
+      </button>
+      <input
+        type="date"
+        tabindex={-1}
+        aria-hidden="true"
+        data-native
+        min={MIN_DATE}
+        max={todayVN()}
+        class="pointer-events-none absolute right-0 bottom-0 h-12 w-12 opacity-0"
+      />
     </div>
   </Field>
 );

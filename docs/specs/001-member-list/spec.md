@@ -6,7 +6,7 @@ Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quy�
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
 người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
 https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
-Sửa đổi: 08/12/2026 — mỗi ô ngày vừa gõ được dạng `dd/mm/yyyy` vừa bấm "Chọn ngày" để chọn từ lịch của trình duyệt (ô luôn hiện dd/mm/yyyy; chỉ cửa sổ lịch theo ngôn ngữ trình duyệt); Ngày gia nhập khi thêm mới mặc định là hôm nay; danh sách Đoàn sinh có thêm dạng bảng (nút Danh sách / Bảng; người dùng chọn cột, lọc theo Đoàn, giới tính, bậc, sắp xếp theo cột; lựa chọn được nhớ) (PO). Phê duyệt sửa đổi: khi PO merge PR của nhánh này.
+Sửa đổi: 08/12/2026 — mỗi ô ngày vừa gõ được dạng `dd/mm/yyyy` vừa bấm biểu tượng lịch cuối ô để chọn từ lịch của trình duyệt (ô luôn hiện dd/mm/yyyy; chỉ cửa sổ lịch theo ngôn ngữ trình duyệt); Ngày gia nhập khi thêm mới mặc định là hôm nay; danh sách Đoàn sinh có thêm dạng bảng trên màn từ 768px trở lên, màn hẹp luôn là danh sách (nút Danh sách / Bảng; "Lọc" và "Cột" là hai mục thu gọn; người dùng chọn cột, lọc theo Đoàn, giới tính, bậc, sắp xếp theo cột; lựa chọn được nhớ) (PO). Phê duyệt sửa đổi: khi PO merge PR của nhánh này.
 Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm": mọi ngày là một ô chọn ngày, không biết ngày thì người
 dùng tự chọn 01/01 (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
 Sửa đổi: ngày chỉ biết năm (đã bỏ, xem dòng trên); Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
