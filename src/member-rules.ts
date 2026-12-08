@@ -15,6 +15,9 @@ import {
 
 export const MIN_DATE = "1900-01-01";
 
+/** Longest name, dharma name or parent name (spec 001 form and spec 003 import). */
+export const NAME_MAX = 100;
+
 /** Today in Vietnam as `YYYY-MM-DD`; `now` is injectable in tests. */
 export function todayVN(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {

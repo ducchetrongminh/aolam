@@ -95,3 +95,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Điều khoản dữ liệu | `Unit.termsVersion` | Người tạo đơn vị đồng ý khi tạo; ứng dụng ghi ai, bản nào, lúc nào. Nội dung do spec riêng; tạm là bản nháp (spec 002). |
 | Rời đơn vị | `retire()` | Huynh trưởng tự chuyển mình sang Đã nghỉ; giống người quản lý đổi trạng thái: mất chức vụ, quyền Quản trị viên, phụ trách Đoàn; hồ sơ còn; đơn vị luôn còn ít nhất một người quản lý đang sinh hoạt (PO, spec 002). |
 | Chức vụ then chốt | `canGrantKeyRoles` | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên: chỉ những người này gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên, và tự gán chức vụ cho mình được; người khác không (PO, spec 002). |
+| File mẫu nhập danh sách | `importTemplate()`, `IMPORT_COLUMNS` | File Excel có sẵn các cột để điền danh sách Đoàn sinh, tất cả cột dạng Văn bản, kèm trang "Hướng dẫn" (spec 003). |
+| Trùng (Đoàn sinh đã có, trùng dòng) | `nameKey()`, `PreviewRow.status` (`add`, `existing`, `error`) | Cùng họ tên (không phân biệt hoa thường, khoảng trắng; giữ dấu) và cùng ngày sinh. Đã có trong đơn vị thì bỏ qua; trùng giữa các dòng thì là lỗi (spec 003). |
+| Xem trước khi nhập | `classify()`, `Preview` | Kết quả đọc file: dòng sẽ thêm, đã có, lỗi, cảnh báo, nhóm sẽ tạo; chưa lưu gì (spec 003). |
+| Dấu vân tay bản xem trước | `fingerprint()` | Mã SHA-256 của bản xem trước, để biết dữ liệu có đổi giữa lúc xem và lúc xác nhận (ADR 0012). |
