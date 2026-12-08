@@ -1,7 +1,7 @@
 # Tasks 001: Member list
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the plan's "Testing"
-table. **ADR 0011 must be Accepted and spec 002 T13 merged before T2**; T1 can start once the
+table. **spec 002 T13 must be merged before T2** (ADR 0011 is Accepted); T1 can start once the
 plan is merged. Spec 002 must be
 done before this feature is used (spec "Phụ thuộc"); its T11 is done in T2 below, and its T12
 (deployment) is the PO's. Each task updates `docs/domain/glossary.md` with the code names it

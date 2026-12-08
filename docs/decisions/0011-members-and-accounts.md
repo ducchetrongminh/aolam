@@ -1,8 +1,8 @@
 # 0011. One `member` table for Đoàn sinh and Huynh trưởng; login in `account`
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-08
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-08, PR #43)
 
 ## Context
 Spec 002 (done, tasks T1–T10) stores a Huynh trưởng as a `leader` row: name, dharma name, email,

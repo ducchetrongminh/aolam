@@ -1,8 +1,8 @@
 # Plan 001: Member list (Danh sách Đoàn sinh)
 
 Spec: `./spec.md`. Builds on plan 002 (`../002-units-accounts/plan.md`) and ADRs 0006 (isolation),
-0007 (stack), 0009 (hosting), all Accepted, and on ADR 0011 (members and accounts), **Proposed**:
-the PO must accept it before spec 002 T13 and this plan's T2 start (T1 does not depend on it). Acceptance criteria
+0007 (stack), 0009 (hosting), all Accepted, and on ADR 0011 (members and accounts), **Accepted** (2026-12-08):
+spec 002 T13 and this plan's T2 build on it (T1 does not depend on it). Acceptance criteria
 are referred to by the IDs in "Testing", in spec order.
 
 ## Approach
@@ -187,7 +187,7 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | G1 | Vietnamese only; no horizontal scroll and ≥ 44×44px at 360px and 1280px (UI check); 1920px checked by one screenshot per screen | UI per task, UI-checklist review of screenshots | T1–T8 |
 
 ## Decisions
-**ADR 0011 (Proposed): one `member` table for Đoàn sinh and Huynh trưởng, login in `account`**
+**ADR 0011: one `member` table for Đoàn sinh and Huynh trưởng, login in `account`**
 (PO, 08/12/2026). It replaces `leader` and is done first as spec 002 T13, so the `member` table
 exists before this plan's T2. Other hard-to-reverse choices were already made: row-level security
 by `unit_id` (0006), the stack (0007), where the data lives (0009, 0010). The rest is data model
