@@ -37,7 +37,6 @@ import {
   ageOf,
   ageWarning,
   formatDate,
-  genderWarning,
   parseInputDate,
   proposeLevel,
   type TuHoc,
@@ -427,10 +426,10 @@ const findTroop = async (c: Ctx, id: string) =>
 
 const TransferForm = (p: { c: Ctx; m: DoanSinh; to: Troop; groups: Squad[]; error?: string }) => {
   const age = p.m.birthDate ? ageOf(p.m.birthDate, todayVN()) : undefined;
-  const warnings = [
-    age !== undefined ? ageWarning(p.to.branch, age) : undefined,
-    p.m.gender ? genderWarning(p.to.gender, p.m.gender) : undefined,
-  ].filter((w): w is string => !!w);
+  // Gender always fits here (troopFits); only the age band can differ (AC E7).
+  const warnings = [age !== undefined ? ageWarning(p.to.branch, age) : undefined].filter(
+    (w): w is string => !!w,
+  );
   return (
     <Layout title="Chuyển Đoàn" loggedIn>
       <PageTitle eyebrow={p.m.fullName}>Chuyển sang {p.to.name}</PageTitle>
@@ -472,6 +471,9 @@ const TransferForm = (p: { c: Ctx; m: DoanSinh; to: Troop; groups: Squad[]; erro
   );
 };
 
+/** Chuyển Đoàn goes only to a Đoàn of the member's gender or a Chung one (PO, 08/12/2026; AC E14). */
+const troopFits = (t: Troop, gender: string | null) => t.gender === "chung" || t.gender === gender;
+
 const groupsFor = async (c: Ctx, to: Troop, gender: string | null) =>
   (await c.var.unit.tx.select().from(squad).where(eq(squad.troopId, to.id)))
     .filter((s) => fits(s, gender))
@@ -483,7 +485,7 @@ doanSinhActions.get("/don-vi/:unit/doan-sinh/:id/chuyen-doan", async (c) => {
   const { m } = f;
   if (!canTransfer(c.var.unit.roles)) return forbidden(c, detail(c, m));
   const others = (await c.var.unit.tx.select().from(troop))
-    .filter((t) => t.id !== m.troopId)
+    .filter((t) => t.id !== m.troopId && troopFits(t, m.gender))
     .sort((a, b) => collator.compare(a.name, b.name));
   const to = others.find((t) => t.id === c.req.query("doan"));
   if (to)
@@ -492,7 +494,9 @@ doanSinhActions.get("/don-vi/:unit/doan-sinh/:id/chuyen-doan", async (c) => {
     <Layout title="Chuyển Đoàn" loggedIn>
       <PageTitle eyebrow={m.fullName}>Chuyển sang Đoàn nào?</PageTitle>
       {others.length === 0 ? (
-        <p class="mt-6 text-lg font-semibold">Đơn vị chưa có Đoàn nào khác.</p>
+        <p class="mt-6 text-lg font-semibold">
+          Đơn vị chưa có Đoàn {m.gender === "nu" ? "Nữ" : "Nam"} hoặc Đoàn Chung nào khác.
+        </p>
       ) : (
         <nav class="mt-4">
           {others.map((t) => (
@@ -522,6 +526,19 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/chuyen-doan", async (c) => {
   const body = await c.req.parseBody();
   const to = await findTroop(c, clean(body.doan));
   if (!to || to.id === m.troopId) return notFound(c);
+  if (!troopFits(to, m.gender))
+    return c.html(
+      <Layout title="Chưa chuyển được" loggedIn>
+        <PageTitle eyebrow={m.fullName}>Chưa chuyển được</PageTitle>
+        <p class="mt-4 text-stone-700">
+          Chỉ chuyển được sang Đoàn {m.gender === "nu" ? "Nữ" : "Nam"} hoặc Đoàn Chung.
+        </p>
+        <a href={`${detail(c, m)}/chuyen-doan`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+          Chọn Đoàn khác
+        </a>
+      </Layout>,
+      409,
+    );
   const groups = await groupsFor(c, to, m.gender);
   const squadId = clean(body.squad);
   const group = squadId ? groups.find((s) => s.id === squadId) : undefined;

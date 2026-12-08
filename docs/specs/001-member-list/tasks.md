@@ -39,4 +39,4 @@ committed).
   confirmation — covers A2, A3, A6, A7, S1, S2
 - [ ] T8 Chuyển Đoàn: key roles only, role dropped, optional group (same group rules, age and
   gender warnings), history kept; when all tasks are merged, set the spec to `Trạng thái:
-  Implemented` — covers A2, A4, E7, E8, E10, E12, L3
+  Implemented` — covers A2, A4, E7, E10, E12, E14, L3
