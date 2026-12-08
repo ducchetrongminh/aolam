@@ -1,6 +1,6 @@
 # Spec 001: Member list (Danh sách Đoàn sinh)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quyền Thường vụ, kể cả chuyển Đoàn;
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;

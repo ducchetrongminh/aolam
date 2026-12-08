@@ -55,10 +55,12 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Bậc học (Đoàn sinh) | `MemberLevel` | Ngành Đồng: Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành Thiếu: Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện (mỗi bậc 1 năm); ngành Thanh: Hòa, Minh, Kiến, Trực (mỗi bậc 3 năm) (`NQ V.24`). |
-| Thi khảo sát / thi vượt bậc, trúng cách | `LevelExam`, `passed` | Thi sau mỗi bậc học; trúng cách được cấp chứng chỉ để học bậc trên (`NQ V.24.4`). |
+| Bậc học (Đoàn sinh), ngày lên bậc | `LEVELS` (`src/levels.ts`), `Member.lv_<bậc>_on` | Ngành Đồng: Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành Thiếu: Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện (mỗi bậc 1 năm); ngành Thanh: Hòa, Minh, Kiến, Trực (mỗi bậc 3 năm) (`NQ V.24`). |
+| Thi khảo sát / thi vượt bậc, trúng cách | `Member.lv_<bậc>_exam_on` (ngày trúng cách), `Member.camp_<trại>_passed` | Thi sau mỗi bậc học; trúng cách được cấp chứng chỉ để học bậc trên (`NQ V.24.4`). |
 | Bậc học (Huynh trưởng) | `LeaderLevel` | Kiên (1 năm), Trì (2), Định (3), Lực (4) (`NQ V.26.2`). |
-| Trại huấn luyện | `TrainingCamp` | Đoàn sinh: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư (`NQ V.25`). Huynh trưởng: Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh (`NQ V.28.1`). |
+| Trại huấn luyện | `CAMPS` (`src/levels.ts`), `Member.camp_<trại>_year` (Đoàn sinh) | Đoàn sinh: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư (`NQ V.25`). Huynh trưởng: Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh (`NQ V.28.1`). |
+| Quá trình tu học | `TuHoc`, `tuHocErrors`, `proposeLevel` (`src/member-rules.ts`) | Các bậc, trại đã ghi của một Đoàn sinh; mỗi bậc một chỗ ghi, mỗi trại một dòng; lưu xong thì đề xuất đổi bậc đang học (spec 001). |
+| Chuyển Đoàn | `canTransfer`, trang `chuyen-doan` | Đổi Đoàn của Đoàn sinh trong đơn vị, chỉ sang Đoàn cùng giới tính hoặc Đoàn Chung; vai trò trưởng/phó cũ bị bỏ, quá trình tu học giữ nguyên (spec 001). Khác với chuyển sinh hoạt sang đơn vị khác. |
 | Cấp (Huynh trưởng) | `LeaderRank` | Tập, Tín, Tấn, Dũng; điều kiện tuổi, thâm niên, bậc học, trại tại `NQ VI.31`. |
 | Xét, xếp cấp / Thọ cấp | `RankReview` / `RankConferral` | Xét hồ sơ lên cấp (`NQ VI.32`); lễ nhận cấp, sau đó mới mang cấp hiệu mới (`NQ VI.35.3`). |
 | Sách tịch | `LeaderRecord` | Hồ sơ cá nhân của Huynh trưởng; chuyển theo khi chuyển sinh hoạt (`NQ IV.20.4`, `NQ VI.32`). |
