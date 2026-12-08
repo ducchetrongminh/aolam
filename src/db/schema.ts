@@ -3,7 +3,9 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  date,
   foreignKey,
+  integer,
   pgPolicy,
   pgTable,
   text,
@@ -12,6 +14,17 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import {
+  CAMPS,
+  type CampCode,
+  campPassedCol,
+  campYearCol,
+  LEVEL_CODES,
+  LEVELS,
+  type LevelCode,
+  levelExamCol,
+  levelOnCol,
+} from "../levels";
 
 /**
  * Login sessions (ADR 0008). No unit, no user table: the email is the identity. The app role
@@ -59,6 +72,28 @@ export const unit = pgTable(
 // sinh columns. `status` is also what lets a person log in: an `account` works only while its
 // member is active.
 export const MEMBER_KINDS = ["doan_sinh", "huynh_truong"] as const;
+export const MEMBER_GENDERS = ["nam", "nu"] as const; // a person is Nam or Nữ; a Đoàn may be Chung
+export const MEMBER_STATUSES = ["active", "inactive", "transferred"] as const; // Huynh trưởng: no "transferred"
+export const SQUAD_ROLES = ["leader", "assistant"] as const; // trưởng, phó of an Đội/Chúng/Đàn
+
+// Quá trình tu học as columns (plan 001): one date pair per bậc and one year pair per camp, so
+// "a bậc once, a camp one row" is true by construction. Generated from `LEVELS` and `CAMPS`.
+const dateCol = (name: string) => date(name, { mode: "string" });
+const levelColumns = Object.fromEntries(
+  LEVELS.flatMap((l) => [
+    [levelOnCol(l.code), dateCol(levelOnCol(l.code))],
+    [levelExamCol(l.code), dateCol(levelExamCol(l.code))],
+  ]),
+) as Record<`lv_${LevelCode}_on` | `lv_${LevelCode}_exam_on`, ReturnType<typeof dateCol>>;
+const yearCol = (name: string) => integer(name);
+const passedCol = (name: string) => boolean(name).notNull().default(false);
+const campColumns = Object.fromEntries(
+  CAMPS.flatMap((k) => [
+    [campYearCol(k.code), yearCol(campYearCol(k.code))],
+    [campPassedCol(k.code), passedCol(campPassedCol(k.code))],
+  ]),
+) as Record<`camp_${CampCode}_year`, ReturnType<typeof yearCol>> &
+  Record<`camp_${CampCode}_passed`, ReturnType<typeof passedCol>>;
 
 export const member = pgTable(
   "member",
@@ -70,8 +105,22 @@ export const member = pgTable(
     kind: text("kind").$type<(typeof MEMBER_KINDS)[number]>().notNull(),
     fullName: text("full_name").notNull(),
     dharmaName: text("dharma_name"),
-    status: text("status").$type<"active" | "inactive">().notNull().default("active"),
+    status: text("status").$type<(typeof MEMBER_STATUSES)[number]>().notNull().default("active"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // Spec 001 (Đoàn sinh; Huynh trưởng leave them empty). Dates are plain dates, no time zone.
+    birthDate: dateCol("birth_date"),
+    gender: text("gender").$type<(typeof MEMBER_GENDERS)[number]>(),
+    troopId: uuid("troop_id"),
+    squadId: uuid("squad_id"),
+    squadRole: text("squad_role").$type<(typeof SQUAD_ROLES)[number]>(),
+    joinedOn: dateCol("joined_on"),
+    vowOn: dateCol("vow_on"),
+    guardianName: text("guardian_name"),
+    guardianPhone: text("guardian_phone"),
+    // Stored, not computed (PO, 08/12/2026); the app proposes changes (`suggestLevel`).
+    currentLevel: text("current_level").$type<LevelCode>(),
+    ...levelColumns,
+    ...campColumns,
   },
   (t) => [
     // Lets child tables point at a member of the same unit only.
@@ -79,7 +128,49 @@ export const member = pgTable(
     // ... and at a member of a given kind (position, troop_assignment: Huynh trưởng only).
     unique().on(t.unitId, t.id, t.kind),
     check("member_kind", sql`${t.kind} in ('doan_sinh', 'huynh_truong')`),
-    check("member_status", sql`${t.status} in ('active', 'inactive')`),
+    check("member_status", sql`${t.status} in ('active', 'inactive', 'transferred')`),
+    check("member_gender", sql`${t.gender} in ('nam', 'nu')`),
+    check("member_squad_role", sql`${t.squadRole} in ('leader', 'assistant')`),
+    check(
+      "member_current_level",
+      sql.raw(`"member"."current_level" in (${LEVEL_CODES.map((c) => `'${c}'`).join(", ")})`),
+    ),
+    // A Đoàn sinh has a Đoàn, a birth date and a gender; a group belongs to the member's Đoàn and
+    // a role needs a group.
+    check(
+      "member_doan_sinh_profile",
+      sql`${t.kind} <> 'doan_sinh' or (${t.troopId} is not null and ${t.birthDate} is not null and ${t.gender} is not null)`,
+    ),
+    check("member_squad_in_troop", sql`${t.squadId} is null or ${t.troopId} is not null`),
+    check("member_role_needs_squad", sql`${t.squadRole} is null or ${t.squadId} is not null`),
+    // A Đoàn or group that still has anyone cannot be deleted (AC Q4).
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("restrict"),
+    foreignKey({
+      columns: [t.unitId, t.troopId, t.squadId],
+      foreignColumns: [squad.unitId, squad.troopId, squad.id],
+    }).onDelete("restrict"),
+    // One trưởng per Đội/Chúng/Đàn (PO, 08/12/2026); the code checks first to name the holder.
+    uniqueIndex("member_squad_leader").on(t.squadId).where(sql`${t.squadRole} = 'leader'`),
+    // Exam date needs a bậc date; a camp "passed" needs a year (checks per column, below).
+    ...LEVELS.map((l) =>
+      check(
+        `member_lv_${l.code}_exam`,
+        sql.raw(
+          `"member"."${levelExamCol(l.code)}" is null or "member"."${levelOnCol(l.code)}" is not null`,
+        ),
+      ),
+    ),
+    ...CAMPS.map((k) =>
+      check(
+        `member_camp_${k.code}_passed`,
+        sql.raw(
+          `not "member"."${campPassedCol(k.code)}" or "member"."${campYearCol(k.code)}" is not null`,
+        ),
+      ),
+    ),
     isolation(t.unitId),
   ],
 );

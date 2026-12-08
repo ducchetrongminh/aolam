@@ -18,6 +18,7 @@ import {
   PageTitle,
 } from "./layout";
 import { canEditMember, canManageStructure } from "./member-access";
+import { activeCounts, countInSquad, countInTroop, countOtherGender } from "./member-queries";
 import {
   addLabel,
   type Branch,
@@ -182,19 +183,12 @@ async function nameTaken(
   return rows.length > 0;
 }
 
-/**
- * How many Đoàn sinh would differ in gender from the Đoàn after it changes to `gender`. Stub
- * until spec 001 T2 adds the Đoàn sinh columns; shown on the gender-change step (AC Q2).
- */
-async function countOtherGender(_tx: Tx, _troopId: string, _gender: Gender): Promise<number> {
-  return 0;
-}
-
 // ---- Đoàn list and create ----
 
 troops.get("/don-vi/:unit/doan", async (c) => {
   const u = c.var.unit;
   const rows = (await u.tx.select().from(troop)).sort((a, b) => collator.compare(a.name, b.name));
+  const counts = await activeCounts(u.tx);
   const canAdd = canManageStructure(u.roles);
   return c.html(
     <Layout title="Đoàn" loggedIn>
@@ -213,7 +207,12 @@ troops.get("/don-vi/:unit/doan", async (c) => {
               href={`${base(c)}/doan/${t.id}`}
               class="flex min-h-14 items-center gap-3 border-b border-stone-200 px-1 py-3 hover:bg-stone-50"
             >
-              <span class="min-w-0 flex-1 text-lg font-semibold">{t.name}</span>
+              <span class="min-w-0 flex-1 text-lg font-semibold">
+                {t.name}
+                <span class="block text-base font-normal text-stone-600">
+                  {counts.get(t.id) ?? 0} Đoàn sinh
+                </span>
+              </span>
               <span class={lozenge}>{desc(t)}</span>
               <span aria-hidden="true" class="text-2xl text-stone-500">
                 ›
@@ -453,8 +452,16 @@ troops.post("/don-vi/:unit/doan/:id/sua", async (c) => {
   return c.redirect(`${base(c)}/doan/${t.id}`, 303);
 });
 
-// Deleting a Đoàn deletes its groups, positions and giao tạm (cascade, AC P10). T2 refuses it
-// while the Đoàn has Đoàn sinh (AC Q4).
+// Deleting a Đoàn deletes its groups, positions and giao tạm (cascade, AC P10). It is refused
+// while the Đoàn has any Đoàn sinh, whatever their status (AC Q4; the foreign key is the backstop).
+const Blocked = (p: { c: Ctx; title: string; why: string; back: string; eyebrow: string }) => (
+  <Page c={p.c} title={p.title} eyebrow={p.eyebrow}>
+    <p class="mt-4 text-stone-700">{p.why}</p>
+    <a href={p.back} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+      Quay lại
+    </a>
+  </Page>
+);
 const DeleteTroop = (p: { c: Ctx; t: Troop }) => (
   <Page c={p.c} title="Xóa Đoàn?" eyebrow={p.t.name}>
     <p class="mt-4 text-stone-700">
@@ -471,14 +478,30 @@ const DeleteTroop = (p: { c: Ctx; t: Troop }) => (
   </Page>
 );
 
+const troopBlocked = (c: Ctx, t: Troop, n: number) =>
+  c.html(
+    <Blocked
+      c={c}
+      title="Chưa xóa được Đoàn"
+      eyebrow={t.name}
+      why={`Đoàn còn ${n} Đoàn sinh (kể cả đã nghỉ, đã chuyển đi). Hãy chuyển hoặc xóa hẳn họ trước.`}
+      back={`${base(c)}/doan/${t.id}`}
+    />,
+    409,
+  );
+
 troops.get("/don-vi/:unit/doan/:id/xoa", async (c) => {
   const t = await findTroop(c);
-  return t ? c.html(<DeleteTroop c={c} t={t} />) : missing(c, "Đoàn");
+  if (!t) return missing(c, "Đoàn");
+  const n = await countInTroop(c.var.unit.tx, t.id);
+  return n > 0 ? troopBlocked(c, t, n) : c.html(<DeleteTroop c={c} t={t} />);
 });
 
 troops.post("/don-vi/:unit/doan/:id/xoa", async (c) => {
   const t = await findTroop(c);
   if (!t) return missing(c, "Đoàn");
+  const n = await countInTroop(c.var.unit.tx, t.id);
+  if (n > 0) return troopBlocked(c, t, n);
   await c.var.unit.tx.delete(troop).where(eq(troop.id, t.id));
   return c.redirect(`${base(c)}/doan`, 303);
 });
@@ -559,7 +582,7 @@ troops.post("/don-vi/:unit/doan/:id/nhom", async (c) => {
   if (!v.name) e.name = "Hãy nhập tên.";
   else if (v.name.length > NAME_MAX) e.name = `Tên dài tối đa ${NAME_MAX} ký tự.`;
   else if (await nameTaken(tx, squad, v.name, undefined, eq(squad.troopId, t.id)))
-    e.name = "Đoàn này đã có nhóm tên này.";
+    e.name = "Đoàn này đã có Đội/Chúng/Đàn tên này.";
   const kind =
     allowed.length === 1
       ? allowed[0]
@@ -597,7 +620,7 @@ troops.post("/don-vi/:unit/doan/:id/nhom", async (c) => {
         submit="Thêm"
         v={v}
         kinds={allowed.length > 1 ? allowed : undefined}
-        e={{ name: "Đoàn này đã có nhóm tên này." }}
+        e={{ name: "Đoàn này đã có Đội/Chúng/Đàn tên này." }}
         back={`${base(c)}/doan/${t.id}`}
       />,
       422,
@@ -649,16 +672,30 @@ troops.post("/don-vi/:unit/nhom/:id", async (c) => {
   if (!name) error = "Hãy nhập tên.";
   else if (name.length > NAME_MAX) error = `Tên dài tối đa ${NAME_MAX} ký tự.`;
   else if (await nameTaken(tx, squad, name, g.id, eq(squad.troopId, g.troopId)))
-    error = "Đoàn này đã có nhóm tên này.";
+    error = "Đoàn này đã có Đội/Chúng/Đàn tên này.";
   if (error) return c.html(<RenameGroup c={c} g={g} name={name} error={error} />, 422);
   await tx.update(squad).set({ name }).where(eq(squad.id, g.id));
   return c.redirect(`${base(c)}/doan/${g.troopId}`, 303);
 });
 
-// T2 refuses deleting a group that has Đoàn sinh (AC Q4).
+// Refused while the group has any Đoàn sinh, whatever their status (AC Q4).
+const squadBlocked = (c: Ctx, g: Squad & { troop: Troop }, n: number) =>
+  c.html(
+    <Blocked
+      c={c}
+      title={`Chưa xóa được ${SQUAD_LABEL[g.kind]}`}
+      eyebrow={g.troop.name}
+      why={`${SQUAD_LABEL[g.kind]} ${g.name} còn ${n} Đoàn sinh (kể cả đã nghỉ, đã chuyển đi). Hãy xếp họ sang Đội/Chúng/Đàn khác trước.`}
+      back={`${base(c)}/nhom/${g.id}`}
+    />,
+    409,
+  );
+
 troops.get("/don-vi/:unit/nhom/:id/xoa", async (c) => {
   const g = await findSquad(c);
   if (!g) return missing(c, "nhóm");
+  const n = await countInSquad(c.var.unit.tx, g.id);
+  if (n > 0) return squadBlocked(c, g, n);
   return c.html(
     <Page c={c} title={`Xóa ${SQUAD_LABEL[g.kind]} ${g.name}?`} eyebrow={g.troop.name}>
       <form method="post" action={`${base(c)}/nhom/${g.id}/xoa`}>
@@ -675,6 +712,8 @@ troops.get("/don-vi/:unit/nhom/:id/xoa", async (c) => {
 troops.post("/don-vi/:unit/nhom/:id/xoa", async (c) => {
   const g = await findSquad(c);
   if (!g) return missing(c, "nhóm");
+  const n = await countInSquad(c.var.unit.tx, g.id);
+  if (n > 0) return squadBlocked(c, g, n);
   await c.var.unit.tx.delete(squad).where(eq(squad.id, g.id));
   return c.redirect(`${base(c)}/doan/${g.troopId}`, 303);
 });

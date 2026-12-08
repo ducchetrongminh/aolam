@@ -1,7 +1,16 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import {
+  APP_URL,
+  connect,
+  OWNER_URL,
+  resetUnits,
+  seedDoanSinh,
+  seedLeader,
+  seedTroop,
+  seedUnit,
+} from "./helpers";
 
 // ADR 0011: Đoàn sinh and Huynh trưởng share the `member` table. A Huynh trưởng route must never
 // read or change a Đoàn sinh row, and an account on one must not let anyone in.
@@ -13,7 +22,10 @@ let owner: pg.Client;
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await resetUnits(owner); // other files delete units without removing Đoàn sinh first
+  await owner.end();
+});
 
 const MGR = "mgr@example.com";
 const KID = "kid@example.com";
@@ -40,15 +52,10 @@ const post = (path: string, cookie: string, form: Record<string, string> = {}) =
 
 beforeEach(async () => {
   await owner.query(`delete from session`);
-  await owner.query(`delete from unit`);
+  await resetUnits(owner);
   A = await seedUnit(owner, "Đơn vị A");
   await seedLeader(owner, A, MGR, { admin: true });
-  kid = (
-    await owner.query(
-      `insert into member (unit_id, kind, full_name) values ($1, 'doan_sinh', 'Em Bé') returning id`,
-      [A],
-    )
-  ).rows[0].id;
+  kid = await seedDoanSinh(owner, A, await seedTroop(owner, A), { name: "Em Bé" });
 });
 
 const state = async () =>

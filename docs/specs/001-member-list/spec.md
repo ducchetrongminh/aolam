@@ -6,6 +6,7 @@ Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quy�
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
 người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
 https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
+Sửa đổi: 08/12/2026 — mỗi ô ngày vừa gõ được dạng `dd/mm/yyyy` vừa bấm biểu tượng lịch cuối ô để chọn từ lịch của trình duyệt (ô luôn hiện dd/mm/yyyy; chỉ cửa sổ lịch theo ngôn ngữ trình duyệt); Ngày gia nhập khi thêm mới mặc định là hôm nay; danh sách Đoàn sinh có thêm dạng bảng trên màn từ 768px trở lên, màn hẹp luôn là danh sách (nút Danh sách / Bảng; "Lọc" và "Cột" là hai mục thu gọn; người dùng chọn cột, lọc theo Đoàn, giới tính, bậc, sắp xếp theo cột; lựa chọn được nhớ) (PO). Phê duyệt sửa đổi: khi PO merge PR của nhánh này.
 Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm": mọi ngày là một ô chọn ngày, không biết ngày thì người
 dùng tự chọn 01/01 (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
 Sửa đổi: ngày chỉ biết năm (đã bỏ, xem dòng trên); Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
@@ -148,6 +149,7 @@ Xem, tìm
   Đội/Chúng/Đàn; Đoàn sinh chưa vào nhóm nào nằm ở mục "Chưa xếp" của Đoàn; mỗi nhóm hiện
   số Đoàn sinh. Đoàn và nhóm xếp theo tên; Đoàn sinh xếp theo tên rồi họ (vd. "Nguyễn Văn An"
   trước "Lê Thị Bình"). Mỗi dòng hiện họ tên, pháp danh, bậc đang học.
+- [ ] KHI chuyển sang dạng "Bảng" THÌ mỗi Đoàn sinh một dòng với các cột người dùng chọn (Pháp danh, Tuổi, Giới tính, Đoàn, Đội/Chúng/Đàn, Bậc đang học, Ngày gia nhập, Ngày phát nguyện, Phụ huynh, Điện thoại phụ huynh); bấm tiêu đề cột để sắp xếp; lọc theo Đoàn, giới tính, bậc; tìm kiếm như dạng danh sách; lựa chọn dạng xem và cột được nhớ cho lần sau. Dạng "Danh sách" vẫn là mặc định.
 - [ ] KHI gõ một phần họ tên hoặc pháp danh THÌ chỉ còn các Đoàn sinh khớp, không phân biệt
   hoa thường và có dấu hay không (gõ "duc" tìm được "Đức").
 - [ ] KHI lọc theo một Đoàn THÌ chỉ thấy Đoàn sinh của Đoàn đó.
@@ -168,7 +170,7 @@ Thêm, sửa
   KHI so một ngày với năm của trại huấn luyện THÌ so theo năm: chỉ không lưu được khi năm nhỏ
   hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
 - [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc, ngày trúng cách
-  THÌ nhập bằng một ô chọn ngày (từ 01/01/1900 đến hôm nay); mọi nơi hiện đủ ngày/tháng/năm.
+  THÌ vừa gõ được dạng dd/mm/yyyy vừa chọn được từ lịch (từ 01/01/1900 đến hôm nay); mọi nơi hiện đủ ngày/tháng/năm theo dạng dd/mm/yyyy.
 - [ ] KHI hai bậc học có cùng ngày lên bậc (vd. Hướng Thiện và Sơ Thiện cùng 15/08/2019) THÌ bậc
   được đề xuất làm bậc đang học là bậc đứng sau trong danh sách bậc (Sơ Thiện).
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,

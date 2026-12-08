@@ -3,7 +3,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { withDb, withUnit } from "../src/db/client";
 import { rolesOf } from "../src/unit";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import {
+  APP_URL,
+  connect,
+  OWNER_URL,
+  resetUnits,
+  seedDoanSinh,
+  seedLeader,
+  seedTroop,
+  seedUnit,
+} from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, cookie = "") =>
@@ -13,7 +22,10 @@ let owner: pg.Client;
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await resetUnits(owner); // other files delete units without removing Đoàn sinh first
+  await owner.end();
+});
 
 let A: string;
 let B: string;
@@ -29,7 +41,7 @@ async function login(email: string, extra = ""): Promise<string> {
 
 beforeEach(async () => {
   await owner.query(`delete from session`);
-  await owner.query(`delete from unit`); // cascades to leaders and positions
+  await resetUnits(owner); // cascades to leaders and positions
   A = await seedUnit(owner, "Đơn vị A");
   B = await seedUnit(owner, "Đơn vị B");
   C = await seedUnit(owner, "Đơn vị C (không thuộc)");
@@ -40,25 +52,22 @@ beforeEach(async () => {
 
 describe("members of kind doan_sinh (ADR 0011)", () => {
   it("cannot hold a position, and an account of one does not let anyone in", async () => {
-    const { rows } = await owner.query(
-      `insert into member (unit_id, kind, full_name) values ($1, 'doan_sinh', 'Em') returning id`,
-      [A],
-    );
+    const kid = await seedDoanSinh(owner, A, await seedTroop(owner, A), { name: "Em" });
     await expect(
       owner.query(
         `insert into "position" (unit_id, member_id, kind) values ($1, $2, 'secretary')`,
-        [A, rows[0].id],
+        [A, kid],
       ),
     ).rejects.toThrow();
     await expect(
       owner.query(
         `insert into "position" (unit_id, member_id, member_kind, kind) values ($1, $2, 'doan_sinh', 'secretary')`,
-        [A, rows[0].id],
+        [A, kid],
       ),
     ).rejects.toThrow();
     await owner.query(
       `insert into account (unit_id, member_id, email) values ($1, $2, 'em@example.com')`,
-      [A, rows[0].id],
+      [A, kid],
     );
     const res = await call(`/don-vi/${A}/`, await login("em@example.com"));
     expect(res.status).toBe(302);
@@ -288,7 +297,7 @@ describe("row-level security on the unit tables (as the app role)", () => {
       await expect(
         withUnit(db, A, (tx) =>
           tx.execute(
-            `insert into "position" (unit_id, member_id, kind) values ('${A}', '${rows[0].id}', 'secretary')`,
+            `insert into "position" (unit_id, member_id, kind) values ('${A}', '${rows[0]?.id}', 'secretary')`,
           ),
         ),
       ).rejects.toThrow();

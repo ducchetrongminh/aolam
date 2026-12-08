@@ -7,6 +7,8 @@ import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
 import { account, member, position, THUONG_VU, troopAssignment } from "./db/schema";
 import { deleteUnit } from "./delete-unit";
+import { doanSinh } from "./doan-sinh";
+import { doanSinhForm } from "./doan-sinh-form";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
 import { leaders, managerCount } from "./leaders";
@@ -237,6 +239,8 @@ units.route("/", requests);
 units.route("/", leaders);
 units.route("/", positions);
 units.route("/", troops);
+units.route("/", doanSinhForm);
+units.route("/", doanSinh);
 units.route("/", unitInfo);
 units.route("/", deleteUnit);
 
@@ -260,6 +264,7 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
           </NavRow>
         )}
         <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
+        <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/doan`}>Đoàn</NavRow>
         {u.roles.isManager && (
           <>

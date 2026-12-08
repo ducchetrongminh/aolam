@@ -327,7 +327,7 @@ describe("Đội / Chúng / Đàn (A3, A5, Q3)", () => {
   it("Q3: a name is unique per Đoàn (ignoring case and spaces), free in another Đoàn", async () => {
     const dup = await post(u(`/doan/${t.t1}/nhom`), cookie[ADMIN], { name: " đội  SEN" });
     expect(dup.status).toBe(422);
-    expect(await dup.text()).toContain("đã có nhóm tên này");
+    expect(await dup.text()).toContain("đã có Đội/Chúng/Đàn tên này");
     expect((await post(u(`/doan/${t.t2}/nhom`), cookie[ADMIN], { name: "Đội Sen" })).status).toBe(
       303,
     );
