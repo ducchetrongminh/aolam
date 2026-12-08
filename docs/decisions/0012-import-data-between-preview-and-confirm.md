@@ -37,12 +37,20 @@ at most 1,000.
    in no backup, Neon history included; nothing to purge but ids; double confirm and replay
    after cancel fail because the row is gone. Cons: the preview exists only as the response to
    the upload and confirm posts (refreshing the page re-posts the file); the confirm post carries
-   the rows again (about 30 KB for 50 rows, under 1 MB for 1,000); a little more code (hashing,
+   the rows again (about 30 KB for 50 rows, under 1 MB for 1,000); while the preview is open the
+   rows sit in that browser tab, often on a shared phone, so responses must send `Cache-Control:
+   no-store` to keep them out of the back/forward cache and history; a little more code (hashing,
    hidden field).
 3. **Read the file again at confirm** (the manager selects it a second time). Pros: nothing kept
    at all. Cons: an extra step that people will get wrong (another file, an edited file); the
    result could differ from the preview without the manager noticing.
-4. **Workers KV or Durable Object with a 24-hour TTL.** Pros: expiry built in. Cons: a second
+4. **Rows encrypted in the database with a key only the browser holds** (the key in a cookie or
+   the URL fragment, the ciphertext in `member_import`). Pros: a normal `GET` preview that can be
+   reloaded; backups and Neon history hold only ciphertext. Cons: key handling (where the key
+   lives, that it never reaches a log or the server at rest) is easy to get subtly wrong; the
+   ciphertext still sits in backups, so "not in backups" depends on the encryption being right;
+   more code than option 2 for a page people use a few times.
+5. **Workers KV or Durable Object with a 24-hour TTL.** Pros: expiry built in. Cons: a second
    data store to secure, back up or not, and test; KV is eventually consistent, so double
    confirm needs the database anyway; data leaves the Singapore region by design (KV replicates
    globally), which touches ADR 0010's cross-border dossier.
@@ -51,7 +59,8 @@ at most 1,000.
 Proposed: option 2. It is the only option where "not in backups" is true without relying on a
 provider's retention settings, and the spec's other rules (only the starter, 24 hours, cancel
 deletes, no double add) follow from the import row's existence. The extra code is small and is
-tested like everything else.
+tested like everything else. Option 4 buys a reloadable preview, which the spec does not ask
+for, at the cost of key management.
 
 ## Consequences
 - Easier: the pending data needs no purge, no backup exclusion and no mention in the data

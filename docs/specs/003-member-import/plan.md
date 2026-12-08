@@ -34,11 +34,12 @@ the same right as adding a Đoàn sinh) and answers 403 otherwise, before readin
    unknown columns are listed by header and their cells dropped right here, so no later layer ever
    holds them (AC F9). Each value is parsed by the spec's rules into a `ParsedRow`: the Đoàn sinh's
    fields, tu học columns, `warnings[]` and `errors[]`, each naming its column ("Ngày gia nhập: ở
-   tương lai, đã bỏ"). Dates: Excel date cell (< 1910 → unreadable), `d/m/yyyy` with `/ - .`,
-   `yyyy-mm-dd`, or a year 1900 … this year (number or text, not a date cell) → `YYYY-01-01` with
-   the "chỉ ghi năm, lấy ngày 1/1" warning. Everything already defined by spec 001 is reused from
-   `member-rules.ts` (`parseDate`, `profileDateErrors`, `tuHocErrors`, `ageWarning`,
-   `genderWarning`, `suggestLevel`, `smallestLevel`, `todayVN`); the name length limits that only
+   tương lai, đã bỏ"). Dates: Excel date cell (< 1910 → unreadable), text through the existing
+   `parseInputDate` (`d/m/yyyy` with `/ - .`, `yyyy-mm-dd`, 4-digit year), or a year 1900 … this
+   year (number or text, not a date cell) → `YYYY-01-01` with the "chỉ ghi năm, lấy ngày 1/1"
+   warning. Everything already defined by spec 001 is reused: from `member-rules.ts`
+   `parseInputDate`, `profileDateErrors`, `tuHocErrors`, `ageWarning`, `genderWarning`,
+   `suggestLevel`, `todayVN`; from `levels.ts` `smallestLevel`. The name length limits that only
    live in `doan-sinh-form.tsx` today move to `member-rules.ts` so the form and the import share
    them. New pure helpers: `nameKey` (see below), `parsePhone` (strip spaces, `.`, `-`; `+84` →
    `0`; 9 digits not starting with 0 → add `0`; must end as 10 digits starting with 0), and
@@ -55,8 +56,8 @@ the same right as adding a Đoàn sinh) and answers 403 otherwise, before readin
 4. *Routes and screens* (`src/import.tsx`): upload, preview, confirm, cancel, result, template.
 
 **Name comparison (`nameKey`).** NFC, lower case, trimmed, inner spaces collapsed, and the tone
-mark of the syllable-final `oa`, `oe`, `uy` moved to the "new style" position (`hoà` → `hòa`,
-`thuỷ` → `thủy`; `qu` + vowel is left alone, `quý` stays). Accents are kept, so "Đức" ≠ "Duc" and
+mark of the syllable-final `oa`, `oe`, `uy` moved to one canonical position, the first vowel
+("old style": `hoà` → `hòa`, `thuỷ` → `thủy`; `qu` + vowel is left alone, `quý` stays). Accents are kept, so "Đức" ≠ "Duc" and
 "Hoa" ≠ "Hòa". Used for member names (duplicates), Đoàn names and group names. Matching runs in
 code over the unit's rows (about 50; plan 001 does the same for search), not in SQL. The database's
 existing unique indexes on Đoàn and group names ignore only case and spaces, so a unit can hold
@@ -66,24 +67,34 @@ the spec says.
 **Where the rows wait (ADR 0012, option 2 proposed).** The upload request parses the file in
 memory and never stores it. It inserts one `member_import` row (no personal data: id, unit,
 starter's member id, SHA-256 of the rows, the preview's fingerprint, time) and answers with the
-preview page directly (no redirect). The page carries the parsed rows — template columns only,
-already normalised — as JSON in a hidden field of the confirm form. Confirm posts them back to
-`/nhap-doan-sinh/<id>/xac-nhan`:
+preview page directly (no redirect). The page carries layer 1's output for the template columns
+only — each row's file row number and its typed cells (text, number or date), not the normalised
+values, so the warnings ("chỉ ghi năm", a dropped phone or bậc) can be rebuilt — as JSON in a
+hidden field of the confirm form (`autocomplete="off"`); `rows_sha256` covers that JSON. The
+fingerprint covers each row's group, Đoàn, group, stored values and warnings, and the groups to
+create; layers 2 and 3 are deterministic for the same cells, data and day, so an unchanged import
+gives the same fingerprint. Preview, result and "không còn" responses send `Cache-Control:
+no-store` so the browser does not keep the rows in its back/forward cache or history. Confirm posts
+them back to `/nhap-doan-sinh/<id>/xac-nhan`:
 1. lock the unit row (`SELECT … FOR UPDATE`, as plan 002) so two confirms, or a confirm and a
    manager's edit, run one after the other;
 2. load `member_import` by id **and** the caller's member id (row-level security limits it to the
    unit). Missing, someone else's, older than 24 hours, or a hash that does not match → the same
-   "Lần nhập này không còn" page with 404 for every case (AC P3, P4);
-3. re-parse the posted rows through layer 2's validation (they come from the client) and classify
-   them again against the current data; if the fingerprint differs from the stored one, store the
+   "Lần nhập này không còn" page with 404 for every case (AC P4; a person not active in the unit
+   never gets here: `unitGuard` redirects them to `NO_ACCESS` whatever the id, AC P3);
+3. run the posted cells through layers 2 and 3 again (they come from the client) against the
+   current data; if the fingerprint differs from the stored one, store the
    new one and answer with the new preview and a notice "Dữ liệu đã thay đổi, hãy xem lại" (AC C4);
 4. otherwise insert the groups to create and all "Sẽ thêm" rows (one multi-row `INSERT` each,
    status `active`, tu học columns, `current_level`), delete the `member_import` row, and answer
    with the result page (not a redirect: the lists exist only in this response, AC C3).
 Any error rolls the whole transaction back (`unitGuard` already does). A second click finds no
 import row (deleted by the first, which held the lock) → "không còn" page; nothing is added twice
-(AC C5). Cancel deletes the row and redirects to the start page. `purge_expired()` deletes rows
-older than 24 hours. Nothing personal is stored, so nothing is in backups (AC M3).
+(AC C5). Cancel deletes the row and redirects to the start page. An import row older than 24
+hours is refused at once (step 2) and removed by the next daily `purge_expired()` run (cron at
+20:17 UTC), so the row itself can last up to about 48 hours; it holds no personal data, so I read
+AC M2 as met by the refusal. The PO may prefer an hourly cron (one line in `wrangler.jsonc`).
+Nothing personal is stored, so nothing is in backups (AC M3).
 
 **Template (`importTemplate(troopNames)`).** Built per request by the same `xlsx.ts` (stored ZIP
 entries, no compression): sheet "Đoàn sinh" with the header row (bold, frozen) and every column in
@@ -94,9 +105,16 @@ most likely error (a Đoàn name that does not match) at no cost; the PO can dro
 No data validation drop-downs (Google Sheets and old Excel handle them differently; plain text is
 enough because values are matched loosely).
 
-**Logs.** No `console.*` in the import code; parse errors are codes; a test spies on `console`
-during an upload, preview, confirm and failure with known fake names and checks that none appears
-(AC M3). Hono's error handler logs only the error message, which never contains cell values.
+**Logs and errors.** No `console.*` in the import code; parse errors are codes. The app has no
+`app.onError` today, so Hono's default handler runs `console.error(err)` and answers "Internal
+Server Error" in English. A failed query throws drizzle's `DrizzleQueryError`, whose message holds
+the SQL and every bound value: a failed multi-row insert at confirm would log every name, birth
+date and phone of the batch. T3 therefore adds an app-wide `app.onError` that logs only the error's
+name, SQL state code and constraint name (never the message, params or detail) and answers a
+Vietnamese error page ("Có lỗi, chưa có gì được lưu. Hãy thử lại."), which also gives AC C2's "người
+dùng được báo". This applies to every route of the app, not only the import. A test spies on
+`console` during upload, preview, confirm, a parse failure and a forced database error (a
+constraint violation on insert) with known fake names, and checks that none appears (AC M3).
 
 **Rows shown.** The preview lists every row (spec), grouped Lỗi → Sẽ thêm with warnings → Sẽ thêm →
 Đã có, each with its file row number and the values read (dates as `longDate`). On a phone each row
@@ -141,9 +159,9 @@ least one real file saved by Excel and one downloaded from Google Sheets, fake d
 
 | AC | Spec criterion (short) | Test | Task |
 |---|---|---|---|
-| P1 | Non-manager: no entry, every route refused, also posted directly | Int (each route × each non-manager position) | T3, T4 |
+| P1 | Non-manager: no entry, every route refused, also posted directly | Int (each route × each non-manager position; the "Nhập từ file" entry points absent from their unit home and Đoàn sinh list) | T3, T4 |
 | P2 | Everything added belongs to unit A; matching and duplicates only against A, even for a manager of A and B who edits the request | Int (B's Đoàn and member with the same names; posted ids of B), DB (composite FKs) | T3, T4 |
-| P3 | Not active in A (incl. manager of B) opening or confirming A's import → same as non-existent | Int (compare status and body) | T4 |
+| P3 | Not active in A (incl. manager of B) opening or confirming A's import → same as non-existent | Int (outsider's response for an existing import id equals that for a random id: `unitGuard`'s redirect) | T4 |
 | P4 | Another manager of A → same as non-existent | Int | T4 |
 | P5 | Start in A, open B in another tab, confirm on A's page → into A | Int | T4 |
 | P6 | Starter loses manager rights or becomes Đã nghỉ before confirm → refused, nothing added | Int | T4 |
@@ -187,8 +205,8 @@ least one real file saved by Excel and one downloaded from Google Sheets, fake d
 | C5 | Confirm twice, or import the same file again → nothing added twice | Int | T4 |
 | C6 | Cancel at any step → nothing added, import row deleted | Int, DB | T3 |
 | M1 | After the preview the file is gone; only template columns kept | Int (no table holds file bytes or ignored values; the hidden field holds only template columns) | T3 |
-| M2 | After confirm or cancel nothing of the import is left; abandoned → gone within 24 hours | Int, DB (`purge_expired()` with a 25-hour-old row) | T3, T4 |
-| M3 | Not in backups; no content in logs | Review (ADR 0012: nothing personal stored), Int (console spy with fake names) | T3, T4 |
+| M2 | After confirm or cancel nothing of the import is left; abandoned → gone within 24 hours | Int (a 25-hour-old row refused; `Cache-Control: no-store` on preview and result), DB (`purge_expired()` removes it) | T3, T4 |
+| M3 | Not in backups; no content in logs | Review (ADR 0012: nothing personal stored), Int (console spy with fake names, incl. a forced database error) | T3, T4 |
 | U1 | Vietnamese only, template included; works at 360px (template, choose file, preview); ≥ 44×44px | UI per task, E2E (download, fill, upload, preview, confirm at 360px) | T3, T4 |
 
 ## Spec amendment (in this PR, approved when the PO merges it)
@@ -224,6 +242,9 @@ unchanged; only the example is replaced by that sentence.
   as a processing activity.
 - **Large posted forms.** The confirm form re-posts up to about 1 MB of JSON. Workers accept it;
   the hidden field is in a form that phones handle fine. Measured with the 1,000-row file in T4.
+- **Rows in the browser (ADR 0012).** While the preview is open the rows live in that tab, often
+  on a shared phone. `Cache-Control: no-store` keeps them out of the back/forward cache and history;
+  closing the tab or confirming ends them.
 - **Tone-mark normalisation.** `nameKey` covers the common old/new placements (`oa`, `oe`, `uy`);
   rarer variants are treated as different names, which at worst shows a duplicate as "Sẽ thêm"
   (the manager sees the preview). Covered by a table of examples in tests.

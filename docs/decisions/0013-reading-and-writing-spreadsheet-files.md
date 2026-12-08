@@ -22,17 +22,20 @@ An `.xlsx` file is a ZIP archive of XML files. Workers and Node 22 both have
    published only on SheetJS's own CDN, not the npm registry (the npm `xlsx@0.18.5` is old and has
    published advisories); large (about 1 MB unminified); more than this feature needs.
 2. **ExcelJS.** Pros: popular, reads styles and number formats, writes formatted files. Cons:
-   built on Node streams and `fs`; does not run on Workers without polyfills; large.
+   APIs centred on Node streams and `fs` (the Worker's `nodejs_compat` flag covers some of it,
+   untested); large bundle and CPU cost for one sheet of values.
 3. **A small ZIP library (`fflate`, about 8 KB) plus our own reader of the few XML parts we
    need.** Pros: one tiny, widely used, dependency-free package; synchronous unzip is easy to
    bound. Cons: still a dependency for what the platform already does.
 4. **Our own minimal reader and writer on platform APIs** (`DecompressionStream` for ZIP,
-   `TextDecoder`, about 300 lines): read the first sheet, shared and inline strings, cell styles
+   `TextDecoder`, an estimated 400–500 lines with the XML tokenizer): read the first sheet, shared and inline strings, cell styles
    and number formats (to detect date cells), the 1904 date system; write the template as a ZIP
    with stored (uncompressed) entries. CSV: a small RFC 4180 parser with a strict UTF-8
    `TextDecoder`. Pros: no dependency; only what the spec needs; easy to bound (stop decompressing
    past a size cap, protecting against ZIP bombs; stop at 1,000 data rows). Cons: our code to
-   maintain; files with features we do not handle (encrypted, ZIP64, strict OOXML) are refused as
+   maintain; Workers has no `DOMParser`, so it includes a small hand-written XML tokenizer
+   (entity and numeric character references, `_xHHHH_` escapes, rich-text runs `<r><t>` in shared
+   strings, `xml:space`), which is the larger maintenance risk; files with features we do not handle (encrypted, ZIP64, strict OOXML) are refused as
    "file hỏng" rather than read; needs real files from Excel and Google Sheets as test fixtures.
 
 ## Decision
