@@ -15,8 +15,9 @@ No feature code without an approved spec. Every PR links the spec or issue it se
 
 ## III. Written, traceable, auditable
 Decisions, operations and analysis live in `docs/` under version control. Accepted
-records are never rewritten — they are superseded, or amended by a dated section added at the
-end that leaves the earlier text as it was (PO, 08/12/2026), so history stays as proof.
+records are never rewritten — they are superseded, or amended, when the PO decides, by a dated
+section added at the end that leaves the earlier text as it was (PO, 08/12/2026), so history
+stays as proof.
 
 ## IV. Unofficial community app
 This app is not an official product of the organization. It must not claim to be,

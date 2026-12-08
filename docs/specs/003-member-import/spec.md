@@ -324,7 +324,7 @@ Không còn.
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ô chỉ ghi năm đọc là 01/01 (sửa 08/12/2026); Đội/Chúng/Đàn tạo khi
 nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn tác; giới hạn
-5 MB, 100 dòng (sửa 08/12/2026, trước là 1.000), 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
+5 MB, 100 dòng (sửa 08/12/2026, trước là 1.000), 24 giờ (bỏ 08/12/2026); phê duyệt sau spec 002 (spec 002 đã Approved);
 Đoàn nhập ngay khi tạo đơn vị, điền sẵn 6 Đoàn, ít nhất một; người tạo
 chọn được Đoàn trưởng hoặc Đoàn phó của một Đoàn lúc tạo (sửa spec 002 trong PR này); Đoàn
 có giới tính Nam / Nữ / Chung, bắt buộc chọn; Đoàn sinh khác giới tính thì cảnh báo, vẫn lưu

@@ -235,8 +235,11 @@ unchanged; only the example is replaced by that sentence.
   (chunked sheet, early stop): 100 full rows ≈ 6–7 ms CPU, a 1,000-row file refused at row 102 in
   ≈ 7 ms; about 4 ms of that is fixed cost, mostly Node's stream and zlib wrappers, which Workers
   implements natively, so the real figure is likely lower but is only known once deployed. Rules
-  and rendering (T2, T3) add to it. If the deployed app exceeds 10 ms on 100 rows, the options are
-  a lower limit or the Workers Paid plan (PO).
+  and rendering (T2, T3) add to it. T3, upload → preview of 100 full rows (CSV, every column
+  filled), warm, Node 22: read 0.6 ms, parse 3 ms, classify 1.1 ms, fingerprint 1.3 ms, render
+  2.3 ms (a 270 KB page: every row as a card and a table row, plus the hidden cells), ≈ 8 ms in
+  all; a cold isolate costs more. If the deployed app exceeds 10 ms on 100 rows, the options are
+  a lower limit, a lighter page (one layout per row) or the Workers Paid plan (PO).
 - **Real-world files.** Excel, LibreOffice and Google Sheets write slightly different XML (shared
   vs inline strings, date styles, data descriptors). Fixtures come from openpyxl and LibreOffice
   (PO, 08/12/2026), not from the Excel and Google Sheets that users have, so Excel's extra markup

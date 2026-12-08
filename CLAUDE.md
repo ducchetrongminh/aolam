@@ -75,7 +75,7 @@ laptop, in step order).
 | Non-negotiable principles | `docs/constitution.md` |
 | How the org operates (business analysis) | `docs/domain/` — `glossary.md`, `actors.md`, `processes/<name>.md` |
 | GĐPT rules (Nội quy), the domain's source of truth | `docs/domain/noi-quy-gdpt.md` — cite as `NQ Chương.Điều.Khoản.Điểm`, e.g. `NQ III.15.4.e` |
-| Decisions | `docs/decisions/NNNN-title.md` (MADR, numbered, immutable once accepted) |
+| Decisions | `docs/decisions/NNNN-title.md` (MADR, numbered; once accepted only superseded or amended, never rewritten) |
 | Feature specs | `docs/specs/NNN-feature/` — `spec.md`, `plan.md`, `tasks.md` |
 | Templates | `docs/templates/` |
 | Deploy and operate (runbook) | `docs/operations/runbook.md` |

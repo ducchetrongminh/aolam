@@ -98,4 +98,5 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | File mẫu nhập danh sách | `importTemplate()`, `IMPORT_COLUMNS` | File Excel có sẵn các cột để điền danh sách Đoàn sinh, tất cả cột dạng Văn bản, kèm trang "Hướng dẫn" (spec 003). |
 | Trùng (Đoàn sinh đã có, trùng dòng) | `nameKey()`, `PreviewRow.status` (`add`, `existing`, `error`) | Cùng họ tên (không phân biệt hoa thường, khoảng trắng; giữ dấu) và cùng ngày sinh. Đã có trong đơn vị thì bỏ qua; trùng giữa các dòng thì là lỗi (spec 003). |
 | Xem trước khi nhập | `classify()`, `Preview` | Kết quả đọc file: dòng sẽ thêm, đã có, lỗi, cảnh báo, Đội/Chúng/Đàn sẽ tạo; chưa lưu gì (spec 003). |
+| Nhập Đoàn sinh từ file | `importRoutes` (`/don-vi/<đơn vị>/nhap-doan-sinh`), `TemplateRow` | Người quản lý tải file đã điền lên, xem trước rồi xác nhận; lối vào ở trang chủ đơn vị. Không lưu gì giữa lúc xem trước và lúc xác nhận: trang xem trước mang theo các ô của cột mẫu (ADR 0012, sửa đổi 08/12/2026). |
 | Dấu vân tay bản xem trước | `fingerprint()` | Mã SHA-256 của bản xem trước, để biết dữ liệu có đổi giữa lúc xem và lúc xác nhận (ADR 0012). |

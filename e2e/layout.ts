@@ -12,10 +12,13 @@ export async function checkPhoneLayout(page: Page) {
     .locator("a, button, input:not([type=hidden]), select, textarea")
     .all()) {
     if (!(await el.isVisible())) continue; // e.g. the Share button where the browser cannot share
-    // A checkbox is tapped through its label, so the label's box is the tap target.
+    // A checkbox, a radio or a styled file field is tapped through its label, so the label's box
+    // is the tap target.
     const type = await el.getAttribute("type");
     const target =
-      type === "checkbox" || type === "radio" ? el.locator("xpath=ancestor::label") : el;
+      type === "checkbox" || type === "radio" || type === "file"
+        ? el.locator("xpath=ancestor::label")
+        : el;
     const box = await target.boundingBox();
     const what = await el.evaluate((n) => n.outerHTML.slice(0, 100));
     expect(box?.width, what).toBeGreaterThanOrEqual(44);

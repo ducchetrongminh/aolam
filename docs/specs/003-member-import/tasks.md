@@ -23,7 +23,7 @@ UI-checklist review of phone and laptop screenshots (shown in the session, never
   `fingerprint`); name length limits moved from `doan-sinh-form.tsx` to `member-rules.ts`;
   `importTemplate(troopNames)` (two sheets, Text columns) — covers F2 (file), F7, F8, F9 (parser),
   R1–R7, S1–S6, L1–L3, Y1–Y3, D1–D4
-- [ ] T3 Upload and preview: app-wide `app.onError` (logs name, SQL state and constraint only;
+- [x] T3 Upload and preview: app-wide `app.onError` (logs name, SQL state and constraint only;
   Vietnamese error page), start page (template download, Google Sheets help, file field,
   no-Đoàn reminder), upload → preview (counts, groups to create, ignored columns, rows; hidden
   rows field and fingerprint), "Hủy" as a plain link to the start page (`?da-huy=1`, notice "Đã
