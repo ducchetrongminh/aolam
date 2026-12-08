@@ -85,7 +85,7 @@ Each step is a skill in `.claude/skills/`; follow it when doing that step.
 
 1. `/spec <idea>` — draft spec in Vietnamese + open questions → PR. PO answers, sets
    `Trạng thái: Approved`, merges.
-2. `/tech-plan <NNN>` — `plan.md`, `tasks.md`, ADRs with `Status: Proposed` → PR. PO accepts ADRs.
+2. `/plan-spec <NNN>` — `plan.md`, `tasks.md`, ADRs with `Status: Proposed` → PR. PO accepts ADRs.
 3. `/build <NNN|issue>` — implement, test, verify, `spec-reviewer` → PR per task.
 4. When all tasks are merged, set the spec to `Trạng thái: Implemented`.
 
