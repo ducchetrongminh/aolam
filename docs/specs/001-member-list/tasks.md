@@ -23,8 +23,8 @@ committed).
 - [ ] T3 Đoàn sinh list and detail: grouped list with counts, search, Đoàn filter, "Đã nghỉ /
   chuyển đi", detail with age, ngành and gender, current bậc, tu học by date, warnings,
   reminder, `tel:` link; unit home row "Đoàn sinh"; member counts on the Đoàn list; 150-member
-  CPU check — covers A1, A2, A8, V1–V6, E4 (display), E5, E6
-- [ ] T4 Add Đoàn sinh: Đoàn picker, shared profile form (three-box dates, gender, group and
+  CPU check — covers A1, A2, A8, V1–V6, E4 (display), E5
+- [ ] T4 Add Đoàn sinh: Đoàn picker, shared profile form (date pickers, gender, group and
   role, parent), required-field and date validation, age and gender warnings, group rules by
   gender; the test that posts every `POST` route as a view-only leader — covers A2, A3 (Đoàn sinh
   part), E1–E4, E7–E10, E13
@@ -32,7 +32,7 @@ committed).
   ends when removed); role dropped when the group changes; changing gender while in an Đội/Chúng
   asks first — covers A2, A6, A7, E4, E7–E13 (E12: group change)
 - [ ] T6 Quá trình tu học: one page per Đoàn sinh with the 12 bậc (grouped by ngành, current
-  ngành first) and 3 camps, record, overwrite or empty each; exam date, year-only ngày lên bậc,
+  ngành first) and 3 camps, record, overwrite or empty each; exam date,
   current bậc recomputed — covers A2, A3, A6, A7, E2, E3, E4, E5, L1, L2, L4, L5
 - [ ] T7 Status and delete: Đã nghỉ / Đã chuyển đi / restore, delete for good with a second
   confirmation — covers A2, A3, A6, A7, S1, S2

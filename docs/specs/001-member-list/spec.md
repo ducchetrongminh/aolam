@@ -6,7 +6,9 @@ Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quy�
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
 người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
 https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
-Sửa đổi: ngày chỉ biết năm; Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
+Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm": mọi ngày là một ô chọn ngày, không biết ngày thì người
+dùng tự chọn 01/01 (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
+Sửa đổi: ngày chỉ biết năm (đã bỏ, xem dòng trên); Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
 đổi: khi PO merge
 https://github.com/ducchetrongminh/aolam/pull/7.
 Sửa đổi: 07/12/2026 — giao diện dùng được cả trên máy tính (laptop, màn hình rộng), không chỉ điện
@@ -48,14 +50,14 @@ PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y
 | Họ tên và số điện thoại phụ huynh | Không | Liên hệ phụ huynh (`NQ VIII.43.1`) |
 | Trạng thái: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi | Có (mặc định Đang sinh hoạt) | Giữ hồ sơ khi Đoàn sinh nghỉ hoặc chuyển sinh hoạt (`NQ IV.20.4`) |
 
-**Ngày chỉ biết năm** (PO, 06/12/2026): danh sách cũ có thể chỉ ghi năm. Ngày sinh, ngày gia
-nhập, ngày phát nguyện, ngày lên bậc có thể là ngày chỉ biết năm (1900 đến năm hiện tại):
-lưu 01/01 của năm đó kèm dấu "chỉ biết năm", hiện là "2012", không hiện "01/01/2012".
-- So thứ tự hai ngày (kiểm tra khi lưu, bậc hiện tại, xếp quá trình tu học theo thời gian) mà
-  một bên chỉ biết năm, hoặc là năm của trại, thì **so theo năm**; cùng năm coi như cùng ngày.
-- Tuổi vẫn là năm hiện tại trừ năm sinh, không đổi.
-- Nhắc "Đủ 3 tháng, chưa phát nguyện" tính từ 01/01 của năm gia nhập, nhưng không nhắc khi
-  ngày gia nhập chỉ biết năm và là năm hiện tại (chưa biết đủ 3 tháng chưa).
+**Ngày** (PO, 08/12/2026, thay "ngày chỉ biết năm" của 06/12/2026): mọi ngày (sinh, gia nhập,
+phát nguyện, lên bậc, trúng cách) nhập bằng một ô chọn ngày và hiện đủ ngày/tháng/năm. Danh sách
+cũ chỉ ghi năm thì người dùng tự chọn ngày 01/01 của năm đó (hoặc ngày khác); ứng dụng không có
+dấu hay chế độ riêng cho ngày chỉ biết năm. Chỉ **năm của trại huấn luyện** là năm.
+- So thứ tự hai ngày là so ngày đủ; so một ngày với năm của trại thì **so theo năm**, cùng năm
+  coi như cùng ngày.
+- Tuổi là năm hiện tại trừ năm sinh.
+- Nhắc "Đủ 3 tháng, chưa phát nguyện" tính từ ngày gia nhập.
 
 ### Quá trình tu học
 Mỗi Đoàn sinh có hai danh sách, Huynh trưởng ghi tay (chưa có tính năng tổ chức thi). Cả hai
@@ -69,8 +71,8 @@ danh sách theo yêu cầu PO (06/12/2026).
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; mỗi trại chỉ có một dòng, ghi lại thì thay năm và kết quả (PO, 08/12/2026). **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so như ở
-"Ngày chỉ biết năm"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; mỗi trại chỉ có một dòng, ghi lại thì thay năm và kết quả (PO, 08/12/2026). **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so ngày như
+ở mục "Ngày"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
 Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính (PO, 06/12/2026): Nam, Nữ
@@ -153,17 +155,12 @@ Thêm, sửa
   ở tương lai, hoặc năm của trại huấn luyện sau năm hiện tại, THÌ không lưu được.
 - [ ] KHI một ngày trong hồ sơ hoặc quá trình tu học trước ngày sinh, ngày phát nguyện trước
   ngày gia nhập, hoặc ngày trúng cách trước ngày lên bậc của chính dòng đó THÌ không lưu được.
-  KHI một trong hai ngày đem so chỉ biết năm, hoặc là năm của trại huấn luyện, THÌ chỉ không
-  lưu được khi năm nhỏ hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
-- [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc THÌ chọn được
-  "chỉ biết năm" và chỉ nhập năm (1900 đến năm hiện tại); mọi nơi hiện ngày đó ghi năm, vd.
-  "2012"; hồ sơ có ngày chỉ biết năm sửa và lưu được mà không phải nhập đủ ngày, và đổi sang
-  ngày đủ được.
-- [ ] KHI hai dòng bậc học có cùng ngày lên bậc, hoặc cùng năm khi một bên chỉ biết năm (vd.
-  Hướng Thiện 15/08/2019 và Sơ Thiện "2019") THÌ bậc hiện tại là bậc đứng sau trong danh sách
+  KHI so một ngày với năm của trại huấn luyện THÌ so theo năm: chỉ không lưu được khi năm nhỏ
+  hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
+- [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc, ngày trúng cách
+  THÌ nhập bằng một ô chọn ngày (từ 01/01/1900 đến hôm nay); mọi nơi hiện đủ ngày/tháng/năm.
+- [ ] KHI hai bậc học có cùng ngày lên bậc (vd. Hướng Thiện và Sơ Thiện cùng 15/08/2019) THÌ bậc hiện tại là bậc đứng sau trong danh sách
   bậc (Sơ Thiện).
-- [ ] KHI ngày gia nhập chỉ biết năm và là năm hiện tại THÌ không nhắc "Đủ 3 tháng, chưa phát
-  nguyện"; năm trước đó THÌ nhắc như thường (nếu chưa có ngày phát nguyện).
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (PO, 06/12/2026).

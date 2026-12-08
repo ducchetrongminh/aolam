@@ -27,12 +27,11 @@ yes. One helper per rule, tested per position (AC A3–A8).
 
 **Pure rules in one module.** `src/member-rules.ts` (no database, no Hono) holds everything
 the spec defines as a rule, so it is unit-tested without a server and 003 (import) reuses it:
-- `PartialDate = { date: "YYYY-MM-DD", yearOnly: boolean }`; show (`"2012"` or `"15/08/2012"`),
-  parse from the three form fields, `compare` (by year when either side is year-only), range
-  checks (1900 … current year, not in the future).
+- Dates are plain `YYYY-MM-DD` strings (no year-only mode, PO 08/12/2026): show as `dd/mm/yyyy`,
+  parse from the date field, `compare`, range checks (1900-01-01 … today). Only the camp year is
+  a year; `compareToYear` compares a date with it by year.
 - Age (current year − birth year), branch age bands (6–12, 13–18, 19–50), gender-vs-Đoàn
-  warning, the "3 months, no vow" reminder (not when the join date is year-only and this
-  year), current level (latest `reached_on`, ties → later in the `NQ V.24` order).
+  warning, the "3 months, no vow" reminder (from the join date, active members only), current level (latest `reached_on`, ties → later in the `NQ V.24` order).
 - `fold(text)`: lower case, Unicode NFD, strip combining marks, `đ → d`; search matches when
   the folded name or dharma name contains the folded query.
 - "Today" and "this year" come from `todayVN()` (Asia/Ho_Chi_Minh), injectable in tests.
@@ -55,8 +54,8 @@ already does. The list shows everyone, no pagination; if units grow far past a f
 the first thing to revisit (Risks).
 
 **No-JavaScript choices** (UI, decided here, reviewed with screenshots in the PRs):
-- *Date fields:* three number boxes Ngày / Tháng / Năm. Leaving Ngày and Tháng empty means "chỉ
-  biết năm"; a hint under the field says so. One day without the other is an error.
+- *Date fields:* one native date picker (`<input type="date">`, min 1900-01-01, max today) per
+  date, no "year only" mode (PO, 08/12/2026): when only the year is known the user picks 1 January.
 - *Choosing a Đoàn, then its Đội/Chúng/Đàn:* two steps. "Thêm Đoàn sinh" and "Chuyển Đoàn" first
   show the Đoàn as a list of rows (or go straight on when there is only one); the form after it
   offers only that Đoàn's groups, each labelled with its kind (Đội, Chúng, Đàn). The server
@@ -82,17 +81,16 @@ table with `unit_id`); there are no new `SECURITY DEFINER` functions.
 | Table | Fields | Notes |
 |---|---|---|
 | `Squad` (Đội/Chúng/Đàn) | `id`, `unit_id`, `troop_id`, `name`, `kind` (`doi`, `chung`, `dan`) | Unique (`unit_id`, `troop_id`, `id`) for the member FK. Name unique per Đoàn ignoring case and extra spaces (index, as `troop`). FK (`unit_id`, `troop_id`) → `troop`, cascade. `kind` is fixed when the squad is created: `dan` in a Đồng Đoàn, else `doi` (Đoàn Nam), `chung` (Đoàn Nữ) or the chosen one (Đoàn Chung). A later change of the Đoàn's gender keeps it (AC Q2). "`dan` iff the Đoàn is ngành Đồng" crosses tables, so the code enforces it and a test covers it |
-| `Member` (Đoàn sinh) | `id`, `unit_id`, `full_name`\*, `dharma_name`\*, `birth_date`\* + `birth_year_only`, `gender` (`nam`, `nu`)\*, `troop_id`, `squad_id` (null), `squad_role` (null, `leader` or `assistant`), `joined_on` + `joined_year_only`, `vow_on` + `vow_year_only`, `guardian_name`\*, `guardian_phone`\*, `status` (`active`, `inactive`, `transferred`), `created_at`, and the tu học columns below | `unit_id` → `unit` **`ON DELETE RESTRICT`** (spec 002 T11). (`unit_id`, `troop_id`) → `troop` **RESTRICT**: a Đoàn with any Đoàn sinh cannot be deleted (AC Q4). (`unit_id`, `troop_id`, `squad_id`) → `squad` **RESTRICT**, so a group always belongs to the member's own Đoàn and cannot be deleted while it has anyone. `squad_role` requires `squad_id` (check). Unique index on (`squad_id`) where `squad_role = 'leader'`: one trưởng per group (PO, 08/12/2026); the code checks first to name the holder, as for positions (plan 002 P4). Phó has no limit. A year-only date is stored as 1 January of that year with its flag set (check: flag implies 01/01). Checks keep the date rules the database can express: `joined_on >= birth_date` is **not** one of them because "compare by year" is a code rule (AC E3) |
+| `Member` (Đoàn sinh) | `id`, `unit_id`, `full_name`\*, `dharma_name`\*, `birth_date`\*, `gender` (`nam`, `nu`)\*, `troop_id`, `squad_id` (null), `squad_role` (null, `leader` or `assistant`), `joined_on`, `vow_on`, `guardian_name`\*, `guardian_phone`\*, `status` (`active`, `inactive`, `transferred`), `created_at`, and the tu học columns below | `unit_id` → `unit` **`ON DELETE RESTRICT`** (spec 002 T11). (`unit_id`, `troop_id`) → `troop` **RESTRICT**: a Đoàn with any Đoàn sinh cannot be deleted (AC Q4). (`unit_id`, `troop_id`, `squad_id`) → `squad` **RESTRICT**, so a group always belongs to the member's own Đoàn and cannot be deleted while it has anyone. `squad_role` requires `squad_id` (check). Unique index on (`squad_id`) where `squad_role = 'leader'`: one trưởng per group (PO, 08/12/2026); the code checks first to name the holder, as for positions (plan 002 P4). Phó has no limit. A year-only date is stored as 1 January of that year with its flag set (check: flag implies 01/01). Checks keep the date rules the database can express: `joined_on >= birth_date` is **not** one of them because "compare by year" is a code rule (AC E3) |
 
 **Quá trình tu học is columns of `Member`, not tables** (PO, 08/12/2026): there are exactly twelve
 bậc and three camps for Đoàn sinh (`NQ V.24`, `NQ V.25`), so each gets its own columns. This makes
 "a bậc once, a camp one row" true by construction (no unique index to forget) and maps 1:1 onto
 spec 003's template columns. For each of the 12 bậc `<code>`: `lv_<code>_on` (date, null = not
-recorded) + `lv_<code>_year_only` + `lv_<code>_exam_on` (full date, null = no exam date); checks:
-`exam_on` needs `_on`, the flag implies 1 January. For each of the 3 camps: `camp_<code>_year`
+recorded) + `lv_<code>_exam_on` (date, null = no exam date); check: `exam_on` needs `_on`. For each of the 3 camps: `camp_<code>_year`
 (null = did not attend) + `camp_<code>_passed` (boolean, default false; checks: passed needs a
 year; `year` between 1900 and the current year is checked in code, the database cannot know
-"now"). 15 + 24 = 39 columns, declared in `schema.ts` by looping over `LEVELS` and `CAMPS`
+"now"). 12 × 2 + 3 × 2 = 30 columns, declared in `schema.ts` by looping over `LEVELS` and `CAMPS`
 (`src/levels.ts`), so the list is written once. The **current bậc is not stored**: it is
 computed from the twelve dates (latest, ties → later in the order), so it can never disagree with
 them. Adding a bậc or camp later (the Nội quy changes) is one migration that adds columns.
@@ -158,10 +156,9 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | V6 | Parent's phone is a `tel:` link | Int | T3 |
 | E1 | Missing required field: not saved, the field named | Int | T4 |
 | E2 | Future date, camp year after this year: not saved | Unit, Int | T4, T6 |
-| E3 | Date order (birth ≤ others, vow ≥ join, pass ≥ reach), by year when one side is year-only, camp year too | Unit (the examples in the spec), Int | T4, T6 |
-| E4 | Year-only entry (1900–this year), shown as the year everywhere, editable, changeable to a full date | Unit, Int, E2E | T3, T4, T5, T6 |
+| E3 | Date order (birth ≤ others, vow ≥ join, pass ≥ reach), a date against a camp year by year | Unit (the examples in the spec), Int | T4, T6 |
+| E4 | Each date is one date picker (1900-01-01 … today), shown `dd/mm/yyyy` everywhere, editable | Unit, Int, E2E | T3, T4, T5, T6 |
 | E5 | Same-date (or same-year) bậc → the later one in the order is current | Unit | T3, T6 |
-| E6 | Year-only join date in this year: no reminder; earlier year: reminder | Unit | T3 |
 | E7 | Age outside the ngành's band: warning, still saved | Unit, Int | T4, T5, T8 |
 | E8 | Gender differs from a Nam/Nữ Đoàn: warning on add, edit, transfer and detail; Chung: none | Unit, Int | T4, T5, T8 |
 | E9 | After save the list and detail show the new data | Int, E2E | T4, T5 |
@@ -186,8 +183,7 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 ## Decisions
 **No new ADR.** The hard-to-reverse choices were already made: row-level security by `unit_id`
 (0006), the stack and who owns tables (0007), where the data lives (0009, 0010). What is new is
-data model and screens that the spec dictates field by field (year-only dates stored as 1 January
-with a flag, Đoàn gender, group kinds), and rights that reuse plan 002's `Roles` without a new
+data model and screens that the spec dictates field by field (Đoàn gender, group kinds, tu học columns), and rights that reuse plan 002's `Roles` without a new
 mechanism. If the PO disagrees (for instance wants database-level enforcement of the write rights
 too, which would be a bigger design), say so on the PR and an ADR will be written first.
 
@@ -199,9 +195,8 @@ too, which would be a bigger design), say so on the PR and an ADR will be writte
   Huynh trưởng in charge of the Đoàn).
 - No "Đủ 3 tháng, chưa phát nguyện" reminder for Đã nghỉ / Đã chuyển đi.
 - "N Đoàn sinh sẽ khác giới tính" counts all statuses.
-- Dates: three boxes Ngày/Tháng/Năm, empty Ngày and Tháng = "chỉ biết năm". Risk: skipping them by
-  habit stores only the year; hint under each field, the saved page shows the year. Screenshots in
-  T4's PR.
+- Dates: one date picker per date, no year-only flag (PO, 08/12/2026; spec 001 and 003 amended:
+  an import cell with only a year is read as 1 January, with a warning).
 - Huynh trưởng stay in `Leader`, not in `Member` (different person, login and fields; spec "Ngoài
   phạm vi": Huynh trưởng and sách tịch).
 
@@ -223,8 +218,8 @@ too, which would be a bigger design), say so on the PR and an ADR will be writte
   or server-side search is needed (the rules module keeps the logic independent of where it runs).
 - **Workers CPU (10 ms free plan).** One query for the list, folding and sorting in memory; T3
   measures a 150-member list locally and records it in the PR.
-- **Year-only dates are easy to mis-compare.** All comparison goes through one `compare`
-  function with the spec's examples as tests; no screen or query compares dates itself.
+- **Dates and camp years are compared in one place.** All comparison goes through `compare` and
+  `compareToYear` with the spec's examples as tests; no screen or query compares dates itself.
 - **Spec 003 coupling.** 003 inserts `Member` (tu học columns included) and `Squad` and calls
   `member-rules.ts` (date parsing, group rules, warnings); changes to those here must keep it
   usable. 003's own plan will take them as they are.
