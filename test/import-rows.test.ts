@@ -493,11 +493,11 @@ describe("groups: S1–S6", () => {
     ]);
     expect(p.newSquads.map((s) => [s.name, s.kind])).toEqual([["Chúng Mai", "chung"]]);
     expect(p.rows[0]?.place).toBeUndefined();
-    expect(p.rows[0]?.warnings).toContain("Nhóm “Chúng Mai” chỉ dành cho nữ. Xếp vào “Chưa xếp”.");
+    expect(p.rows[0]?.warnings).toContain("“Chúng Mai” chỉ dành cho nữ. Xếp vào “Chưa xếp”.");
     expect(p.rows[1]?.place).toEqual({ newSquad: p.newSquads[0]?.key });
     expect(p.rows[2]?.place).toBeUndefined();
     expect(p.rows[2]?.warnings).toContain(
-      "Nhóm mới “Chúng Lan” không có ai hợp giới tính của Đoàn nên chưa tạo. Xếp vào “Chưa xếp”.",
+      "“Chúng Lan” chưa có và không có ai hợp giới tính của Đoàn nên chưa tạo. Xếp vào “Chưa xếp”.",
     );
   });
 
@@ -516,7 +516,7 @@ describe("groups: S1–S6", () => {
     ]);
     expect(p.rows[4]?.place).toBeUndefined();
     expect(p.rows[4]?.warnings).toContain(
-      "Nhóm mới “Trộn” có cả nam và nữ nên chưa tạo được. Xếp vào “Chưa xếp”.",
+      "“Trộn” chưa có và có cả nam và nữ nên chưa tạo được. Xếp vào “Chưa xếp”.",
     );
     expect(p.rows[5]?.place).toBeUndefined();
   });
@@ -526,7 +526,7 @@ describe("groups: S1–S6", () => {
     expect(p.rows[0]?.place).toBeUndefined();
     expect(p.rows[0]?.warnings).toEqual([
       "Là nữ nhưng ở Đoàn Nam.",
-      "Nhóm “Đội Bạch Hổ” chỉ dành cho nam. Xếp vào “Chưa xếp”.",
+      "“Đội Bạch Hổ” chỉ dành cho nam. Xếp vào “Chưa xếp”.",
     ]);
   });
 
@@ -541,7 +541,7 @@ describe("groups: S1–S6", () => {
     const p = run([g("A", "Thiếu Nam", "Nam", "Đội Bạch Hổ", 2)], two);
     expect(p.rows[0]?.place).toBeUndefined();
     expect(p.rows[0]?.warnings).toEqual([
-      "Có nhiều nhóm tên “Đội Bạch Hổ” trong Đoàn. Xếp vào “Chưa xếp”.",
+      "Có nhiều Đội/Chúng/Đàn tên “Đội Bạch Hổ” trong Đoàn. Xếp vào “Chưa xếp”.",
     ]);
     const long = run([g("A", "Thiếu Nam", "Nam", "Đ".repeat(101), 2)]);
     expect(long.newSquads).toEqual([]);
@@ -676,7 +676,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       const has = (c: string, text: string) =>
         expect([...r(c).errors, ...r(c).warnings].join(" | ")).toContain(text);
 
-      const ok = r("hợp lệ, đủ cột, nhóm mới Đàn Sen");
+      const ok = r("hợp lệ, đủ cột, Đàn Sen mới");
       expect(ok).toMatchObject({
         status: "add",
         name: "Trần Văn An",
@@ -716,13 +716,13 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       has("tên Đoàn đảo chữ", "Không có Đoàn “Nam Oanh Vũ”");
       expect(r("tên Đoàn chữ thường")).toMatchObject({ status: "add", troopId: "th-nam" });
       has("nữ ở Đoàn Nam", "Là nữ nhưng ở Đoàn Nam.");
-      expect(r("nhóm có sẵn khác giới tính").place).toBeUndefined();
-      has("nhóm có sẵn khác giới tính", "Nhóm “Đội Bạch Hổ” chỉ dành cho nam.");
-      expect(r("nhóm mới ở Đoàn Nữ, có nữ").place).toHaveProperty("newSquad");
-      expect(r("nhóm mới ở Đoàn Nữ, chỉ có nam").place).toBeUndefined();
-      has("nhóm mới ở Đoàn Chung, có nam", "có cả nam và nữ");
-      has("nhóm mới ở Đoàn Chung, có nữ", "có cả nam và nữ");
-      expect(r("nhóm mới Đàn Hoa").place).not.toEqual(r("nhóm mới Đàn Hòa (khác Đàn Hoa)").place);
+      expect(r("Đội có sẵn khác giới tính").place).toBeUndefined();
+      has("Đội có sẵn khác giới tính", "“Đội Bạch Hổ” chỉ dành cho nam.");
+      expect(r("Chúng mới ở Đoàn Nữ, có nữ").place).toHaveProperty("newSquad");
+      expect(r("Chúng mới ở Đoàn Nữ, chỉ có nam").place).toBeUndefined();
+      has("Đội/Chúng mới ở Đoàn Chung, có nam", "có cả nam và nữ");
+      has("Đội/Chúng mới ở Đoàn Chung, có nữ", "có cả nam và nữ");
+      expect(r("Đàn Hoa mới").place).not.toEqual(r("Đàn Hòa mới (khác Đàn Hoa)").place);
       expect(r("hai số điện thoại").phone).toBeUndefined();
       has(
         "hai số điện thoại",

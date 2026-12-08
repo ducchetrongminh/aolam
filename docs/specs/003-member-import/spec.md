@@ -45,7 +45,7 @@ mẫu bằng Google Sheets, điền, rồi **Tệp → Tải xuống** dạng `.
 | Ngày sinh | Có | Ngày, hoặc chỉ năm — xem "Ô chỉ ghi năm" |
 | Giới tính | Có | Nam / Nữ |
 | Đoàn | Có | Tên một Đoàn đã có của đơn vị |
-| Đội / Chúng / Đàn | Không | Tên nhóm; chưa có thì được tạo |
+| Đội / Chúng / Đàn | Không | Tên Đội, Chúng hoặc Đàn; chưa có thì được tạo |
 | Ngày gia nhập | Không | Ngày, hoặc chỉ năm |
 | Ngày phát nguyện | Không | Ngày, hoặc chỉ năm |
 | Họ tên phụ huynh | Không | Chữ |
@@ -86,14 +86,14 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
 - **Giới tính:** "Nam" hoặc "Nữ", so lỏng.
 - **Đoàn:** so tên với các Đoàn của đơn vị; phải khớp đúng một Đoàn (không khớp, hoặc khớp nhiều
   Đoàn như "Đoàn 1" và "đoàn 1", thì dòng lỗi).
-- **Đội/Chúng/Đàn:** so tên với các nhóm trong Đoàn của dòng đó.
-  - Khớp một nhóm và hợp giới tính (Đội nam, Chúng nữ, Đàn ai cũng được — spec 001) thì
-    xếp vào nhóm đó.
-  - Không khớp nhóm nào thì **tạo nhóm mới** (PO, 06/12/2026), tên lấy như ở dòng đầu tiên
-    ghi nhóm đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu Đoàn Nam, Chúng
-    nếu Đoàn Nữ (chỉ khi có ít nhất một dòng "Sẽ thêm" hợp giới tính); Đoàn Chung thì tạo Đội nếu mọi dòng "Sẽ thêm" ghi nhóm đó là nam, Chúng nếu
-    đều là nữ. Chỉ tính các dòng "Sẽ thêm"; nhóm không có dòng "Sẽ thêm" nào thì không tạo.
-  - Còn lại (khớp nhiều nhóm, không hợp giới tính, nhóm mới có cả nam và nữ ở Đoàn Chung ngành
+- **Đội/Chúng/Đàn:** so tên với các Đội/Chúng/Đàn trong Đoàn của dòng đó.
+  - Khớp một Đội/Chúng/Đàn và hợp giới tính (Đội nam, Chúng nữ, Đàn ai cũng được — spec 001) thì
+    xếp vào đó.
+  - Không khớp Đội/Chúng/Đàn nào thì **tạo mới** (PO, 06/12/2026), tên lấy như ở dòng đầu tiên
+    ghi tên đó: Đoàn ngành Đồng tạo Đàn; Đoàn ngành Thiếu, Thanh tạo Đội nếu Đoàn Nam, Chúng
+    nếu Đoàn Nữ (chỉ khi có ít nhất một dòng "Sẽ thêm" hợp giới tính); Đoàn Chung thì tạo Đội nếu mọi dòng "Sẽ thêm" ghi tên đó là nam, Chúng nếu
+    đều là nữ. Chỉ tính các dòng "Sẽ thêm"; tên không có dòng "Sẽ thêm" nào thì không tạo.
+  - Còn lại (khớp nhiều Đội/Chúng/Đàn, không hợp giới tính, Đội/Chúng mới có cả nam và nữ ở Đoàn Chung ngành
     Thiếu, Thanh) thì Đoàn sinh vẫn được thêm, vào mục "Chưa xếp", kèm cảnh báo.
 - **Giới tính khác Đoàn** (nữ ở Đoàn Nam, nam ở Đoàn Nữ — spec 001): Đoàn sinh vẫn được thêm,
   kèm cảnh báo.
@@ -162,7 +162,7 @@ Quyền, cách ly
   cầu nhập trực tiếp
   không qua giao diện THÌ bị từ chối; giao diện không hiện chức năng nhập cho họ.
 - [ ] KHI người quản lý đang mở đơn vị A nhập một file THÌ mọi Đoàn sinh, quá trình tu học,
-  Đội/Chúng/Đàn được thêm đều thuộc đơn vị A; chỉ ghép với Đoàn, nhóm của đơn vị A và chỉ so
+  Đội/Chúng/Đàn được thêm đều thuộc đơn vị A; chỉ ghép với Đoàn, Đội/Chúng/Đàn của đơn vị A và chỉ so
   trùng với Đoàn sinh của đơn vị A; không có cách nào (kể cả sửa yêu cầu gửi lên) để thêm
   vào, đọc hay so với dữ liệu của đơn vị B, kể cả khi chính họ cũng là người quản lý của B
   (ADR 0006).
@@ -219,24 +219,24 @@ File mẫu, file
 - [ ] KHI dòng có mọi cột đều trống THÌ bị bỏ qua, không hiện là lỗi.
 
 Đội / Chúng / Đàn
-- [ ] KHI tên nhóm so tên khớp một nhóm trong Đoàn (vd. "đội 1" với "Đội 1") và hợp giới tính
-  THÌ xếp vào nhóm đó, không tạo nhóm mới; KHI file có "Đàn Hoa" và "Đàn Hòa" chưa có THÌ hai
+- [ ] KHI tên Đội/Chúng/Đàn so tên khớp một Đội/Chúng/Đàn trong Đoàn (vd. "đội 1" với "Đội 1") và hợp giới tính
+  THÌ xếp vào đó, không tạo mới; KHI file có "Đàn Hoa" và "Đàn Hòa" chưa có THÌ hai
   Đàn được tạo.
-- [ ] KHI tên nhóm chưa có trong một Đoàn ngành Đồng THÌ khi xác nhận, một Đàn tên đó được tạo
-  và mọi dòng ghi nhóm đó được xếp vào.
-- [ ] KHI tên nhóm chưa có trong một Đoàn Nam (Nữ) ngành Thiếu hay Thanh VÀ có ít nhất một dòng
-  "Sẽ thêm" nam (nữ) ghi nhóm đó THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo; dòng nam
+- [ ] KHI tên Đàn chưa có trong một Đoàn ngành Đồng THÌ khi xác nhận, một Đàn tên đó được tạo
+  và mọi dòng ghi tên đó được xếp vào.
+- [ ] KHI tên Đội/Chúng chưa có trong một Đoàn Nam (Nữ) ngành Thiếu hay Thanh VÀ có ít nhất một dòng
+  "Sẽ thêm" nam (nữ) ghi tên đó THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo; dòng nam
   (nữ) được xếp vào, dòng khác giới tính vào "Chưa xếp" có cảnh báo. KHI mọi dòng đều khác giới
-  tính THÌ không tạo nhóm, các dòng vào "Chưa xếp" có cảnh báo.
-- [ ] KHI tên nhóm chưa có trong một Đoàn Chung ngành Thiếu hay Thanh VÀ mọi dòng "Sẽ thêm" ghi
-  nhóm đó là nam (nữ) THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo và các dòng đó được xếp
+  tính THÌ không tạo, các dòng vào "Chưa xếp" có cảnh báo.
+- [ ] KHI tên Đội/Chúng chưa có trong một Đoàn Chung ngành Thiếu hay Thanh VÀ mọi dòng "Sẽ thêm" ghi
+  tên đó là nam (nữ) THÌ khi xác nhận, một Đội (Chúng) tên đó được tạo và các dòng đó được xếp
   vào; dòng lỗi hoặc "Đã có" không được tính; KHI các dòng "Sẽ thêm" có cả nam và nữ THÌ không
-  tạo nhóm, các dòng đó vào "Chưa xếp" có cảnh báo.
+  tạo, các dòng đó vào "Chưa xếp" có cảnh báo.
 - [ ] KHI dòng là nữ mà Đoàn là Đoàn Nam (hoặc nam ở Đoàn Nữ) THÌ Đoàn sinh vẫn được thêm, có
   cảnh báo; Đoàn Chung thì không cảnh báo.
-- [ ] KHI tên nhóm khớp một nhóm có sẵn nhưng không hợp giới tính THÌ Đoàn sinh vào "Chưa xếp"
+- [ ] KHI tên Đội/Chúng/Đàn khớp một Đội/Chúng/Đàn có sẵn nhưng không hợp giới tính THÌ Đoàn sinh vào "Chưa xếp"
   có cảnh báo.
-- [ ] KHI xem trước THÌ thấy danh sách nhóm sẽ được tạo; KHI hủy THÌ không nhóm nào được tạo.
+- [ ] KHI xem trước THÌ thấy danh sách Đội/Chúng/Đàn sẽ được tạo; KHI hủy THÌ không Đội/Chúng/Đàn nào được tạo.
 
 Quá trình tu học
 - [ ] KHI ô bậc (vd. "Hướng Thiện") có ngày THÌ Đoàn sinh có dòng bậc học đó với ngày lên bậc
@@ -276,7 +276,7 @@ Trùng
 Xem trước, xác nhận, hủy
 - [ ] KHI xem trước THÌ thấy số dòng của mỗi nhóm (Sẽ thêm / Đã có / Lỗi), từng dòng với giá
   trị đã đọc và cảnh báo; chưa có gì được lưu.
-- [ ] KHI xác nhận THÌ mọi dòng "Sẽ thêm", quá trình tu học của họ và các nhóm mới được thêm
+- [ ] KHI xác nhận THÌ mọi dòng "Sẽ thêm", quá trình tu học của họ và các Đội/Chúng/Đàn mới được thêm
   cùng lúc và hiện trong danh sách Đoàn sinh (spec 001) với trạng thái "Đang sinh hoạt"; nếu
   có trục trặc giữa chừng THÌ không gì được thêm và người dùng được báo.
 - [ ] KHI xác nhận xong THÌ thấy "Đã thêm N Đoàn sinh", danh sách các dòng không được thêm
@@ -284,11 +284,11 @@ Xem trước, xác nhận, hủy
   dòng đã thêm phải sửa trong ứng dụng, nhập lại file sẽ không sửa được; rời màn hình này thì
   các danh sách đó không còn.
 - [ ] KHI giữa lúc xem trước và lúc xác nhận dữ liệu của đơn vị đổi (vd. người quản lý khác thêm
-  đúng người đó, tạo nhóm cùng tên, đổi tên hoặc xóa Đoàn, hoặc cùng file được nhập ở thẻ
+  đúng người đó, tạo Đội/Chúng/Đàn cùng tên, đổi tên hoặc xóa Đoàn, hoặc cùng file được nhập ở thẻ
   khác) THÌ khi xác nhận, ứng dụng kiểm tra lại; nếu kết quả khác bản xem trước THÌ không gì
   được thêm và người dùng thấy bản xem trước mới.
 - [ ] KHI bấm xác nhận hai lần, hoặc nhập lại đúng file đó THÌ không có Đoàn sinh, dòng tu
-  học hay nhóm nào bị thêm trùng.
+  học hay Đội/Chúng/Đàn nào bị thêm trùng.
 - [ ] KHI hủy ở bất kỳ bước nào THÌ không gì được thêm và dữ liệu của lần nhập bị xóa ngay.
 
 Giữ dữ liệu càng ít càng tốt (`docs/constitution.md` VI)

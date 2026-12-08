@@ -58,7 +58,7 @@ export const IMPORT_COLUMNS: readonly Column[] = [
     key: "squad",
     header: "Đội / Chúng / Đàn",
     required: false,
-    help: "Tên nhóm trong Đoàn đó; chưa có thì được tạo.",
+    help: "Tên Đội, Chúng hoặc Đàn trong Đoàn đó; chưa có thì được tạo.",
   },
   { key: "joined", header: "Ngày gia nhập", required: false, help: DATE_HELP },
   { key: "vow", header: "Ngày phát nguyện", required: false, help: DATE_HELP },
@@ -547,11 +547,11 @@ function placeInSquads(
     const k = `${r.troopId}|${nameKey(r.squadText)}`;
     const found = squadsByKey.get(k) ?? [];
     const gender = r.gender as "nam" | "nu";
-    if (found.length > 1) unplaced(r, `Có nhiều nhóm tên “${r.squadText}” trong Đoàn.`);
+    if (found.length > 1) unplaced(r, `Có nhiều Đội/Chúng/Đàn tên “${r.squadText}” trong Đoàn.`);
     else if (found.length === 1) {
       const s = found[0] as UnitSquad;
       if (fits(s.kind, gender)) r.place = { squadId: s.id };
-      else unplaced(r, `Nhóm “${s.name}” chỉ dành cho ${s.kind === "doi" ? "nam" : "nữ"}.`);
+      else unplaced(r, `“${s.name}” chỉ dành cho ${s.kind === "doi" ? "nam" : "nữ"}.`);
     } else pending.set(k, [...(pending.get(k) ?? []), r]);
   }
   const created: NewSquad[] = [];
@@ -568,15 +568,15 @@ function placeInSquads(
     if (!kind) {
       const why =
         t.gender === "chung"
-          ? `Nhóm mới “${name}” có cả nam và nữ nên chưa tạo được.`
-          : `Nhóm mới “${name}” không có ai hợp giới tính của Đoàn nên chưa tạo.`;
+          ? `“${name}” chưa có và có cả nam và nữ nên chưa tạo được.`
+          : `“${name}” chưa có và không có ai hợp giới tính của Đoàn nên chưa tạo.`;
       for (const r of rs) unplaced(r, why);
       continue;
     }
     created.push({ key, troopId: t.id, name, kind });
     for (const r of rs)
       if (fits(kind, r.gender as "nam" | "nu")) r.place = { newSquad: key };
-      else unplaced(r, `Nhóm “${name}” chỉ dành cho ${kind === "doi" ? "nam" : "nữ"}.`);
+      else unplaced(r, `“${name}” chỉ dành cho ${kind === "doi" ? "nam" : "nữ"}.`);
   }
   return created;
 }

@@ -95,8 +95,8 @@ ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một l�
 Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính (PO, 06/12/2026): Nam, Nữ
 hoặc Chung (cả nam và nữ). Ngành của Đoàn sinh là ngành của Đoàn họ đang ở. Đoàn sinh khác giới
 tính với Đoàn Nam hoặc Nữ thì được cảnh báo nhưng vẫn lưu được, như cảnh báo tuổi; giới tính của
-Đoàn bắt buộc chọn (PO, 06/12/2026). Nhóm nhỏ trong Đoàn ngành
-Đồng là Đàn, cả nam và nữ; trong Đoàn ngành Thiếu, Thanh, nhóm của nam là Đội, của nữ là Chúng
+Đoàn bắt buộc chọn (PO, 06/12/2026). Trong Đoàn ngành
+Đồng là các Đàn, cả nam và nữ; trong Đoàn ngành Thiếu, Thanh, nam ở Đội, nữ ở Chúng
 (PO, 06/12/2026).
 
 ### Quyền
@@ -152,8 +152,8 @@ Truy cập, cách ly, quyền
 
 Xem, tìm
 - [ ] KHI mở danh sách THÌ thấy Đoàn sinh đang sinh hoạt, nhóm theo Đoàn rồi theo
-  Đội/Chúng/Đàn; Đoàn sinh chưa vào nhóm nào nằm ở mục "Chưa xếp" của Đoàn; mỗi nhóm hiện
-  số Đoàn sinh. Đoàn và nhóm xếp theo tên; Đoàn sinh xếp theo tên rồi họ (vd. "Nguyễn Văn An"
+  Đội/Chúng/Đàn; Đoàn sinh chưa vào Đội/Chúng/Đàn nào nằm ở mục "Chưa xếp" của Đoàn; mỗi Đội/Chúng/Đàn hiện
+  số Đoàn sinh. Đoàn và Đội/Chúng/Đàn xếp theo tên; Đoàn sinh xếp theo tên rồi họ (vd. "Nguyễn Văn An"
   trước "Lê Thị Bình"). Mỗi dòng hiện họ tên, pháp danh, bậc đang học.
 - [ ] KHI chuyển sang dạng "Bảng" THÌ mỗi Đoàn sinh một dòng với các cột người dùng chọn (Pháp danh, Tuổi, Giới tính, Đoàn, Đội/Chúng/Đàn, Bậc đang học, Ngày gia nhập, Ngày phát nguyện, Phụ huynh, Điện thoại phụ huynh); bấm tiêu đề cột để sắp xếp; lọc theo Đoàn, giới tính, bậc; tìm kiếm như dạng danh sách; lựa chọn dạng xem và cột được nhớ cho lần sau. Dạng "Danh sách" vẫn là mặc định.
 - [ ] KHI gõ một phần họ tên hoặc pháp danh THÌ chỉ còn các Đoàn sinh khớp, không phân biệt
@@ -189,14 +189,14 @@ Thêm, sửa
   Chung, và chỉ chuyển được Đoàn sinh đang sinh hoạt; ngoài ra thì bị từ chối, kể cả khi gửi yêu cầu
   trực tiếp.
 - [ ] KHI sửa và lưu THÌ danh sách và trang chi tiết hiện thông tin mới.
-- [ ] KHI xếp Đoàn sinh vào nhóm trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
+- [ ] KHI xếp Đoàn sinh vào Đội/Chúng trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
   nam, Chúng nếu là nữ; trong Đoàn ngành Đồng THÌ xếp vào Đàn nào cũng được.
 - [ ] KHI sửa giới tính của Đoàn sinh đang ở Đội hoặc Chúng THÌ thấy báo trước rằng họ sẽ về
   mục "Chưa xếp" và mất vai trò trưởng/phó; lưu thì đúng như vậy.
 - [ ] KHI đặt một Đoàn sinh làm trưởng của Đội/Chúng/Đàn đã có trưởng THÌ không lưu và báo tên người đang là trưởng (Đội phó, Chúng phó, Thứ đàn không giới hạn số người).
 - [ ] KHI chuyển Đoàn sinh sang Đoàn khác hoặc sang Đội/Chúng/Đàn khác THÌ vai trò trưởng/phó
   cũ bị bỏ; khi sang Đoàn khác thì Đoàn sinh về mục "Chưa xếp" của Đoàn mới nếu không chọn
-  nhóm mới.
+  Đội/Chúng/Đàn mới.
 
 Quá trình tu học
 - [ ] KHI thêm hoặc sửa một dòng bậc học THÌ chọn được bậc của bất kỳ ngành nào (để ghi lại
@@ -223,13 +223,13 @@ Nghỉ, chuyển đi, xóa
 - [ ] KHI tạo Đoàn THÌ phải chọn ngành và giới tính (Nam / Nữ / Chung); tên Đoàn không trùng
   trong đơn vị.
 - [ ] KHI Thường vụ, Quản trị viên đổi giới tính của Đoàn (Nam hoặc Nữ sang Chung, Chung sang Nam hoặc Nữ; không đổi thẳng Nam ↔ Nữ) THÌ được, sau khi thấy "N Đoàn sinh sẽ
-  khác giới tính với Đoàn"; nhóm của Đoàn đổi loại theo: sang Nam thì Chúng thành Đội, sang Nữ
-  thì Đội thành Chúng, sang Chung thì giữ nguyên loại đang có (tên nhóm không đổi; PO, 08/12/2026);
-  các Đoàn sinh khác giới tính hoặc khác loại nhóm có cảnh báo ở trang chi tiết, vẫn giữ nguyên
+  khác giới tính với Đoàn"; Đội/Chúng/Đàn của Đoàn đổi loại theo: sang Nam thì Chúng thành Đội, sang Nữ
+  thì Đội thành Chúng, sang Chung thì giữ nguyên loại đang có (tên không đổi; PO, 08/12/2026);
+  các Đoàn sinh khác giới tính hoặc khác loại Đội/Chúng có cảnh báo ở trang chi tiết, vẫn giữ nguyên
   chỗ xếp. Người khác đổi THÌ bị từ chối.
-- [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ là
+- [ ] KHI tạo Đội/Chúng/Đàn trong Đoàn ngành Đồng THÌ đó là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ là
   Đội nếu Đoàn Nam, Chúng nếu Đoàn Nữ, và phải chọn Đội (nam) hoặc Chúng (nữ) nếu Đoàn Chung.
-  Tên nhóm không trùng trong Đoàn.
+  Tên Đội/Chúng/Đàn không trùng trong Đoàn.
 - [ ] KHI xóa một Đoàn hoặc Đội/Chúng/Đàn còn Đoàn sinh (kể cả Đoàn sinh đã nghỉ, đã chuyển
   đi) THÌ không xóa được và được báo lý do; đổi tên thì luôn được.
 

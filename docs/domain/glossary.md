@@ -13,7 +13,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Phân ban GĐPT cấp Tỉnh / cấp Huyện, Ban Điều hành cấp Huyện | `ProvincialBoard`, `DistrictBoard` | Cấp trên của đơn vị cơ sở (`NQ III.15`). Phân ban cấp Tỉnh công nhận Ban Huynh trưởng (`NQ III.15.4.b`); đơn vị báo cáo lên cấp Tỉnh, cấp Huyện (`NQ III.16.4.b`). |
 | Ngành | `Branch` | Nhóm theo tuổi: ngành Đồng (Oanh vũ, 6–12 tuổi), ngành Thiếu (13–18), ngành Thanh (19–50) (`NQ III.15.4.e`). |
 | Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn (Nội quy; ứng dụng không bắt buộc). Trong ứng dụng, Đoàn có giới tính, vd. Đoàn "Oanh Vũ Nam", "Thiếu Nữ" Nam / Nữ / Chung (PO, 06/12/2026; spec 001). |
-| Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội (nam), Chúng (nữ) ở ngành Thanh, Thiếu (nam/nữ: PO, 06/12/2026); Đàn ở ngành Đồng, cả nam và nữ (`NQ III.15.4.a`). Loại (`kind`): `doi` (Đội), `chung` (Chúng), `dan` (Đàn). |
+| Đội / Chúng / Đàn | `Squad` | 6–8 Đoàn sinh trong một Đoàn. Đội (nam), Chúng (nữ) ở ngành Thanh, Thiếu (nam/nữ: PO, 06/12/2026); Đàn ở ngành Đồng, cả nam và nữ (`NQ III.15.4.a`). Loại (`kind`): `doi` (Đội), `chung` (Chúng), `dan` (Đàn). Không bao giờ gọi là "nhóm": ghi Đội, Chúng, Đàn, hoặc "Đội/Chúng/Đàn" khi chưa biết loại (PO, 08/12/2026). |
 | Đội trưởng, Chúng trưởng, Đầu đàn / Đội phó, Chúng phó, Thứ đàn | `Member.squadRole` (`leader` / `assistant`) | Đoàn sinh điều khiển Đội/Chúng/Đàn (`NQ III.15.4.a`). |
 
 ## Người
@@ -97,5 +97,5 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Chức vụ then chốt | `canGrantKeyRoles` | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên: chỉ những người này gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên, và tự gán chức vụ cho mình được; người khác không (PO, spec 002). |
 | File mẫu nhập danh sách | `importTemplate()`, `IMPORT_COLUMNS` | File Excel có sẵn các cột để điền danh sách Đoàn sinh, tất cả cột dạng Văn bản, kèm trang "Hướng dẫn" (spec 003). |
 | Trùng (Đoàn sinh đã có, trùng dòng) | `nameKey()`, `PreviewRow.status` (`add`, `existing`, `error`) | Cùng họ tên (không phân biệt hoa thường, khoảng trắng; giữ dấu) và cùng ngày sinh. Đã có trong đơn vị thì bỏ qua; trùng giữa các dòng thì là lỗi (spec 003). |
-| Xem trước khi nhập | `classify()`, `Preview` | Kết quả đọc file: dòng sẽ thêm, đã có, lỗi, cảnh báo, nhóm sẽ tạo; chưa lưu gì (spec 003). |
+| Xem trước khi nhập | `classify()`, `Preview` | Kết quả đọc file: dòng sẽ thêm, đã có, lỗi, cảnh báo, Đội/Chúng/Đàn sẽ tạo; chưa lưu gì (spec 003). |
 | Dấu vân tay bản xem trước | `fingerprint()` | Mã SHA-256 của bản xem trước, để biết dữ liệu có đổi giữa lúc xem và lúc xác nhận (ADR 0012). |

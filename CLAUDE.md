@@ -42,6 +42,7 @@ paper, Excel or Google Sheets, which will be migrated.
   Technical docs (ADRs, `plan.md`, `tasks.md`), code and commits are English;
   code quotes original Vietnamese content in comments. Mixed doc, unclear split → ask.
   Domain terms go in `docs/domain/glossary.md` (Vietnamese ↔ code name).
+  Never call Đội/Chúng/Đàn "nhóm" in UI or docs: write Đội, Chúng, Đàn, or "Đội/Chúng/Đàn" (PO).
 - Never edit an accepted ADR; supersede it with a new one.
 - Behavior changes ship with tests. Show test output (and screenshots for UI) in the PR.
 - If the PO's direction is ambiguous or conflicts with a doc, ask — don't guess.

@@ -508,12 +508,12 @@ describe("edge-case files (rules asserted in T2)", () => {
   it("keeps each cell's type and exact text", async () => {
     const x = byCase(await readTable("edge-cases.xlsx", fixture("edge-cases.xlsx")));
     const c = byCase(await readTable("edge-cases.csv", fixture("edge-cases.csv")));
-    const ok = x.get("hợp lệ, đủ cột, nhóm mới Đàn Sen")?.cells;
+    const ok = x.get("hợp lệ, đủ cột, Đàn Sen mới")?.cells;
     expect(ok?.[2]).toEqual(date("2014-08-15"));
     expect(ok?.[6]).toEqual(num(2019));
     expect(ok?.[9]).toEqual(num(912345678));
     expect(ok?.[11]).toEqual(text("2020"));
-    expect(c.get("hợp lệ, đủ cột, nhóm mới Đàn Sen")?.cells[2]).toEqual(text("15/08/2014"));
+    expect(c.get("hợp lệ, đủ cột, Đàn Sen mới")?.cells[2]).toEqual(text("15/08/2014"));
     expect(x.get("ô ngày Excel trước 1910 (gõ 2012 vào ô ngày)")?.cells[2]).toEqual(
       date("1905-07-04"),
     );
