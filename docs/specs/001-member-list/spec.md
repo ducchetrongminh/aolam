@@ -23,7 +23,7 @@ ngày trúng cách (PO). Phê duyệt sửa đổi: khi PO merge https://github.
 Sửa đổi: 08/12/2026 — chuyển Đoàn chỉ sang Đoàn cùng giới tính với Đoàn sinh hoặc Đoàn Chung; Đoàn sinh
 đánh dấu Đã nghỉ / Đã chuyển đi thì mất vai trò trưởng/phó (vẫn ở Đội/Chúng/Đàn cũ); một lần lưu vừa đổi
 ngày lên bậc vừa thêm ngày trúng cách thì đề xuất bậc đứng sau hơn trong danh sách bậc (PO, trong phiên
-build T6–T8). Phê duyệt sửa đổi: khi PO merge PR của nhánh này.
+build T6–T8). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/49.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
