@@ -12,6 +12,7 @@ import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } 
 import { leaders, managerCount } from "./leaders";
 import { positions } from "./positions";
 import { pendingCount, requests } from "./requests";
+import { troops } from "./troops";
 import { unitInfo } from "./unit-info";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: string[] };
@@ -235,6 +236,7 @@ units.route("/", invite);
 units.route("/", requests);
 units.route("/", leaders);
 units.route("/", positions);
+units.route("/", troops);
 units.route("/", unitInfo);
 units.route("/", deleteUnit);
 
@@ -258,6 +260,7 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
           </NavRow>
         )}
         <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
+        <NavRow href={`/don-vi/${u.unitId}/doan`}>Đoàn</NavRow>
         {u.roles.isManager && (
           <>
             <NavRow href={`/don-vi/${u.unitId}/moi`}>Mời Huynh trưởng</NavRow>

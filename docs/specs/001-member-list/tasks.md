@@ -9,7 +9,7 @@ introduces and runs `/uiux` before its screens, `/security-review` before its PR
 UI-checklist review of phone and laptop screenshots (shown to the PO in the session, never
 committed).
 
-- [ ] T1 Đoàn and Đội/Chúng/Đàn screens: `Squad` table (RLS, name index, `kind`), `src/member-access.ts`
+- [x] T1 Đoàn and Đội/Chúng/Đàn screens: `Squad` table (RLS, name index, `kind`), `src/member-access.ts`
   (`canManageStructure`, `canEditMember`, `canTransfer`), "Đoàn" list and page, create Đoàn,
   rename, change gender (with the "N Đoàn sinh sẽ khác giới tính" step; the count is a stub
   returning 0 until T2), delete Đoàn, create, rename, delete group; unit home row "Đoàn" —
