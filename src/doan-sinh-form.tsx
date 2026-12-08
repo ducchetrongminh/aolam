@@ -17,7 +17,7 @@ import {
 } from "./layout";
 import { isLevel, type LevelCode, levelsOf, smallestLevel } from "./levels";
 import { canEditMember } from "./member-access";
-import { MIN_DATE, parseDate, profileDateErrors, todayVN } from "./member-rules";
+import { formatDate, parseInputDate, profileDateErrors, todayVN } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 
@@ -79,12 +79,12 @@ const fromBody = (b: Record<string, unknown>): Values => ({
 const fromRow = (m: DoanSinh): Values => ({
   name: m.fullName,
   dharma: m.dharmaName ?? "",
-  birth: m.birthDate ?? "",
+  birth: m.birthDate ? formatDate(m.birthDate) : "",
   gender: m.gender ?? "",
   squad: m.squadId ?? "",
   role: m.squadRole ?? "",
-  joined: m.joinedOn ?? "",
-  vow: m.vowOn ?? "",
+  joined: m.joinedOn ? formatDate(m.joinedOn) : "",
+  vow: m.vowOn ? formatDate(m.vowOn) : "",
   guardian: m.guardianName ?? "",
   phone: m.guardianPhone ?? "",
   level: m.currentLevel ?? "",
@@ -124,10 +124,12 @@ const DateField = (p: {
     <input
       id={p.id}
       name={p.id}
-      type="date"
+      type="text"
+      inputmode="numeric"
+      placeholder="dd/mm/yyyy"
+      autocomplete="off"
+      maxlength={10}
       value={p.v[p.id]}
-      min={MIN_DATE}
-      max={todayVN()}
       class={inputCls(p.e[p.id])}
       aria-invalid={p.e[p.id] ? "true" : undefined}
     />
@@ -199,9 +201,11 @@ const Form = (p: {
           </Field>
           <Field
             id="role"
-            label="Vai trò trong nhóm"
+            label="Vai trò trong Đội/Chúng/Đàn"
             error={p.e.role}
-            hint={p.editing ? "Đổi nhóm thì vai trò cũ được bỏ; chọn lại nếu cần." : undefined}
+            hint={
+              p.editing ? "Đổi Đội/Chúng/Đàn thì vai trò cũ được bỏ; chọn lại nếu cần." : undefined
+            }
           >
             <select id="role" name="role" class={inputCls(p.e.role)}>
               <option value="">Không có</option>
@@ -261,11 +265,15 @@ async function validate(tx: Tx, t: Troop, v: Values, selfId?: string) {
   if (v.phone && !/^[0-9+().\s-]{6,20}$/.test(v.phone))
     e.phone = "Số điện thoại chỉ gồm chữ số, dấu cách, + hoặc -.";
   if (v.gender !== "nam" && v.gender !== "nu") e.gender = "Hãy chọn giới tính.";
-  const dates = { birth: parseDate(v.birth), joined: parseDate(v.joined), vow: parseDate(v.vow) };
+  const dates = {
+    birth: parseInputDate(v.birth),
+    joined: parseInputDate(v.joined),
+    vow: parseInputDate(v.vow),
+  };
   if (!v.birth) e.birth = "Hãy chọn ngày sinh.";
-  else if (!dates.birth) e.birth = "Ngày sinh chưa đúng.";
-  if (v.joined && !dates.joined) e.joined = "Ngày gia nhập chưa đúng.";
-  if (v.vow && !dates.vow) e.vow = "Ngày phát nguyện chưa đúng.";
+  else if (!dates.birth) e.birth = "Ngày sinh chưa đúng. Hãy nhập dạng dd/mm/yyyy.";
+  if (v.joined && !dates.joined) e.joined = "Ngày gia nhập chưa đúng. Hãy nhập dạng dd/mm/yyyy.";
+  if (v.vow && !dates.vow) e.vow = "Ngày phát nguyện chưa đúng. Hãy nhập dạng dd/mm/yyyy.";
   const order = profileDateErrors(
     { birthDate: dates.birth, joinedOn: dates.joined, vowOn: dates.vow },
     todayVN(),
@@ -284,12 +292,12 @@ async function validate(tx: Tx, t: Troop, v: Values, selfId?: string) {
             .where(and(eq(squad.id, v.squad), eq(squad.troopId, t.id)))
         )[0]
       : undefined;
-    if (!group) e.squad = "Hãy chọn nhóm của Đoàn này.";
+    if (!group) e.squad = "Hãy chọn Đội/Chúng/Đàn của Đoàn này.";
     else if (group.kind === "doi" && v.gender === "nu") e.squad = "Đội chỉ dành cho nam.";
     else if (group.kind === "chung" && v.gender === "nam") e.squad = "Chúng chỉ dành cho nữ.";
   }
   if (v.role && v.role !== "leader" && v.role !== "assistant") e.role = "Hãy chọn lại vai trò.";
-  else if (v.role && !v.squad) e.role = "Hãy chọn nhóm trước khi chọn vai trò.";
+  else if (v.role && !v.squad) e.role = "Hãy chọn Đội/Chúng/Đàn trước khi chọn vai trò.";
   else if (v.role === "leader" && group && !e.squad) {
     const holder = (
       await tx
@@ -357,7 +365,7 @@ doanSinhForm.get("/don-vi/:unit/doan-sinh/them", async (c) => {
         c={c}
         t={chosen}
         squads={await squadsOf(tx, chosen.id)}
-        v={EMPTY}
+        v={{ ...EMPTY, joined: formatDate(todayVN()) }}
         e={{}}
         action={`${base(c)}/doan-sinh/them`}
         title="Thêm Đoàn sinh"

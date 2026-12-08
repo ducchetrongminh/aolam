@@ -66,11 +66,11 @@ const valid = (o: Record<string, string> = {}) => ({
   doan: t1,
   name: "  Trần   Văn Mới ",
   dharma: "Thiện Tâm",
-  birth: "2012-05-01",
+  birth: "01/05/2012",
   gender: "nam",
   squad: "",
   role: "",
-  joined: "2020-01-01",
+  joined: "01/01/2020",
   vow: "",
   guardian: "Trần Văn Cha",
   phone: "0901 234 567",
@@ -142,7 +142,7 @@ describe("add (T4)", () => {
     expect(picker).toContain("Thêm vào Đoàn nào?");
     expect(picker).toContain("Thiếu Nam");
     const form = await (await get(u(`/doan-sinh/them?doan=${t2}`), cookie[SECRETARY])).text();
-    expect(form).toContain('type="date"');
+    expect(form).toContain('placeholder="dd/mm/yyyy"');
     expect(form).toContain("Đội Sen");
     expect(form).toContain("Chúng Mai");
     expect(form).not.toContain("Bồ Câu");
@@ -182,7 +182,8 @@ describe("add (T4)", () => {
     await tryIt({ joined: "2999-01-01" }, /không thể ở tương lai/);
     await tryIt({ joined: "2020-05-01", vow: "2020-04-01" }, /trước ngày gia nhập/);
     await tryIt({ joined: "2010-01-01" }, /trước ngày sinh/);
-    await tryIt({ birth: "2019-02-30" }, /chưa đúng/);
+    await tryIt({ birth: "30/02/2019" }, /dd\/mm\/yyyy/);
+    await tryIt({ birth: "2019" }, /dd\/mm\/yyyy/);
     await tryIt({ phone: "abc" }, /chữ số/);
   });
 
@@ -278,6 +279,28 @@ describe("add (T4)", () => {
   });
 });
 
+describe("dates are typed and shown as dd/mm/yyyy", () => {
+  it("accepts d/m/yyyy, stores the date, shows it back as dd/mm/yyyy; joining defaults to today", async () => {
+    const res = await post(
+      u("/doan-sinh/them"),
+      cookie[SECRETARY] as string,
+      valid({ name: "Ngày Ta", birth: "5/8/2012", joined: "15-08-2020" }),
+    );
+    expect(res.status).toBe(303);
+    const [row] = await rowsNamed("Ngày Ta");
+    expect(String(row.birth_date.toISOString?.().slice(0, 10) ?? row.birth_date)).toBe(
+      "2012-08-05",
+    );
+    const form = await (await get(u(`/doan-sinh/them?doan=${t1}`), cookie[SECRETARY])).text();
+    expect(form).toContain('placeholder="dd/mm/yyyy"');
+    expect(form).not.toContain('type="date"');
+    const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh" }).format(
+      new Date(),
+    );
+    expect(form).toContain(`value="${today}"`);
+  });
+});
+
 describe("edit (T5)", () => {
   const edit = (id: string, who: string, o: Record<string, string> = {}) =>
     post(u(`/doan-sinh/${id}/sua`), cookie[who] as string, {
@@ -303,8 +326,8 @@ describe("edit (T5)", () => {
       [ids.an],
     );
     const form = await (await get(u(`/doan-sinh/${ids.an}/sua`), cookie[SECRETARY])).text();
-    expect(form).toContain('value="2012-05-01"');
-    expect(form).toContain('value="2020-01-02"');
+    expect(form).toContain('value="01/05/2012"');
+    expect(form).toContain('value="02/01/2020"');
     expect(form).not.toContain(`name="doan" value="${t2}`);
     const res = await edit(ids.an, SECRETARY, {
       name: "Nguyễn An Khang",

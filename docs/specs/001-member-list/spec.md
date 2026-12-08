@@ -6,6 +6,7 @@ Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quy�
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
 người quản lý giao tạm, không có ngày hết hạn (PO, trả lời câu hỏi spec 002 tại
 https://github.com/ducchetrongminh/aolam/pull/6). Sửa tại https://github.com/ducchetrongminh/aolam/pull/8.
+Sửa đổi: 08/12/2026 — ô ngày là ô gõ `dd/mm/yyyy` (không dùng ô chọn ngày của trình duyệt vì nó hiện theo ngôn ngữ máy, có thể là mm/dd/yyyy); Ngày gia nhập khi thêm mới mặc định là hôm nay (PO). Phê duyệt sửa đổi: khi PO merge PR của nhánh này.
 Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm": mọi ngày là một ô chọn ngày, không biết ngày thì người
 dùng tự chọn 01/01 (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
 Sửa đổi: ngày chỉ biết năm (đã bỏ, xem dòng trên); Đoàn có giới tính (PO, 06/12/2026; đi cùng spec 003). Phê duyệt sửa
@@ -168,7 +169,7 @@ Thêm, sửa
   KHI so một ngày với năm của trại huấn luyện THÌ so theo năm: chỉ không lưu được khi năm nhỏ
   hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
 - [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc, ngày trúng cách
-  THÌ nhập bằng một ô chọn ngày (từ 01/01/1900 đến hôm nay); mọi nơi hiện đủ ngày/tháng/năm.
+  THÌ nhập vào một ô dạng dd/mm/yyyy (từ 01/01/1900 đến hôm nay); mọi nơi hiện đủ ngày/tháng/năm theo dạng dd/mm/yyyy.
 - [ ] KHI hai bậc học có cùng ngày lên bậc (vd. Hướng Thiện và Sơ Thiện cùng 15/08/2019) THÌ bậc
   được đề xuất làm bậc đang học là bậc đứng sau trong danh sách bậc (Sơ Thiện).
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,

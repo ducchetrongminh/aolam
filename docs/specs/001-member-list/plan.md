@@ -55,8 +55,9 @@ already does. The list shows everyone, no pagination; if units grow far past a f
 the first thing to revisit (Risks).
 
 **No-JavaScript choices** (UI, decided here, reviewed with screenshots in the PRs):
-- *Date fields:* one native date picker (`<input type="date">`, min 1900-01-01, max today) per
-  date, no "year only" mode (PO, 08/12/2026): when only the year is known the user picks 1 January.
+- *Date fields:* one text field `dd/mm/yyyy` (`parseInputDate`; the native `<input type="date">` shows the
+  browser's own order, e.g. mm/dd/yyyy, so it is not used; PO, 08/12/2026) per
+  date, range 1900-01-01 … today checked on the server, no "year only" mode (PO, 08/12/2026): when only the year is known the user picks 1 January.
 - *Choosing a Đoàn, then its Đội/Chúng/Đàn:* two steps. "Thêm Đoàn sinh" and "Chuyển Đoàn" first
   show the Đoàn as a list of rows (or go straight on when there is only one); the form after it
   offers only that Đoàn's groups, each labelled with its kind (Đội, Chúng, Đàn). The server
@@ -162,7 +163,7 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | E1 | Missing required field: not saved, the field named | Int | T4 |
 | E2 | Future date, camp year after this year: not saved | Unit, Int | T4, T6 |
 | E3 | Date order (birth ≤ others, vow ≥ join, pass ≥ reach), a date against a camp year by year | Unit (the examples in the spec), Int | T4, T6 |
-| E4 | Each date is one date picker (1900-01-01 … today), shown `dd/mm/yyyy` everywhere, editable | Unit, Int, E2E | T3, T4, T5, T6 |
+| E4 | Each date is one `dd/mm/yyyy` field (1900-01-01 … today), shown `dd/mm/yyyy` everywhere, editable | Unit, Int, E2E | T3, T4, T5, T6 |
 | E5 | Same-date (or same-year) bậc → the later one in the order is current | Unit | T3, T6 |
 | E7 | Age outside the ngành's band: warning, still saved; shown on the detail page after saving (PO to confirm: no extra confirm step) | Unit, Int | T4, T5, T8 |
 | E8 | Gender differs from a Nam/Nữ Đoàn: warning on add, edit, transfer and detail; Chung: none | Unit, Int | T4, T5, T8 |

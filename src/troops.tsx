@@ -582,7 +582,7 @@ troops.post("/don-vi/:unit/doan/:id/nhom", async (c) => {
   if (!v.name) e.name = "Hãy nhập tên.";
   else if (v.name.length > NAME_MAX) e.name = `Tên dài tối đa ${NAME_MAX} ký tự.`;
   else if (await nameTaken(tx, squad, v.name, undefined, eq(squad.troopId, t.id)))
-    e.name = "Đoàn này đã có nhóm tên này.";
+    e.name = "Đoàn này đã có Đội/Chúng/Đàn tên này.";
   const kind =
     allowed.length === 1
       ? allowed[0]
@@ -620,7 +620,7 @@ troops.post("/don-vi/:unit/doan/:id/nhom", async (c) => {
         submit="Thêm"
         v={v}
         kinds={allowed.length > 1 ? allowed : undefined}
-        e={{ name: "Đoàn này đã có nhóm tên này." }}
+        e={{ name: "Đoàn này đã có Đội/Chúng/Đàn tên này." }}
         back={`${base(c)}/doan/${t.id}`}
       />,
       422,
@@ -672,7 +672,7 @@ troops.post("/don-vi/:unit/nhom/:id", async (c) => {
   if (!name) error = "Hãy nhập tên.";
   else if (name.length > NAME_MAX) error = `Tên dài tối đa ${NAME_MAX} ký tự.`;
   else if (await nameTaken(tx, squad, name, g.id, eq(squad.troopId, g.troopId)))
-    error = "Đoàn này đã có nhóm tên này.";
+    error = "Đoàn này đã có Đội/Chúng/Đàn tên này.";
   if (error) return c.html(<RenameGroup c={c} g={g} name={name} error={error} />, 422);
   await tx.update(squad).set({ name }).where(eq(squad.id, g.id));
   return c.redirect(`${base(c)}/doan/${g.troopId}`, 303);
@@ -685,7 +685,7 @@ const squadBlocked = (c: Ctx, g: Squad & { troop: Troop }, n: number) =>
       c={c}
       title={`Chưa xóa được ${SQUAD_LABEL[g.kind]}`}
       eyebrow={g.troop.name}
-      why={`${SQUAD_LABEL[g.kind]} ${g.name} còn ${n} Đoàn sinh (kể cả đã nghỉ, đã chuyển đi). Hãy xếp họ sang nhóm khác trước.`}
+      why={`${SQUAD_LABEL[g.kind]} ${g.name} còn ${n} Đoàn sinh (kể cả đã nghỉ, đã chuyển đi). Hãy xếp họ sang Đội/Chúng/Đàn khác trước.`}
       back={`${base(c)}/nhom/${g.id}`}
     />,
     409,

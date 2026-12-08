@@ -12,6 +12,7 @@ import {
   matchesQuery,
   needsVowReminder,
   parseDate,
+  parseInputDate,
   profileDateErrors,
   suggestLevel,
   todayVN,
@@ -24,6 +25,15 @@ describe("dates (E2, E3, E4)", () => {
     expect(parseDate("15/08/2019")).toBeUndefined();
     expect(parseDate(undefined)).toBeUndefined();
     expect(formatDate("2019-08-15")).toBe("15/08/2019");
+  });
+  it("typed dates: dd/mm/yyyy, d/m/yyyy, - or . as separators, or the import's ISO", () => {
+    expect(parseInputDate("15/08/2019")).toBe("2019-08-15");
+    expect(parseInputDate(" 5/8/2019 ")).toBe("2019-08-05");
+    expect(parseInputDate("05-08-2019")).toBe("2019-08-05");
+    expect(parseInputDate("05.08.2019")).toBe("2019-08-05");
+    expect(parseInputDate("2019-08-15")).toBe("2019-08-15");
+    for (const bad of ["31/02/2019", "2019", "15/08/19", "08/15/2019", "", "abc"])
+      expect(parseInputDate(bad), bad).toBeUndefined();
   });
   it("today is the Vietnam date", () => {
     expect(todayVN(new Date("2026-12-07T18:30:00Z"))).toBe("2026-12-08");

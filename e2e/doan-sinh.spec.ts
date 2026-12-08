@@ -95,7 +95,7 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await expect(page.getByText("Hãy nhập họ và tên")).toBeVisible();
     await shot("7-add-errors");
     await page.getByLabel("Họ và tên").fill("Phạm Văn Mới");
-    await page.getByLabel("Ngày sinh").fill("2000-01-01");
+    await page.getByLabel("Ngày sinh").fill("01/01/2000");
     await page.getByLabel("Nam", { exact: true }).check();
     await page.getByLabel("Số điện thoại phụ huynh").fill("0912 345 678");
     await page.getByRole("button", { name: "Thêm", exact: true }).click();
@@ -103,7 +103,7 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await shot("8-detail-warning");
     await page.getByRole("link", { name: "Sửa hồ sơ" }).click();
     await shot("9-edit");
-    await page.getByLabel("Ngày sinh").fill("2012-01-01");
+    await page.getByLabel("Ngày sinh").fill("01/01/2012");
     await page.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByText("ngoài độ tuổi")).toHaveCount(0);
     await shot("10-detail");

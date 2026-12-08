@@ -30,6 +30,18 @@ export function parseDate(s: unknown): string | undefined {
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s ? undefined : s;
 }
 
+/**
+ * What a person types: `15/08/2019` (also `5/8/2019`, `-` or `.` between the parts) or the
+ * `YYYY-MM-DD` of an import. Returns `YYYY-MM-DD`, or undefined for anything else.
+ */
+export function parseInputDate(s: unknown): string | undefined {
+  if (typeof s !== "string") return undefined;
+  const t = s.trim();
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t);
+  if (!m) return parseDate(t);
+  return parseDate(`${m[3]}-${(m[2] ?? "").padStart(2, "0")}-${(m[1] ?? "").padStart(2, "0")}`);
+}
+
 /** `2019-08-15` → `15/08/2019`, shown the same everywhere. */
 export const formatDate = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
 
