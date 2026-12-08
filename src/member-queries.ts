@@ -38,3 +38,13 @@ export async function countOtherGender(
     );
   return rows[0]?.n ?? 0;
 }
+
+/** Đoàn sinh đang sinh hoạt per Đoàn, for the Đoàn list. */
+export async function activeCounts(tx: Tx): Promise<Map<string, number>> {
+  const rows = await tx
+    .select({ troopId: member.troopId, n: count() })
+    .from(member)
+    .where(and(eq(member.kind, "doan_sinh"), eq(member.status, "active")))
+    .groupBy(member.troopId);
+  return new Map(rows.flatMap((r) => (r.troopId ? [[r.troopId, r.n] as const] : [])));
+}

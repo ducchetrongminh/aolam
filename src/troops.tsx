@@ -18,7 +18,7 @@ import {
   PageTitle,
 } from "./layout";
 import { canEditMember, canManageStructure } from "./member-access";
-import { countInSquad, countInTroop, countOtherGender } from "./member-queries";
+import { activeCounts, countInSquad, countInTroop, countOtherGender } from "./member-queries";
 import {
   addLabel,
   type Branch,
@@ -188,6 +188,7 @@ async function nameTaken(
 troops.get("/don-vi/:unit/doan", async (c) => {
   const u = c.var.unit;
   const rows = (await u.tx.select().from(troop)).sort((a, b) => collator.compare(a.name, b.name));
+  const counts = await activeCounts(u.tx);
   const canAdd = canManageStructure(u.roles);
   return c.html(
     <Layout title="Đoàn" loggedIn>
@@ -206,7 +207,12 @@ troops.get("/don-vi/:unit/doan", async (c) => {
               href={`${base(c)}/doan/${t.id}`}
               class="flex min-h-14 items-center gap-3 border-b border-stone-200 px-1 py-3 hover:bg-stone-50"
             >
-              <span class="min-w-0 flex-1 text-lg font-semibold">{t.name}</span>
+              <span class="min-w-0 flex-1 text-lg font-semibold">
+                {t.name}
+                <span class="block text-base font-normal text-stone-600">
+                  {counts.get(t.id) ?? 0} Đoàn sinh
+                </span>
+              </span>
               <span class={lozenge}>{desc(t)}</span>
               <span aria-hidden="true" class="text-2xl text-stone-500">
                 ›
