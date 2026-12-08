@@ -8,6 +8,9 @@ Sửa đổi: 08/12/2026 — thay ví dụ X/Y ở "Trùng" (còn sót từ "ng�
 đổi: khi PO merge PR của plan 003.
 Sửa đổi: 08/12/2026 — mỗi file tối đa 100 dòng có dữ liệu (trước là 1.000), để chạy được trên gói
 miễn phí của máy chủ (PO, 08/12/2026, khi làm task T1; đơn vị lớn hơn chia thành nhiều file).
+Sửa đổi: 08/12/2026 — ứng dụng không lưu lần nhập: tải lại trang, rời trang hay hủy thì về lại trang
+nhập từ đầu, chọn file lại; bỏ "chỉ người bắt đầu thấy", "xóa trong vòng 24 giờ" và trang "lần nhập
+không còn" (PO, 08/12/2026, khi duyệt mock-up task T3; ADR 0012, mục Sửa đổi).
 Liên quan: https://github.com/ducchetrongminh/aolam/issues/5; spec 001 (hồ sơ Đoàn sinh,
 quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `docs/constitution.md` VI.
@@ -166,11 +169,9 @@ Quyền, cách ly
   trùng với Đoàn sinh của đơn vị A; không có cách nào (kể cả sửa yêu cầu gửi lên) để thêm
   vào, đọc hay so với dữ liệu của đơn vị B, kể cả khi chính họ cũng là người quản lý của B
   (ADR 0006).
-- [ ] KHI người không đang sinh hoạt ở đơn vị A (kể cả người quản lý của đơn vị B) thử mở bản xem
-  trước hoặc xác nhận một lần nhập của đơn vị A (vd. sửa đường dẫn) THÌ phản hồi giống hệt như với
-  lần nhập không tồn tại.
-- [ ] KHI một người quản lý khác của cùng đơn vị A thử mở hoặc xác nhận lần nhập do người khác
-  bắt đầu THÌ phản hồi như với lần nhập không tồn tại: mỗi lần nhập chỉ người bắt đầu thấy.
+- [ ] KHI người không đang sinh hoạt ở đơn vị A (kể cả người quản lý của đơn vị B) gửi file hoặc
+  gửi yêu cầu xác nhận nhập vào đơn vị A (vd. sửa đường dẫn) THÌ bị từ chối như ở mọi trang của
+  đơn vị A, không gì được thêm (spec 002).
 - [ ] KHI người quản lý bắt đầu nhập ở đơn vị A, rồi mở đơn vị B ở thẻ khác, rồi quay lại xác nhận
   ở trang của A THÌ Đoàn sinh vào A, không bao giờ vào B (spec 002).
 - [ ] KHI người nhập bị đổi sang "Đã nghỉ", bị gỡ chức vụ Thường vụ hoặc quyền Quản trị viên giữa
@@ -289,14 +290,14 @@ Xem trước, xác nhận, hủy
   được thêm và người dùng thấy bản xem trước mới.
 - [ ] KHI bấm xác nhận hai lần, hoặc nhập lại đúng file đó THÌ không có Đoàn sinh, dòng tu
   học hay Đội/Chúng/Đàn nào bị thêm trùng.
-- [ ] KHI hủy ở bất kỳ bước nào THÌ không gì được thêm và dữ liệu của lần nhập bị xóa ngay.
+- [ ] KHI hủy ở bất kỳ bước nào THÌ không gì được thêm và về lại trang nhập.
 
 Giữ dữ liệu càng ít càng tốt (`docs/constitution.md` VI)
 - [ ] KHI đã đọc xong file (hiện bản xem trước) THÌ file gốc bị xóa; từ đó ứng dụng chỉ giữ
   giá trị các cột của file mẫu.
-- [ ] KHI lần nhập đã xác nhận (và đã rời màn hình kết quả) hoặc đã hủy THÌ không còn dữ liệu
-  nào của lần nhập ngoài những gì đã thêm; KHI bỏ dở (đóng trang) THÌ bị xóa trong vòng 24
-  giờ.
+- [ ] Ứng dụng không lưu lần nhập trên máy chủ: KHI xác nhận (và đã rời màn hình kết quả), hủy,
+  tải lại trang hay rời trang THÌ không còn dữ liệu nào của lần nhập ngoài những gì đã thêm;
+  muốn nhập tiếp thì chọn file lại từ đầu.
 - [ ] File gốc và dữ liệu của lần nhập đang dở không được đưa vào bản sao lưu (backup), và
   nội dung của chúng (tên, ngày sinh, số điện thoại…) không xuất hiện trong nhật ký (log).
 

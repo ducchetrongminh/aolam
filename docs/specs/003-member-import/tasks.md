@@ -24,15 +24,17 @@ UI-checklist review of phone and laptop screenshots (shown in the session, never
   `importTemplate(troopNames)` (two sheets, Text columns) — covers F2 (file), F7, F8, F9 (parser),
   R1–R7, S1–S6, L1–L3, Y1–Y3, D1–D4
 - [ ] T3 Upload and preview: app-wide `app.onError` (logs name, SQL state and constraint only;
-  Vietnamese error page), `member_import` table (RLS, cascade, `purge_expired()` extended),
-  start page (template download, Google Sheets help, file field, no-Đoàn reminder), upload →
-  preview (counts, groups to create, ignored columns, rows; hidden rows field), cancel, the
-  "không còn" page, `Cache-Control: no-store`, entry points for managers (unit home row, Đoàn sinh list button); console spy
-  test; 100-row CPU check with rendering — covers P1, P2, F1, F2, F3–F6, F8, F9, S7, C1, C6, M1,
-  M2 (cancel, purge), M3, U1
-- [ ] T4 Confirm and result: unit lock, import row lookup by id and starter, hash check, re-parse
-  and re-classify, new preview on any difference, multi-row insert of groups and members with tu
-  học and `current_level`, delete the import row, result page; isolation and rights-change tests;
+  Vietnamese error page), start page (template download, Google Sheets help, file field,
+  no-Đoàn reminder), upload → preview (counts, groups to create, ignored columns, rows; hidden
+  rows field and fingerprint), "Hủy" as a plain link to the start page (`?da-huy=1`, notice "Đã
+  hủy, không có gì được thêm."), `Cache-Control: no-store`, entry row "Nhập Đoàn sinh từ file" on
+  the unit home (managers only; no button on the Đoàn sinh list); nothing is stored on the server
+  (ADR 0012 amendment: no table, no purge); console spy test; 100-row CPU check with rendering —
+  covers P1, P2, P3 (upload), F1, F2, F3–F6, F8, F9, S7, C1, C6, M1, M2, M3, U1
+- [ ] T4 Confirm and result: `POST …/nhap-doan-sinh/xac-nhan` with the posted cells and fingerprint,
+  unit lock, re-parse and re-classify against current data, fingerprint compare (differs → new
+  preview with "Dữ liệu đã thay đổi, hãy xem lại", nothing added), multi-row insert of groups and
+  members with tu học and `current_level`, result page; isolation and rights-change tests;
   E2E at 360px (download template, fill, upload, preview, confirm, list shows them); set the spec
-  to `Trạng thái: Implemented` when merged — covers P1–P6, S1, S2, L1, L2, Y1, D1, C2–C5, M2, M3,
-  U1
+  to `Trạng thái: Implemented` when merged — covers P1, P2, P3 (confirm), P5, P6, S1, S2, L1, L2,
+  Y1, D1, C2–C5, M2, M3, U1

@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { errorLogLine, onAppError } from "../src/app";
 import type { AppEnv } from "../src/auth";
 import { withDb } from "../src/db/client";
-import { memberImport } from "../src/db/schema";
-import { APP_URL, connect, OWNER_URL, resetUnits, seedLeader, seedUnit } from "./helpers";
+import { member } from "../src/db/schema";
+import { APP_URL, connect, OWNER_URL, resetUnits, seedUnit } from "./helpers";
 
 // Plan 003, "Logs and errors": an unexpected error answers a Vietnamese page and logs only the
 // error's class, SQL state and constraint, never the query's values (AC C2, M3). Fake data only.
@@ -14,13 +14,11 @@ import { APP_URL, connect, OWNER_URL, resetUnits, seedLeader, seedUnit } from ".
 const NAME = "Trần Thị Bí Mật";
 let owner: pg.Client;
 let unit: string;
-let leader: string;
 
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
   await resetUnits(owner);
   unit = await seedUnit(owner, "Đơn vị A");
-  leader = await seedLeader(owner, unit, "a@example.com");
 });
 afterAll(async () => {
   await resetUnits(owner);
@@ -33,8 +31,8 @@ const failedInsert = () =>
     db.transaction(async (tx) => {
       await tx.execute(`select set_config('app.unit_id', '${unit}', true)`);
       await tx
-        .insert(memberImport)
-        .values({ unitId: unit, memberId: leader, rowsSha256: NAME, previewSha256: NAME });
+        .insert(member)
+        .values({ unitId: unit, kind: "doan_sinh", fullName: NAME, status: "bad" as "active" });
     }),
   ).then(
     () => {
@@ -49,7 +47,7 @@ describe("app errors", () => {
     expect(String((err as Error).message)).toContain(NAME); // what we must not log
     const line = errorLogLine(err);
     expect(line).toContain("code=23514");
-    expect(line).toContain("constraint=member_import_sha256");
+    expect(line).toMatch(/constraint=member_\w+/);
     expect(line).not.toContain(NAME);
     expect(line).not.toMatch(/insert|values/i);
   });
@@ -71,7 +69,7 @@ describe("app errors", () => {
       expect(html).toContain("Có lỗi, chưa có gì được lưu. Hãy thử lại.");
       expect(html).not.toContain(NAME);
       const logged = spy.mock.calls.flat().map(String).join("\n");
-      expect(logged).toContain("constraint=member_import_sha256");
+      expect(logged).toMatch(/constraint=member_\w+/);
       expect(logged).not.toContain(NAME);
       expect((await app.request("/teapot")).status).toBe(418);
     } finally {

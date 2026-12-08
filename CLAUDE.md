@@ -43,7 +43,8 @@ paper, Excel or Google Sheets, which will be migrated.
   code quotes original Vietnamese content in comments. Mixed doc, unclear split → ask.
   Domain terms go in `docs/domain/glossary.md` (Vietnamese ↔ code name).
   Never call Đội/Chúng/Đàn "nhóm" in UI or docs: write Đội, Chúng, Đàn, or "Đội/Chúng/Đàn" (PO).
-- Never edit an accepted ADR; supersede it with a new one.
+- Never rewrite an accepted ADR: supersede it with a new one, or (if the PO asks) add a dated
+  "Amendment" section at the end and leave the earlier text as it was.
 - Behavior changes ship with tests. Show test output (and screenshots for UI) in the PR.
 - If the PO's direction is ambiguous or conflicts with a doc, ask — don't guess.
 - UI work uses the `frontend-design` skill, but assume users of all ages, mostly on

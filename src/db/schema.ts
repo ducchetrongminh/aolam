@@ -381,35 +381,6 @@ export const troopAssignment = pgTable(
   ],
 );
 
-// Lần nhập (spec 003, ADR 0012): an import waiting between preview and confirm. No personal data:
-// the rows stay in the browser; this keeps who started it, a hash of the rows sent with the
-// preview and the preview's fingerprint. Deleted on confirm and cancel, refused after 24 hours
-// and removed by `purge_expired()`.
-export const memberImport = pgTable(
-  "member_import",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id").notNull(),
-    memberId: uuid("member_id").notNull(),
-    memberKind: text("member_kind").$type<"huynh_truong">().notNull().default("huynh_truong"),
-    rowsSha256: text("rows_sha256").notNull(),
-    previewSha256: text("preview_sha256").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [
-    foreignKey({
-      columns: [t.unitId, t.memberId, t.memberKind],
-      foreignColumns: [member.unitId, member.id, member.kind],
-    }).onDelete("cascade"),
-    check("member_kind_huynh_truong", sql`${t.memberKind} = 'huynh_truong'`),
-    check(
-      "member_import_sha256",
-      sql`${t.rowsSha256} ~ '^[0-9a-f]{64}$' and ${t.previewSha256} ~ '^[0-9a-f]{64}$'`,
-    ),
-    isolation(t.unitId),
-  ],
-);
-
 // Reference data (no unit): the official 2-level list, loaded by a data migration.
 export const province = pgTable("province", {
   code: text("code").primaryKey(),
