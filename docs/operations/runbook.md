@@ -35,12 +35,25 @@ Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
 
    Why two roles: `aolam_owner` changes the database structure (only the deploy workflow uses
    it); `aolam_app` is what the running app uses and cannot bypass the unit isolation.
-3. Press **Connect** (project dashboard). Pick database `aolam`, role `aolam_owner`, and
+3. You need **two connection strings**, one per role. Never mix them up: the owner string in
+   Hyperdrive lets every unit see and change every other unit's data.
+
+   | String | Role | Goes to | Used by |
+   |---|---|---|---|
+   | **A** | `aolam_owner` | GitHub secret `MIGRATE_DATABASE_URL` (step 3) | the deploy workflow only |
+   | **B** | `aolam_app` | Hyperdrive (step 2.4) | the running app |
+
+   Press **Connect** (project dashboard). Pick database `aolam`, role `aolam_owner`, and
    **turn "Connection pooling" off**. Copy the connection string; it looks like
-   `postgresql://aolam_owner:<password>@ep-xxxx.ap-southeast-1.aws.neon.tech/aolam?sslmode=require`.
-   This is `MIGRATE_DATABASE_URL`. Do the same for role `aolam_app` and keep that string too
-   (needed in step 2). Both hosts must have **no `-pooler`** in the name; Hyperdrive does its
-   own pooling.
+   `postgresql://aolam_owner:<owner password>@ep-xxxx.ap-southeast-1.aws.neon.tech/aolam?sslmode=require`.
+   This is **string A**. If `aolam_owner` is not in the role list, copy the string for any role
+   and replace the user and password by hand.
+
+   **String B** is the same string with user `aolam_app` and the app password from step 1.2:
+   `postgresql://aolam_app:<app password>@ep-xxxx.ap-southeast-1.aws.neon.tech/aolam?sslmode=require`.
+   Write it down now; step 2.4 needs it.
+
+   Both hosts must have **no `-pooler`** in the name; Hyperdrive does its own pooling.
 
 ### 2. Cloudflare (where the app runs)
 
@@ -60,20 +73,23 @@ Names such as `aolam` are the ones the code and `docker/roles.sql` expect.
    You now have two values: the **subdomain** and the **Account ID** (`CLOUDFLARE_ACCOUNT_ID`).
 4. Create the Hyperdrive config in the browser (no local repository needed). Left menu →
    **Storage & Databases → Hyperdrive** (older dashboards: **Workers & Pages → Hyperdrive**) →
-   **Create configuration**. Take the values from the `aolam_app` connection string of step 1.3
-   (`postgresql://<user>:<password>@<host>/<database>?sslmode=require`):
+   **Create configuration**. Take the values from **string B** (`aolam_app`) of step 1.3
+   (`postgresql://<user>:<password>@<host>/<database>?sslmode=require`). **Not string A**: with
+   `aolam_owner` (or `neondb_owner`) here, row-level security is bypassed and every unit sees
+   and can change every other unit's data.
    - **Name**: `aolam`
    - **Database host**: the `<host>` part (`ep-xxxx.ap-southeast-1.aws.neon.tech`, no `-pooler`)
    - **Port**: `5432`
-   - **Database name**: `aolam`; **Database user**: `aolam_app`; **Database password**: the app
-     password from step 1.2
+   - **Database name**: `aolam`
+   - **Database user**: `aolam_app` (exactly this; not `aolam_owner`, not `neondb_owner`)
+   - **Database password**: the app password from step 1.2
    - **Caching** (advanced / caching settings): **disable** it. The app reads data that must be
      fresh and isolated per unit.
 
    Press **Create**. Open the new config: its **ID** (32 characters, with a copy button) is
    `HYPERDRIVE_ID`. If the dashboard says it cannot connect, re-check host, user and password.
    (Developers with a local checkout can instead run `npx wrangler hyperdrive create aolam
-   --caching-disabled --connection-string="<aolam_app string>"`.)
+   --caching-disabled --connection-string="<string B>"`.)
 5. Create the API token: top-right profile icon → **My Profile → API Tokens → Create Token**
    → template **Edit Cloudflare Workers** → account: your account → **Continue → Create Token**.
    Copy it once (it is not shown again). This is `CLOUDFLARE_API_TOKEN`. If a later deploy
@@ -128,12 +144,38 @@ fails, the log says which; fix the setting and re-run the failed job (**Re-run f
 
 ## Checks after the first deploy
 
+- **Unit isolation (do this first).** Cloudflare → Hyperdrive → `aolam`: the database user must be
+  `aolam_app`. Then in Neon → SQL Editor (database `aolam`) run:
+
+  ```sql
+  SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = 'aolam_app';
+  SELECT DISTINCT tableowner FROM pg_tables WHERE schemaname = 'public';
+  ```
+
+  Expected: `false, false`, and only `aolam_owner`. In the app, with two test accounts, create
+  two units: each must see only its own unit's data, and opening the other unit's address must
+  send you away. If anything differs, follow "Hyperdrive uses the wrong role" below.
 - Open the site, log in with a listed account, create a unit, delete it.
 - **Idle cost:** leave it idle a few days, then read Neon's compute hours. If Hyperdrive keeps
   the database awake (cap: 100 compute-hours a month), tell the PO; the plan's fallback is a
   paid plan or option 2 of ADR 0009.
 - **Query use:** Cloudflare dashboard → Hyperdrive; free cap is about 100,000 queries a day.
 - Cron: `purge_expired()` runs daily at 20:17 UTC; check the Worker's cron logs once.
+
+## Hyperdrive uses the wrong role (every unit sees all units)
+
+Symptom: inside one unit the app shows other units' data. Cause: Hyperdrive connects as
+`aolam_owner` (or another role that bypasses row-level security) instead of `aolam_app`.
+
+1. If the app password is lost, set a new one in Neon → SQL Editor (database `aolam`):
+   `ALTER ROLE aolam_app PASSWORD '<long random password>';`
+2. Cloudflare → Hyperdrive → `aolam` → Settings: set **Database user** `aolam_app` and its
+   password, save. No redeploy needed. If the user cannot be changed there, create a new config
+   with string B (step 2.4), set the GitHub variable `HYPERDRIVE_ID` to its ID, and re-run the
+   last Deploy run (**Re-run all jobs**).
+3. The owner password was stored in Hyperdrive, so change it: `ALTER ROLE aolam_owner PASSWORD
+   '<new password>';`, then update the GitHub secret `MIGRATE_DATABASE_URL` (string A).
+4. Run the "Unit isolation" check above.
 
 ## Backups and restore (before real data, ADR 0010)
 
