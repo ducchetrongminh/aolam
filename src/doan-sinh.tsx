@@ -239,9 +239,6 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
     const text = p.toString();
     return text ? `?${text}` : "";
   };
-  const hidden = Object.entries(keep).flatMap(([k, v]) =>
-    v ? [<input type="hidden" name={k} value={v} />] : [],
-  );
   const field = "block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base";
   const activeFilters = [filter, gender, level, resting ? "x" : ""].filter(Boolean).length;
   const iconBtn =
@@ -458,7 +455,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         )}
       </div>
       <div class="relative mt-4 flex items-center gap-2">
-        <form method="get" action={hrefBase} role="search" class="contents">
+        <form method="get" action={hrefBase} class="contents">
           <input type="hidden" name="dang" value={view} />
           {view === "bang" && sortKey !== "ten" && (
             <input type="hidden" name="sx" value={sortKey} />
@@ -572,11 +569,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
             </details>
           )}
         </form>
-        <div
-          class="hidden flex-none overflow-hidden rounded-xl border border-stone-300 md:inline-flex"
-          role="group"
-          aria-label="Cách xem"
-        >
+        <div class="hidden flex-none overflow-hidden rounded-xl border border-stone-300 md:inline-flex">
           {toggle("Xem dạng danh sách", "ds", ICON.list)}
           {toggle("Xem dạng bảng", "bang", ICON.table)}
         </div>

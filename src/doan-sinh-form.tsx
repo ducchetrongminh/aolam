@@ -160,7 +160,6 @@ const DateField = (p: {
       <input
         type="date"
         tabindex={-1}
-        aria-hidden="true"
         data-native
         min={MIN_DATE}
         max={todayVN()}
