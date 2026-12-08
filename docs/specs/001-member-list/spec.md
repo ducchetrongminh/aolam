@@ -15,6 +15,7 @@ Sửa đổi: 07/12/2026 — giao diện dùng được cả trên máy tính (l
 thoại (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/17.
 Sửa đổi: 08/12/2026 — mỗi Đội/Chúng/Đàn chỉ có một trưởng; mỗi Đoàn sinh ghi mỗi bậc một lần, mỗi trại một dòng
 (ghi lại thì ghi đè) (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
+Sửa đổi: 08/12/2026 — Đoàn đổi giới tính chỉ giữa Nam/Nữ và Chung, không đổi thẳng Nam ↔ Nữ (PO, trong phiên build T1). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/45.
 Sửa đổi: 08/12/2026 — Đoàn sinh là một thành viên loại Đoàn sinh, cùng bảng với Huynh trưởng (ADR 0011); hồ sơ
 thêm "bậc đang học" lưu riêng, bậc nhỏ nhất của ngành khi thêm mới, đề xuất đổi khi sửa ngày lên bậc hoặc
 ngày trúng cách (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
@@ -208,7 +209,7 @@ Nghỉ, chuyển đi, xóa
 Đoàn, Đội/Chúng/Đàn
 - [ ] KHI tạo Đoàn THÌ phải chọn ngành và giới tính (Nam / Nữ / Chung); tên Đoàn không trùng
   trong đơn vị.
-- [ ] KHI Thường vụ, Quản trị viên đổi giới tính của Đoàn THÌ được, sau khi thấy "N Đoàn sinh sẽ
+- [ ] KHI Thường vụ, Quản trị viên đổi giới tính của Đoàn (Nam hoặc Nữ sang Chung, Chung sang Nam hoặc Nữ; không đổi thẳng Nam ↔ Nữ) THÌ được, sau khi thấy "N Đoàn sinh sẽ
   khác giới tính với Đoàn"; nhóm của Đoàn đổi loại theo: sang Nam thì Chúng thành Đội, sang Nữ
   thì Đội thành Chúng, sang Chung thì giữ nguyên loại đang có (tên nhóm không đổi; PO, 08/12/2026);
   các Đoàn sinh khác giới tính hoặc khác loại nhóm có cảnh báo ở trang chi tiết, vẫn giữ nguyên

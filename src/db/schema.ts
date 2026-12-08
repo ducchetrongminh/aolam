@@ -174,6 +174,37 @@ export const troop = pgTable(
   ],
 );
 
+// Đội / Chúng / Đàn (spec 001, NQ III.15.4.a): a small group inside a Đoàn. `kind` is fixed when
+// the group is created from the Đoàn's ngành and gender (Đàn in Đồng; Đội for Nam, Chúng for Nữ;
+// either for Chung) and follows the Đoàn when its gender changes.
+export const SQUAD_KINDS = ["doi", "chung", "dan"] as const;
+
+export const squad = pgTable(
+  "squad",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    unitId: uuid("unit_id").notNull(),
+    troopId: uuid("troop_id").notNull(),
+    name: text("name").notNull(),
+    kind: text("kind").$type<(typeof SQUAD_KINDS)[number]>().notNull(),
+  },
+  (t) => [
+    // Lets members point at a squad of the same unit and Đoàn only (plan 001).
+    unique().on(t.unitId, t.troopId, t.id),
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    uniqueIndex("squad_troop_name").on(
+      t.unitId,
+      t.troopId,
+      sql`lower(regexp_replace(btrim(${t.name}), '[[:space:]]+', ' ', 'g'))`,
+    ),
+    check("squad_kind", sql`${t.kind} in ('doi', 'chung', 'dan')`),
+    isolation(t.unitId),
+  ],
+);
+
 // Thường vụ kinds, then the Đoàn kinds (which carry a `troop`).
 export const THUONG_VU = [
   "unit_head",
