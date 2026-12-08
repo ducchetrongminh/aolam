@@ -11,6 +11,8 @@ Sửa đổi: ngày chỉ biết năm; Đoàn có giới tính (PO, 06/12/2026; 
 https://github.com/ducchetrongminh/aolam/pull/7.
 Sửa đổi: 07/12/2026 — giao diện dùng được cả trên máy tính (laptop, màn hình rộng), không chỉ điện
 thoại (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/17.
+Sửa đổi: 08/12/2026 — mỗi Đội/Chúng/Đàn chỉ có một trưởng; mỗi Đoàn sinh ghi mỗi bậc một lần, mỗi trại một dòng
+(ghi lại thì ghi đè) (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
@@ -67,7 +69,7 @@ danh sách theo yêu cầu PO (06/12/2026).
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so như ở
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; thêm bậc đã có thì không lưu và báo sửa dòng cũ. Mỗi trại chỉ có một dòng: ghi lại trại đã có thì thay năm và kết quả của dòng đó (PO, 08/12/2026). **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so như ở
 "Ngày chỉ biết năm"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
 
 ### Đoàn, Đội/Chúng/Đàn
@@ -173,6 +175,7 @@ Thêm, sửa
   nam, Chúng nếu là nữ; trong Đoàn ngành Đồng THÌ xếp vào Đàn nào cũng được.
 - [ ] KHI sửa giới tính của Đoàn sinh đang ở Đội hoặc Chúng THÌ thấy báo trước rằng họ sẽ về
   mục "Chưa xếp" và mất vai trò trưởng/phó; lưu thì đúng như vậy.
+- [ ] KHI đặt một Đoàn sinh làm trưởng của Đội/Chúng/Đàn đã có trưởng THÌ không lưu và báo tên người đang là trưởng (Đội phó, Chúng phó, Thứ đàn không giới hạn số người).
 - [ ] KHI chuyển Đoàn sinh sang Đoàn khác hoặc sang Đội/Chúng/Đàn khác THÌ vai trò trưởng/phó
   cũ bị bỏ; khi sang Đoàn khác thì Đoàn sinh về mục "Chưa xếp" của Đoàn mới nếu không chọn
   nhóm mới.
@@ -184,6 +187,7 @@ Quá trình tu học
 - [ ] KHI thêm hoặc sửa một dòng trại huấn luyện THÌ chọn được trại của bất kỳ ngành nào,
   nhóm như trên.
 - [ ] KHI Đoàn sinh chuyển sang Đoàn ngành khác THÌ quá trình tu học cũ vẫn giữ nguyên.
+- [ ] KHI thêm một bậc mà Đoàn sinh đã có THÌ không lưu và được báo sửa dòng đã có; KHI thêm một trại đã có THÌ dòng đó được thay bằng năm và kết quả mới, không có dòng thứ hai.
 - [ ] KHI sửa hoặc xóa một dòng trong quá trình tu học THÌ bậc hiện tại tính lại đúng.
 
 Nghỉ, chuyển đi, xóa

@@ -82,9 +82,9 @@ table with `unit_id`); there are no new `SECURITY DEFINER` functions.
 | Table | Fields | Notes |
 |---|---|---|
 | `Squad` (Đội/Chúng/Đàn) | `id`, `unit_id`, `troop_id`, `name`, `kind` (`doi`, `chung`, `dan`) | Unique (`unit_id`, `troop_id`, `id`) for the member FK. Name unique per Đoàn ignoring case and extra spaces (index, as `troop`). FK (`unit_id`, `troop_id`) → `troop`, cascade. `kind` is fixed when the squad is created: `dan` in a Đồng Đoàn, else `doi` (Đoàn Nam), `chung` (Đoàn Nữ) or the chosen one (Đoàn Chung). A later change of the Đoàn's gender keeps it (AC Q2). "`dan` iff the Đoàn is ngành Đồng" crosses tables, so the code enforces it and a test covers it |
-| `Member` (Đoàn sinh) | `id`, `unit_id`, `full_name`\*, `dharma_name`\*, `birth_date`\* + `birth_year_only`, `gender` (`nam`, `nu`)\*, `troop_id`, `squad_id` (null), `squad_role` (null, `leader` or `assistant`), `joined_on` + `joined_year_only`, `vow_on` + `vow_year_only`, `guardian_name`\*, `guardian_phone`\*, `status` (`active`, `inactive`, `transferred`), `created_at` | `unit_id` → `unit` **`ON DELETE RESTRICT`** (spec 002 T11). (`unit_id`, `troop_id`) → `troop` **RESTRICT**: a Đoàn with any Đoàn sinh cannot be deleted (AC Q4). (`unit_id`, `troop_id`, `squad_id`) → `squad` **RESTRICT**, so a group always belongs to the member's own Đoàn and cannot be deleted while it has anyone. `squad_role` requires `squad_id` (check). A year-only date is stored as 1 January of that year with its flag set (check: flag implies 01/01). Checks keep the date rules the database can express: `joined_on >= birth_date` is **not** one of them because "compare by year" is a code rule (AC E3) |
-| `MemberLevel` (bậc học) | `id`, `unit_id`, `member_id`, `level` (code), `reached_on` + `reached_year_only`, `exam_passed_on` (null) | FK (`unit_id`, `member_id`) → `Member`, cascade (AC S2). `level` is checked against the twelve codes. `exam_passed_on` is always a full date. A bậc may be recorded twice: the spec does not forbid it (Questions) |
-| `MemberCamp` (trại huấn luyện) | `id`, `unit_id`, `member_id`, `camp` (code), `year`, `passed` | Same FK. Camp code checked against the three codes; `year` between 1900 and the current year is checked in code (the database cannot know "now" in a check) |
+| `Member` (Đoàn sinh) | `id`, `unit_id`, `full_name`\*, `dharma_name`\*, `birth_date`\* + `birth_year_only`, `gender` (`nam`, `nu`)\*, `troop_id`, `squad_id` (null), `squad_role` (null, `leader` or `assistant`), `joined_on` + `joined_year_only`, `vow_on` + `vow_year_only`, `guardian_name`\*, `guardian_phone`\*, `status` (`active`, `inactive`, `transferred`), `created_at` | `unit_id` → `unit` **`ON DELETE RESTRICT`** (spec 002 T11). (`unit_id`, `troop_id`) → `troop` **RESTRICT**: a Đoàn with any Đoàn sinh cannot be deleted (AC Q4). (`unit_id`, `troop_id`, `squad_id`) → `squad` **RESTRICT**, so a group always belongs to the member's own Đoàn and cannot be deleted while it has anyone. `squad_role` requires `squad_id` (check). Unique index on (`squad_id`) where `squad_role = 'leader'`: one trưởng per group (PO, 08/12/2026); the code checks first to name the holder, as for positions (plan 002 P4). Phó has no limit. A year-only date is stored as 1 January of that year with its flag set (check: flag implies 01/01). Checks keep the date rules the database can express: `joined_on >= birth_date` is **not** one of them because "compare by year" is a code rule (AC E3) |
+| `MemberLevel` (bậc học) | `id`, `unit_id`, `member_id`, `level` (code), `reached_on` + `reached_year_only`, `exam_passed_on` (null) | FK (`unit_id`, `member_id`) → `Member`, cascade (AC S2). `level` is checked against the twelve codes. `exam_passed_on` is always a full date. Unique (`member_id`, `level`): a bậc is recorded once (PO, 08/12/2026) |
+| `MemberCamp` (trại huấn luyện) | `id`, `unit_id`, `member_id`, `camp` (code), `year`, `passed` | Same FK. Unique (`member_id`, `camp`): adding a camp that exists overwrites that row (PO, 08/12/2026). Camp code checked against the three codes; `year` between 1900 and the current year is checked in code (the database cannot know "now" in a check) |
 
 `reached_on`/`exam_passed_on`/`joined_on`/… are `date` columns in the unit's calendar (no
 time zone). Rows are never updated in place by the import (003): it only inserts.
@@ -166,6 +166,8 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | Q1 | Create a Đoàn with ngành and gender; name unique per unit | Int | T1 |
 | Q2 | Change a Đoàn's gender after "N Đoàn sinh sẽ khác giới tính"; groups kept; others refused | Int | T1, T2 |
 | Q3 | Group kind by Đoàn ngành and gender; Chung must choose; name unique per Đoàn | Int, DB (index) | T1 |
+| L5 | Adding a bậc the Đoàn sinh already has: refused, pointing at the row; adding a camp that exists replaces that row | Int, DB (unique) | T6 |
+| E13 | Making someone trưởng of a group that has one: refused naming the holder; phó unlimited | Int, DB (unique) | T4, T5 |
 | Q4 | Delete a Đoàn or group that still has Đoàn sinh (any status): refused with the reason; rename always works | Int, DB (RESTRICT) | T2 |
 | D3 | (spec 002) Unit with any Đoàn sinh: "Xóa đơn vị" hidden, direct request refused, DB refuses too | Int, DB | T2 |
 | G1 | Vietnamese only; no horizontal scroll and ≥ 44×44px at 360px and 1280px (UI check); 1920px checked by one screenshot per screen | UI per task, UI-checklist review of screenshots | T1–T8 |
@@ -178,25 +180,19 @@ with a flag, Đoàn gender, group kinds), and rights that reuse plan 002's `Role
 mechanism. If the PO disagrees (for instance wants database-level enforcement of the write rights
 too, which would be a bigger design), say so on the PR and an ADR will be written first.
 
-## Questions for the PO (defaults used if unanswered; none blocks `/build`)
-1. **Several Đội trưởng in one group?** The spec lists "trưởng / phó" but does not say how many.
-   Default: no limit (no unique index), so the import and the form never refuse a real list.
-   Alternative: one trưởng per group, enforced.
-2. **Reminder "Đủ 3 tháng, chưa phát nguyện" for Đoàn sinh who are Đã nghỉ / Đã chuyển đi?**
-   Default: only for Đang sinh hoạt (it is a to-do for Huynh trưởng; it would be noise on a
-   record that is only kept).
-3. **"N Đoàn sinh sẽ khác giới tính với Đoàn"** when a Đoàn's gender changes: counts all its
-   Đoàn sinh, whatever their status (default), or only those đang sinh hoạt?
-4. **The same bậc or camp recorded twice for one Đoàn sinh** (a camp retaken after not passing is
-   real; a duplicated bậc is a typo). Default: allowed, no unique index.
-5. **Who may set status (Đã nghỉ, Đã chuyển đi, restore)?** The spec lists status as a profile field
-   under "sửa", so default: whoever may edit that Đoàn sinh (managers, and the Huynh trưởng in
-   charge of the Đoàn). Alternative: managers only.
-6. **Date entry:** three boxes Ngày/Tháng/Năm with "chỉ biết năm" = empty Ngày and Tháng, instead
-   of a "Chỉ biết năm" checkbox (see Approach). Risk: someone who skips Ngày and Tháng by habit
-   stores a year-only birth date without noticing; the hint under every date field says so and the
-   saved page shows just the year. The spec says "chọn được"; if the PO wants a visible choice, a
-   checkbox is a small change. Screenshots in T4's PR; easy to change.
+## Decided by the PO (08/12/2026, added to spec 001 in this PR)
+- One trưởng per Đội/Chúng/Đàn (phó: no limit, my reading; say if phó should be limited too).
+- A bậc once per Đoàn sinh; a camp is one row, adding it again overwrites.
+
+## Still open (defaults used; none blocks `/build`)
+1. **Reminder "Đủ 3 tháng, chưa phát nguyện" for Đã nghỉ / Đã chuyển đi.** Default: not shown.
+2. **Who may set status (Đã nghỉ, Đã chuyển đi, restore).** PO answered "BHT"; if that means every
+   Huynh trưởng, it changes the spec's rights table (others are view-only). Waiting for a
+   confirmation. Until then: whoever may edit that Đoàn sinh.
+3. **Count in "N Đoàn sinh sẽ khác giới tính với Đoàn".** Default: all statuses.
+4. **Date entry:** three boxes Ngày/Tháng/Năm, empty Ngày and Tháng = "chỉ biết năm", instead of a
+   checkbox. Risk: skipping Ngày and Tháng by habit stores only the year; hint under each field,
+   and the saved page shows the year. Screenshots in T4's PR; a checkbox is a small change.
 
 ## Risks
 - **Children's personal data (constitution VI, ADR 0010).** This is the first feature that stores
