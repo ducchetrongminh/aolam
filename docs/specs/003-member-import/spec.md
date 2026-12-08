@@ -6,6 +6,8 @@ Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm" (spec 001): ô chỉ
 cảnh báo. Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
 Sửa đổi: 08/12/2026 — thay ví dụ X/Y ở "Trùng" (còn sót từ "ngày chỉ biết năm"). Phê duyệt sửa
 đổi: khi PO merge PR của plan 003.
+Sửa đổi: 08/12/2026 — mỗi file tối đa 100 dòng có dữ liệu (trước là 1.000), để chạy được trên gói
+miễn phí của máy chủ (PO, 08/12/2026, khi làm task T1; đơn vị lớn hơn chia thành nhiều file).
 Liên quan: https://github.com/ducchetrongminh/aolam/issues/5; spec 001 (hồ sơ Đoàn sinh,
 quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `docs/constitution.md` VI.
@@ -185,7 +187,7 @@ File mẫu, file
 - [ ] KHI chọn file `.csv` không phải UTF-8 THÌ bị từ chối kèm hướng dẫn lưu bằng "CSV
   UTF-8".
 - [ ] KHI chọn file dạng khác (vd. `.xls`, `.pdf`), file hỏng, file quá 5 MB, hoặc có quá
-  1.000 dòng có dữ liệu THÌ được báo lý do bằng tiếng Việt và không Đoàn sinh nào được thêm;
+  100 dòng có dữ liệu THÌ được báo lý do bằng tiếng Việt và không Đoàn sinh nào được thêm;
   với `.xls` thì được hướng dẫn lưu lại thành `.xlsx`.
 - [ ] KHI file có 1.000 dòng trống (như trang tính mới của Google Sheets) và 50 dòng có dữ
   liệu THÌ nhập được.
@@ -321,7 +323,7 @@ Không còn.
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
 học (mỗi bậc một cột, mỗi trại hai cột); ô chỉ ghi năm đọc là 01/01 (sửa 08/12/2026); Đội/Chúng/Đàn tạo khi
 nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn tác; giới hạn
-5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
+5 MB, 100 dòng (sửa 08/12/2026, trước là 1.000), 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
 Đoàn nhập ngay khi tạo đơn vị, điền sẵn 6 Đoàn, ít nhất một; người tạo
 chọn được Đoàn trưởng hoặc Đoàn phó của một Đoàn lúc tạo (sửa spec 002 trong PR này); Đoàn
 có giới tính Nam / Nữ / Chung, bắt buộc chọn; Đoàn sinh khác giới tính thì cảnh báo, vẫn lưu

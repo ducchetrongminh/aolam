@@ -17,15 +17,22 @@ the same right as adding a Đoàn sinh) and answers 403 otherwise, before readin
 1. *File → table of cells* (`src/xlsx.ts`, `src/csv.ts`; ADR 0013). No dependency. An `.xlsx`
    is unzipped with `DecompressionStream("deflate-raw")`; the reader takes the first sheet (via
    `workbook.xml` and its relationships), shared and inline strings, and each cell's style to know
-   whether it is an Excel date cell (built-in date formats 14–22, 45–47 and custom formats with
-   d/m/y outside quotes and brackets; 1904 date system honoured). A cell comes out as text,
+   whether it is an Excel date cell (built-in date and time formats 14–22, 27–36, 45–47, 50–58,
+   and custom formats with d or y outside quotes and brackets; 1904 date system honoured; a
+   time-only cell comes out as a date before 1910, which layer 2 refuses). A cell comes out as text,
    number or date (`YYYY-MM-DD`). A `.csv` is decoded with `TextDecoder("utf-8", { fatal: true })`
    (BOM stripped), the separator is whichever of `,` and `;` occurs more often outside quotes in
-   the first line, quotes follow RFC 4180; every cell is text. Limits, all checked before any
-   row is looked at: file ≤ 5 MB (checked from the upload's size before reading it); total
-   decompressed size ≤ 30 MB (decompression stops past it: ZIP bombs); ≤ 1,000 rows with any
-   value (empty rows do not count, so a Google Sheets file with 1,000 empty rows passes, AC F6).
-   Errors are codes (`not_xlsx`, `xls`, `broken`, `too_big`, `too_many_rows`, `not_utf8`), never
+   the first line, quotes follow RFC 4180 (an unclosed quote is `broken`); every cell is text.
+   The XML is scanned with `indexOf` only (no backtracking regex), an unclosed element is
+   `broken`, and the sheet is read chunk by chunk as it unzips, so a big file stops at row 102
+   without unzipping the rest. Limits: file ≤ 5 MB (checked from the upload's size before reading
+   it); total decompressed size ≤ 10 MB, one row ≤ 2 MB, shared-string index < 100,000, custom
+   number formats ≤ 255 characters (past any: `broken`; ZIP bombs and crafted files stay under
+   about 100 ms and bounded memory, tested);
+   ≤ 100 rows with any
+   value besides the header (PO, 08/12/2026, was 1,000; empty rows do not count, so a Google
+   Sheets file with 1,000 empty rows passes, AC F6).
+   Errors are codes (`unsupported`, `xls`, `broken`, `too_big`, `too_many_rows`, `not_utf8`), never
    cell values, so nothing personal can reach a log through an error message.
 2. *Cells → parsed rows* (`src/import-rows.ts`, pure). `IMPORT_COLUMNS` is the template's column
    list, built from `LEVELS` and `CAMPS` (`src/levels.ts`) so the template, the reader and the
@@ -153,9 +160,11 @@ session (real routes, middleware, row-level security); "DB" = SQL constraints an
 "E2E" = Playwright against `wrangler dev`; "UI" = the layout check at 360px and 1280px (no
 horizontal scroll, ≥ 44×44px) on every screen, plus phone and laptop screenshots shown to the PO.
 Fixtures: `.xlsx` and `.csv` files built by test helpers (with `xlsx.ts`'s writer, plus hand-made
-variants: shared vs inline strings, date cells, 1904 system, data descriptors, a ZIP bomb), and at
-least one real file saved by Excel and one downloaded from Google Sheets, fake data only
-(ADR 0013). Every route is also posted directly by a non-manager and by a manager of unit B.
+variants: shared vs inline strings, date cells, 1904 system, data descriptors, a ZIP bomb) and
+real-writer files with fake data built by `test/fixtures/make-fixtures.py` (openpyxl, LibreOffice,
+a Windows-1258 CSV, `edge-cases.{xlsx,csv}` with one rule case per row). PO, 08/12/2026: Claude
+generates the fixtures; files saved by real Excel or downloaded from Google Sheets are welcome
+later but no longer required (this relaxes the fixture line of ADR 0013's consequences). Every route is also posted directly by a non-manager and by a manager of unit B.
 
 | AC | Spec criterion (short) | Test | Task |
 |---|---|---|---|
@@ -169,7 +178,7 @@ least one real file saved by Excel and one downloaded from Google Sheets, fake d
 | F2 | Template: exact header row, "Hướng dẫn" sheet; the filled template imports with no column error | Unit (read the written file back), Int (download, fill, upload) | T2, T3 |
 | F3 | `.xlsx`, `.csv` UTF-8 with `,` or `;`, with accents → shown right | Unit (each form, BOM and no BOM), Int | T1, T3 |
 | F4 | Non-UTF-8 `.csv` → refused with the "CSV UTF-8" help | Unit (Windows-1258 bytes), Int | T1, T3 |
-| F5 | `.xls`, `.pdf`, broken file, > 5 MB, > 1,000 data rows → reason in Vietnamese, nothing added; `.xls` → "lưu lại thành .xlsx" | Unit (each code, ZIP bomb), Int (message per code) | T1, T3 |
+| F5 | `.xls`, `.pdf`, broken file, > 5 MB, > 100 data rows → reason in Vietnamese, nothing added; `.xls` → "lưu lại thành .xlsx" | Unit (each code, ZIP bomb), Int (message per code) | T1, T3 |
 | F6 | 1,000 empty rows + 50 data rows → imports | Unit, Int | T1, T3 |
 | F7 | Headers in other case, without accents, extra spaces, other order → recognised | Unit | T2 |
 | F8 | Missing required column or a column twice → stops, names the column | Unit, Int | T2, T3 |
@@ -226,22 +235,30 @@ unchanged; only the example is replaced by that sentence.
   data (0009, 0010), one `member` table (0011).
 
 ## Risks
-- **Workers CPU (10 ms on the free plan).** Parsing, classifying and rendering 1,000 rows may
-  exceed it (50 rows will not). T1 and T3 measure a 1,000-row file locally (`wrangler dev` CPU
-  time) and record it in the PR. If over: render the "Sẽ thêm" rows without warnings compactly,
-  then lower the 1,000-row limit, or the Workers Paid plan (US$5/month) — limit and plan are the
-  PO's decisions.
+- **Workers CPU (10 ms on the free plan).** Parsing, classifying and rendering many rows
+  exceeds it. Measured in T1 (Node 22, reading only, 28 template columns, files from openpyxl and
+  LibreOffice): 50 rows ≈ 4 ms, 200 ≈ 10 ms, 400 ≈ 15 ms, 1,000 ≈ 35–45 ms. PO, 08/12/2026: stay
+  on the free plan and allow at most 100 data rows per file (spec amended). After the T1 rework
+  (chunked sheet, early stop): 100 full rows ≈ 6–7 ms CPU, a 1,000-row file refused at row 102 in
+  ≈ 7 ms; about 4 ms of that is fixed cost, mostly Node's stream and zlib wrappers, which Workers
+  implements natively, so the real figure is likely lower but is only known once deployed. Rules
+  and rendering (T2, T3) add to it. If the deployed app exceeds 10 ms on 100 rows, the options are
+  a lower limit or the Workers Paid plan (PO).
 - **Real-world files.** Excel, LibreOffice and Google Sheets write slightly different XML (shared
-  vs inline strings, date styles, data descriptors). Mitigation: real fixtures from both main
-  sources (ADR 0013) before T3; anything unknown is "file hỏng" with a clear message, never a
-  wrong value.
+  vs inline strings, date styles, data descriptors). Fixtures come from openpyxl and LibreOffice
+  (PO, 08/12/2026), not from the Excel and Google Sheets that users have, so Excel's extra markup
+  (`mc:AlternateContent`, `x14ac`) and Google Sheets' styles are untested until such a file is
+  added; anything unknown is "file hỏng" with a clear message, never a wrong value.
+- **Excel's plain "CSV" on a non-Vietnamese Windows** writes letters it cannot encode (ạ, ễ, Đ, ư)
+  as "?". Such a file can still be valid UTF-8 (pure ASCII), so it is accepted with "?" in names.
+  PO, 08/12/2026: no extra check; the preview shows the names, and wrong ones are fixed in the app.
 - **Children's data in bulk.** The import is where most children's data enters (spec). Nothing
   of a pending import is stored (ADR 0012); `/security-review` on every task; fake data only in
   fixtures and screenshots; the ADR 0010 gates still apply before real data. When the data
   protection dossiers are written (`docs/legal/`, not yet in the repo) they must list the import
   as a processing activity.
-- **Large posted forms.** The confirm form re-posts up to about 1 MB of JSON. Workers accept it;
-  the hidden field is in a form that phones handle fine. Measured with the 1,000-row file in T4.
+- **Large posted forms.** The confirm form re-posts up to about 100 KB of JSON. Workers accept it;
+  the hidden field is in a form that phones handle fine. Measured with a 100-row file in T4.
 - **Rows in the browser (ADR 0012).** While the preview is open the rows live in that tab, often
   on a shared phone. `Cache-Control: no-store` keeps them out of the back/forward cache and history;
   closing the tab or confirming ends them.
