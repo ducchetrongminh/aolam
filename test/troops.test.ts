@@ -346,6 +346,17 @@ describe("Đội / Chúng / Đàn (A3, A5, Q3)", () => {
   });
 });
 
+describe("DB (A2)", () => {
+  it("a squad cannot point at another unit's Đoàn", async () => {
+    await expect(
+      owner.query(
+        `insert into squad (unit_id, troop_id, name, kind) values ($1, $2, 'Lạc', 'doi')`,
+        [A, t.inB],
+      ),
+    ).rejects.toThrow(/foreign key/);
+  });
+});
+
 describe("unit home", () => {
   it("has a row to the Đoàn list for every leader", async () => {
     const html = await (await get(u("/"), cookie[PLAIN])).text();
