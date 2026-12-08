@@ -7,7 +7,9 @@ import { checkPhoneLayout } from "./layout";
 // SHOTS to a folder to also save one screenshot per screen (fake data only; never committed).
 const SHOTS = process.env.SHOTS;
 
-test("Đoàn sinh: list, detail, add, edit, tu học, transfer, status, delete", async ({ browser }, testInfo) => {
+test("Đoàn sinh: list, detail, add, edit, tu học, transfer, status, delete", async ({
+  browser,
+}, testInfo) => {
   const p = testInfo.project.name;
   const MGR = `e2e-ds-${p}@example.com`;
   const db = new pg.Client({ connectionString: OWNER });
