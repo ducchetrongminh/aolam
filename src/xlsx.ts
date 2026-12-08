@@ -76,6 +76,16 @@ class Zip {
   }
 
   async text(name: string): Promise<string> {
+    let out = "";
+    for await (const chunk of this.chunks(name)) out += chunk;
+    return out;
+  }
+
+  /**
+   * The entry as UTF-8 text, in pieces as it is unzipped, so a reader can stop early (the sheet
+   * stops at row 102) without unzipping the rest. Stopping cancels the decompression.
+   */
+  async *chunks(name: string): AsyncGenerator<string> {
     const e = this.entries.get(name);
     if (!e) throw broken();
     if (e.flags & 1) throw broken(); // encrypted entry
@@ -87,51 +97,46 @@ class Zip {
       e.offset + 30 + dv.getUint16(e.offset + 26, true) + dv.getUint16(e.offset + 28, true);
     const data = this.b.subarray(start, start + e.compSize);
     if (data.length !== e.compSize) throw broken();
-    let bytes: Uint8Array;
+    const utf8 = new TextDecoder("utf-8", { fatal: true });
+    const decode = (bytes: Uint8Array, stream: boolean) => {
+      try {
+        return utf8.decode(bytes, { stream });
+      } catch {
+        throw broken();
+      }
+    };
     if (e.method === 0) {
       this.take(data.length);
-      bytes = data;
-    } else if (e.method === 8) {
-      bytes = await this.inflate(data);
-    } else throw broken();
+      yield decode(data, false);
+      return;
+    }
+    if (e.method !== 8) throw broken();
+    const reader = new Blob([data as BlobPart])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"))
+      .getReader();
     try {
-      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    } catch {
-      throw broken();
+      for (;;) {
+        let r: ReadableStreamReadResult<Uint8Array>;
+        try {
+          r = await reader.read();
+        } catch {
+          throw broken();
+        }
+        if (r.done) break;
+        this.take(r.value.length); // stops a ZIP bomb as soon as it passes the limit
+        yield decode(r.value, true);
+      }
+      yield decode(new Uint8Array(0), false);
+    } finally {
+      await reader.cancel().catch(() => {});
     }
   }
 
   private take(n: number) {
     this.used += n;
-    if (this.used > MAX_UNZIPPED_BYTES) throw new FileError("too_big");
-  }
-
-  private async inflate(data: Uint8Array): Promise<Uint8Array> {
-    const reader = new Blob([data as BlobPart])
-      .stream()
-      .pipeThrough(new DecompressionStream("deflate-raw"))
-      .getReader();
-    const parts: Uint8Array[] = [];
-    let total = 0;
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        this.take(value.length); // stops a ZIP bomb as soon as it passes the limit
-        parts.push(value);
-        total += value.length;
-      }
-    } catch (e) {
-      await reader.cancel().catch(() => {});
-      throw e instanceof FileError ? e : broken();
-    }
-    const out = new Uint8Array(total);
-    let o = 0;
-    for (const part of parts) {
-      out.set(part, o);
-      o += part.length;
-    }
-    return out;
+    // A file of at most 5 MB that unzips past this is no member list: a ZIP bomb.
+    if (this.used > MAX_UNZIPPED_BYTES) throw broken();
   }
 }
 
@@ -164,7 +169,7 @@ function attr(s: string, name: string): string | undefined {
 }
 
 function attrs(s: string): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const m of s.matchAll(/([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
     const key = (m[1] ?? "").replace(/^\w+:/, ""); // drop the namespace prefix
     out[key] = decodeXml(m[3] ?? m[4] ?? "");
@@ -172,14 +177,64 @@ function attrs(s: string): Record<string, string> {
   return out;
 }
 
+type El = { tag: string; body: string | undefined; start: number; end: number };
+const START_RE: Record<string, RegExp> = {};
+
+/** The element `<name …>` (any namespace prefix) starting at or after `from`, or undefined. */
+function elementAt(xml: string, name: string, from: number): El | undefined {
+  START_RE[name] ??= new RegExp(`<(?:[\\w.-]+:)?${name}(?=[\\s/>])`, "g");
+  // One regex per name, shared: `lastIndex` is set before each use, so callers cannot clash.
+  const re = START_RE[name];
+  re.lastIndex = from;
+  const m = re.exec(xml);
+  if (!m) return undefined;
+  const gt = xml.indexOf(">", m.index);
+  if (gt < 0) throw broken();
+  if (xml.charCodeAt(gt - 1) === 47)
+    // "/": self-closing
+    return {
+      tag: xml.slice(m.index + m[0].length, gt - 1),
+      body: undefined,
+      start: m.index,
+      end: gt + 1,
+    };
+  const close = `</${m[0].slice(1)}>`;
+  const end = xml.indexOf(close, gt + 1);
+  if (end < 0) throw broken();
+  return {
+    tag: xml.slice(m.index + m[0].length, gt),
+    body: xml.slice(gt + 1, end),
+    start: m.index,
+    end: end + close.length,
+  };
+}
+
+/**
+ * Each `<name …>…</name>` or `<name …/>` element of `xml`, with any namespace prefix, in order.
+ * `tag` is the text between the name and `>`, `body` the content (undefined when self-closing).
+ * Only `indexOf` scans: linear, no regex backtracking on crafted files. An element that is not
+ * closed makes the file broken.
+ */
+function* elements(xml: string, name: string): Generator<El> {
+  let from = 0;
+  for (;;) {
+    const el = elementAt(xml, name, from);
+    if (!el) return;
+    from = el.end;
+    yield el;
+  }
+}
+
+const first = (xml: string, name: string) => elementAt(xml, name, 0);
+
 /** The text of a `<si>` or `<is>`: every `<t>`, rich-text runs joined, phonetic runs left out. */
 function richText(xml: string): string {
-  const simple = /^<t(?:\s[^>]*)?>([^<]*)<\/t>$/.exec(xml);
-  if (simple) return decodeXml(simple[1] ?? "");
-  const body = xml.replace(/<(\w+:)?rPh\b[\s\S]*?<\/(\w+:)?rPh>/g, "");
+  const skip = [...elements(xml, "rPh")];
   let out = "";
-  for (const m of body.matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g))
-    out += decodeXml(m[1] ?? "");
+  for (const t of elements(xml, "t")) {
+    if (skip.some((r) => t.start >= r.start && t.end <= r.end)) continue;
+    out += decodeXml(t.body ?? "");
+  }
   return out;
 }
 
@@ -254,10 +309,11 @@ const relsOf = (path: string) => {
 async function relationships(zip: Zip, path: string) {
   const file = relsOf(path);
   if (!zip.has(file)) return [];
-  return [...(await zip.text(file)).matchAll(/<(?:\w+:)?Relationship\b([^>]*)\/?>/g)].map((m) =>
-    attrs(m[1] ?? ""),
-  );
+  return [...elements(await zip.text(file), "Relationship")].map((r) => attrs(r.tag));
 }
+
+/** Rows of a sheet are cut into pieces of at most this size; a larger single row is broken. */
+const MAX_PENDING = 2 * 1024 * 1024;
 
 /** Reads the first sheet of an `.xlsx` file into rows that have at least one value. */
 export async function readXlsx(bytes: Uint8Array): Promise<Row[]> {
@@ -269,96 +325,129 @@ export async function readXlsx(bytes: Uint8Array): Promise<Row[]> {
   const wbPath = doc?.Target ? resolve("", doc.Target) : "xl/workbook.xml";
   if (!zip.has(wbPath)) throw broken();
   const wb = await zip.text(wbPath);
-  const date1904 = /<(?:\w+:)?workbookPr\b[^>]*\bdate1904\s*=\s*["'](1|true)["']/i.test(wb);
-  const firstSheet = /<(?:\w+:)?sheet\b([^>]*)\/?>/.exec(wb);
+  const wbPr = first(wb, "workbookPr");
+  const date1904 = /^(1|true)$/i.test(wbPr ? (attrs(wbPr.tag).date1904 ?? "") : "");
+  const sheets = first(wb, "sheets");
+  const firstSheet = sheets?.body !== undefined ? first(sheets.body, "sheet") : undefined;
   if (!firstSheet) throw broken();
-  const rid = attrs(firstSheet[1] ?? "").id;
+  const rid = attrs(firstSheet.tag).id;
   const rels = await relationships(zip, wbPath);
+  const target = (type: string, fallback: string) => {
+    const r = rels.find((x) => x.Type?.endsWith(type));
+    return r?.Target ? resolve(wbPath, r.Target) : fallback;
+  };
   const sheetRel = rels.find((r) => r.Id === rid);
   if (!sheetRel?.Target) throw broken();
   const sheetPath = resolve(wbPath, sheetRel.Target);
+  if (!zip.has(sheetPath)) throw broken();
 
+  // Shared strings are read lazily: a big file stops at row 102 long before using most of them.
+  const ssPath = target("/sharedStrings", "xl/sharedStrings.xml");
+  const ssText = zip.has(ssPath) ? await zip.text(ssPath) : "";
+  const ssIter = elements(ssText, "si");
   const shared: string[] = [];
-  const ssRel = rels.find((r) => r.Type?.endsWith("/sharedStrings"));
-  const ssPath = ssRel?.Target ? resolve(wbPath, ssRel.Target) : "xl/sharedStrings.xml";
-  if (zip.has(ssPath))
-    for (const m of (await zip.text(ssPath)).matchAll(
-      /<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>|<(?:\w+:)?si\s*\/>/g,
-    ))
-      shared.push(richText(m[1] ?? ""));
+  const sharedAt = (i: number): string | undefined => {
+    while (shared.length <= i) {
+      const next = ssIter.next();
+      if (next.done) return undefined;
+      shared.push(next.value.body === undefined ? "" : richText(next.value.body));
+    }
+    return shared[i];
+  };
 
   // Which cell styles (`s` attribute → index into cellXfs) are dates.
   const dateStyles = new Set<number>();
-  const stRel = rels.find((r) => r.Type?.endsWith("/styles"));
-  const stPath = stRel?.Target ? resolve(wbPath, stRel.Target) : "xl/styles.xml";
+  const stPath = target("/styles", "xl/styles.xml");
   if (zip.has(stPath)) {
     const st = await zip.text(stPath);
     const custom = new Map<number, string>();
-    for (const m of st.matchAll(/<(?:\w+:)?numFmt\b([^>]*)\/?>/g)) {
-      const a = attrs(m[1] ?? "");
+    for (const f of elements(st, "numFmt")) {
+      const a = attrs(f.tag);
       custom.set(Number(a.numFmtId), a.formatCode ?? "");
     }
-    const xfs = /<(?:\w+:)?cellXfs\b[^>]*>([\s\S]*?)<\/(?:\w+:)?cellXfs>/.exec(st)?.[1] ?? "";
-    [...xfs.matchAll(/<(?:\w+:)?xf\b([^>]*?)\/?>/g)].forEach((m, i) => {
-      const id = Number(attrs(m[1] ?? "").numFmtId ?? 0);
+    let i = 0;
+    for (const x of elements(first(st, "cellXfs")?.body ?? "", "xf")) {
+      const id = Number(attrs(x.tag).numFmtId ?? 0);
       const code = custom.get(id);
       if (code !== undefined ? isDateFormat(code) : BUILTIN_DATE_FORMATS.has(id)) dateStyles.add(i);
-    });
+      i++;
+    }
   }
 
-  if (!zip.has(sheetPath)) throw broken();
-  const sheet = await zip.text(sheetPath);
   const rows: Row[] = [];
-  let current: Row | undefined;
   let rowNo = 0;
-  let col = -1;
-  const flush = () => {
-    if (current?.cells.some((c) => c && !(c.t === "text" && c.v.trim() === ""))) {
-      rows.push(current);
-      if (rows.length > MAX_ROWS) throw new FileError("too_many_rows");
+  const readRows = (xml: string) => {
+    for (const r of elements(xml, "row")) {
+      const n = Number(attr(r.tag, "r"));
+      rowNo = Number.isInteger(n) && n > 0 ? n : rowNo + 1;
+      if (r.body === undefined) continue;
+      const row: Row = { n: rowNo, cells: [] };
+      let col = -1;
+      for (const c of elements(r.body, "c")) {
+        const ref = attr(c.tag, "r");
+        col = ref ? colIndex(ref) : col + 1;
+        if (col < 0 || col >= MAX_COLS) continue;
+        const cell = toCell(
+          attr(c.tag, "t"),
+          attr(c.tag, "s"),
+          c.body ?? "",
+          sharedAt,
+          dateStyles,
+          date1904,
+        );
+        if (cell) row.cells[col] = cell;
+      }
+      if (row.cells.some((c) => c && !(c.t === "text" && c.v.trim() === ""))) {
+        rows.push(row);
+        if (rows.length > MAX_ROWS) throw new FileError("too_many_rows");
+      }
     }
-    current = undefined;
   };
-  const tags =
-    /<(?:\w+:)?row\b([^>]*?)(\/?)>|<\/(?:\w+:)?row>|<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
-  for (const m of sheet.matchAll(tags)) {
-    if (m[0].startsWith("</")) {
-      flush();
-    } else if (m[1] !== undefined) {
-      flush();
-      const r = Number(attr(m[1], "r"));
-      rowNo = Number.isInteger(r) && r > 0 ? r : rowNo + 1;
-      col = -1;
-      current = m[2] === "/" ? undefined : { n: rowNo, cells: [] };
-    } else if (current) {
-      const tag = m[3] ?? "";
-      const ref = attr(tag, "r");
-      col = ref ? colIndex(ref) : col + 1;
-      if (col < 0 || col >= MAX_COLS) continue;
-      const cell = toCell(attr(tag, "t"), attr(tag, "s"), m[4] ?? "", shared, dateStyles, date1904);
-      if (cell) current.cells[col] = cell;
+  // The sheet is read as it unzips, cut after the last complete row of what has arrived.
+  let pending = "";
+  for await (const chunk of zip.chunks(sheetPath)) {
+    pending += chunk;
+    const cut = lastRowEnd(pending);
+    if (cut > 0) {
+      readRows(pending.slice(0, cut));
+      pending = pending.slice(cut);
     }
+    if (pending.length > MAX_PENDING) throw broken();
   }
-  flush();
+  readRows(pending);
   return rows;
+}
+
+/** The index just after the last `</row>` (any prefix) in `xml`, or 0. */
+function lastRowEnd(xml: string): number {
+  let i = xml.length;
+  for (;;) {
+    i = xml.lastIndexOf("row>", i - 1);
+    if (i < 0) return 0;
+    const before = xml.lastIndexOf("<", i);
+    if (before >= 0 && xml[before + 1] === "/" && /^<\/(?:[\w.-]+:)?$/.test(xml.slice(before, i)))
+      return i + 4;
+    if (i === 0) return 0;
+  }
 }
 
 function toCell(
   type: string | undefined,
   style: string | undefined,
   body: string,
-  shared: string[],
+  sharedAt: (i: number) => string | undefined,
   dateStyles: Set<number>,
   date1904: boolean,
 ): Cell | undefined {
-  const v = /<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/.exec(body)?.[1];
+  const v = first(body, "v")?.body;
   switch (type) {
     case "s": {
-      const s = shared[Number(v)];
+      const i = Number(v);
+      const s = Number.isInteger(i) && i >= 0 ? sharedAt(i) : undefined;
       return s === undefined ? undefined : { t: "text", v: s };
     }
     case "inlineStr": {
-      const is = /<(?:\w+:)?is\b[^>]*>([\s\S]*?)<\/(?:\w+:)?is>/.exec(body)?.[1];
+      const is = first(body, "is")?.body;
       return is === undefined ? undefined : { t: "text", v: richText(is) };
     }
     case "str":

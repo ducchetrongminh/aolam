@@ -53,6 +53,8 @@ export function readCsv(bytes: Uint8Array): Row[] {
     } else cell += ch;
     i++;
   }
+  // An opening quote never closed would swallow every later row into one cell.
+  if (quoted) throw new FileError("broken");
   if (cell !== "" || cells.length > 0) endRow();
   return rows;
 }

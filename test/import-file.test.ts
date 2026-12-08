@@ -241,6 +241,22 @@ describe("xlsx details: Y2", () => {
     ]);
   });
 
+  it("empty <si/> and self-closing <t/> keep every shared string in place", async () => {
+    const withShared = await readXlsx(
+      xlsx({
+        sheet:
+          '<row r="1"><c r="A1" t="s"><v>1</v></c><c r="B1" t="s"><v>2</v></c><c r="C1" t="s"><v>3</v></c><c r="D1" t="s"><v>0</v></c></row>',
+        shared: [
+          "</si><si/><si><t>A</t>",
+          '<r><t xml:space="preserve"/></r><r><t>X</t></r>',
+          "<t/>B<t>C</t>",
+        ].map((s) => s),
+      }),
+    );
+    // shared[] = "" (<si></si>), "" (<si/>), "A", "X", "C"
+    expect(rowsOf(withShared)).toEqual([[1, text(""), text("A"), text("X"), text("")]]);
+  });
+
   it("cells without references follow each other; rows without numbers count up", async () => {
     const rows = await readXlsx(
       xlsx({
@@ -347,13 +363,41 @@ describe("bad files: F5", () => {
     expect(await code(readTable("a.csv", big))).toBe("too_big");
   });
 
-  it("a ZIP bomb stops at 30 MB unzipped", async () => {
-    const files = workbook({ sheet: "" }).map((f) => ({ name: f.name, data: enc(f.data) }));
-    const sheet = files.find((f) => f.name === "xl/worksheets/first.xml");
-    if (sheet) sheet.data = new Uint8Array(40 * 1024 * 1024).fill(0x20); // 40 MB of spaces
-    const bomb = await deflatedZip(files);
-    expect(bomb.length).toBeLessThan(5 * 1024 * 1024);
-    expect(await code(readTable("bom.xlsx", bomb))).toBe("too_big");
+  it("a ZIP bomb is broken: in the sheet (2 MB without a row end) and elsewhere (30 MB unzipped)", async () => {
+    for (const target of ["xl/worksheets/first.xml", "xl/sharedStrings.xml"]) {
+      const files = workbook({
+        sheet: '<row r="1"><c r="A1" t="s"><v>0</v></c></row>',
+        shared: ["<t>a</t>"],
+      }).map((f) => ({ name: f.name, data: enc(f.data) }));
+      const f = files.find((x) => x.name === target);
+      if (f) f.data = new Uint8Array(40 * 1024 * 1024).fill(0x20); // 40 MB of spaces
+      const bomb = await deflatedZip(files);
+      expect(bomb.length).toBeLessThan(5 * 1024 * 1024);
+      expect(await code(readTable("bom.xlsx", bomb))).toBe("broken");
+    }
+  });
+
+  it("a big real-sized file stops at row 102 without reading the rest (F5)", async () => {
+    let sheet = "";
+    for (let i = 1; i <= 20000; i++)
+      sheet += `<row r="${i}"><c r="A${i}" t="inlineStr"><is><t>Nguyễn Văn Giả ${i}</t></is></c><c r="B${i}" s="1"><v>41136</v></c></row>`;
+    const file = await deflatedZip(
+      workbook({ sheet }).map((f) => ({ name: f.name, data: enc(f.data) })),
+    );
+    const t0 = performance.now();
+    expect(await code(readTable("lon.xlsx", file))).toBe("too_many_rows");
+    expect(performance.now() - t0).toBeLessThan(200); // reads ~100 rows, not 20,000
+  });
+
+  it("unclosed elements are broken, not read wrongly", async () => {
+    expect(await code(readXlsx(xlsx({ sheet: '<row r="1"><c r="A1"><v>1</v>' })))).toBe("broken");
+    expect(
+      await code(
+        readXlsx(
+          xlsx({ sheet: '<row r="1"><c r="A1" t="s"><v>0</v></c></row>', shared: ["<t>a"] }),
+        ),
+      ),
+    ).toBe("broken");
   });
 
   it("every code has a Vietnamese message; .xls says to save as .xlsx", () => {
@@ -399,6 +443,15 @@ describe("csv: F3, F4", () => {
     ]);
     // A separator inside quotes in the first line does not decide the separator.
     expect(rows('"a;b;c",d\n1,2')[0]).toEqual([1, text("a;b;c"), text("d")]);
+  });
+
+  it("an opening quote that is never closed makes the file broken (rows would vanish)", async () => {
+    expect(await code(() => readCsv(enc('a,b\n"x,y\n1,2\n3,4')))).toBe("broken");
+  });
+
+  it("many empty lines and 50 data rows (F6)", () => {
+    const body = `Họ và tên\n${",\n".repeat(1000)}${Array.from({ length: 50 }, (_, i) => `Giả ${i}`).join("\n")}`;
+    expect(readCsv(enc(body))).toHaveLength(51);
   });
 
   it("not UTF-8 → not_utf8 (F4)", async () => {
