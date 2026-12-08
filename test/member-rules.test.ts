@@ -14,8 +14,10 @@ import {
   parseDate,
   parseInputDate,
   profileDateErrors,
+  proposeLevel,
   suggestLevel,
   todayVN,
+  tuHocErrors,
 } from "../src/member-rules";
 
 describe("dates (E2, E3, E4)", () => {
@@ -128,5 +130,98 @@ describe("search and sort (V1, V2)", () => {
   it("sorts by given name, then family name", () => {
     const names = ["Lê Thị Bình", "Nguyễn Văn An", "Trần Văn An"];
     expect([...names].sort(compareNames)).toEqual(["Nguyễn Văn An", "Trần Văn An", "Lê Thị Bình"]);
+  });
+});
+
+describe("tu học page (T6: E2, E3, E5, L4)", () => {
+  const today = "2026-12-08";
+  const birth = "2012-08-15";
+  it("refuses future dates, dates before birth, an exam without or before its ngày lên bậc", () => {
+    expect(
+      tuHocErrors(
+        {
+          levels: {
+            mo_mat: { on: "2027-01-01" },
+            canh_mem: { on: "2010-01-01" },
+            chan_cung: { exam: "2020-01-01" },
+            tung_bay: { on: "2021-05-01", exam: "2021-04-30" },
+            huong_thien: { on: "2024-09-01", exam: "2025-01-01" },
+          },
+          camps: {},
+        },
+        birth,
+        today,
+      ),
+    ).toEqual({
+      mo_mat_on: "Ngày lên bậc không thể ở tương lai.",
+      canh_mem_on: "Ngày lên bậc không thể trước ngày sinh.",
+      chan_cung_on: "Hãy nhập ngày lên bậc trước khi nhập ngày trúng cách.",
+      tung_bay_exam: "Ngày trúng cách không thể trước ngày lên bậc.",
+    });
+  });
+  it("compares a camp year with the birth date by year (spec example), refuses later years", () => {
+    const camp = (year?: number, passed = false) => ({
+      levels: {},
+      camps: { tuyet_son: { year, passed } },
+    });
+    expect(tuHocErrors(camp(2012), birth, today)).toEqual({});
+    expect(tuHocErrors(camp(2011), birth, today)).toEqual({
+      tuyet_son_year: "Năm dự trại không thể trước năm sinh.",
+    });
+    expect(tuHocErrors(camp(2027), birth, today).tuyet_son_year).toContain("2026");
+    expect(tuHocErrors(camp(undefined, true), birth, today)).toEqual({
+      tuyet_son_year: "Hãy nhập năm dự trại.",
+    });
+    expect(tuHocErrors(camp(undefined), birth, today)).toEqual({});
+  });
+  it("proposes after a changed or removed ngày lên bậc, a new exam date; nothing otherwise", () => {
+    const before = {
+      levels: { huong_thien: { on: "2019-08-15" }, so_thien: { on: "2021-08-15" } },
+      camps: {},
+    };
+    // Same date: the later in the order (E5).
+    expect(
+      proposeLevel(
+        before,
+        { ...before, levels: { ...before.levels, so_thien: { on: "2019-08-15" } } },
+        "huong_thien",
+      ),
+    ).toBe("so_thien");
+    // Removing the latest proposes the one before; no change, no proposal.
+    expect(
+      proposeLevel(
+        before,
+        { levels: { huong_thien: { on: "2019-08-15" } }, camps: {} },
+        "so_thien",
+      ),
+    ).toBe("huong_thien");
+    expect(proposeLevel(before, before, "huong_thien")).toBeUndefined();
+    // Already the current one.
+    expect(
+      proposeLevel(
+        before,
+        { levels: { huong_thien: { on: "2019-08-15" } }, camps: {} },
+        "huong_thien",
+      ),
+    ).toBeUndefined();
+    // A new exam date: the next bậc; none at the end of a ngành; an old exam date is not new.
+    const exam = (level: "so_thien" | "chanh_thien") => ({
+      levels: { ...before.levels, [level]: { on: "2021-08-15", exam: "2022-01-01" } },
+      camps: {},
+    });
+    expect(proposeLevel(before, exam("so_thien"), "so_thien")).toBe("trung_thien");
+    expect(proposeLevel(before, exam("chanh_thien"), "so_thien")).toBe("chanh_thien");
+    expect(proposeLevel(exam("so_thien"), exam("so_thien"), "so_thien")).toBeUndefined();
+  });
+  it("both in one save: the later bậc in the NQ V.24 order (PO, 08/12/2026)", () => {
+    const before = { levels: { huong_thien: { on: "2019-08-15" } }, camps: {} };
+    const after = {
+      levels: {
+        huong_thien: { on: "2019-08-15", exam: "2020-06-01" },
+        mo_mat: { on: "2018-01-01" },
+      },
+      camps: {},
+    };
+    expect(proposeLevel(before, after, "huong_thien")).toBe("so_thien");
   });
 });

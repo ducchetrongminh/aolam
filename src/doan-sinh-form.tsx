@@ -91,7 +91,7 @@ const fromRow = (m: DoanSinh): Values => ({
   level: m.currentLevel ?? "",
 });
 
-const inputCls = (e?: string) => `${input} ${e ? "border-2 border-red-600" : ""}`;
+export const inputCls = (e?: string) => `${input} ${e ? "border-2 border-red-600" : ""}`;
 
 const Text = (p: {
   id: keyof Values;
@@ -118,13 +118,8 @@ const Text = (p: {
 // A date is typed as dd/mm/yyyy, or picked from the browser's calendar (a button the script below
 // reveals; without JavaScript the person just types). The field always shows dd/mm/yyyy; only the
 // calendar popup itself follows the browser's language.
-const DateField = (p: {
-  id: keyof Values;
-  label: string;
-  v: Values;
-  e: Record<string, string>;
-}) => (
-  <Field id={p.id} label={p.label} error={p.e[p.id]}>
+export const DateField = (p: { id: string; label: string; value: string; error?: string }) => (
+  <Field id={p.id} label={p.label} error={p.error}>
     <div class="relative mt-1" data-date>
       <input
         id={p.id}
@@ -134,9 +129,9 @@ const DateField = (p: {
         placeholder="dd/mm/yyyy"
         autocomplete="off"
         maxlength={10}
-        value={p.v[p.id]}
-        class={`${inputCls(p.e[p.id])} mt-0 pr-14`}
-        aria-invalid={p.e[p.id] ? "true" : undefined}
+        value={p.value}
+        class={`${inputCls(p.error)} mt-0 pr-14`}
+        aria-invalid={p.error ? "true" : undefined}
       />
       <button
         type="button"
@@ -169,7 +164,7 @@ const DateField = (p: {
   </Field>
 );
 
-const DATE_SCRIPT = `
+export const DATE_SCRIPT = `
 for (const box of document.querySelectorAll("[data-date]")) {
   const text = box.querySelector("input[type=text]");
   const native = box.querySelector("[data-native]");
@@ -211,7 +206,7 @@ const Form = (p: {
       <input type="hidden" name="doan" value={p.t.id} />
       <Text id="name" label="Họ và tên" v={p.v} e={p.e} />
       <Text id="dharma" label="Pháp danh" v={p.v} e={p.e} />
-      <DateField id="birth" label="Ngày sinh" v={p.v} e={p.e} />
+      <DateField id="birth" label="Ngày sinh" value={p.v.birth} error={p.e.birth} />
       <fieldset class="mt-5">
         <legend class="font-semibold">Giới tính</legend>
         {(
@@ -269,8 +264,8 @@ const Form = (p: {
           </Field>
         </>
       )}
-      <DateField id="joined" label="Ngày gia nhập" v={p.v} e={p.e} />
-      <DateField id="vow" label="Ngày phát nguyện" v={p.v} e={p.e} />
+      <DateField id="joined" label="Ngày gia nhập" value={p.v.joined} error={p.e.joined} />
+      <DateField id="vow" label="Ngày phát nguyện" value={p.v.vow} error={p.e.vow} />
       <Text id="guardian" label="Họ tên phụ huynh" v={p.v} e={p.e} />
       <Text id="phone" label="Số điện thoại phụ huynh" v={p.v} e={p.e} type="tel" max={20} />
       {p.editing && (
@@ -387,7 +382,7 @@ const notFound = (c: Ctx) =>
     404,
   );
 
-const forbidden = (c: Ctx, back: string) =>
+export const forbidden = (c: Ctx, back: string) =>
   c.html(
     <Layout title="Không có quyền" loggedIn>
       <PageTitle>Bạn không có quyền làm việc này</PageTitle>

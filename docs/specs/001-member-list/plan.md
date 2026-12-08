@@ -32,7 +32,7 @@ the spec defines as a rule, so it is unit-tested without a server and 003 (impor
   parse from the date field, `compare`, range checks (1900-01-01 … today). Only the camp year is
   a year; `compareToYear` compares a date with it by year.
 - Age (current year − birth year), branch age bands (6–12, 13–18, 19–50), gender-vs-Đoàn
-  warning, the "3 months, no vow" reminder (from the join date, active members only), level suggestion (`suggestLevel`: latest `reached_on`, ties → later in the `NQ V.24` order; next bậc after a new exam date).
+  warning, the "3 months, no vow" reminder (from the join date, active members only), level suggestion (`suggestLevel`: latest `reached_on`, ties → later in the `NQ V.24` order; next bậc after a new exam date; `proposeLevel` takes the later of the two when one save has both, PO 08/12/2026).
 - `fold(text)`: lower case, Unicode NFD, strip combining marks, `đ → d`; search matches when
   the folded name or dharma name contains the folded query.
 - "Today" and "this year" come from `todayVN()` (Asia/Ho_Chi_Minh), injectable in tests.
@@ -166,7 +166,8 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | E4 | Each date is one `dd/mm/yyyy` field (1900-01-01 … today), shown `dd/mm/yyyy` everywhere, editable | Unit, Int, E2E | T3, T4, T5, T6 |
 | E5 | Same-date (or same-year) bậc → the later one in the order is current | Unit | T3, T6 |
 | E7 | Age outside the ngành's band: warning, still saved; shown on the detail page after saving (PO to confirm: no extra confirm step) | Unit, Int | T4, T5, T8 |
-| E8 | Gender differs from a Nam/Nữ Đoàn: warning on add, edit, transfer and detail; Chung: none | Unit, Int | T4, T5, T8 |
+| E8 | Gender differs from a Nam/Nữ Đoàn: warning on add, edit and detail; Chung: none | Unit, Int | T4, T5 |
+| E14 | Transfer only to a Đoàn of the member's gender or Chung, and only an active member; otherwise refused, also by direct post (PO, 08/12/2026) | Int | T8 |
 | E9 | After save the list and detail show the new data | Int, E2E | T4, T5 |
 | E10 | Group choice: Đội only for nam, Chúng only for nữ, Đàn any in a Đồng Đoàn | Int | T4, T5, T8 |
 | E11 | Changing gender while in an Đội/Chúng: warned first; saved → "Chưa xếp", role gone | Int | T5 |
@@ -176,7 +177,7 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | L3 | Moving to another ngành keeps the history | Int | T8 |
 | L4 | Change or empty a ngày lên bậc / ngày trúng cách → the proposal is right (latest date; next bậc after a new exam date; none at the end of a ngành), nothing changes before confirming | Unit, Int | T6 |
 | L6 | New Đoàn sinh gets the smallest bậc of the Đoàn's ngành | Int | T4 |
-| S1 | Đã nghỉ / Đã chuyển đi leaves the active list, stays in "Đã nghỉ / chuyển đi", can be restored | Int | T7 |
+| S1 | Đã nghỉ / Đã chuyển đi leaves the active list, stays in "Đã nghỉ / chuyển đi", can be restored; a trưởng/phó role is dropped, the group kept (PO, 08/12/2026) | Int | T7 |
 | S2 | Delete for good, with a second confirmation; nothing left, tu học included | Int, DB (no rows of the member in any table) | T7 |
 | Q1 | Create a Đoàn with ngành and gender; name unique per unit | Int | T1 |
 | Q2 | Change a Đoàn's gender after "N Đoàn sinh sẽ khác giới tính"; groups change kind as above; others refused | Int | T1, T2 |
@@ -214,6 +215,11 @@ will be written first.
   change after a ngày lên bậc or a new ngày trúng cách (my reading: proposal with a confirm, not an
   automatic change).
 - Squads change kind with the Đoàn's gender (spec 001, Q2).
+- Chuyển Đoàn only to a Đoàn of the member's gender or Chung (AC E14; PO, build of T6–T8); only
+  Đoàn sinh đang sinh hoạt are moved, a resting one is restored first (PO, 08/12/2026).
+- Marking a Đoàn sinh Đã nghỉ / Đã chuyển đi drops a trưởng/phó role and keeps the group (AC S1).
+- One tu học save with both a changed ngày lên bậc and a new ngày trúng cách proposes the later bậc
+  in the `NQ V.24` order (`proposeLevel`).
 
 ## Risks
 - **Children's personal data (constitution VI, ADR 0010).** This is the first feature that stores

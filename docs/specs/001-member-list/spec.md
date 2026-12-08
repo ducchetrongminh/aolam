@@ -1,6 +1,6 @@
 # Spec 001: Member list (Danh sách Đoàn sinh)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quyền Thường vụ, kể cả chuyển Đoàn;
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
@@ -20,6 +20,11 @@ Sửa đổi: 08/12/2026 — Đoàn đổi giới tính chỉ giữa Nam/Nữ v�
 Sửa đổi: 08/12/2026 — Đoàn sinh là một thành viên loại Đoàn sinh, cùng bảng với Huynh trưởng (ADR 0011); hồ sơ
 thêm "bậc đang học" lưu riêng, bậc nhỏ nhất của ngành khi thêm mới, đề xuất đổi khi sửa ngày lên bậc hoặc
 ngày trúng cách (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
+Sửa đổi: 08/12/2026 — chuyển Đoàn chỉ sang Đoàn cùng giới tính với Đoàn sinh hoặc Đoàn Chung, và chỉ
+Đoàn sinh đang sinh hoạt (đã nghỉ, đã chuyển đi thì đưa lại sinh hoạt trước); Đoàn sinh
+đánh dấu Đã nghỉ / Đã chuyển đi thì mất vai trò trưởng/phó (vẫn ở Đội/Chúng/Đàn cũ); một lần lưu vừa đổi
+ngày lên bậc vừa thêm ngày trúng cách thì đề xuất bậc đứng sau hơn trong danh sách bậc (PO, trong phiên
+build T6–T8). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/49.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
@@ -83,7 +88,8 @@ ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một l�
 - Khi lưu một **ngày lên bậc** mới hoặc đổi, ứng dụng đề xuất bậc đang học là bậc có ngày lên bậc
   gần nhất (so ngày; cùng ngày thì bậc đứng sau trong danh sách trên). Khi lưu một **ngày trúng
   cách** mới (trước đó trống) của bậc X, ứng dụng đề xuất bậc đang học là bậc kế tiếp X trong ngành;
-  bậc cuối của ngành (Tung Bay, Chánh Thiện, Trực) thì không đề xuất. Người dùng xác nhận mới đổi.
+  bậc cuối của ngành (Tung Bay, Chánh Thiện, Trực) thì không đề xuất. Một lần lưu có cả hai trường hợp
+  thì đề xuất bậc đứng sau hơn trong danh sách trên. Người dùng xác nhận mới đổi.
 
 ### Đoàn, Đội/Chúng/Đàn
 Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính (PO, 06/12/2026): Nam, Nữ
@@ -176,9 +182,12 @@ Thêm, sửa
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (PO, 06/12/2026).
-- [ ] KHI thêm, sửa, chuyển Đoàn sinh mà giới tính khác giới tính của Đoàn (nữ ở Đoàn Nam, nam ở
+- [ ] KHI thêm, sửa Đoàn sinh mà giới tính khác giới tính của Đoàn (nữ ở Đoàn Nam, nam ở
   Đoàn Nữ) THÌ thấy cảnh báo nhưng vẫn lưu được; trang chi tiết của Đoàn sinh đó hiện cảnh báo.
   Đoàn Chung thì không cảnh báo.
+- [ ] KHI chuyển Đoàn sinh sang Đoàn khác THÌ chỉ chọn được Đoàn cùng giới tính với Đoàn sinh hoặc Đoàn
+  Chung, và chỉ chuyển được Đoàn sinh đang sinh hoạt; ngoài ra thì bị từ chối, kể cả khi gửi yêu cầu
+  trực tiếp.
 - [ ] KHI sửa và lưu THÌ danh sách và trang chi tiết hiện thông tin mới.
 - [ ] KHI xếp Đoàn sinh vào nhóm trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
   nam, Chúng nếu là nữ; trong Đoàn ngành Đồng THÌ xếp vào Đàn nào cũng được.
@@ -205,6 +214,8 @@ Nghỉ, chuyển đi, xóa
 - [ ] KHI đánh dấu Đoàn sinh "Đã nghỉ" hoặc "Đã chuyển đi" THÌ họ không còn trong danh sách
   đang sinh hoạt, nhưng vẫn xem được trong danh sách "Đã nghỉ / chuyển đi" và đưa lại về
   "Đang sinh hoạt" được. Hồ sơ được giữ đến khi Thường vụ hoặc Quản trị viên xóa hẳn (PO, 06/12/2026).
+  Đoàn sinh đang là trưởng/phó thì mất vai trò đó, vẫn ở Đội/Chúng/Đàn cũ; đưa lại sinh hoạt thì
+  không tự có lại vai trò.
 - [ ] KHI xóa hẳn một Đoàn sinh (dùng cho nhập nhầm) THÌ phải xác nhận một lần nữa, và sau
   đó không còn dữ liệu nào của người đó trong ứng dụng, kể cả quá trình tu học.
 

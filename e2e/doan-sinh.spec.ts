@@ -3,11 +3,13 @@ import pg from "pg";
 import { OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
-// Spec 001 T3–T5 through the browser, as a first-time user would: list, detail, add, edit. Set
+// Spec 001 T3–T8 through the browser, as a first-time user would: list, detail, add, edit. Set
 // SHOTS to a folder to also save one screenshot per screen (fake data only; never committed).
 const SHOTS = process.env.SHOTS;
 
-test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
+test("Đoàn sinh: list, detail, add, edit, tu học, transfer, status, delete", async ({
+  browser,
+}, testInfo) => {
   const p = testInfo.project.name;
   const MGR = `e2e-ds-${p}@example.com`;
   const db = new pg.Client({ connectionString: OWNER });
@@ -141,6 +143,38 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
     await page.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByText("ngoài độ tuổi")).toHaveCount(0);
     await shot("10-detail");
+    // T6: quá trình tu học, then the proposal for the bậc đang học.
+    await page.getByRole("link", { name: "Sửa", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Quá trình tu học" })).toBeVisible();
+    await shot("11-tu-hoc");
+    await page.locator("#huong_thien_exam").fill("01/01/2099");
+    await page.getByRole("button", { name: "Lưu" }).click();
+    await expect(page.getByText("Chưa lưu được")).toBeVisible();
+    await shot("12-tu-hoc-errors");
+    await page.locator("#huong_thien_on").fill("15/08/2022");
+    await page.locator("#huong_thien_exam").fill("01/06/2023");
+    await page.locator("#anoma_ni_lien_year").fill("2023");
+    await page.getByRole("button", { name: "Lưu" }).click();
+    await expect(page.getByText("Đổi bậc đang học thành Sơ Thiện?")).toBeVisible();
+    await shot("13-propose-level");
+    await page.getByRole("button", { name: "Đổi thành Sơ Thiện" }).click();
+    await expect(page.getByText("trúng cách 01/06/2023")).toBeVisible();
+    // T8: chuyển Đoàn (a boy: only Nam or Chung Đoàn are offered).
+    await page.getByRole("link", { name: "Chuyển Đoàn" }).click();
+    await shot("14-transfer-pick");
+    await page.getByRole("link", { name: /Đoàn Oanh Vũ/ }).click();
+    await expect(page.getByText("ngoài độ tuổi của ngành")).toBeVisible();
+    await shot("15-transfer-form");
+    await page.getByRole("button", { name: "Chuyển Đoàn" }).click();
+    await expect(page.getByText("Đoàn Oanh Vũ · Nam Oanh Vũ")).toBeVisible();
+    // T7: status, then delete for good.
+    await page.getByRole("button", { name: "Đánh dấu đã nghỉ" }).click();
+    await expect(page.getByRole("button", { name: "Đưa lại sinh hoạt" })).toBeVisible();
+    await shot("16-detail-resting");
+    await page.getByRole("link", { name: "Xóa hẳn" }).click();
+    await shot("17-delete");
+    await page.getByRole("button", { name: "Xóa hẳn" }).click();
+    await expect(page.getByRole("heading", { name: "Đã nghỉ / chuyển đi" })).toBeVisible();
   } finally {
     await db.query(`delete from member where unit_id = $1 and kind = 'doan_sinh'`, [id]);
     await db.query(`delete from unit where id = $1`, [id]);

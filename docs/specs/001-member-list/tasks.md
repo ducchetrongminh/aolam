@@ -32,11 +32,11 @@ committed).
 - [x] T5 Edit Đoàn sinh: same form, Đoàn fixed; in-charge rights (own Đoàn only, giao tạm, right
   ends when removed); role dropped when the group changes; changing gender while in an Đội/Chúng
   asks first — covers A2, A6, A7, E4, E7–E13 (E12: group change)
-- [ ] T6 Quá trình tu học: one page per Đoàn sinh with the 12 bậc (grouped by ngành, current
+- [x] T6 Quá trình tu học: one page per Đoàn sinh with the 12 bậc (grouped by ngành, current
   ngành first) and 3 camps, record, overwrite or empty each; exam date,
   level proposal on a new ngày lên bậc or ngày trúng cách — covers A2, A3, A6, A7, E2, E3, E4, E5, L1, L2, L4, L5
-- [ ] T7 Status and delete: Đã nghỉ / Đã chuyển đi / restore, delete for good with a second
+- [x] T7 Status and delete: Đã nghỉ / Đã chuyển đi / restore, delete for good with a second
   confirmation — covers A2, A3, A6, A7, S1, S2
-- [ ] T8 Chuyển Đoàn: key roles only, role dropped, optional group (same group rules, age and
+- [x] T8 Chuyển Đoàn: key roles only, role dropped, optional group (same group rules, age and
   gender warnings), history kept; when all tasks are merged, set the spec to `Trạng thái:
-  Implemented` — covers A2, A4, E7, E8, E10, E12, L3
+  Implemented` — covers A2, A4, E7, E10, E12, E14, L3
