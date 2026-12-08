@@ -1,7 +1,8 @@
 # Tasks 001: Member list
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the plan's "Testing"
-table. No ADR is needed; tasks can start in order once the plan is merged. Spec 002 must be
+table. **ADR 0011 must be Accepted and spec 002 T13 merged before T2**; T1 can start once the
+plan is merged. Spec 002 must be
 done before this feature is used (spec "Phụ thuộc"); its T11 is done in T2 below, and its T12
 (deployment) is the PO's. Each task updates `docs/domain/glossary.md` with the code names it
 introduces and runs `/uiux` before its screens, `/security-review` before its PR, and the
@@ -13,8 +14,8 @@ committed).
   rename, change gender (with the "N Đoàn sinh sẽ khác giới tính" step; the count is a stub
   returning 0 until T2), delete Đoàn, create, rename, delete group; unit home row "Đoàn" —
   covers A1, A2, A3 (Đoàn and group part), A5, Q1, Q2 (Đoàn side), Q3
-- [ ] T2 Data and rules, no new screen: `Member` table (tu học columns included, generated from
-  `LEVELS` and `CAMPS`) with the RESTRICT rules and checks, `MEMBER_GENDERS`, `src/member-rules.ts` and `src/levels.ts` (fold,
+- [ ] T2 Data and rules, no new screen: Đoàn sinh columns on `Member` (created by spec 002 T13), `current_level`, tu học columns
+  (generated from `LEVELS` and `CAMPS`), the RESTRICT rules, checks and the unit-delete trigger, `MEMBER_GENDERS`, `src/member-rules.ts` and `src/levels.ts` (fold,
   partial dates, current bậc, age, warnings, reminder, sort; unit-tested), glossary reconciled
   with the schema; the real count in the Đoàn gender-change step replaces T1's stub; refuse
   deleting a Đoàn or group that has Đoàn sinh; spec 002 T11: hide "Xóa đơn vị" and refuse deletion
@@ -27,13 +28,13 @@ committed).
 - [ ] T4 Add Đoàn sinh: Đoàn picker, shared profile form (date pickers, gender, group and
   role, parent), required-field and date validation, age and gender warnings, group rules by
   gender; the test that posts every `POST` route as a view-only leader — covers A2, A3 (Đoàn sinh
-  part), E1–E4, E7–E10, E13
+  part), E1–E4, E7–E10, E13, L6
 - [ ] T5 Edit Đoàn sinh: same form, Đoàn fixed; in-charge rights (own Đoàn only, giao tạm, right
   ends when removed); role dropped when the group changes; changing gender while in an Đội/Chúng
   asks first — covers A2, A6, A7, E4, E7–E13 (E12: group change)
 - [ ] T6 Quá trình tu học: one page per Đoàn sinh with the 12 bậc (grouped by ngành, current
   ngành first) and 3 camps, record, overwrite or empty each; exam date,
-  current bậc recomputed — covers A2, A3, A6, A7, E2, E3, E4, E5, L1, L2, L4, L5
+  level proposal on a new ngày lên bậc or ngày trúng cách — covers A2, A3, A6, A7, E2, E3, E4, E5, L1, L2, L4, L5
 - [ ] T7 Status and delete: Đã nghỉ / Đã chuyển đi / restore, delete for good with a second
   confirmation — covers A2, A3, A6, A7, S1, S2
 - [ ] T8 Chuyển Đoàn: key roles only, role dropped, optional group (same group rules, age and

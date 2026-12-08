@@ -15,6 +15,9 @@ Sửa đổi: 07/12/2026 — giao diện dùng được cả trên máy tính (l
 thoại (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/17.
 Sửa đổi: 08/12/2026 — mỗi Đội/Chúng/Đàn chỉ có một trưởng; mỗi Đoàn sinh ghi mỗi bậc một lần, mỗi trại một dòng
 (ghi lại thì ghi đè) (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
+Sửa đổi: 08/12/2026 — Đoàn sinh là một thành viên loại Đoàn sinh, cùng bảng với Huynh trưởng (ADR 0011); hồ sơ
+thêm "bậc đang học" lưu riêng, bậc nhỏ nhất của ngành khi thêm mới, đề xuất đổi khi sửa ngày lên bậc hoặc
+ngày trúng cách (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
 Liên quan: ADR 0006 (cách ly dữ liệu giữa các đơn vị); `NQ III.15.4`, `NQ IV.20`, `NQ V.24`, `NQ V.25`.
 Phụ thuộc: spec 002 (tạo đơn vị, tài khoản, đăng nhập, gán chức vụ, Quản trị viên). Spec 001
 không được đưa vào sử dụng trước khi spec 002 xong, vì dữ liệu có trẻ em.
@@ -71,8 +74,14 @@ danh sách theo yêu cầu PO (06/12/2026).
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; mỗi trại chỉ có một dòng, ghi lại thì thay năm và kết quả (PO, 08/12/2026). **Bậc hiện tại** là bậc có ngày lên bậc gần nhất (so ngày như
-ở mục "Ngày"); cùng ngày thì lấy bậc đứng sau trong danh sách trên.
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; mỗi trại chỉ có một dòng, ghi lại thì thay năm và kết quả (PO, 08/12/2026). **Bậc đang học** là một thông tin lưu riêng trên hồ sơ, không tính từ các ngày (PO,
+08/12/2026):
+- Đoàn sinh mới thêm có bậc đang học là bậc nhỏ nhất của ngành của Đoàn (Đồng: Mở Mắt; Thiếu:
+  Hướng Thiện; Thanh: Hòa); sửa tay được.
+- Khi lưu một **ngày lên bậc** mới hoặc đổi, ứng dụng đề xuất bậc đang học là bậc có ngày lên bậc
+  gần nhất (so ngày; cùng ngày thì bậc đứng sau trong danh sách trên). Khi lưu một **ngày trúng
+  cách** mới (trước đó trống) của bậc X, ứng dụng đề xuất bậc đang học là bậc kế tiếp X trong ngành;
+  bậc cuối của ngành (Tung Bay, Chánh Thiện, Trực) thì không đề xuất. Người dùng xác nhận mới đổi.
 
 ### Đoàn, Đội/Chúng/Đàn
 Mỗi Đoàn có tên, thuộc một ngành (Đồng, Thiếu, Thanh) và có giới tính (PO, 06/12/2026): Nam, Nữ
@@ -137,12 +146,12 @@ Xem, tìm
 - [ ] KHI mở danh sách THÌ thấy Đoàn sinh đang sinh hoạt, nhóm theo Đoàn rồi theo
   Đội/Chúng/Đàn; Đoàn sinh chưa vào nhóm nào nằm ở mục "Chưa xếp" của Đoàn; mỗi nhóm hiện
   số Đoàn sinh. Đoàn và nhóm xếp theo tên; Đoàn sinh xếp theo tên rồi họ (vd. "Nguyễn Văn An"
-  trước "Lê Thị Bình"). Mỗi dòng hiện họ tên, pháp danh, bậc hiện tại.
+  trước "Lê Thị Bình"). Mỗi dòng hiện họ tên, pháp danh, bậc đang học.
 - [ ] KHI gõ một phần họ tên hoặc pháp danh THÌ chỉ còn các Đoàn sinh khớp, không phân biệt
   hoa thường và có dấu hay không (gõ "duc" tìm được "Đức").
 - [ ] KHI lọc theo một Đoàn THÌ chỉ thấy Đoàn sinh của Đoàn đó.
 - [ ] KHI mở một Đoàn sinh THÌ thấy đủ hồ sơ, tuổi (cùng cách tính với cảnh báo bên dưới), ngành kèm giới tính (vd. "Thiếu Nữ",
-  "Nam Oanh Vũ"), đã là Đoàn sinh chính thức hay chưa, bậc hiện tại, và quá trình tu học
+  "Nam Oanh Vũ"), đã là Đoàn sinh chính thức hay chưa, bậc đang học, và quá trình tu học
   xếp theo thời gian.
 - [ ] KHI Đoàn sinh đã gia nhập từ 3 tháng trở lên mà chưa có ngày phát nguyện THÌ trang chi
   tiết và danh sách hiện nhắc "Đủ 3 tháng, chưa phát nguyện".
@@ -159,8 +168,8 @@ Thêm, sửa
   hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
 - [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc, ngày trúng cách
   THÌ nhập bằng một ô chọn ngày (từ 01/01/1900 đến hôm nay); mọi nơi hiện đủ ngày/tháng/năm.
-- [ ] KHI hai bậc học có cùng ngày lên bậc (vd. Hướng Thiện và Sơ Thiện cùng 15/08/2019) THÌ bậc hiện tại là bậc đứng sau trong danh sách
-  bậc (Sơ Thiện).
+- [ ] KHI hai bậc học có cùng ngày lên bậc (vd. Hướng Thiện và Sơ Thiện cùng 15/08/2019) THÌ bậc
+  được đề xuất làm bậc đang học là bậc đứng sau trong danh sách bậc (Sơ Thiện).
 - [ ] KHI tuổi của Đoàn sinh nằm ngoài độ tuổi của ngành của Đoàn (Đồng 6–12, Thiếu 13–18,
   Thanh 19–50, `NQ III.15.4.e`) THÌ thấy cảnh báo nhưng vẫn lưu được. Tuổi để so = năm hiện
   tại trừ năm sinh (PO, 06/12/2026).
@@ -179,13 +188,15 @@ Thêm, sửa
 
 Quá trình tu học
 - [ ] KHI thêm hoặc sửa một dòng bậc học THÌ chọn được bậc của bất kỳ ngành nào (để ghi lại
-  quá trình từ ngành trước), các bậc nhóm theo ngành và ngành hiện tại ở trên cùng; bậc hiện
-  tại đổi theo dòng có ngày lên bậc gần nhất.
+  quá trình từ ngành trước), các bậc nhóm theo ngành và ngành hiện tại ở trên cùng. KHI lưu ngày
+  lên bậc hoặc ngày trúng cách mới THÌ thấy đề xuất đổi bậc đang học như ở "Bậc đang học"; xác nhận
+  thì bậc đang học đổi, không xác nhận thì giữ nguyên.
+- [ ] KHI thêm Đoàn sinh THÌ bậc đang học là bậc nhỏ nhất của ngành của Đoàn đó.
 - [ ] KHI thêm hoặc sửa một dòng trại huấn luyện THÌ chọn được trại của bất kỳ ngành nào,
   nhóm như trên.
 - [ ] KHI Đoàn sinh chuyển sang Đoàn ngành khác THÌ quá trình tu học cũ vẫn giữ nguyên.
 - [ ] KHI mở quá trình tu học của Đoàn sinh THÌ mỗi bậc và mỗi trại có đúng một chỗ ghi; bậc, trại đã ghi hiện sẵn, ghi lại là thay, xóa ô là bỏ ghi; không có hai dòng cho cùng một bậc hoặc một trại.
-- [ ] KHI sửa hoặc xóa một dòng trong quá trình tu học THÌ bậc hiện tại tính lại đúng.
+- [ ] KHI sửa hoặc xóa một dòng trong quá trình tu học THÌ đề xuất đổi bậc đang học tính lại đúng, không tự đổi.
 
 Nghỉ, chuyển đi, xóa
 - [ ] KHI đánh dấu Đoàn sinh "Đã nghỉ" hoặc "Đã chuyển đi" THÌ họ không còn trong danh sách

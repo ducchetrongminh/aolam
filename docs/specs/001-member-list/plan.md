@@ -1,7 +1,8 @@
 # Plan 001: Member list (Danh sách Đoàn sinh)
 
 Spec: `./spec.md`. Builds on plan 002 (`../002-units-accounts/plan.md`) and ADRs 0006 (isolation),
-0007 (stack), 0009 (hosting), all Accepted. **No new ADR** (see Decisions). Acceptance criteria
+0007 (stack), 0009 (hosting), all Accepted, and on ADR 0011 (members and accounts), **Proposed**:
+the PO must accept it before spec 002 T13 and this plan's T2 start (T1 does not depend on it). Acceptance criteria
 are referred to by the IDs in "Testing", in spec order.
 
 ## Approach
@@ -31,7 +32,7 @@ the spec defines as a rule, so it is unit-tested without a server and 003 (impor
   parse from the date field, `compare`, range checks (1900-01-01 … today). Only the camp year is
   a year; `compareToYear` compares a date with it by year.
 - Age (current year − birth year), branch age bands (6–12, 13–18, 19–50), gender-vs-Đoàn
-  warning, the "3 months, no vow" reminder (from the join date, active members only), current level (latest `reached_on`, ties → later in the `NQ V.24` order).
+  warning, the "3 months, no vow" reminder (from the join date, active members only), level suggestion (`suggestLevel`: latest `reached_on`, ties → later in the `NQ V.24` order; next bậc after a new exam date).
 - `fold(text)`: lower case, Unicode NFD, strip combining marks, `đ → d`; search matches when
   the folded name or dharma name contains the folded query.
 - "Today" and "this year" come from `todayVN()` (Asia/Ho_Chi_Minh), injectable in tests.
@@ -81,7 +82,7 @@ table with `unit_id`); there are no new `SECURITY DEFINER` functions.
 | Table | Fields | Notes |
 |---|---|---|
 | `Squad` (Đội/Chúng/Đàn) | `id`, `unit_id`, `troop_id`, `name`, `kind` (`doi`, `chung`, `dan`) | Unique (`unit_id`, `troop_id`, `id`) for the member FK. Name unique per Đoàn ignoring case and extra spaces (index, as `troop`). FK (`unit_id`, `troop_id`) → `troop`, cascade. `kind` is set when the squad is created: `dan` in a Đồng Đoàn, else `doi` (Đoàn Nam), `chung` (Đoàn Nữ) or the chosen one (Đoàn Chung). Changing the Đoàn's gender to Nam turns its `chung` squads into `doi`, to Nữ turns `doi` into `chung`, to Chung leaves them (PO, 08/12/2026; AC Q2). The kind is stored, not derived, because a Đoàn Chung needs the chosen one. "`dan` iff the Đoàn is ngành Đồng" crosses tables, so the code enforces it and a test covers it |
-| `Member` (Đoàn sinh) | `id`, `unit_id`, `full_name`\*, `dharma_name`\*, `birth_date`\*, `gender` (`nam`, `nu`)\*, `troop_id`, `squad_id` (null), `squad_role` (null, `leader` or `assistant`), `joined_on`, `vow_on`, `guardian_name`\*, `guardian_phone`\*, `status` (`active`, `inactive`, `transferred`), `created_at`, and the tu học columns below | `unit_id` → `unit` **`ON DELETE RESTRICT`** (spec 002 T11). (`unit_id`, `troop_id`) → `troop` **RESTRICT**: a Đoàn with any Đoàn sinh cannot be deleted (AC Q4). (`unit_id`, `troop_id`, `squad_id`) → `squad` **RESTRICT**, so a group always belongs to the member's own Đoàn and cannot be deleted while it has anyone. `squad_role` requires `squad_id` (check). Unique index on (`squad_id`) where `squad_role = 'leader'`: one trưởng per group (PO, 08/12/2026); the code checks first to name the holder, as for positions (plan 002 P4). Phó has no limit. A year-only date is stored as 1 January of that year with its flag set (check: flag implies 01/01). Checks keep the date rules the database can express: `joined_on >= birth_date` is **not** one of them because "compare by year" is a code rule (AC E3) |
+| `Member` (thành viên; ADR 0011) | Created by spec 002 T13 with the common columns: `id`, `unit_id`, `kind` (`doan_sinh`, `huynh_truong`), `full_name`\*, `dharma_name`\*, `status`, `created_at`. **This plan adds** (T2): `birth_date`\*, `gender` (`nam`, `nu`)\*, `troop_id` (null), `squad_id` (null), `squad_role` (null, `leader` or `assistant`), `joined_on`, `vow_on`, `guardian_name`\*, `guardian_phone`\*, `current_level` (code, null), and the tu học columns below. `status` gains `transferred` (`active`, `inactive`, `transferred`) | `unit_id` → `unit` stays `ON DELETE CASCADE` (Huynh trưởng rows must go with a deleted unit); the refusal to delete a unit that has Đoàn sinh (spec 002 D3) is a **trigger** `BEFORE DELETE ON unit` that raises when any `doan_sinh` row exists, written in T2's migration, and the code checks first to show the message. (`unit_id`, `troop_id`) → `troop` **RESTRICT**: a Đoàn with any Đoàn sinh cannot be deleted (AC Q4). (`unit_id`, `troop_id`, `squad_id`) → `squad` **RESTRICT**, so a group always belongs to the member's own Đoàn and cannot be deleted while it has anyone. Check: a `doan_sinh` has `troop_id`, `birth_date` and `gender`. `squad_role` requires `squad_id` (check). Unique index on (`squad_id`) where `squad_role = 'leader'`: one trưởng per group (PO, 08/12/2026); the code checks first to name the holder, as for positions (plan 002 P4). Phó has no limit. Date order is a code rule (AC E3), not a check |
 
 **Quá trình tu học is columns of `Member`, not tables** (PO, 08/12/2026): there are exactly twelve
 bậc and three camps for Đoàn sinh (`NQ V.24`, `NQ V.25`), so each gets its own columns. This makes
@@ -91,9 +92,13 @@ recorded) + `lv_<code>_exam_on` (date, null = no exam date); check: `exam_on` ne
 (null = did not attend) + `camp_<code>_passed` (boolean, default false; checks: passed needs a
 year; `year` between 1900 and the current year is checked in code, the database cannot know
 "now"). 12 × 2 + 3 × 2 = 30 columns, declared in `schema.ts` by looping over `LEVELS` and `CAMPS`
-(`src/levels.ts`), so the list is written once. The **current bậc is not stored**: it is
-computed from the twelve dates (latest, ties → later in the order), so it can never disagree with
-them. Adding a bậc or camp later (the Nội quy changes) is one migration that adds columns.
+(`src/levels.ts`), so the list is written once. The **current bậc is stored** in `current_level` (PO, 08/12/2026), not computed. A new Đoàn sinh
+gets the smallest bậc of the Đoàn's ngành. `suggestLevel(row, change)` in `member-rules.ts`
+returns what to propose after a save of the tu học page: for a changed ngày lên bậc, the bậc with
+the latest date (ties → later in the order); for a new ngày trúng cách of bậc X, the next bậc in
+the ngành (none after Tung Bay, Chánh Thiện, Trực). The page shows the proposal with a confirm
+button (`xac-nhan=1`); nothing changes until confirmed, and the stored value can also be edited by
+hand on the edit form. Adding a bậc or camp later (the Nội quy changes) is one migration that adds columns.
 No separate table also means no extra row-level-security policy, no cascade and no unit join.
 
 `joined_on`/`vow_on`/`lv_*_on`/… are are `date` columns in the unit's calendar (no
@@ -115,7 +120,7 @@ Skill `uiux` is run before each screen task (list, form, empty state, permission
 |---|---|---|
 | `/don-vi/<u>/doan-sinh` | List of Đoàn sinh đang sinh hoạt, grouped Đoàn → group → "Chưa xếp", count per group, search box (`?q=`), Đoàn filter (`?doan=`); `?trang-thai=da-nghi` shows "Đã nghỉ / chuyển đi" | Every leader |
 | `/don-vi/<u>/doan-sinh/them` | Add: Đoàn picker, then the form | `isManager` |
-| `/don-vi/<u>/doan-sinh/<id>` | Detail: whole profile, age, ngành with gender, chính thức or not, current bậc, tu học by date, warnings, reminder, `tel:` link; buttons by right | Every leader |
+| `/don-vi/<u>/doan-sinh/<id>` | Detail: whole profile, age, ngành with gender, chính thức or not, bậc đang học, tu học by date, warnings, reminder, `tel:` link; buttons by right | Every leader |
 | `/don-vi/<u>/doan-sinh/<id>/sua` | Edit profile, group and role (not the Đoàn) | `canEditMember` |
 | `/don-vi/<u>/doan-sinh/<id>/tu-hoc` (`GET`, `POST`) | Quá trình tu học: one page with the 12 bậc (grouped by ngành, current ngành first) and the 3 camps; each shows what is recorded; fill a field to record, change it to overwrite, empty it to remove | `canEditMember` |
 | `/don-vi/<u>/doan-sinh/<id>/chuyen-doan` | Transfer: Đoàn picker, then optional group | `canTransfer` |
@@ -148,10 +153,10 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | A6 | In-charge edits members of own Đoàn only, also via giao tạm | Int | T5, T6, T7 |
 | A7 | Removing the position or giao tạm ends the right from the next request | Int | T5, T6, T7 |
 | A8 | Leader with no position and no Đoàn sees every member and the parent's phone, no edit buttons | Int | T3 |
-| V1 | List: active only, Đoàn → group → "Chưa xếp", counts, sort by name then family name, row = name, dharma name, current bậc | Int, Unit (sort) | T3 |
+| V1 | List: active only, Đoàn → group → "Chưa xếp", counts, sort by name then family name, row = name, dharma name, bậc đang học | Int, Unit (sort) | T3 |
 | V2 | Search by part of name or dharma name, ignoring case and accents ("duc" finds "Đức") | Unit (`fold`), Int | T3 |
 | V3 | Filter by Đoàn | Int | T3 |
-| V4 | Detail: profile, age, ngành + gender ("Thiếu Nữ", "Nam Oanh Vũ"), chính thức, current bậc, history by date | Int, Unit | T3 |
+| V4 | Detail: profile, age, ngành + gender ("Thiếu Nữ", "Nam Oanh Vũ"), chính thức, bậc đang học, history by date | Int, Unit | T3 |
 | V5 | "Đủ 3 tháng, chưa phát nguyện" on detail and list | Unit (clock injected), Int | T3 |
 | V6 | Parent's phone is a `tel:` link | Int | T3 |
 | E1 | Missing required field: not saved, the field named | Int | T4 |
@@ -168,7 +173,8 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | L1 | Bậc of any ngành, grouped by ngành with the current one first | Int | T6 |
 | L2 | Camp of any ngành, grouped the same way | Int | T6 |
 | L3 | Moving to another ngành keeps the history | Int | T8 |
-| L4 | Change or empty a bậc or camp field → current bậc recomputed | Int | T6 |
+| L4 | Change or empty a ngày lên bậc / ngày trúng cách → the proposal is right (latest date; next bậc after a new exam date; none at the end of a ngành), nothing changes before confirming | Unit, Int | T6 |
+| L6 | New Đoàn sinh gets the smallest bậc of the Đoàn's ngành | Int | T4 |
 | S1 | Đã nghỉ / Đã chuyển đi leaves the active list, stays in "Đã nghỉ / chuyển đi", can be restored | Int | T7 |
 | S2 | Delete for good, with a second confirmation; nothing left, tu học included | Int, DB (no rows of the member in any table) | T7 |
 | Q1 | Create a Đoàn with ngành and gender; name unique per unit | Int | T1 |
@@ -181,11 +187,13 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | G1 | Vietnamese only; no horizontal scroll and ≥ 44×44px at 360px and 1280px (UI check); 1920px checked by one screenshot per screen | UI per task, UI-checklist review of screenshots | T1–T8 |
 
 ## Decisions
-**No new ADR.** The hard-to-reverse choices were already made: row-level security by `unit_id`
-(0006), the stack and who owns tables (0007), where the data lives (0009, 0010). What is new is
-data model and screens that the spec dictates field by field (Đoàn gender, group kinds, tu học columns), and rights that reuse plan 002's `Roles` without a new
-mechanism. If the PO disagrees (for instance wants database-level enforcement of the write rights
-too, which would be a bigger design), say so on the PR and an ADR will be written first.
+**ADR 0011 (Proposed): one `member` table for Đoàn sinh and Huynh trưởng, login in `account`**
+(PO, 08/12/2026). It replaces `leader` and is done first as spec 002 T13, so the `member` table
+exists before this plan's T2. Other hard-to-reverse choices were already made: row-level security
+by `unit_id` (0006), the stack (0007), where the data lives (0009, 0010). The rest is data model
+and screens the spec dictates, and rights that reuse plan 002's `Roles`. If the PO wants
+database-level enforcement of the write rights too (a bigger design), say so on the PR and an ADR
+will be written first.
 
 ## Decided by the PO (08/12/2026; the first two are added to spec 001 in this PR)
 - One trưởng per Đội/Chúng/Đàn (phó: no limit, my reading).
@@ -197,8 +205,14 @@ too, which would be a bigger design), say so on the PR and an ADR will be writte
 - "N Đoàn sinh sẽ khác giới tính" counts all statuses.
 - Dates: one date picker per date, no year-only flag (PO, 08/12/2026; spec 001 and 003 amended:
   an import cell with only a year is read as 1 January, with a warning).
-- Huynh trưởng stay in `Leader`, not in `Member` (different person, login and fields; spec "Ngoài
-  phạm vi": Huynh trưởng and sách tịch).
+- Huynh trưởng and Đoàn sinh share the `member` table (`kind`), login data moves to `account`;
+  the Đoàn sinh columns (bậc, trại) also exist for Huynh trưởng, who keep their history (ADR
+  0011). Huynh trưởng records without an account, and linking an email to an existing record, are
+  for a later spec.
+- `current_level` is stored; new Đoàn sinh get the smallest bậc of the ngành; the app proposes a
+  change after a ngày lên bậc or a new ngày trúng cách (my reading: proposal with a confirm, not an
+  automatic change).
+- Squads change kind with the Đoàn's gender (spec 001, Q2).
 
 ## Risks
 - **Children's personal data (constitution VI, ADR 0010).** This is the first feature that stores
@@ -223,5 +237,8 @@ too, which would be a bigger design), say so on the PR and an ADR will be writte
 - **Spec 003 coupling.** 003 inserts `Member` (tu học columns included) and `Squad` and calls
   `member-rules.ts` (date parsing, group rules, warnings); changes to those here must keep it
   usable. 003's own plan will take them as they are.
-- **Spec 002 T11** ships in T2's PR (the `RESTRICT` rule and the hidden button must arrive
+- **Spec 002 T11** ships in T2's PR (the delete trigger and the hidden button must arrive
   together). T12 (deployment) is unaffected.
+- **Shared table, two kinds.** Đoàn sinh routes must never read or change a `huynh_truong` row,
+  and the Huynh trưởng pages never a `doan_sinh` row. Every query filters by `kind`; tests post
+  a Huynh trưởng id to a Đoàn sinh route and the other way round (as A2).

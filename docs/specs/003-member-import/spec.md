@@ -236,7 +236,8 @@ File mẫu, file
 
 Quá trình tu học
 - [ ] KHI ô bậc (vd. "Hướng Thiện") có ngày THÌ Đoàn sinh có dòng bậc học đó với ngày lên bậc
-  đó; bậc hiện tại là bậc có ngày gần nhất (spec 001).
+  đó; bậc đang học là bậc có ngày lên bậc gần nhất (cùng ngày: bậc đứng sau), không có ngày thì bậc nhỏ nhất của
+  ngành của Đoàn (spec 001).
 - [ ] KHI ô trại (vd. "Tuyết Sơn") có năm THÌ Đoàn sinh có dòng trại đó với năm đó; trúng
   cách khi ô "… trúng cách" là "Có" (so lỏng), không trúng cách khi trống hoặc "Không".
 - [ ] KHI ô bậc hoặc trại đọc không được hoặc phạm quy tắc spec 001 (vd. ngày lên bậc trước
