@@ -34,3 +34,7 @@ export const squadNoun = (branch: Branch, gender: Gender) =>
   squadKindsFor(branch, gender)
     .map((k) => SQUAD_LABEL[k])
     .join("/");
+
+/** Genders a Đoàn can change to (PO, 08/12/2026): Nam ↔ Nữ directly is not offered, only via Chung. */
+export const genderChoices = (current: Gender): Gender[] =>
+  current === "chung" ? ["chung", "nam", "nu"] : [current, "chung"];

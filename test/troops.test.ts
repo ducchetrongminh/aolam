@@ -229,31 +229,49 @@ describe("Đoàn: create, rename, gender, delete (A3, Q1, Q2)", () => {
 
   it("Q2: changing gender asks first; nothing changes until confirmed; groups follow", async () => {
     const c = cookie[ADMIN] as string;
+    const gender = async () =>
+      (await owner.query(`select gender from troop where id = $1`, [t.t1])).rows[0].gender;
+    const kinds = async () => (await squads(t.t1 as string)).map((s) => s.kind);
+    const change = (g: string, confirm = true) =>
+      post(u(`/doan/${t.t1}/sua`), c, {
+        name: "Đoàn 1",
+        gender: g,
+        ...(confirm ? { "xac-nhan": "1" } : {}),
+      });
     await addSquad(A, t.t1 as string, "Chúng Lan", "chung"); // a leftover Chúng in a Nam Đoàn
-    const ask = await post(u(`/doan/${t.t1}/sua`), c, { name: "Đoàn 1", gender: "nu" });
+    const ask = await change("chung", false);
     expect(ask.status).toBe(200);
     expect(await ask.text()).toContain("Đổi giới tính của Đoàn?");
-    expect(
-      (await owner.query(`select gender from troop where id = $1`, [t.t1])).rows[0].gender,
-    ).toBe("nam");
-    const done = await post(u(`/doan/${t.t1}/sua`), c, {
+    expect(await gender()).toBe("nam");
+    expect((await change("chung")).status).toBe(303);
+    expect(await gender()).toBe("chung");
+    expect(await kinds()).toEqual(["chung", "doi"]); // Chung keeps each kind
+    await change("nu");
+    expect(await kinds()).toEqual(["chung", "chung"]);
+    await change("chung");
+    await change("nam");
+    expect(await kinds()).toEqual(["doi", "doi"]);
+  });
+
+  it("Q2: Nam ↔ Nữ directly is not offered and is refused (PO, 08/12/2026)", async () => {
+    const c = cookie[ADMIN] as string;
+    const page = await (await get(u(`/doan/${t.t1}/sua`), c)).text();
+    expect(page).toContain('value="chung"');
+    expect(page).not.toContain('value="nu"');
+    const res = await post(u(`/doan/${t.t1}/sua`), c, {
       name: "Đoàn 1",
       gender: "nu",
       "xac-nhan": "1",
     });
-    expect(done.status).toBe(303);
+    expect(res.status).toBe(422);
     expect(
       (await owner.query(`select gender from troop where id = $1`, [t.t1])).rows[0].gender,
-    ).toBe("nu");
-    expect(await squads(t.t1 as string)).toEqual([
-      { name: "Chúng Lan", kind: "chung" },
-      { name: "Đội Sen", kind: "chung" },
-    ]);
-    // To Chung: kinds stay as they are; to Nam: Chúng become Đội.
-    await post(u(`/doan/${t.t1}/sua`), c, { name: "Đoàn 1", gender: "chung", "xac-nhan": "1" });
-    expect((await squads(t.t1 as string)).map((s) => s.kind)).toEqual(["chung", "chung"]);
-    await post(u(`/doan/${t.t1}/sua`), c, { name: "Đoàn 1", gender: "nam", "xac-nhan": "1" });
-    expect((await squads(t.t1 as string)).map((s) => s.kind)).toEqual(["doi", "doi"]);
+    ).toBe("nam");
+    // From Chung both are offered.
+    const chung = await addTroop(A, "Chung", "thieu", "chung");
+    const from = await (await get(u(`/doan/${chung}/sua`), c)).text();
+    expect(from).toContain('value="nam"');
+    expect(from).toContain('value="nu"');
   });
 
   it("the groups heading and empty text use the Đoàn's own word", async () => {

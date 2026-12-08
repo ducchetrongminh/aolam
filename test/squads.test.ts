@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canEditMember, canManageStructure, canTransfer } from "../src/member-access";
-import { addLabel, kindAfterGender, squadKindsFor, squadNoun } from "../src/squads";
+import { addLabel, genderChoices, kindAfterGender, squadKindsFor, squadNoun } from "../src/squads";
 import { rolesOf } from "../src/unit";
 
 describe("squad kinds (Q3)", () => {
@@ -24,6 +24,14 @@ describe("squad kinds (Q3)", () => {
     expect(squadNoun("dong", "chung")).toBe("Đàn");
     expect(squadNoun("thanh", "nu")).toBe("Chúng");
     expect(squadNoun("thieu", "chung")).toBe("Đội/Chúng");
+  });
+});
+
+describe("genderChoices", () => {
+  it("Nam and Nữ change only via Chung", () => {
+    expect(genderChoices("nam")).toEqual(["nam", "chung"]);
+    expect(genderChoices("nu")).toEqual(["nu", "chung"]);
+    expect(genderChoices("chung")).toEqual(["chung", "nam", "nu"]);
   });
 });
 

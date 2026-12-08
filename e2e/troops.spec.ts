@@ -56,12 +56,12 @@ test("Đoàn and Đội/Chúng/Đàn screens", async ({ browser }, testInfo) => 
     await expect(page.getByText("Đội Hổ")).toBeVisible();
 
     await page.getByRole("link", { name: "Sửa Đoàn" }).click();
-    await page.getByLabel("Giới tính").selectOption("nu");
+    await page.getByLabel("Giới tính").selectOption("chung");
     await page.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByRole("heading", { name: "Đổi giới tính của Đoàn?" })).toBeVisible();
     await shot(page, "7-gender-confirm");
     await page.getByRole("button", { name: "Đổi giới tính" }).click();
-    await expect(page.getByRole("heading", { name: "Chúng", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Đội/Chúng", exact: true })).toBeVisible();
     await shot(page, "8-troop-after-gender");
 
     await page.getByRole("link", { name: "Xóa Đoàn" }).click();

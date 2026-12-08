@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { BRANCH_LABEL, GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { type BRANCHES, GENDERS, squad, troop } from "./db/schema";
+import { type BRANCHES, squad, troop } from "./db/schema";
 import { managersOnly } from "./invite";
 import {
   btnDanger,
@@ -22,6 +22,7 @@ import {
   addLabel,
   type Branch,
   type Gender,
+  genderChoices,
   kindAfterGender,
   SQUAD_LABEL,
   type SquadKind,
@@ -380,7 +381,7 @@ const EditForm = (p: {
         id="gender"
         label="Giới tính"
         value={p.v.gender}
-        options={GENDER_LABEL}
+        options={Object.fromEntries(genderChoices(p.t.gender).map((g) => [g, GENDER_LABEL[g]]))}
         error={p.e.gender}
       />
       <Actions back={`${base(p.c)}/doan/${p.t.id}`}>
@@ -408,7 +409,7 @@ troops.post("/don-vi/:unit/doan/:id/sua", async (c) => {
   if (!v.name) e.name = "Hãy nhập tên Đoàn.";
   else if (v.name.length > NAME_MAX) e.name = `Tên Đoàn dài tối đa ${NAME_MAX} ký tự.`;
   else if (await nameTaken(tx, troop, v.name, t.id)) e.name = "Đã có Đoàn tên này.";
-  if (!(GENDERS as readonly string[]).includes(v.gender)) e.gender = "Hãy chọn giới tính.";
+  if (!(genderChoices(t.gender) as string[]).includes(v.gender)) e.gender = "Hãy chọn giới tính.";
   if (Object.keys(e).length > 0) return c.html(<EditForm c={c} t={t} v={v} e={e} />, 422);
 
   const gender = v.gender as Gender;
