@@ -1,5 +1,5 @@
 ---
-name: plan
+name: tech-plan
 description: Write the technical plan, task list and proposed ADRs for an approved spec. Use when the PO asks to plan a spec whose status is Approved.
 argument-hint: <spec number>
 ---
