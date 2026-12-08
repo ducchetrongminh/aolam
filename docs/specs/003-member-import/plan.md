@@ -249,8 +249,7 @@ unchanged; only the example is replaced by that sentence.
   added; anything unknown is "file hỏng" with a clear message, never a wrong value.
 - **Excel's plain "CSV" on a non-Vietnamese Windows** writes letters it cannot encode (ạ, ễ, Đ, ư)
   as "?". Such a file can still be valid UTF-8 (pure ASCII), so it is accepted with "?" in names.
-  Proposed for T2 (PO to confirm): a text cell of a name column that contains "?" makes the row an
-  error ("Họ và tên có dấu ?: file có thể bị lưu sai bảng mã, hãy lưu lại bằng CSV UTF-8").
+  PO, 08/12/2026: no extra check; the preview shows the names, and wrong ones are fixed in the app.
 - **Children's data in bulk.** The import is where most children's data enters (spec). Nothing
   of a pending import is stored (ADR 0012); `/security-review` on every task; fake data only in
   fixtures and screenshots; the ADR 0010 gates still apply before real data. When the data
