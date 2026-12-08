@@ -20,11 +20,13 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Huynh trưởng | `Leader` | Người hướng dẫn Đoàn sinh. Gồm Huynh trưởng Tập sự và Huynh trưởng có cấp (`NQ VI.30`); không phải ai cũng thuộc Ban Huynh trưởng. |
+| Huynh trưởng | `Member` (`kind = huynh_truong`) | Người hướng dẫn Đoàn sinh. Gồm Huynh trưởng Tập sự và Huynh trưởng có cấp (`NQ VI.30`); không phải ai cũng thuộc Ban Huynh trưởng. Là một thành viên, cùng bảng với Đoàn sinh; chỉ người được mời vào ứng dụng mới có tài khoản (ADR 0011, PO 08/12/2026). |
 | Huynh trưởng Tập sự | `TraineeLeader` | Huynh trưởng chưa xếp cấp (`NQ VI.30.2`). |
-| Đoàn sinh | `Member` | Thanh, thiếu, đồng niên sinh hoạt trong Đoàn (`NQ III.15.4.e`). |
+| Đoàn sinh | `Member` (`kind = doan_sinh`) | Thanh, thiếu, đồng niên sinh hoạt trong Đoàn (`NQ III.15.4.e`). |
+| Thành viên | `Member` | Đoàn sinh hoặc Huynh trưởng của đơn vị (ADR 0011). |
+| Tài khoản | `Account` | Email và quyền Quản trị viên của một thành viên được mời vào ứng dụng (ADR 0011). Thay cho bảng `Leader` cũ. |
+| Bậc đang học | `Member.currentLevel` | Bậc Đoàn sinh đang học, lưu riêng; mới thêm lấy bậc nhỏ nhất của ngành; ứng dụng đề xuất đổi khi sửa ngày lên bậc, ngày trúng cách (PO, 08/12/2026; spec 001). |
 | Đoàn sinh chính thức, ngày phát nguyện | `Member.vowDate` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Có ngày phát nguyện = Đoàn sinh chính thức (PO, 06/12/2026). |
-| Ngày chỉ biết năm | `yearOnly` (trên từng ngày) | Ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc mà danh sách cũ chỉ ghi năm; lưu 01/01 kèm dấu, hiện là năm (PO, 06/12/2026; spec 001, spec 003). |
 | Trạng thái sinh hoạt | `Member.status` | Spec 001: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
 | Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). Cách nói thường ngày (PO, 06/12/2026): "BHT" là mọi Huynh trưởng của đơn vị; tài liệu này viết "Huynh trưởng có chức vụ" khi muốn nói thành phần theo Nội quy. |
@@ -75,13 +77,13 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
-| Tài khoản Google, email | `Leader.email` | Huynh trưởng đăng nhập bằng tài khoản Google (PO, 06/12/2026); một tài khoản thuộc được nhiều đơn vị, mỗi đơn vị một hồ sơ Huynh trưởng riêng (PO, spec 002). |
+| Tài khoản Google, email | `Account.email` | Huynh trưởng đăng nhập bằng tài khoản Google (PO, 06/12/2026); một tài khoản thuộc được nhiều đơn vị, mỗi đơn vị một hồ sơ Huynh trưởng riêng (PO, spec 002). |
 | Link đơn vị | `Unit.joinLink` | Một link chung của mỗi đơn vị, gửi qua Zalo; người quản lý đổi được khi bị lộ (PO, spec 002). |
 | Danh sách email | `AllowedEmail` | Email người quản lý nhập sẵn; mở link đơn vị và đăng nhập bằng email này thì vào ngay, không chờ duyệt (PO, spec 002). |
 | Yêu cầu tham gia | `JoinRequest` | Người mở link đơn vị mà email không có trong danh sách email; chờ người quản lý duyệt (PO, spec 002). |
 | Quản trị viên | `Admin` | Quyền quản lý ứng dụng của đơn vị, không phải chức vụ trong Nội quy; người tạo đơn vị là Quản trị viên đầu tiên; có mọi quyền của Thường vụ ở spec 001 (PO, spec 002). |
 | Người quản lý | `isManager` | Thường vụ hoặc Quản trị viên: duyệt người vào, gán chức vụ, phụ trách Đoàn (PO, spec 002). |
-| Trạng thái Huynh trưởng | `Leader.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (PO, spec 002). |
+| Trạng thái Huynh trưởng | `Member.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (PO, spec 002). |
 | Đơn vị của tôi | `MyUnits` | Trang liệt kê các đơn vị mình đang sinh hoạt và yêu cầu đang chờ; chuyển đơn vị như Slack (PO, spec 002). |
 | Đơn vị đang mở | `currentUnit` | Đơn vị mà trang đang hiện; mỗi trang ghi rõ đơn vị của nó, không lấy từ trang khác (spec 002). |
 | Phiên đăng nhập | `session` | Một lần đăng nhập trên một điện thoại: chỉ giữ email, hết hạn sau 30 ngày không dùng, xóa khi đăng xuất (ADR 0008). |

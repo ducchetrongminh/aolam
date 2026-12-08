@@ -74,10 +74,22 @@ except the text and version string.
 creates the `Troop` table with spec 001's fields (name, branch, gender, unique name per unit) and
 no screens; plan 001 adds the screens. Deleting a unit's last trace of Đoàn sinh (AC D3)
 needs spec 001's `Member` table, so T11 waits for it. To make sure no Đoàn sinh can be
-deleted with a unit in the meantime, `Member.unit_id` must be `ON DELETE RESTRICT` (the
-database refuses), and T11's check ships in the same PR that adds `Member`. Spec 002's
+deleted with a unit in the meantime, the PR that adds Đoàn sinh (plan 001 T2) adds a `BEFORE
+DELETE ON unit` trigger that refuses while any `member` with `kind = doan_sinh` exists (the
+database refuses; `ON DELETE RESTRICT` no longer works because Huynh trưởng rows share the table,
+ADR 0011), and T11's check ships in the same PR. Spec 002's
 own tables cascade from `Unit`, so deleting a unit with no Đoàn sinh removes everything
 of it (AC D2).
+
+## Members and accounts (ADR 0011, added 2026-12-08; task T13)
+`Leader` below is split: `Member` (every member of the unit, `kind` = `doan_sinh` or
+`huynh_truong`: names, status, later the profile of spec 001) and `Account` (`member_id`,
+`email`, `is_admin`; exists only for people who log in). Read "Leader" in this plan as a
+`Member` of kind `huynh_truong` with an `Account`. `Position` and `TroopAssignment` point at
+`Member`; `Leader.status` becomes `Member.status`; login needs an `Account` and an active
+member. `unitGuard`, `rolesOf`, `my_units`, `join_unit`, `retire()` and the leaders pages change
+accordingly, behaviour for users does not. T13 does it in one PR: migration of test data,
+code, tests (the isolation and role tests of T3–T10 rerun unchanged in meaning), glossary.
 
 ## Data
 All ids are UUIDs (not guessable, and the app can create a unit's id before inserting it).

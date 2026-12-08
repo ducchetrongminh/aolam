@@ -2,6 +2,8 @@
 
 Trạng thái: Approved
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/7
+Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm" (spec 001): ô chỉ ghi năm được đọc là 01/01 của năm đó, kèm
+cảnh báo. Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
 Liên quan: https://github.com/ducchetrongminh/aolam/issues/5; spec 001 (hồ sơ Đoàn sinh,
 quá trình tu học, quyền); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `docs/constitution.md` VI.
@@ -36,7 +38,7 @@ mẫu bằng Google Sheets, điền, rồi **Tệp → Tải xuống** dạng `.
 |---|---|---|
 | Họ và tên | Có | Chữ |
 | Pháp danh | Không | Chữ |
-| Ngày sinh | Có | Ngày, hoặc chỉ năm — xem "Ngày chỉ biết năm" |
+| Ngày sinh | Có | Ngày, hoặc chỉ năm — xem "Ô chỉ ghi năm" |
 | Giới tính | Có | Nam / Nữ |
 | Đoàn | Có | Tên một Đoàn đã có của đơn vị |
 | Đội / Chúng / Đàn | Không | Tên nhóm; chưa có thì được tạo |
@@ -74,7 +76,7 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
   `15.08.2012`) hay `2012-08-15`; năm đủ 4 chữ số. Dạng ngày/tháng/năm luôn hiểu là ngày
   trước, tháng sau. Bản xem trước ghi ngày bằng chữ ("15 tháng 8 năm 2012") để người dùng
   thấy nếu file ghi theo kiểu tháng trước. Ô (số hoặc chữ, không phải ô ngày của Excel) chỉ
-  ghi một năm từ 1900 đến năm hiện tại, vd. `2012`, là **ngày chỉ biết năm**. Ô ngày của Excel
+  ghi một năm từ 1900 đến năm hiện tại, vd. `2012`, được đọc là **01/01 của năm đó** (xem "Ô chỉ ghi năm"). Ô ngày của Excel
   trước năm 1910 thì coi là đọc không được: gõ `2012` vào ô định dạng ngày, Excel lưu thành
   04/07/1905. Các cột ngày, bậc trong file mẫu để định dạng chữ (Text) để tránh việc này.
 - **Giới tính:** "Nam" hoặc "Nữ", so lỏng.
@@ -105,12 +107,10 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
   thì bỏ cả hai ngày.
 - Dòng mà mọi cột trong file mẫu đều trống thì bỏ qua, không tính là lỗi.
 
-### Ngày chỉ biết năm (đổi spec 001)
-Danh sách cũ có thể chỉ ghi năm. PO chọn (06/12/2026): ngày sinh, ngày gia nhập, ngày phát
-nguyện, ngày lên bậc có thể là **ngày chỉ biết năm** — lưu ngày 01/01 của năm đó kèm dấu
-"chỉ biết năm"; ứng dụng hiện "2012", không hiện "01/01/2012", để không bịa ra ngày. Spec 001
-được sửa theo trong cùng PR này (thêm, sửa tay cũng chọn được), vì hồ sơ nhập vào phải sửa và
-lưu lại được. Quy tắc nằm ở spec 001 ("Ngày chỉ biết năm").
+### Ô chỉ ghi năm (đổi spec 001, PO 08/12/2026)
+Danh sách cũ có thể chỉ ghi năm. Spec 001 không còn "ngày chỉ biết năm": mọi ngày là ngày đủ. Ô
+chỉ ghi năm được đọc là **01/01 của năm đó**; bản xem trước ghi ngày bằng chữ ("1 tháng 1 năm
+2012") kèm cảnh báo "chỉ ghi năm, lấy ngày 1/1" để người dùng thấy và sửa sau nếu biết ngày.
 
 ### Xem trước, lỗi, trùng
 Trước khi lưu, ứng dụng hiện từng dòng với giá trị đã đọc được và xếp mỗi dòng vào một
@@ -133,8 +133,7 @@ Bản xem trước cũng liệt kê các Đội/Chúng/Đàn sẽ được tạo
 không sửa được, vì người đó đã "Đã có". Phần còn thiếu phải sửa trong ứng dụng (spec 001);
 màn hình kết quả nói rõ điều này.
 
-**Trùng** (PO, 06/12/2026): cùng họ tên (so tên) và cùng ngày sinh; nếu một bên chỉ biết
-năm sinh thì so cùng năm sinh.
+**Trùng** (PO, 06/12/2026): cùng họ tên (so tên) và cùng ngày sinh.
 
 ### Quyền
 Chỉ Thường vụ và Quản trị viên được nhập (giống quyền thêm Đoàn sinh, tạo Đội/Chúng/Đàn ở spec
@@ -237,25 +236,27 @@ File mẫu, file
 
 Quá trình tu học
 - [ ] KHI ô bậc (vd. "Hướng Thiện") có ngày THÌ Đoàn sinh có dòng bậc học đó với ngày lên bậc
-  đó; bậc hiện tại là bậc có ngày gần nhất (spec 001).
+  đó; bậc đang học là bậc có ngày lên bậc gần nhất (cùng ngày: bậc đứng sau), không có ngày thì bậc nhỏ nhất của
+  ngành của Đoàn (spec 001).
 - [ ] KHI ô trại (vd. "Tuyết Sơn") có năm THÌ Đoàn sinh có dòng trại đó với năm đó; trúng
   cách khi ô "… trúng cách" là "Có" (so lỏng), không trúng cách khi trống hoặc "Không".
 - [ ] KHI ô bậc hoặc trại đọc không được hoặc phạm quy tắc spec 001 (vd. ngày lên bậc trước
   ngày sinh), hoặc ô "… trúng cách" là "Có" mà ô năm trống THÌ dòng tu học đó không được thêm,
   Đoàn sinh vẫn được thêm, và bản xem trước có cảnh báo nêu ô nào.
 
-Ngày chỉ biết năm (đổi spec 001)
+Ô chỉ ghi năm (đổi spec 001)
 - [ ] KHI ô ngày sinh, ngày gia nhập, ngày phát nguyện hoặc ô bậc là năm từ 1900 đến năm hiện
-  tại (ô số hoặc chữ, vd. `2012`) THÌ giá trị đó được lưu là ngày chỉ biết năm, và mọi nơi hiện
-  ngày đó ghi "2012", không ghi ngày, tháng; KHI là năm ngoài khoảng đó THÌ giá trị đó đọc
-  không được (ngày sinh: dòng lỗi; ngày khác: bỏ, kèm cảnh báo).
+  tại (ô số hoặc chữ, vd. `2012`) THÌ giá trị đó được đọc là 01/01 của năm đó, bản xem trước ghi
+  "1 tháng 1 năm 2012" kèm cảnh báo, và sau khi nhập mọi nơi hiện đủ ngày 01/01/2012; KHI là năm
+  ngoài khoảng đó THÌ giá trị đó đọc không được (ngày sinh: dòng lỗi; ngày khác: bỏ, kèm cảnh
+  báo).
 - [ ] KHI ô ngày của Excel (vd. 15/08/2012) THÌ vẫn là ngày đủ, không bị coi là năm; KHI ô ngày
   của Excel trước năm 1910 (vd. 04/07/1905) THÌ giá trị đó đọc không được.
 - [ ] KHI mở file mẫu THÌ các cột ngày và bậc có định dạng chữ (Text), gõ `2012` vẫn là `2012`.
 
 Trùng
 - [ ] KHI đơn vị đã có Đoàn sinh cùng họ tên (không phân biệt hoa thường, khoảng trắng thừa)
-  và cùng ngày sinh — hoặc cùng năm sinh nếu một bên chỉ biết năm — kể cả đã nghỉ, đã
+  và cùng ngày sinh kể cả đã nghỉ, đã
   chuyển đi THÌ dòng đó vào nhóm "Đã có, bỏ qua" và hồ sơ cũ không đổi.
 - [ ] KHI "Đức" có trong ứng dụng và file có "Duc" cùng ngày sinh THÌ "Duc" không bị coi là
   trùng; KHI "Nguyễn Thị Hoà" có trong ứng dụng và file có "Nguyễn Thị Hòa" (hoặc cùng chữ
@@ -315,7 +316,7 @@ Giao diện
 Không còn.
 
 Đã trả lời (PO, 06/12/2026): nhập nhiều lần; trùng = họ tên + ngày sinh; có nhập quá trình tu
-học (mỗi bậc một cột, mỗi trại hai cột); ngày chỉ biết năm theo cách (a); Đội/Chúng/Đàn tạo khi
+học (mỗi bậc một cột, mỗi trại hai cột); ô chỉ ghi năm đọc là 01/01 (sửa 08/12/2026); Đội/Chúng/Đàn tạo khi
 nhập; nhận `.xlsx` và `.csv`, không nhận `.xls`; chỉ dùng file mẫu; không làm hoàn tác; giới hạn
 5 MB, 1.000 dòng, 24 giờ; phê duyệt sau spec 002 (spec 002 đã Approved);
 Đoàn nhập ngay khi tạo đơn vị, điền sẵn 6 Đoàn, ít nhất một; người tạo

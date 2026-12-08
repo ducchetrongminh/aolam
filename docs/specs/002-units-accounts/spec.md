@@ -17,6 +17,10 @@ thoại (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchet
 Sửa đổi: 07/12/2026 — Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên được tự gán chức vụ cho mình (vì
 vốn đã có quyền then chốt); chỉ người khác nhóm đó bị cấm tự gán (PO). Phê duyệt sửa đổi: khi PO merge
 https://github.com/ducchetrongminh/aolam/pull/23.
+Sửa đổi: 08/12/2026 — Huynh trưởng lưu như một thành viên (cùng bảng với Đoàn sinh, spec 001) kèm tài khoản
+đăng nhập (ADR 0011); hành vi với người dùng không đổi. Hồ sơ Huynh trưởng không có tài khoản, và nối
+email vào hồ sơ Huynh trưởng có sẵn, để spec sau (PO). Phê duyệt sửa đổi: khi PO merge
+https://github.com/ducchetrongminh/aolam/pull/43.
 Phụ thuộc: spec trang giới thiệu (dòng "không chính thức", nội dung điều khoản) phải xong trước
 khi đơn vị thật dùng ứng dụng (PO, 06/12/2026). Spec 001 được sửa kèm theo (Quản trị viên, người
 quản lý giao tạm) ở một PR riêng.
