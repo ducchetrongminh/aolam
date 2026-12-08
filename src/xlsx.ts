@@ -20,8 +20,8 @@ export class FileError extends Error {
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 /** Total uncompressed bytes read from one `.xlsx` (ZIP bomb guard). */
 export const MAX_UNZIPPED_BYTES = 30 * 1024 * 1024;
-/** Rows with a value, header included (spec: at most 1,000 Đoàn sinh rows). */
-export const MAX_ROWS = 1001;
+/** Rows with a value, header included (spec: at most 100 Đoàn sinh rows per file, PO 08/12/2026). */
+export const MAX_ROWS = 101;
 /** Columns read per row; the template has 28, cells further right are dropped. */
 export const MAX_COLS = 256;
 

@@ -23,8 +23,9 @@ the same right as adding a Đoàn sinh) and answers 403 otherwise, before readin
    (BOM stripped), the separator is whichever of `,` and `;` occurs more often outside quotes in
    the first line, quotes follow RFC 4180; every cell is text. Limits, all checked before any
    row is looked at: file ≤ 5 MB (checked from the upload's size before reading it); total
-   decompressed size ≤ 30 MB (decompression stops past it: ZIP bombs); ≤ 1,000 rows with any
-   value (empty rows do not count, so a Google Sheets file with 1,000 empty rows passes, AC F6).
+   decompressed size ≤ 30 MB (decompression stops past it: ZIP bombs); ≤ 100 rows with any
+   value besides the header (PO, 08/12/2026, was 1,000; empty rows do not count, so a Google
+   Sheets file with 1,000 empty rows passes, AC F6).
    Errors are codes (`not_xlsx`, `xls`, `broken`, `too_big`, `too_many_rows`, `not_utf8`), never
    cell values, so nothing personal can reach a log through an error message.
 2. *Cells → parsed rows* (`src/import-rows.ts`, pure). `IMPORT_COLUMNS` is the template's column
@@ -169,7 +170,7 @@ least one real file saved by Excel and one downloaded from Google Sheets, fake d
 | F2 | Template: exact header row, "Hướng dẫn" sheet; the filled template imports with no column error | Unit (read the written file back), Int (download, fill, upload) | T2, T3 |
 | F3 | `.xlsx`, `.csv` UTF-8 with `,` or `;`, with accents → shown right | Unit (each form, BOM and no BOM), Int | T1, T3 |
 | F4 | Non-UTF-8 `.csv` → refused with the "CSV UTF-8" help | Unit (Windows-1258 bytes), Int | T1, T3 |
-| F5 | `.xls`, `.pdf`, broken file, > 5 MB, > 1,000 data rows → reason in Vietnamese, nothing added; `.xls` → "lưu lại thành .xlsx" | Unit (each code, ZIP bomb), Int (message per code) | T1, T3 |
+| F5 | `.xls`, `.pdf`, broken file, > 5 MB, > 100 data rows → reason in Vietnamese, nothing added; `.xls` → "lưu lại thành .xlsx" | Unit (each code, ZIP bomb), Int (message per code) | T1, T3 |
 | F6 | 1,000 empty rows + 50 data rows → imports | Unit, Int | T1, T3 |
 | F7 | Headers in other case, without accents, extra spaces, other order → recognised | Unit | T2 |
 | F8 | Missing required column or a column twice → stops, names the column | Unit, Int | T2, T3 |
@@ -226,12 +227,12 @@ unchanged; only the example is replaced by that sentence.
   data (0009, 0010), one `member` table (0011).
 
 ## Risks
-- **Workers CPU (10 ms on the free plan).** Parsing, classifying and rendering 1,000 rows may
-  exceed it. Measured in T1 (Node 22, reading only, 28 template columns, files from openpyxl and
+- **Workers CPU (10 ms on the free plan).** Parsing, classifying and rendering many rows
+  exceeds it. Measured in T1 (Node 22, reading only, 28 template columns, files from openpyxl and
   LibreOffice): 50 rows ≈ 4 ms, 200 ≈ 10 ms, 400 ≈ 15 ms, 1,000 ≈ 35–45 ms. Rules and rendering
-  (T2, T3) add to that, so only small files fit the free plan; the PO decides before T3. If over: render the "Sẽ thêm" rows without warnings compactly,
-  then lower the 1,000-row limit, or the Workers Paid plan (US$5/month) — limit and plan are the
-  PO's decisions.
+  (T2, T3) add to that. PO, 08/12/2026: stay on the free plan and allow at most 100 data rows
+  per file (spec amended); T3 measures upload, rules and preview of a 100-row file and records it
+  in the PR.
 - **Real-world files.** Excel, LibreOffice and Google Sheets write slightly different XML (shared
   vs inline strings, date styles, data descriptors). Mitigation: real fixtures from both main
   sources (ADR 0013) before T3; anything unknown is "file hỏng" with a clear message, never a
@@ -241,8 +242,8 @@ unchanged; only the example is replaced by that sentence.
   fixtures and screenshots; the ADR 0010 gates still apply before real data. When the data
   protection dossiers are written (`docs/legal/`, not yet in the repo) they must list the import
   as a processing activity.
-- **Large posted forms.** The confirm form re-posts up to about 1 MB of JSON. Workers accept it;
-  the hidden field is in a form that phones handle fine. Measured with the 1,000-row file in T4.
+- **Large posted forms.** The confirm form re-posts up to about 100 KB of JSON. Workers accept it;
+  the hidden field is in a form that phones handle fine. Measured with a 100-row file in T4.
 - **Rows in the browser (ADR 0012).** While the preview is open the rows live in that tab, often
   on a shared phone. `Cache-Control: no-store` keeps them out of the back/forward cache and history;
   closing the tab or confirming ends them.

@@ -31,7 +31,7 @@ export const FILE_ERROR_TEXT: Record<FileError["code"], string> = {
     "Không đọc được file này. File có thể bị hỏng hoặc có mật khẩu. Hãy mở lại bằng Excel hoặc Google Sheets, lưu lại dạng .xlsx rồi thử lại.",
   too_big: "File lớn hơn 5 MB. Hãy chỉ giữ trang tính danh sách Đoàn sinh rồi thử lại.",
   too_many_rows:
-    "File có hơn 1.000 dòng dữ liệu. Hãy chia thành nhiều file, mỗi file tối đa 1.000 Đoàn sinh.",
+    "File có hơn 100 dòng dữ liệu. Hãy chia thành nhiều file, mỗi file tối đa 100 Đoàn sinh.",
   not_utf8:
     "File .csv này không phải dạng UTF-8 nên chữ có dấu sẽ bị hỏng. Trong Excel, chọn Tệp → Lưu thành, chọn dạng “CSV UTF-8 (phân cách bằng dấu phẩy)”, rồi tải file mới lên.",
 };

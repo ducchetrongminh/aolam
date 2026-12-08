@@ -298,11 +298,14 @@ describe("row limits: F5, F6", () => {
     expect(await readXlsx(xlsx({ sheet: sheet(51, 1000) }))).toHaveLength(51);
   });
 
-  it("header plus 1,000 rows is the most (F5)", async () => {
-    expect(await readXlsx(xlsx({ sheet: sheet(1001) }))).toHaveLength(1001);
-    expect(await code(readXlsx(xlsx({ sheet: sheet(1002) })))).toBe("too_many_rows");
-    const csv = Array.from({ length: 1002 }, (_, i) => `x${i}`).join("\n");
-    expect(await code(() => readCsv(enc(csv)))).toBe("too_many_rows");
+  it("header plus 100 rows is the most (F5; PO, 08/12/2026)", async () => {
+    expect(await readXlsx(xlsx({ sheet: sheet(101) }))).toHaveLength(101);
+    expect(await readXlsx(xlsx({ sheet: sheet(101, 1000) }))).toHaveLength(101);
+    expect(await code(readXlsx(xlsx({ sheet: sheet(102) })))).toBe("too_many_rows");
+    const csv = (n: number) => Array.from({ length: n }, (_, i) => `x${i}`).join("\n\n");
+    expect(readCsv(enc(csv(101)))).toHaveLength(101);
+    expect(await code(() => readCsv(enc(csv(102))))).toBe("too_many_rows");
+    expect(FILE_ERROR_TEXT.too_many_rows).toContain("100");
   });
 });
 
