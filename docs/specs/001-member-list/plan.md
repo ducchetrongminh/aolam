@@ -167,7 +167,7 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | E5 | Same-date (or same-year) bậc → the later one in the order is current | Unit | T3, T6 |
 | E7 | Age outside the ngành's band: warning, still saved; shown on the detail page after saving (PO to confirm: no extra confirm step) | Unit, Int | T4, T5, T8 |
 | E8 | Gender differs from a Nam/Nữ Đoàn: warning on add, edit and detail; Chung: none | Unit, Int | T4, T5 |
-| E14 | Transfer only to a Đoàn of the member's gender or Chung; another is refused, also by direct post (PO, 08/12/2026) | Int | T8 |
+| E14 | Transfer only to a Đoàn of the member's gender or Chung, and only an active member; otherwise refused, also by direct post (PO, 08/12/2026) | Int | T8 |
 | E9 | After save the list and detail show the new data | Int, E2E | T4, T5 |
 | E10 | Group choice: Đội only for nam, Chúng only for nữ, Đàn any in a Đồng Đoàn | Int | T4, T5, T8 |
 | E11 | Changing gender while in an Đội/Chúng: warned first; saved → "Chưa xếp", role gone | Int | T5 |
@@ -216,7 +216,7 @@ will be written first.
   automatic change).
 - Squads change kind with the Đoàn's gender (spec 001, Q2).
 - Chuyển Đoàn only to a Đoàn of the member's gender or Chung (AC E14; PO, build of T6–T8); only
-  Đoàn sinh đang sinh hoạt are moved (my reading: restore first).
+  Đoàn sinh đang sinh hoạt are moved, a resting one is restored first (PO, 08/12/2026).
 - Marking a Đoàn sinh Đã nghỉ / Đã chuyển đi drops a trưởng/phó role and keeps the group (AC S1).
 - One tu học save with both a changed ngày lên bậc and a new ngày trúng cách proposes the later bậc
   in the `NQ V.24` order (`proposeLevel`).

@@ -20,7 +20,8 @@ Sửa đổi: 08/12/2026 — Đoàn đổi giới tính chỉ giữa Nam/Nữ v�
 Sửa đổi: 08/12/2026 — Đoàn sinh là một thành viên loại Đoàn sinh, cùng bảng với Huynh trưởng (ADR 0011); hồ sơ
 thêm "bậc đang học" lưu riêng, bậc nhỏ nhất của ngành khi thêm mới, đề xuất đổi khi sửa ngày lên bậc hoặc
 ngày trúng cách (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
-Sửa đổi: 08/12/2026 — chuyển Đoàn chỉ sang Đoàn cùng giới tính với Đoàn sinh hoặc Đoàn Chung; Đoàn sinh
+Sửa đổi: 08/12/2026 — chuyển Đoàn chỉ sang Đoàn cùng giới tính với Đoàn sinh hoặc Đoàn Chung, và chỉ
+Đoàn sinh đang sinh hoạt (đã nghỉ, đã chuyển đi thì đưa lại sinh hoạt trước); Đoàn sinh
 đánh dấu Đã nghỉ / Đã chuyển đi thì mất vai trò trưởng/phó (vẫn ở Đội/Chúng/Đàn cũ); một lần lưu vừa đổi
 ngày lên bậc vừa thêm ngày trúng cách thì đề xuất bậc đứng sau hơn trong danh sách bậc (PO, trong phiên
 build T6–T8). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/49.
@@ -185,7 +186,8 @@ Thêm, sửa
   Đoàn Nữ) THÌ thấy cảnh báo nhưng vẫn lưu được; trang chi tiết của Đoàn sinh đó hiện cảnh báo.
   Đoàn Chung thì không cảnh báo.
 - [ ] KHI chuyển Đoàn sinh sang Đoàn khác THÌ chỉ chọn được Đoàn cùng giới tính với Đoàn sinh hoặc Đoàn
-  Chung; chuyển sang Đoàn khác giới tính thì bị từ chối, kể cả khi gửi yêu cầu trực tiếp.
+  Chung, và chỉ chuyển được Đoàn sinh đang sinh hoạt; ngoài ra thì bị từ chối, kể cả khi gửi yêu cầu
+  trực tiếp.
 - [ ] KHI sửa và lưu THÌ danh sách và trang chi tiết hiện thông tin mới.
 - [ ] KHI xếp Đoàn sinh vào nhóm trong Đoàn ngành Thiếu, Thanh THÌ chỉ chọn được Đội nếu là
   nam, Chúng nếu là nữ; trong Đoàn ngành Đồng THÌ xếp vào Đàn nào cũng được.
