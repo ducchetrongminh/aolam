@@ -1,8 +1,8 @@
 # 0013. Reading and writing spreadsheet files
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-08
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-08, PR #57)
 
 ## Context
 Spec 003 must read `.xlsx` files (from Excel and from Google Sheets' download) and UTF-8 `.csv`
@@ -39,7 +39,7 @@ An `.xlsx` file is a ZIP archive of XML files. Workers and Node 22 both have
    "file hỏng" rather than read; needs real files from Excel and Google Sheets as test fixtures.
 
 ## Decision
-Proposed: option 4, with option 3 as the fallback if real files show the ZIP part is harder than
+Option 4, with option 3 as the fallback if real files show the ZIP part is harder than
 expected. The spec reads one sheet of plain values from a fixed template; a full spreadsheet
 library would be most of the bundle and most of the CPU for nothing we use.
 

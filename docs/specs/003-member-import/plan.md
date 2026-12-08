@@ -3,7 +3,7 @@
 Spec: `./spec.md`. Builds on plans 001 and 002 and ADRs 0006 (isolation), 0007 (stack), 0009,
 0010 (hosting, real data), 0011 (members), all Accepted. Needs **ADR 0012** (where an import's rows
 wait between preview and confirm) and **ADR 0013** (reading and writing spreadsheet files), both
-Proposed. Acceptance criteria are referred to by the IDs in "Testing", in spec order.
+**Accepted** (PO, 2026-12-08). Acceptance criteria are referred to by the IDs in "Testing", in spec order.
 
 ## Approach
 Same shape as specs 001 and 002: server-rendered Hono JSX, every form a normal `POST`, no
@@ -64,7 +64,7 @@ existing unique indexes on Đoàn and group names ignore only case and spaces, s
 "Hoà" and "Hòa" as two Đoàn; a file naming either then matches two and the row is an error, as
 the spec says.
 
-**Where the rows wait (ADR 0012, option 2 proposed).** The upload request parses the file in
+**Where the rows wait (ADR 0012, option 2).** The upload request parses the file in
 memory and never stores it. It inserts one `member_import` row (no personal data: id, unit,
 starter's member id, SHA-256 of the rows, the preview's fingerprint, time) and answers with the
 preview page directly (no redirect). The page carries layer 1's output for the template columns
@@ -218,9 +218,9 @@ and rule (3) only ever fires when none of the equal rows exist in the app. The r
 unchanged; only the example is replaced by that sentence.
 
 ## Decisions
-- **ADR 0012 (Proposed):** where an import's rows wait between preview and confirm. Recommended:
+- **ADR 0012 (Accepted):** where an import's rows wait between preview and confirm. Chosen:
   in the manager's browser, the server keeps only an id and a hash.
-- **ADR 0013 (Proposed):** our own minimal `.xlsx`/`.csv` reader and template writer, no new
+- **ADR 0013 (Accepted):** our own minimal `.xlsx`/`.csv` reader and template writer, no new
   dependency (`fflate` as fallback).
 - Existing, Accepted: isolation by `unit_id` and row-level security (0006, 0007), hosting and real
   data (0009, 0010), one `member` table (0011).

@@ -1,8 +1,8 @@
 # Tasks 003: Import members from Excel/Google Sheets
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the plan's "Testing"
-table. **ADR 0013 must be Accepted before T1, ADR 0012 before T3.** T2 can start once the plan is
-merged (its pure rules do not depend on either ADR, only the template writer waits for T1).
+table. ADRs 0012 and 0013 are Accepted (PO, 2026-12-08); tasks can start in order once this plan is
+merged (T2's template writer uses T1's ZIP writer).
 **T1 also needs two fixture files from the PO or a volunteer:** the filled template (fake data)
 saved by Excel, and the same downloaded from Google Sheets as `.xlsx` (ADR 0013). Each
 task updates `docs/domain/glossary.md` with the code names it introduces, runs `/security-review`

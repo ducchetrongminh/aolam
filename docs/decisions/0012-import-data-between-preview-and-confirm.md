@@ -1,8 +1,8 @@
 # 0012. Where an import's rows wait between preview and confirm
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-08
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-08, PR #57)
 
 ## Context
 Spec 003 (import Đoàn sinh from a file) reads a file, shows a preview, and adds the rows only
@@ -56,7 +56,7 @@ at most 1,000.
    globally), which touches ADR 0010's cross-border dossier.
 
 ## Decision
-Proposed: option 2. It is the only option where "not in backups" is true without relying on a
+Option 2. It is the only option where "not in backups" is true without relying on a
 provider's retention settings, and the spec's other rules (only the starter, 24 hours, cancel
 deletes, no double add) follow from the import row's existence. The extra code is small and is
 tested like everything else. Option 4 buys a reloadable preview, which the spec does not ask
