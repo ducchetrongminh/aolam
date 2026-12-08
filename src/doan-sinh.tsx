@@ -3,8 +3,9 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
-import { btnSecondary, Layout, lozenge, notice, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, Layout, lozenge, notice, PageTitle } from "./layout";
 import { CAMPS, LEVELS, levelLabel, levelOnCol } from "./levels";
+import { canEditMember, canManageStructure } from "./member-access";
 import {
   ageOf,
   ageWarning,
@@ -112,7 +113,6 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         method="get"
         action={hrefBase}
         class="mt-4 flex flex-col gap-3 md:flex-row"
-        role="search"
       >
         {resting && <input type="hidden" name="trang-thai" value="da-nghi" />}
         <input
@@ -201,9 +201,14 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
           </section>
         ))
       )}
+      {canManageStructure(u.roles) && !resting && (
+        <a href={`${hrefBase}/them`} class={`${btnPrimary} mt-8 w-full md:w-auto`}>
+          Thêm Đoàn sinh
+        </a>
+      )}
       <a
         href={resting ? hrefBase : `${hrefBase}?trang-thai=da-nghi`}
-        class={`${btnSecondary} mt-8 w-full md:w-auto`}
+        class={`${btnSecondary} mt-3 w-full md:w-auto`}
       >
         {resting ? "Đang sinh hoạt" : "Đã nghỉ / chuyển đi"}
       </a>
@@ -324,7 +329,12 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           </ul>
         </section>
       )}
-      <a href={back} class={`${btnSecondary} mt-8 w-full md:w-auto`}>
+      {canEditMember(c.var.unit.roles, m.troopId) && (
+        <a href={`${base(c)}/doan-sinh/${m.id}/sua`} class={`${btnPrimary} mt-8 w-full md:w-auto`}>
+          Sửa hồ sơ
+        </a>
+      )}
+      <a href={back} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
         Quay lại
       </a>
     </Layout>,
