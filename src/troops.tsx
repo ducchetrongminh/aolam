@@ -26,6 +26,7 @@ import {
   SQUAD_LABEL,
   type SquadKind,
   squadKindsFor,
+  squadNoun,
 } from "./squads";
 import type { UnitEnv } from "./unit";
 
@@ -304,6 +305,7 @@ troops.get("/don-vi/:unit/doan/:id", async (c) => {
   const groups = (
     await u.tx.select().from(squad).where(eq(squad.troopId, t.id)).orderBy(asc(squad.name))
   ).sort((a, b) => collator.compare(a.name, b.name));
+  const mixed = squadKindsFor(t.branch, t.gender).length > 1; // only then does a row's kind tell anything
   const canGroups = canEditMember(u.roles, t.id);
   const manage = canManageStructure(u.roles);
   return c.html(
@@ -312,9 +314,11 @@ troops.get("/don-vi/:unit/doan/:id", async (c) => {
       <p class="mt-2">
         <span class={lozenge}>{desc(t)}</span>
       </p>
-      <h2 class="mt-8 text-xl font-bold">Đội, Chúng, Đàn</h2>
+      <h2 class="mt-8 text-xl font-bold">{squadNoun(t.branch, t.gender)}</h2>
       {groups.length === 0 ? (
-        <p class="mt-2 text-base text-stone-500">Đoàn chưa có nhóm nào.</p>
+        <p class="mt-2 text-base text-stone-500">
+          Đoàn chưa có {squadNoun(t.branch, t.gender)} nào.
+        </p>
       ) : (
         <ul class="mt-2">
           {groups.map((g) => (
@@ -325,7 +329,7 @@ troops.get("/don-vi/:unit/doan/:id", async (c) => {
                   class="flex min-h-14 items-center gap-3 px-1 py-3 hover:bg-stone-50"
                 >
                   <span class="min-w-0 flex-1 text-lg font-semibold">{g.name}</span>
-                  <span class={lozenge}>{SQUAD_LABEL[g.kind]}</span>
+                  {mixed && <span class={lozenge}>{SQUAD_LABEL[g.kind]}</span>}
                   <span aria-hidden="true" class="text-2xl text-stone-500">
                     ›
                   </span>
@@ -333,7 +337,7 @@ troops.get("/don-vi/:unit/doan/:id", async (c) => {
               ) : (
                 <div class="flex min-h-14 items-center gap-3 px-1 py-3">
                   <span class="min-w-0 flex-1 text-lg font-semibold">{g.name}</span>
-                  <span class={lozenge}>{SQUAD_LABEL[g.kind]}</span>
+                  {mixed && <span class={lozenge}>{SQUAD_LABEL[g.kind]}</span>}
                 </div>
               )}
             </li>
@@ -414,7 +418,13 @@ troops.post("/don-vi/:unit/doan/:id/sua", async (c) => {
       <Page c={c} title="Đổi giới tính của Đoàn?" eyebrow={t.name}>
         <p class="mt-4 text-stone-700">
           {t.gender === "chung" ? "Đoàn đang là Chung" : `Đoàn đang là ${GENDER_LABEL[t.gender]}`},
-          sẽ đổi sang {GENDER_LABEL[gender]}. Các Đội, Chúng của Đoàn đổi loại theo.
+          sẽ đổi sang {GENDER_LABEL[gender]}.
+          {t.branch !== "dong" &&
+            (gender === "nam"
+              ? " Các Chúng của Đoàn sẽ thành Đội."
+              : gender === "nu"
+                ? " Các Đội của Đoàn sẽ thành Chúng."
+                : " Các Đội, Chúng hiện có giữ nguyên.")}
         </p>
         {other > 0 && <p class={`${notice} mt-4`}>{other} Đoàn sinh sẽ khác giới tính với Đoàn.</p>}
         <form method="post" action={`${base(c)}/doan/${t.id}/sua`}>

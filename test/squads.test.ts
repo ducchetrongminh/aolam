@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canEditMember, canManageStructure, canTransfer } from "../src/member-access";
-import { addLabel, kindAfterGender, squadKindsFor } from "../src/squads";
+import { addLabel, kindAfterGender, squadKindsFor, squadNoun } from "../src/squads";
 import { rolesOf } from "../src/unit";
 
 describe("squad kinds (Q3)", () => {
@@ -21,6 +21,9 @@ describe("squad kinds (Q3)", () => {
   it("button label names the kinds", () => {
     expect(addLabel("dong", "nu")).toBe("Thêm Đàn");
     expect(addLabel("thieu", "chung")).toBe("Thêm Đội hoặc Chúng");
+    expect(squadNoun("dong", "chung")).toBe("Đàn");
+    expect(squadNoun("thanh", "nu")).toBe("Chúng");
+    expect(squadNoun("thieu", "chung")).toBe("Đội/Chúng");
   });
 });
 

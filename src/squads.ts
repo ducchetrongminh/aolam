@@ -28,3 +28,9 @@ export const addLabel = (branch: Branch, gender: Gender) =>
   `Thêm ${squadKindsFor(branch, gender)
     .map((k) => SQUAD_LABEL[k])
     .join(" hoặc ")}`;
+
+/** What a Đoàn calls its groups: "Đàn", "Đội", "Chúng" or "Đội/Chúng" (Chung Đoàn of Thiếu, Thanh). */
+export const squadNoun = (branch: Branch, gender: Gender) =>
+  squadKindsFor(branch, gender)
+    .map((k) => SQUAD_LABEL[k])
+    .join("/");

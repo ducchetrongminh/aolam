@@ -256,6 +256,18 @@ describe("Đoàn: create, rename, gender, delete (A3, Q1, Q2)", () => {
     expect((await squads(t.t1 as string)).map((s) => s.kind)).toEqual(["doi", "doi"]);
   });
 
+  it("the groups heading and empty text use the Đoàn's own word", async () => {
+    const chung = await addTroop(A, "Thanh Chung", "thanh", "chung");
+    const dong = await addTroop(A, "Oanh Vũ", "dong", "nam");
+    const c = cookie[ADMIN] as string;
+    const h = async (id: string) => (await get(u(`/doan/${id}`), c)).text();
+    expect(await h(chung)).toContain("Đoàn chưa có Đội/Chúng nào.");
+    expect(await h(dong)).toContain("Đoàn chưa có Đàn nào.");
+    expect(await h(t.t2 as string)).toContain(">Chúng</h2>");
+    await addSquad(A, chung, "Hổ", "doi");
+    expect(await h(chung)).toContain(">Đội</span>"); // a Chung Đoàn labels each row
+  });
+
   it("deleting a Đoàn removes its groups and positions; the other Đoàn stays", async () => {
     expect((await get(u(`/doan/${t.t1}/xoa`), cookie[ADMIN])).status).toBe(200);
     expect((await post(u(`/doan/${t.t1}/xoa`), cookie[ADMIN])).status).toBe(303);

@@ -39,7 +39,7 @@ test("Đoàn and Đội/Chúng/Đàn screens", async ({ browser }, testInfo) => 
     await page.getByRole("button", { name: "Thêm Đoàn" }).click();
 
     await expect(page.getByRole("heading", { name: "Đoàn Thiện Minh" })).toBeVisible();
-    await expect(page.getByText("Đoàn chưa có nhóm nào.")).toBeVisible();
+    await expect(page.getByText("Đoàn chưa có Đội nào.")).toBeVisible();
     await shot(page, "3-troop-empty");
 
     await page.getByRole("link", { name: "Thêm Đội" }).click();
@@ -61,7 +61,7 @@ test("Đoàn and Đội/Chúng/Đàn screens", async ({ browser }, testInfo) => 
     await expect(page.getByRole("heading", { name: "Đổi giới tính của Đoàn?" })).toBeVisible();
     await shot(page, "7-gender-confirm");
     await page.getByRole("button", { name: "Đổi giới tính" }).click();
-    await expect(page.getByText("Chúng", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Chúng", exact: true })).toBeVisible();
     await shot(page, "8-troop-after-gender");
 
     await page.getByRole("link", { name: "Xóa Đoàn" }).click();
