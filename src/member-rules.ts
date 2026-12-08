@@ -1,5 +1,7 @@
 import {
   type BranchCode,
+  CAMPS,
+  type CampCode,
   LEVELS,
   type LevelCode,
   levelOnCol,
@@ -161,4 +163,78 @@ export function compareNames(a: string, b: string): number {
     collator.compare(wa[0] ?? "", wb[0] ?? "") ||
     collator.compare(a, b)
   );
+}
+
+// ---- Quá trình tu học (T6) ----
+
+/** One Đoàn sinh's tu học as the page edits it: a date pair per bậc, a year and result per camp. */
+export type TuHoc = {
+  levels: Partial<Record<LevelCode, { on?: string; exam?: string }>>;
+  camps: Partial<Record<CampCode, { year?: number; passed: boolean }>>;
+};
+
+/**
+ * Errors of a tu học page, keyed by field (`<code>_on`, `<code>_exam`, `<camp>_year`): no date in
+ * the future or before 1900 or before the birth date, a ngày trúng cách needs its ngày lên bậc and
+ * is not before it, a camp year is 1900 … this year and not before the birth year (AC E2, E3).
+ */
+export function tuHocErrors(t: TuHoc, birthDate: string, today: string): Record<string, string> {
+  const e: Record<string, string> = {};
+  const date = (key: string, v: string | undefined, label: string) => {
+    if (v === undefined) return;
+    if (v < MIN_DATE) e[key] = `${label} không thể trước ${formatDate(MIN_DATE)}.`;
+    else if (v > today) e[key] = `${label} không thể ở tương lai.`;
+    else if (v < birthDate) e[key] = `${label} không thể trước ngày sinh.`;
+  };
+  for (const l of LEVELS) {
+    const r = t.levels[l.code];
+    if (!r) continue;
+    date(`${l.code}_on`, r.on, "Ngày lên bậc");
+    date(`${l.code}_exam`, r.exam, "Ngày trúng cách");
+    if (r.exam && !r.on && !e[`${l.code}_exam`])
+      e[`${l.code}_on`] = "Hãy nhập ngày lên bậc trước khi nhập ngày trúng cách.";
+    else if (r.exam && r.on && r.exam < r.on && !e[`${l.code}_exam`])
+      e[`${l.code}_exam`] = "Ngày trúng cách không thể trước ngày lên bậc.";
+  }
+  for (const k of CAMPS) {
+    const r = t.camps[k.code];
+    if (!r) continue;
+    const key = `${k.code}_year`;
+    if (r.year === undefined) {
+      if (r.passed) e[key] = "Hãy nhập năm dự trại.";
+    } else if (r.year < yearOf(MIN_DATE) || r.year > yearOf(today))
+      e[key] = `Năm phải từ ${yearOf(MIN_DATE)} đến ${yearOf(today)}.`;
+    else if (compareToYear(birthDate, r.year) > 0) e[key] = "Năm dự trại không thể trước năm sinh.";
+  }
+  return e;
+}
+
+/**
+ * The bậc đang học to propose after a tu học save, or undefined (spec 001, "Bậc đang học"): a
+ * changed or removed ngày lên bậc proposes the bậc with the latest date (`suggestLevel`), a new
+ * ngày trúng cách of X proposes the bậc after X. When both apply, the later bậc in the NQ V.24
+ * order wins. Nothing is proposed when the result is the current bậc.
+ */
+export function proposeLevel(
+  before: TuHoc,
+  after: TuHoc,
+  current: LevelCode | null,
+): LevelCode | undefined {
+  const candidates: LevelCode[] = [];
+  if (LEVELS.some((l) => (before.levels[l.code]?.on ?? "") !== (after.levels[l.code]?.on ?? ""))) {
+    const row: Partial<Record<`lv_${LevelCode}_on`, string>> = {};
+    for (const l of LEVELS) {
+      const on = after.levels[l.code]?.on;
+      if (on) row[levelOnCol(l.code)] = on;
+    }
+    const s = suggestLevel(row, { kind: "on" });
+    if (s) candidates.push(s);
+  }
+  for (const l of LEVELS)
+    if (!before.levels[l.code]?.exam && after.levels[l.code]?.exam) {
+      const s = suggestLevel({}, { kind: "exam", level: l.code });
+      if (s) candidates.push(s);
+    }
+  const best = candidates.sort((a, b) => levelOrder(b) - levelOrder(a))[0];
+  return best && best !== current ? best : undefined;
 }

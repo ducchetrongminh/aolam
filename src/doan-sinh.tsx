@@ -5,7 +5,16 @@ import { getCookie, setCookie } from "hono/cookie";
 import { raw } from "hono/html";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
-import { btnPrimary, btnSecondary, Layout, lozenge, notice, PageTitle } from "./layout";
+import {
+  btnOutline,
+  btnPrimary,
+  btnSecondary,
+  Layout,
+  linkBtn,
+  lozenge,
+  notice,
+  PageTitle,
+} from "./layout";
 import {
   CAMPS,
   isLevel,
@@ -16,7 +25,7 @@ import {
   levelOrder,
   levelsOf,
 } from "./levels";
-import { canEditMember, canManageStructure } from "./member-access";
+import { canEditMember, canManageStructure, canTransfer } from "./member-access";
 import {
   ageOf,
   ageWarning,
@@ -619,6 +628,8 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
     .filter((r) => r.year)
     .sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
   const back = `${base(c)}/doan-sinh${m.status === "active" ? "" : "?trang-thai=da-nghi"}`;
+  const self = `${base(c)}/doan-sinh/${m.id}`;
+  const canEdit = canEditMember(c.var.unit.roles, m.troopId);
   return c.html(
     <Layout title={m.fullName} loggedIn>
       <PageTitle eyebrow={c.var.unit.unitName}>{m.fullName}</PageTitle>
@@ -673,36 +684,102 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           </Row>
         )}
       </dl>
-      {(levels.length > 0 || camps.length > 0) && (
+      {(canEdit || levels.length > 0 || camps.length > 0) && (
         <section class="mt-8">
-          <h2 class="text-xl font-bold">Quá trình tu học</h2>
-          <ul class="mt-2">
-            {levels.map((r) => (
-              <li class="border-b border-stone-200 py-3">
-                <span class="font-semibold">{r.l.label}</span> · lên bậc{" "}
-                {r.on ? formatDate(r.on) : ""}
-                {r.exam && <span class="text-stone-600"> · trúng cách {formatDate(r.exam)}</span>}
-              </li>
-            ))}
-            {camps.map((r) => (
-              <li class="border-b border-stone-200 py-3">
-                <span class="font-semibold">Trại {r.k.label}</span> · {r.year}
-                <span class="text-stone-600"> · {r.passed ? "trúng cách" : "chưa trúng cách"}</span>
-              </li>
-            ))}
-          </ul>
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="text-xl font-bold">Quá trình tu học</h2>
+            {canEdit && (
+              <a href={`${self}/tu-hoc`} class={linkBtn}>
+                Sửa
+              </a>
+            )}
+          </div>
+          {levels.length === 0 && camps.length === 0 ? (
+            <p class="mt-2 text-stone-600">Chưa ghi bậc hoặc trại nào.</p>
+          ) : (
+            <ul class="mt-2">
+              {levels.map((r) => (
+                <li class="border-b border-stone-200 py-3">
+                  <span class="font-semibold">{r.l.label}</span> · lên bậc{" "}
+                  {r.on ? formatDate(r.on) : ""}
+                  {r.exam && <span class="text-stone-600"> · trúng cách {formatDate(r.exam)}</span>}
+                </li>
+              ))}
+              {camps.map((r) => (
+                <li class="border-b border-stone-200 py-3">
+                  <span class="font-semibold">Trại {r.k.label}</span> · {r.year}
+                  <span class="text-stone-600">
+                    {" "}
+                    · {r.passed ? "trúng cách" : "chưa trúng cách"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
-      <div class="mt-8 flex flex-col gap-3 md:flex-row">
-        {canEditMember(c.var.unit.roles, m.troopId) && (
-          <a href={`${base(c)}/doan-sinh/${m.id}/sua`} class={`${btnPrimary} w-full md:w-auto`}>
+      <div class="mt-8 flex flex-col gap-3 md:flex-row md:flex-wrap">
+        {canEdit && (
+          <a href={`${self}/sua`} class={`${btnPrimary} w-full md:w-auto`}>
             Sửa hồ sơ
+          </a>
+        )}
+        {m.status === "active" && canTransfer(c.var.unit.roles) && (
+          <a href={`${self}/chuyen-doan`} class={`${btnSecondary} w-full md:w-auto`}>
+            Chuyển Đoàn
           </a>
         )}
         <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
           Quay lại
         </a>
       </div>
+      {(canEdit || canManageStructure(c.var.unit.roles)) && (
+        <section class="mt-10 border-t border-stone-200 pt-6">
+          <h2 class="text-xl font-bold">Trạng thái</h2>
+          {canEdit && (
+            <form
+              method="post"
+              action={`${self}/trang-thai`}
+              class="mt-3 flex flex-col gap-3 md:flex-row"
+            >
+              {m.status === "active" ? (
+                <>
+                  <button
+                    type="submit"
+                    name="trang-thai"
+                    value="nghi"
+                    class={`${btnOutline} w-full md:w-auto`}
+                  >
+                    Đánh dấu đã nghỉ
+                  </button>
+                  <button
+                    type="submit"
+                    name="trang-thai"
+                    value="chuyen-di"
+                    class={`${btnOutline} w-full md:w-auto`}
+                  >
+                    Đánh dấu đã chuyển đi
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="submit"
+                  name="trang-thai"
+                  value="sinh-hoat"
+                  class={`${btnOutline} w-full md:w-auto`}
+                >
+                  Đưa lại sinh hoạt
+                </button>
+              )}
+            </form>
+          )}
+          {canManageStructure(c.var.unit.roles) && (
+            <a href={`${self}/xoa`} class={`${linkBtn} mt-2 -ml-3 text-red-700`}>
+              Xóa hẳn
+            </a>
+          )}
+        </section>
+      )}
     </Layout>,
   );
 });
