@@ -19,6 +19,7 @@ import {
   notice,
   PageTitle,
 } from "./layout";
+import { countDoanSinh } from "./member-queries";
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
@@ -500,6 +501,7 @@ async function leaveBlocked(c: Ctx, status: 200 | 409) {
       .where(and(eq(member.kind, "huynh_truong"), eq(member.status, "active")))
   ).length;
   const alone = active <= 1;
+  const noDoanSinh = (await countDoanSinh(u.tx)) === 0;
   return c.html(
     <Layout title="Chưa rời được" loggedIn>
       <PageTitle eyebrow={u.unitName}>Chưa rời được</PageTitle>
@@ -512,9 +514,11 @@ async function leaveBlocked(c: Ctx, status: 200 | 409) {
         <a href={alone ? `${base(c)}/moi` : list(c)} class={`${btnPrimary} w-full md:w-auto`}>
           {alone ? "Mời Huynh trưởng" : "Chọn người quản lý"}
         </a>
-        <a href={`${base(c)}/xoa`} class={`${btnSecondary} w-full md:w-auto`}>
-          Xóa đơn vị
-        </a>
+        {noDoanSinh && (
+          <a href={`${base(c)}/xoa`} class={`${btnSecondary} w-full md:w-auto`}>
+            Xóa đơn vị
+          </a>
+        )}
       </Actions>
     </Layout>,
     status,

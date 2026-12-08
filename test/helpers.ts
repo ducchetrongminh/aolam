@@ -44,3 +44,79 @@ export async function seedLeader(
     ]);
   return rows[0].id;
 }
+
+/** Deletes every unit; Đoàn sinh first, because the database refuses to delete a unit that has any. */
+export async function resetUnits(owner: pg.Client) {
+  await owner.query(`delete from member where kind = 'doan_sinh'`);
+  await owner.query(`delete from unit`);
+}
+
+export async function seedTroop(
+  owner: pg.Client,
+  unitId: string,
+  o: { name?: string; branch?: "dong" | "thieu" | "thanh"; gender?: "nam" | "nu" | "chung" } = {},
+): Promise<string> {
+  const { rows } = await owner.query(
+    `insert into troop (unit_id, name, branch, gender) values ($1, $2, $3, $4) returning id`,
+    [unitId, o.name ?? "Đoàn Thử", o.branch ?? "thieu", o.gender ?? "chung"],
+  );
+  return rows[0].id;
+}
+
+export async function seedSquad(
+  owner: pg.Client,
+  unitId: string,
+  troopId: string,
+  name = "Đội Thử",
+  kind: "doi" | "chung" | "dan" = "doi",
+): Promise<string> {
+  const { rows } = await owner.query(
+    `insert into squad (unit_id, troop_id, name, kind) values ($1, $2, $3, $4) returning id`,
+    [unitId, troopId, name, kind],
+  );
+  return rows[0].id;
+}
+
+/** A Đoàn sinh, seeded as the owner role (bypasses row-level security). Fake names only. */
+export async function seedDoanSinh(
+  owner: pg.Client,
+  unitId: string,
+  troopId: string,
+  o: {
+    name?: string;
+    dharma?: string;
+    birth?: string;
+    gender?: "nam" | "nu";
+    status?: "active" | "inactive" | "transferred";
+    squadId?: string;
+    squadRole?: "leader" | "assistant";
+    joinedOn?: string;
+    vowOn?: string;
+    level?: string;
+    guardianName?: string;
+    guardianPhone?: string;
+  } = {},
+): Promise<string> {
+  const { rows } = await owner.query(
+    `insert into member (unit_id, kind, full_name, dharma_name, birth_date, gender, troop_id, squad_id,
+       squad_role, status, joined_on, vow_on, current_level, guardian_name, guardian_phone)
+     values ($1, 'doan_sinh', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) returning id`,
+    [
+      unitId,
+      o.name ?? "Nguyễn Văn An",
+      o.dharma ?? null,
+      o.birth ?? "2012-05-01",
+      o.gender ?? "nam",
+      troopId,
+      o.squadId ?? null,
+      o.squadRole ?? null,
+      o.status ?? "active",
+      o.joinedOn ?? null,
+      o.vowOn ?? null,
+      o.level ?? "huong_thien",
+      o.guardianName ?? null,
+      o.guardianPhone ?? null,
+    ],
+  );
+  return rows[0].id;
+}

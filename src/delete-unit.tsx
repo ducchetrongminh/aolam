@@ -3,19 +3,39 @@ import { Hono } from "hono";
 import { unit } from "./db/schema";
 import { managersOnly } from "./invite";
 import { btnDanger, btnSecondary, Field, input, Layout, PageTitle } from "./layout";
+import { countDoanSinh } from "./member-queries";
 import type { UnitEnv } from "./unit";
 
 // "Xóa đơn vị" (spec 002, AC D2): managers only, two confirmations (the second types the unit's
 // name). Everything of the unit goes with it through the foreign keys' cascade.
-// T11 adds the refusal for a unit that has Đoàn sinh (AC D3) together with the `Member` table.
+// A unit that has any Đoàn sinh cannot be deleted (AC D3; spec 001 T2): the screens refuse and the
+// `unit_delete_guard` trigger is the backstop.
 export const deleteUnit = new Hono<UnitEnv>();
 deleteUnit.use("/don-vi/:unit/xoa", managersOnly);
 deleteUnit.use("/don-vi/:unit/xoa/*", managersOnly);
 
 const same = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 
-deleteUnit.get("/don-vi/:unit/xoa", (c) => {
+const blocked = (c: import("hono").Context<UnitEnv>) =>
+  c.html(
+    <Layout title="Chưa xóa được đơn vị" loggedIn>
+      <PageTitle eyebrow={c.var.unit.unitName}>Chưa xóa được đơn vị</PageTitle>
+      <p class="mt-3 text-lg text-stone-700 md:max-w-xl">
+        Đơn vị còn Đoàn sinh (kể cả đã nghỉ, đã chuyển đi). Hãy xóa hẳn từng Đoàn sinh trước.
+      </p>
+      <a
+        href={`/don-vi/${c.var.unit.unitId}/thong-tin`}
+        class={`${btnSecondary} mt-6 w-full md:w-auto`}
+      >
+        Quay lại
+      </a>
+    </Layout>,
+    409,
+  );
+
+deleteUnit.get("/don-vi/:unit/xoa", async (c) => {
   const u = c.var.unit;
+  if ((await countDoanSinh(u.tx)) > 0) return blocked(c);
   return c.html(
     <Layout title="Xóa đơn vị?" loggedIn>
       <PageTitle eyebrow={u.unitName}>Xóa đơn vị?</PageTitle>
@@ -74,10 +94,13 @@ function confirmPage(c: import("hono").Context<UnitEnv>, wrong = false) {
   );
 }
 
-deleteUnit.get("/don-vi/:unit/xoa/xac-nhan", (c) => confirmPage(c));
+deleteUnit.get("/don-vi/:unit/xoa/xac-nhan", async (c) =>
+  (await countDoanSinh(c.var.unit.tx)) > 0 ? blocked(c) : confirmPage(c),
+);
 
 deleteUnit.post("/don-vi/:unit/xoa/xac-nhan", async (c) => {
   const u = c.var.unit;
+  if ((await countDoanSinh(u.tx)) > 0) return blocked(c);
   const typed = same((await c.req.parseBody()).ten);
   if (!typed || typed !== same(u.unitName)) return confirmPage(c, true);
   await u.tx.delete(unit).where(eq(unit.id, u.unitId));
