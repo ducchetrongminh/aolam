@@ -109,11 +109,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
   return c.html(
     <Layout title={resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"} loggedIn>
       <PageTitle eyebrow={u.unitName}>{resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"}</PageTitle>
-      <form
-        method="get"
-        action={hrefBase}
-        class="mt-4 flex flex-col gap-3 md:flex-row"
-      >
+      <form method="get" action={hrefBase} class="mt-4 flex flex-col gap-3 md:flex-row">
         {resting && <input type="hidden" name="trang-thai" value="da-nghi" />}
         <input
           type="search"
@@ -172,10 +168,12 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
                           href={`${hrefBase}/${m.id}`}
                           class="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-1 py-3 hover:bg-stone-50"
                         >
-                          <span class="min-w-0 flex-1">
-                            <span class="block truncate text-lg font-semibold">{m.fullName}</span>
+                          <span class="min-w-0 basis-full md:basis-0 md:flex-1">
+                            <span class="block break-words text-lg font-semibold">
+                              {m.fullName}
+                            </span>
                             {m.dharmaName && (
-                              <span class="block truncate text-base text-stone-600">
+                              <span class="block break-words text-base text-stone-600">
                                 {m.dharmaName}
                               </span>
                             )}
@@ -201,17 +199,19 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
           </section>
         ))
       )}
-      {canManageStructure(u.roles) && !resting && (
-        <a href={`${hrefBase}/them`} class={`${btnPrimary} mt-8 w-full md:w-auto`}>
-          Thêm Đoàn sinh
+      <div class="mt-8 flex flex-col gap-3 md:flex-row">
+        {canManageStructure(u.roles) && !resting && (
+          <a href={`${hrefBase}/them`} class={`${btnPrimary} w-full md:w-auto`}>
+            Thêm Đoàn sinh
+          </a>
+        )}
+        <a
+          href={resting ? hrefBase : `${hrefBase}?trang-thai=da-nghi`}
+          class={`${btnSecondary} w-full md:w-auto`}
+        >
+          {resting ? "Đang sinh hoạt" : "Đã nghỉ / chuyển đi"}
         </a>
-      )}
-      <a
-        href={resting ? hrefBase : `${hrefBase}?trang-thai=da-nghi`}
-        class={`${btnSecondary} mt-3 w-full md:w-auto`}
-      >
-        {resting ? "Đang sinh hoạt" : "Đã nghỉ / chuyển đi"}
-      </a>
+      </div>
     </Layout>,
   );
 });
@@ -219,7 +219,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
 // ---- Detail ----
 
 const Row = (p: { label: string; children: unknown }) => (
-  <div class="border-b border-stone-200 py-3 md:grid md:grid-cols-[14rem_1fr] md:gap-4">
+  <div class="border-b border-stone-200 py-3 md:grid md:grid-cols-[14rem_1fr] md:items-center md:gap-4">
     <dt class="text-base text-stone-600">{p.label}</dt>
     <dd class="text-lg font-semibold">{p.children as never}</dd>
   </div>
@@ -329,14 +329,16 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           </ul>
         </section>
       )}
-      {canEditMember(c.var.unit.roles, m.troopId) && (
-        <a href={`${base(c)}/doan-sinh/${m.id}/sua`} class={`${btnPrimary} mt-8 w-full md:w-auto`}>
-          Sửa hồ sơ
+      <div class="mt-8 flex flex-col gap-3 md:flex-row">
+        {canEditMember(c.var.unit.roles, m.troopId) && (
+          <a href={`${base(c)}/doan-sinh/${m.id}/sua`} class={`${btnPrimary} w-full md:w-auto`}>
+            Sửa hồ sơ
+          </a>
+        )}
+        <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
+          Quay lại
         </a>
-      )}
-      <a href={back} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
-        Quay lại
-      </a>
+      </div>
     </Layout>,
   );
 });

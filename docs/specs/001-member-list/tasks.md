@@ -14,22 +14,22 @@ committed).
   rename, change gender (with the "N Đoàn sinh sẽ khác giới tính" step; the count is a stub
   returning 0 until T2), delete Đoàn, create, rename, delete group; unit home row "Đoàn" —
   covers A1, A2, A3 (Đoàn and group part), A5, Q1, Q2 (Đoàn side), Q3
-- [ ] T2 Data and rules, no new screen: Đoàn sinh columns on `Member` (created by spec 002 T13), `current_level`, tu học columns
+- [x] T2 Data and rules, no new screen: Đoàn sinh columns on `Member` (created by spec 002 T13), `current_level`, tu học columns
   (generated from `LEVELS` and `CAMPS`), the RESTRICT rules, checks and the unit-delete trigger, `MEMBER_GENDERS`, `src/member-rules.ts` and `src/levels.ts` (fold,
   partial dates, current bậc, age, warnings, reminder, sort; unit-tested), glossary reconciled
   with the schema; the real count in the Đoàn gender-change step replaces T1's stub; refuse
   deleting a Đoàn or group that has Đoàn sinh; spec 002 T11: hide "Xóa đơn vị" and refuse deletion
   when the unit has any Đoàn sinh (tick it in spec 002's `tasks.md`); tests seed members as the
   owner role — covers A2 (DB), Q2, Q4, D3 (and spec 002 D3)
-- [ ] T3 Đoàn sinh list and detail: grouped list with counts, search, Đoàn filter, "Đã nghỉ /
+- [x] T3 Đoàn sinh list and detail: grouped list with counts, search, Đoàn filter, "Đã nghỉ /
   chuyển đi", detail with age, ngành and gender, current bậc, tu học by date, warnings,
   reminder, `tel:` link; unit home row "Đoàn sinh"; member counts on the Đoàn list; 150-member
   CPU check — covers A1, A2, A8, V1–V6, E4 (display), E5
-- [ ] T4 Add Đoàn sinh: Đoàn picker, shared profile form (date pickers, gender, group and
+- [x] T4 Add Đoàn sinh: Đoàn picker, shared profile form (date pickers, gender, group and
   role, parent), required-field and date validation, age and gender warnings, group rules by
   gender; the test that posts every `POST` route as a view-only leader — covers A2, A3 (Đoàn sinh
   part), E1–E4, E7–E10, E13, L6
-- [ ] T5 Edit Đoàn sinh: same form, Đoàn fixed; in-charge rights (own Đoàn only, giao tạm, right
+- [x] T5 Edit Đoàn sinh: same form, Đoàn fixed; in-charge rights (own Đoàn only, giao tạm, right
   ends when removed); role dropped when the group changes; changing gender while in an Đội/Chúng
   asks first — covers A2, A6, A7, E4, E7–E13 (E12: group change)
 - [ ] T6 Quá trình tu học: one page per Đoàn sinh with the 12 bậc (grouped by ngành, current

@@ -14,7 +14,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Ngành | `Branch` | Nhóm theo tuổi: ngành Đồng (Oanh vũ, 6–12 tuổi), ngành Thiếu (13–18), ngành Thanh (19–50) (`NQ III.15.4.e`). |
 | Đoàn | `Troop` | Nhóm Đoàn sinh trong một ngành, do Đoàn trưởng và 1–2 Đoàn phó điều khiển; có 2–4 Đội/Chúng/Đàn (`NQ III.15.4.a`). Mỗi đơn vị có ít nhất 2 Đoàn (Nội quy; ứng dụng không bắt buộc). Trong ứng dụng, Đoàn có giới tính, vd. Đoàn "Oanh Vũ Nam", "Thiếu Nữ" Nam / Nữ / Chung (PO, 06/12/2026; spec 001). |
 | Đội / Chúng / Đàn | `Squad` | Nhóm 6–8 Đoàn sinh trong một Đoàn. Đội (nam), Chúng (nữ) ở ngành Thanh, Thiếu (nam/nữ: PO, 06/12/2026); Đàn ở ngành Đồng, cả nam và nữ (`NQ III.15.4.a`). Loại (`kind`): `doi` (Đội), `chung` (Chúng), `dan` (Đàn). |
-| Đội trưởng, Chúng trưởng, Đầu đàn / Đội phó, Chúng phó, Thứ đàn | `SquadLeader` / `AssistantSquadLeader` | Đoàn sinh điều khiển Đội/Chúng/Đàn (`NQ III.15.4.a`). |
+| Đội trưởng, Chúng trưởng, Đầu đàn / Đội phó, Chúng phó, Thứ đàn | `Member.squadRole` (`leader` / `assistant`) | Đoàn sinh điều khiển Đội/Chúng/Đàn (`NQ III.15.4.a`). |
 
 ## Người
 
@@ -26,9 +26,10 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Thành viên | `Member` | Đoàn sinh hoặc Huynh trưởng của đơn vị (ADR 0011). |
 | Tài khoản | `Account` | Email và quyền Quản trị viên của một thành viên được mời vào ứng dụng (ADR 0011). Thay cho bảng `Leader` cũ. |
 | Bậc đang học | `Member.currentLevel` | Bậc Đoàn sinh đang học, lưu riêng; mới thêm lấy bậc nhỏ nhất của ngành; ứng dụng đề xuất đổi khi sửa ngày lên bậc, ngày trúng cách (PO, 08/12/2026; spec 001). |
-| Đoàn sinh chính thức, ngày phát nguyện | `Member.vowDate` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Có ngày phát nguyện = Đoàn sinh chính thức (PO, 06/12/2026). |
-| Trạng thái sinh hoạt | `Member.status` | Spec 001: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
-| Phụ huynh / người đỡ đầu | `Guardian` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
+| Đoàn sinh chính thức, ngày phát nguyện | `Member.vowOn` | Đoàn sinh đã sinh hoạt liên tục 3 tháng và làm lễ phát nguyện đeo Huy hiệu Hoa Sen (`NQ IV.20.3`). Có ngày phát nguyện = Đoàn sinh chính thức (PO, 06/12/2026). |
+| Ngày sinh, giới tính, ngày gia nhập | `Member.birthDate`, `Member.gender` (`nam`, `nu`), `Member.joinedOn` | Hồ sơ Đoàn sinh (spec 001). Ngày gia nhập dùng để nhắc "Đủ 3 tháng, chưa phát nguyện" (`NQ IV.20.3`). |
+| Trạng thái sinh hoạt | `Member.status` (`active`, `inactive`, `transferred`) | Spec 001: Đang sinh hoạt / Đã nghỉ / Đã chuyển đi (chuyển đi: `NQ IV.20.4`). |
+| Phụ huynh / người đỡ đầu | `Member.guardianName`, `Member.guardianPhone` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). Cách nói thường ngày (PO, 06/12/2026): "BHT" là mọi Huynh trưởng của đơn vị; tài liệu này viết "Huynh trưởng có chức vụ" khi muốn nói thành phần theo Nội quy. |
 | Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
 | Phụ trách Đoàn | `troops_in_charge` (`Roles.troopsInCharge`) | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |

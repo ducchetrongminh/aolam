@@ -39,7 +39,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
   rules, indexes), `TroopAssignment` (giao tạm; `retire()` in `src/leaders.tsx` must also clear it), `troops_in_charge`; the `Troop` table and
   the cascade on Đoàn delete already exist (T4) — covers P4–P7, P10, P11, I1
 - [x] T10 Delete a unit without Đoàn sinh (two confirmations) — covers D2, P11, I1
-- [ ] T11 In the same PR that adds spec 001's `Member` (with `unit_id` `ON DELETE
+- [x] T11 In the same PR that adds spec 001's `Member` (with `unit_id` `ON DELETE
   RESTRICT`): hide "Xóa đơn vị" and refuse deletion when the unit has any Đoàn sinh —
   covers D3
 - [ ] T12 Deployment per ADR 0009: Cloudflare Worker, Neon (Singapore) with owner and app

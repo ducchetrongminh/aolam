@@ -114,6 +114,8 @@ to the local ones; override with `MIGRATE_DATABASE_URL`, `DATABASE_URL`). Where 
 browser is missing, set `CHROMIUM_PATH` to a Chromium binary. Parallel sessions on one machine must not share
 the database or port 8787: create a private one (as a superuser: `create database <name> owner aolam_owner`) and set `MIGRATE_DATABASE_URL`, `DATABASE_URL` and `E2E_PORT` for
 `npm run db:migrate`, `npm test` and `npm run e2e`. Biome ignores Markdown.
+Tests that seed Đoàn sinh must clean up with `resetUnits(owner)` (`test/helpers.ts`): the database refuses to
+delete a unit that has any (trigger `unit_delete_guard`), so a bare `delete from unit` fails.
 Every new unit table needs row-level security and a policy, or `test/isolation.test.ts` fails.
 A new `SECURITY DEFINER` function the app role may call must be added to `APP_FUNCTIONS`
 in `test/isolation.test.ts`, or the catalog test fails.
