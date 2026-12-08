@@ -201,7 +201,7 @@ const Form = (p: {
             id="role"
             label="Vai trò trong nhóm"
             error={p.e.role}
-            hint={p.editing ? "Đổi nhóm thì vai trò cũ được bỏ." : undefined}
+            hint={p.editing ? "Đổi nhóm thì vai trò cũ được bỏ; chọn lại nếu cần." : undefined}
           >
             <select id="role" name="role" class={inputCls(p.e.role)}>
               <option value="">Không có</option>
@@ -492,7 +492,8 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/:id/sua", async (c) => {
   const genderChanged = v.gender !== m.gender;
   const wasInSquad = !!m.squadId && !groupChanged;
   const level = isLevel(v.level) ? v.level : (m.currentLevel as LevelCode | null);
-  if (groupChanged) v.role = "";
+  // The old role does not follow to a new group; a role picked afresh together with it does.
+  if (groupChanged && v.role === (m.squadRole ?? "")) v.role = "";
   const { e, group, dates } = await validate(tx, t, v, m.id);
   const squads = await squadsOf(tx, t.id);
   const page = (extra: { confirm?: string } = {}, status: 200 | 422 = 422) =>

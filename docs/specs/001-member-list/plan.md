@@ -70,8 +70,8 @@ the first thing to revisit (Risks).
 **Deleting a unit (spec 002 AC D3, task T11 there).** `member.unit_id` references `unit` with
 `ON DELETE RESTRICT`, so the database refuses. The same PR that adds `Member` hides "Xóa đơn vị"
 (`unit-info.tsx`, `leaders.tsx`) and makes both delete routes refuse when the unit has any Đoàn
-sinh, with a message saying why. A Đoàn sinh added between the check and the delete is caught as a
-foreign-key error and answered with the same message.
+sinh, with a message saying why. A Đoàn sinh added between the check and the delete is a rare race: the
+database still refuses (trigger or foreign key) and the person gets a generic error, not the message.
 
 ## Data
 `*` = personal data (constitution VI); children's data above all. Only fields the spec lists.
@@ -126,7 +126,7 @@ Skill `uiux` is run before each screen task (list, form, empty state, permission
 | `/don-vi/<u>/doan-sinh/<id>/chuyen-doan` | Transfer: Đoàn picker, then optional group | `canTransfer` |
 | `/don-vi/<u>/doan-sinh/<id>/trang-thai` (`POST`) | Đã nghỉ / Đã chuyển đi / Đang sinh hoạt | `canEditMember` |
 | `/don-vi/<u>/doan-sinh/<id>/xoa` | Delete for good, one more confirmation | `isManager` |
-| `/don-vi/<u>/doan` | Đoàn list (member counts from T3, all statuses); create (name, ngành, giới tính) | list: every leader; create: `isManager` |
+| `/don-vi/<u>/doan` | Đoàn list (member counts from T3: đang sinh hoạt only); create (name, ngành, giới tính) | list: every leader; create: `isManager` |
 | `/don-vi/<u>/doan/<id>` | Đoàn page: rename, change gender (with the "N Đoàn sinh sẽ khác giới tính" step), delete, its groups; "Thêm Đoàn sinh" | page: every leader; changes: `isManager`; groups: see next |
 | `/don-vi/<u>/doan/<id>/nhom` (create), `/don-vi/<u>/nhom/<id>` (rename, delete) | Groups | create, rename: `canEditMember(roles, troop)`; delete: `isManager` |
 
@@ -164,12 +164,12 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | E3 | Date order (birth ≤ others, vow ≥ join, pass ≥ reach), a date against a camp year by year | Unit (the examples in the spec), Int | T4, T6 |
 | E4 | Each date is one date picker (1900-01-01 … today), shown `dd/mm/yyyy` everywhere, editable | Unit, Int, E2E | T3, T4, T5, T6 |
 | E5 | Same-date (or same-year) bậc → the later one in the order is current | Unit | T3, T6 |
-| E7 | Age outside the ngành's band: warning, still saved | Unit, Int | T4, T5, T8 |
+| E7 | Age outside the ngành's band: warning, still saved; shown on the detail page after saving (PO to confirm: no extra confirm step) | Unit, Int | T4, T5, T8 |
 | E8 | Gender differs from a Nam/Nữ Đoàn: warning on add, edit, transfer and detail; Chung: none | Unit, Int | T4, T5, T8 |
 | E9 | After save the list and detail show the new data | Int, E2E | T4, T5 |
 | E10 | Group choice: Đội only for nam, Chúng only for nữ, Đàn any in a Đồng Đoàn | Int | T4, T5, T8 |
 | E11 | Changing gender while in an Đội/Chúng: warned first; saved → "Chưa xếp", role gone | Int | T5 |
-| E12 | Role dropped when the group changes (edit) or the Đoàn changes (transfer); to another Đoàn → "Chưa xếp" unless a group is chosen | Int | T5, T8 |
+| E12 | Old role dropped when the group changes (edit; a role picked afresh with the new group is kept) or the Đoàn changes (transfer); to another Đoàn → "Chưa xếp" unless a group is chosen | Int | T5, T8 |
 | L1 | Bậc of any ngành, grouped by ngành with the current one first | Int | T6 |
 | L2 | Camp of any ngành, grouped the same way | Int | T6 |
 | L3 | Moving to another ngành keeps the history | Int | T8 |

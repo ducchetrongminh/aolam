@@ -387,11 +387,17 @@ describe("edit (T5)", () => {
     const row = await state(lead);
     expect(row.squad_id).toBe(other);
     expect(row.squad_role).toBeNull();
-    // Same group: the role is kept and can change.
-    expect((await edit(lead, SECRETARY, { ...body, squad: other, role: "assistant" })).status).toBe(
+    // A role picked afresh together with the new group is kept.
+    const third = await seedSquad(owner, A, t2, "Lan", "doi");
+    expect((await edit(lead, SECRETARY, { ...body, squad: third, role: "assistant" })).status).toBe(
       303,
     );
     expect((await state(lead)).squad_role).toBe("assistant");
+    // Same group: the role is kept and can change.
+    expect((await edit(lead, SECRETARY, { ...body, squad: third, role: "leader" })).status).toBe(
+      303,
+    );
+    expect((await state(lead)).squad_role).toBe("leader");
   });
 
   it("E13: making someone trưởng of a group that has one is refused; editing the holder is fine", async () => {

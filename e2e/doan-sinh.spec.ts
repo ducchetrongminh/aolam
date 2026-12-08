@@ -54,7 +54,12 @@ test("Đoàn sinh: list, detail, add, edit", async ({ browser }, testInfo) => {
         ],
       )
     ).rows[0].id as string;
-  await kid("Nguyễn Văn An", t1, { dharma: "Thiện Minh", squad: s1, role: "leader", level: "so_thien" });
+  await kid("Nguyễn Văn An", t1, {
+    dharma: "Thiện Minh",
+    squad: s1,
+    role: "leader",
+    level: "so_thien",
+  });
   await kid("Trần Đức Minh Hoàng Gia Bảo Khánh Nguyên Phúc Thịnh Vượng", t1, {
     dharma: "Diệu Hạnh Nguyện Tâm An Lạc Thanh Tịnh",
     squad: s1,

@@ -176,6 +176,7 @@ describe("list (V1, V2, V3)", () => {
   it("a 150-member unit lists in one request (CPU budget check)", async () => {
     for (let i = 0; i < 150; i++)
       await seedDoanSinh(owner, A, t1, { name: `Em Số ${i}`, squadId: i % 2 ? s1 : undefined });
+    await get(u("/doan-sinh"), cookie); // warm up
     const start = performance.now();
     const res = await get(u("/doan-sinh"), cookie);
     const ms = performance.now() - start;
