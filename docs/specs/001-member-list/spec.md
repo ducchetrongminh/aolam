@@ -198,8 +198,10 @@ Nghỉ, chuyển đi, xóa
 - [ ] KHI tạo Đoàn THÌ phải chọn ngành và giới tính (Nam / Nữ / Chung); tên Đoàn không trùng
   trong đơn vị.
 - [ ] KHI Thường vụ, Quản trị viên đổi giới tính của Đoàn THÌ được, sau khi thấy "N Đoàn sinh sẽ
-  khác giới tính với Đoàn"; Đội/Chúng/Đàn có sẵn của Đoàn giữ nguyên; các Đoàn sinh khác giới tính
-  có cảnh báo ở trang chi tiết. Người khác đổi THÌ bị từ chối.
+  khác giới tính với Đoàn"; nhóm của Đoàn đổi loại theo: sang Nam thì Chúng thành Đội, sang Nữ
+  thì Đội thành Chúng, sang Chung thì giữ nguyên loại đang có (tên nhóm không đổi; PO, 08/12/2026);
+  các Đoàn sinh khác giới tính hoặc khác loại nhóm có cảnh báo ở trang chi tiết, vẫn giữ nguyên
+  chỗ xếp. Người khác đổi THÌ bị từ chối.
 - [ ] KHI tạo nhóm trong Đoàn ngành Đồng THÌ nhóm là Đàn; trong Đoàn ngành Thiếu, Thanh THÌ là
   Đội nếu Đoàn Nam, Chúng nếu Đoàn Nữ, và phải chọn Đội (nam) hoặc Chúng (nữ) nếu Đoàn Chung.
   Tên nhóm không trùng trong Đoàn.
