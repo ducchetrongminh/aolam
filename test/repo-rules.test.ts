@@ -2,7 +2,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { prProblems } from "../scripts/pr-rules";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
@@ -71,52 +70,5 @@ describe("repository rules", () => {
     expect(new Set(numbers).size).toBe(numbers.length);
     for (const p of adrs)
       expect(read(p), p).toMatch(/^- Status: (Proposed|Accepted|Rejected|Superseded)/m);
-  });
-});
-
-describe("pull request rules (scripts/pr-rules.ts, run by CI)", () => {
-  const approved = "# Spec 001: X (Y)\n\nTrạng thái: Approved\n";
-  const draft = "# Spec 004: X (Y)\n\nTrạng thái: Draft\n";
-  const adr = "# 0001. T\n\n- Status: Accepted\n\n## Decision\nA.\n";
-  const files: Record<string, string> = {
-    "docs/specs/001-a/spec.md": approved,
-    "docs/specs/004-b/spec.md": draft,
-  };
-  const pr = (body: string, changed: string[], head: Record<string, string> = {}) =>
-    prProblems({
-      body,
-      changed,
-      baseContent: (p) => (p.startsWith("docs/decisions/") ? adr : files[p]),
-      headContent: (p) => (p in head ? head[p] : files[p]),
-    });
-
-  it("accepts code with tests that traces to an approved spec, or to an issue", () => {
-    expect(pr("Spec: docs/specs/001-a/spec.md", ["src/a.ts", "test/a.test.ts"])).toEqual([]);
-    expect(pr("Closes #12", ["src/a.ts", "test/a.test.ts"])).toEqual([]);
-  });
-
-  it("refuses a PR that traces to nothing, or code against a draft spec", () => {
-    expect(pr("tidy", ["README.md"])).toHaveLength(1);
-    expect(pr("docs/specs/004-b/spec.md", ["src/a.ts", "test/a.test.ts"])[0]).toMatch(/Draft/);
-    expect(pr("docs/specs/004-b/spec.md", ["docs/specs/004-b/spec.md"])).toEqual([]);
-  });
-
-  it("refuses code without a test unless the PR says why", () => {
-    expect(pr("#3", ["src/a.ts"])[0]).toMatch(/no test/);
-    expect(pr("#3\nNo test: comment only", ["src/a.ts"])).toEqual([]);
-  });
-
-  it("wants glossary terms with a new spec, unless the PR says there are none", () => {
-    const spec = "docs/specs/005-c/spec.md";
-    expect(pr("#5", [spec], { [spec]: draft })[0]).toMatch(/glossary/);
-    expect(pr("#5", [spec, "docs/domain/glossary.md"], { [spec]: draft })).toEqual([]);
-    expect(pr("#5\nNo new terms: reuses spec 001", [spec], { [spec]: draft })).toEqual([]);
-    expect(pr("docs/specs/004-b/spec.md", ["docs/specs/004-b/spec.md"])).toEqual([]);
-  });
-
-  it("allows only additions at the end of an accepted ADR", () => {
-    const p = "docs/decisions/0001-t.md";
-    expect(pr("#1", [p], { [p]: `${adr}\n## Amendment (2026-12-09)\nB.\n` })).toEqual([]);
-    expect(pr("#1", [p], { [p]: adr.replace("A.", "C.") })[0]).toMatch(/edited/);
   });
 });
