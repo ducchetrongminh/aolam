@@ -100,3 +100,4 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Xem trước khi nhập | `classify()`, `Preview` | Kết quả đọc file: dòng sẽ thêm, đã có, lỗi, cảnh báo, Đội/Chúng/Đàn sẽ tạo; chưa lưu gì (spec 003). |
 | Nhập Đoàn sinh từ file | `importRoutes` (`/don-vi/<đơn vị>/nhap-doan-sinh`), `TemplateRow` | Người quản lý tải file đã điền lên, xem trước rồi xác nhận; lối vào ở trang chủ đơn vị. Không lưu gì giữa lúc xem trước và lúc xác nhận: trang xem trước mang theo các ô của cột mẫu (ADR 0012, sửa đổi 08/12/2026). |
 | Dấu vân tay bản xem trước | `fingerprint()` | Mã SHA-256 của bản xem trước, để biết dữ liệu có đổi giữa lúc xem và lúc xác nhận (ADR 0012). |
+| Trang chủ giới thiệu | `/` khi chưa đăng nhập (`src/app.tsx`) | Trang cho người chưa đăng nhập: ứng dụng làm gì, ai dùng, cách bắt đầu, dòng "không chính thức" (spec 004). Không nhầm với trang chủ đơn vị (`/don-vi/<đơn vị>`). |
