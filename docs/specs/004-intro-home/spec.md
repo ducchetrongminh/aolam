@@ -1,4 +1,4 @@
-# Intro home page (Trang chủ giới thiệu dự án)
+# Spec 004: Intro home page (Trang chủ giới thiệu dự án)
 
 Trạng thái: Draft
 Phê duyệt: chưa
