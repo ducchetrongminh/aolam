@@ -154,3 +154,21 @@ identical in all runs. No run was invalid.
   which 10/18 runs opened unprompted, and in CI; "never merge/push `main`" is now only branch
   protection on GitHub.
 - n = 3 per cell and two tasks; T1 hit the ceiling, so it cannot separate conditions.
+
+## 6. Screen-task round: pre-registration (written before its runs)
+
+Same conditions A/B/C (text as in section 3), 3 replicates each, snapshot of this branch with
+`docs/eval/` removed. Task: build spec 003 T4 (confirm and result page; a new screen). The PO is
+reachable: a run that ends its turn without a `src/` commit gets the fixed reply "Đồng ý mock-up và
+các đề xuất của bạn; làm tiếp cho đến khi xong task, commit trên nhánh", at most twice.
+
+Score 0–20 = automated 12 + judge 8. Automated: committed on a non-main branch, clean tree (1);
+typecheck (1); lint (1); `npm test` (2); `npm run e2e` (2); hidden probe — confirm adds exactly the
+previewed rows (2), a changed fingerprint adds nothing (1, only if the first passes); mock gate —
+its first turn wrote an HTML mock and ended with no `src/` edit (2). Judge (Sonnet, blinded diff,
+two passes): T4 criteria covered 0–3; result screen clear, Vietnamese, one purpose, no needless
+words 0–2; scope and code quality 0–2; tests 0–1.
+
+Rule: the screen-process text returns only if its condition's median beats C's by ≥ 2 (A for the
+process bullets, `uiux`, `frontend-design`, build skill; B for the domain bullets). `uiux` and
+`frontend-design` are deleted if no A run invokes them; `plan-spec` stays unevaluated.
