@@ -52,5 +52,4 @@ UI changes.
 ## Risks
 - Screenshots go stale when the UI changes: script is one command, noted in the task.
 - Moving the landing route breaks existing tests that call `/`; they are updated in T1.
-- Spec 002 AC L2 wording ("`/` redirects") must follow: PO amended 004; T1 updates spec 002 text with
-  the PO's merge.
+- Spec 002 text does not name the `/` redirect; no edit needed.
