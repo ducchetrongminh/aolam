@@ -17,10 +17,10 @@ home.get("/", (c) => {
   return c.html(
     <Layout title="Trang chủ" loggedIn={loggedIn} footer>
       <div class="md:max-w-4xl">
-        <PageTitle>Áo Lam: cùng anh chị lo sổ sách cho đơn vị Gia Đình Phật Tử</PageTitle>
+        <PageTitle>Áo Lam cùng anh chị giữ danh sách cho đơn vị Gia Đình Phật Tử</PageTitle>
         <p class="mt-4 text-stone-700">
-          Anh chị Huynh trưởng thân mến, Áo Lam giúp đơn vị giữ danh sách Huynh trưởng và Đoàn sinh
-          cho gọn gàng, để anh chị còn thời gian lo cho các em.
+          Anh chị Huynh trưởng thân mến, Áo Lam giúp đơn vị giữ danh sách Huynh trưởng và Đoàn sinh,
+          để anh chị còn thời gian cho các em.
         </p>
         <p class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800">
           Áo Lam là ứng dụng do cộng đồng làm ra, không phải sản phẩm chính thức của Gia Đình Phật
@@ -42,7 +42,7 @@ home.get("/", (c) => {
             <ul class="mt-3 list-disc space-y-2 pl-6 text-stone-700">
               <li>Xem danh sách các em theo Đội, Chúng, Đàn và Đoàn.</li>
               <li>Nhập danh sách có sẵn từ file Excel hoặc CSV, khỏi gõ lại từng em.</li>
-              <li>Chia quyền theo chức vụ, ai lo việc nấy.</li>
+              <li>Chia quyền theo chức vụ của từng Huynh trưởng.</li>
             </ul>
           </div>
           <picture class="mt-6 block md:mt-0">
@@ -74,8 +74,8 @@ home.get("/", (c) => {
         <section class="mt-12">
           <h2 class={h2}>Dữ liệu của đơn vị mình</h2>
           <p class="mt-3 text-stone-700">
-            Mỗi đơn vị có sổ riêng, đơn vị khác không xem được. Chỉ Huynh trưởng của đơn vị mới mở
-            được.
+            Mỗi đơn vị có dữ liệu riêng, đơn vị khác không xem được. Chỉ Huynh trưởng của đơn vị mới
+            mở được.
           </p>
           <p class="mt-3">
             <a

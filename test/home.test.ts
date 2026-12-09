@@ -38,7 +38,7 @@ describe("intro page (spec 004)", () => {
     const h = await res.text();
     expect(res.status).toBe(200);
     for (const t of [
-      "lo sổ sách cho đơn vị Gia Đình Phật Tử",
+      "giữ danh sách cho đơn vị Gia Đình Phật Tử",
       "Áo Lam giúp được gì",
       "Dành cho ai",
       "Dữ liệu của đơn vị mình",
