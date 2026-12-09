@@ -2,6 +2,8 @@
 
 Trạng thái: Approved
 Phê duyệt: 09/12/2026, https://github.com/ducchetrongminh/aolam/pull/65
+Sửa đổi: 09/12/2026 — người đã đăng nhập cũng thấy trang giới thiệu ở `/`; nút đăng nhập đổi thành nút
+"Đơn vị của tôi" (PO). Phê duyệt sửa đổi: khi PO merge PR chứa sửa đổi này.
 Liên quan: spec 002 (mục "Ngoài phạm vi" và dòng "Phụ thuộc": trang giới thiệu phải xong trước khi
 đơn vị thật dùng ứng dụng); `docs/constitution.md` IV, V, VI, IX; ADR 0006, 0010; NQ không áp dụng.
 
@@ -13,13 +15,16 @@ chương dự án (IV) bắt buộc nói rõ đây là ứng dụng cộng đồ
 ít rành kỹ thuật, nên trang phải giải thích đơn giản và đưa họ tới đúng bước tiếp theo.
 
 ## Cái gì
-Trang chủ (`/`) cho người **chưa đăng nhập** giới thiệu dự án bằng tiếng Việt, đọc được trên điện
-thoại và máy tính (constitution IX). Người đã đăng nhập vẫn được đưa vào đơn vị theo spec 002, không
-thấy trang này.
+Trang chủ (`/`) giới thiệu dự án bằng tiếng Việt, đọc được trên điện thoại và máy tính
+(constitution IX). **Ai mở `/` cũng thấy trang này**, đã đăng nhập hay chưa (PO, 09/12/2026); chỉ nút
+hành động chính khác nhau: người chưa đăng nhập thấy "Đăng nhập bằng Google", người đã đăng nhập thấy
+"Đơn vị của tôi". Nút "Đơn vị của tôi" đưa vào đơn vị theo quy tắc điểm đến của spec 002 (đơn vị mở
+gần nhất trên máy này, hoặc đơn vị duy nhất, hoặc danh sách Đơn vị của tôi). Spec 002 đổi theo: `/`
+không còn tự chuyển người đã đăng nhập vào đơn vị.
 
 Nội dung, theo thứ tự (đề xuất, PO sửa):
 1. **Tiêu đề và một câu mô tả**: ứng dụng giúp đơn vị Gia Đình Phật Tử quản lý danh sách Huynh
-   trưởng và Đoàn sinh. Nút "Đăng nhập bằng Google".
+   trưởng và Đoàn sinh. Nút "Đăng nhập bằng Google", hoặc "Đơn vị của tôi" nếu đã đăng nhập.
 2. **Ứng dụng làm được gì**, chỉ những việc đã có: danh sách Đoàn sinh theo Đội/Chúng/Đàn và Đoàn,
    nhập từ file Excel hoặc CSV, phân quyền theo chức vụ. Không nhắc việc chưa làm. Kèm **ảnh chụp
    màn hình** giao diện, chỉ dùng dữ liệu giả (PO, 09/12/2026).
@@ -44,13 +49,16 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
 
 ## Tiêu chí chấp nhận
 - [ ] KHI người chưa đăng nhập mở `/` THÌ thấy trang giới thiệu với các mục 1–7 ở trên, có nút
-  "Đăng nhập bằng Google" dẫn tới `/dang-nhap/google`.
-- [ ] KHI người đã đăng nhập mở `/` THÌ hành vi như spec 002 (vào đơn vị theo quy tắc điểm đến), không
-  thấy trang giới thiệu.
+  "Đăng nhập bằng Google" dẫn tới `/dang-nhap/google`, và không có nút "Đơn vị của tôi".
+- [ ] KHI người đã đăng nhập mở `/` THÌ thấy đúng trang giới thiệu đó, có nút "Đơn vị của tôi" thay
+  cho nút đăng nhập, và không bị chuyển trang.
+- [ ] KHI người đã đăng nhập bấm "Đơn vị của tôi" THÌ vào đơn vị theo quy tắc điểm đến của spec 002.
+- [ ] KHI đăng nhập Google xong từ nút ở trang này THÌ vào đơn vị theo quy tắc điểm đến (spec 002),
+  như trước.
 - [ ] KHI mở trang THÌ dòng "không chính thức" nhìn thấy mà không phải cuộn (điện thoại 360×640 và
   laptop), và có trên mọi trang có chân trang.
 - [ ] KHI mở trang THÌ không có tên, số liệu hay gợi ý của bất kỳ đơn vị nào, và trang không đọc
-  dữ liệu của đơn vị (kiểm bằng test: trang giống nhau cho mọi người chưa đăng nhập).
+  dữ liệu của đơn vị (kiểm bằng test: nội dung trang giống nhau với mọi người, chỉ nút chính khác).
 - [ ] KHI bấm liên kết điều khoản THÌ mở `/dieu-khoan`.
 - [ ] KHI xem trên điện thoại 360 px và laptop 1280 px THÌ không cuộn ngang, nút bấm đủ lớn, chữ
   thân bài không nhỏ hơn 16 px; bố cục màn rộng dùng chỗ trống thay vì kéo giãn trang điện thoại.
