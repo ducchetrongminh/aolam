@@ -1,7 +1,7 @@
 # Spec 004: Intro home page (Trang chủ giới thiệu dự án)
 
-Trạng thái: Draft
-Phê duyệt: chưa
+Trạng thái: Approved
+Phê duyệt: 09/12/2026, https://github.com/ducchetrongminh/aolam/pull/65
 Liên quan: spec 002 (mục "Ngoài phạm vi" và dòng "Phụ thuộc": trang giới thiệu phải xong trước khi
 đơn vị thật dùng ứng dụng); `docs/constitution.md` IV, V, VI, IX; ADR 0006, 0010; NQ không áp dụng.
 
@@ -79,11 +79,10 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
 6. Dùng ảnh chụp màn hình.
 7. Dòng "không chính thức" như hiện nay là đủ.
 
-Còn lại, tôi hiểu như sau, PO xác nhận hoặc sửa:
-- Câu 4 tôi hiểu là liên kết tới mã nguồn công khai, nhắc ngắn ở cuối trang. Nếu ý PO là dòng "không
-  chính thức" cũng không để ở đầu, xin nói rõ: hiến chương IV đòi dòng đó phải hiện rõ.
-- Câu 2: "sẽ làm trên web" tôi hiểu là kênh góp ý nằm trong ứng dụng, làm sau; xin PO xác nhận.
-- Logo: chưa có; trang chỉ dùng tên "Áo Lam" bằng chữ.
-- Ảnh chụp màn hình phải nằm trong kho mã (là tài nguyên của trang), trong khi `CLAUDE.md` cấm commit
-  ảnh chụp. Tôi hiểu luật đó chỉ áp dụng cho ảnh kiểm thử trong PR, không áp dụng cho ảnh của trang
-  này, và chỉ dùng dữ liệu giả. PO xác nhận?
+Đã xác nhận (PO, 09/12/2026): cả 4 điểm tôi diễn giải được đồng ý.
+- Câu 4: một dòng ngắn nhắc mã nguồn mở kèm liên kết, đặt cuối trang; dòng "không chính thức" vẫn
+  hiện rõ như hiến chương IV.
+- Câu 2: kênh góp ý làm trong ứng dụng, spec riêng; trang này chưa ghi địa chỉ liên hệ.
+- Logo: chưa có, chỉ chữ "Áo Lam".
+- Ảnh chụp màn hình dữ liệu giả của trang được đặt trong kho mã; luật cấm commit ảnh chụp chỉ áp
+  dụng cho ảnh kiểm thử trong PR.
