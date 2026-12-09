@@ -1,6 +1,6 @@
 # Spec 004: Intro home page (Trang chủ giới thiệu dự án)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: 09/12/2026, https://github.com/ducchetrongminh/aolam/pull/65
 Sửa đổi: 09/12/2026 — người đã đăng nhập cũng thấy trang giới thiệu ở `/`; nút đăng nhập đổi thành nút
 "Đơn vị của tôi" (PO). Phê duyệt sửa đổi: khi PO merge PR chứa sửa đổi này.
