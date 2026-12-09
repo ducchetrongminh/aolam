@@ -121,7 +121,7 @@ test("Nhập Đoàn sinh từ file: start, template, refused file, preview, canc
     const addBtn = page.getByRole("button", { name: /Thêm \d+ Đoàn sinh/ });
     const added = Number(/Thêm (\d+)/.exec((await addBtn.textContent()) ?? "")?.[1]);
     await addBtn.click();
-    await expect(page.getByRole("heading", { name: `Đã thêm ${added} Đoàn sinh` })).toBeVisible();
+    await expect(page.getByText(`Đã thêm ${added} Đoàn sinh`)).toBeVisible();
     await shot("4-result");
     await page.getByRole("link", { name: "Xem danh sách Đoàn sinh" }).click();
     await expect(page.getByText("Trần Văn An").first()).toBeVisible();

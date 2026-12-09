@@ -670,10 +670,10 @@ const ResultPage = (p: { c: Ctx; unit: UnitData; preview: Preview; added: number
   const warned = of((x) => x.status === "add" && x.s.warnings.length > 0);
   const had = of((x) => x.status === "existing");
   return (
-    <Layout title="Đã thêm Đoàn sinh" loggedIn wide>
-      <PageTitle eyebrow={p.c.var.unit.unitName}>Đã thêm {p.added} Đoàn sinh</PageTitle>
+    <Layout title="Kết quả nhập" loggedIn wide>
+      <PageTitle eyebrow={p.c.var.unit.unitName}>Kết quả nhập</PageTitle>
       <p role="status" class={`${noticeOk} mt-5 md:max-w-2xl`}>
-        Đã thêm {p.added} Đoàn sinh, trạng thái Đang sinh hoạt.
+        <b class="font-semibold">Đã thêm {p.added} Đoàn sinh</b>, trạng thái Đang sinh hoạt.
         {had.length > 0 && ` ${had.length} dòng đã có nên bỏ qua.`}
       </p>
       {(errors.length > 0 || warned.length > 0) && (
@@ -682,14 +682,14 @@ const ResultPage = (p: { c: Ctx; unit: UnitData; preview: Preview; added: number
           vì những người đó đã có.
         </div>
       )}
-      <RowGroup id="loi" title="Không thêm được" rows={errors} />
-      <RowGroup id="canh-bao" title="Đã thêm, có cảnh báo" rows={warned} />
       <a
         href={`/don-vi/${p.c.var.unit.unitId}/doan-sinh`}
-        class={`${btnPrimary} mt-8 w-full md:w-auto`}
+        class={`${btnPrimary} mt-5 w-full md:w-auto`}
       >
         Xem danh sách Đoàn sinh
       </a>
+      <RowGroup id="loi" title="Không thêm được" rows={errors} />
+      <RowGroup id="canh-bao" title="Đã thêm, có cảnh báo" rows={warned} />
     </Layout>
   );
 };
