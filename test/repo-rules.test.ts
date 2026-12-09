@@ -23,8 +23,13 @@ const SPEC_SECTIONS = [
 ];
 
 describe("repository rules", () => {
+  // Exception (PO, spec 004): the intro page's own fake-data screenshots live in public/img/.
   it("commits no screenshots or other images (they may show member data; constitution VI)", () => {
-    expect(tracked.filter((p) => /\.(png|jpe?g|gif|webp|heic)$/i.test(p))).toEqual([]);
+    expect(
+      tracked.filter(
+        (p) => /\.(png|jpe?g|gif|webp|heic)$/i.test(p) && !p.startsWith("public/img/"),
+      ),
+    ).toEqual([]);
   });
 
   it('never calls Đội/Chúng/Đàn "nhóm" in the app (PO)', () => {
