@@ -244,9 +244,11 @@ describe("Đơn vị của tôi (L3, I4)", () => {
 });
 
 describe("landing after login (L2)", () => {
-  const where = async (cookie: string) => (await call("/", cookie)).headers.get("location");
+  const where = async (cookie: string) =>
+    (await call("/vao-don-vi", cookie)).headers.get("location");
 
-  it("logged out: the home page itself", async () => {
+  it("logged out: login first; `/` is the intro page, not a redirect", async () => {
+    expect((await call("/vao-don-vi")).status).toBe(302);
     expect((await call("/")).status).toBe(200);
   });
 

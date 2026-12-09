@@ -143,9 +143,9 @@ async function myUnits(c: { var: AppEnv["Variables"] }): Promise<MyUnit[]> {
 
 export const units = new Hono<UnitEnv>();
 
-// Landing after login (AC L2): the most recent unit on this device where the person is still
+// Landing after login and the intro page's "Đơn vị của tôi" button (AC L2, spec 004): the most recent unit on this device where the person is still
 // active → the only unit → "Đơn vị của tôi".
-units.get("/", requireLogin, async (c) => {
+units.get("/vao-don-vi", requireLogin, async (c) => {
   const mine = (await myUnits(c)).filter((m) => m.kind === "member");
   const recent = (getCookie(c, "recent_units") ?? "").split(",");
   const unit =
