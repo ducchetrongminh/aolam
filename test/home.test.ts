@@ -38,13 +38,13 @@ describe("intro page (spec 004)", () => {
     const h = await res.text();
     expect(res.status).toBe(200);
     for (const t of [
-      "quản lý sinh hoạt cho đơn vị Gia Đình Phật Tử",
-      "Ứng dụng làm được gì",
-      "Ai dùng",
-      "Dữ liệu của đơn vị",
-      "Cách bắt đầu",
+      "lo sổ sách cho đơn vị Gia Đình Phật Tử",
+      "Áo Lam giúp được gì",
+      "Dành cho ai",
+      "Dữ liệu của đơn vị mình",
+      "Bắt đầu thế nào",
       "không phải sản phẩm chính thức",
-      "Về dự án",
+      "Về Áo Lam",
       "kho mã nguồn công khai",
     ])
       expect(h, t).toContain(t);

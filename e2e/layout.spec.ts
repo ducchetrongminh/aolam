@@ -21,6 +21,6 @@ test("intro page: unofficial line without scrolling, 16px text, terms link", asy
       ).length,
   );
   expect(small).toBe(0);
-  await page.getByRole("link", { name: "Điều khoản về dữ liệu" }).click();
+  await page.getByRole("link", { name: "Đọc điều khoản về dữ liệu" }).click();
   await expect(page).toHaveURL(/\/dieu-khoan$/);
 });

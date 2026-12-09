@@ -17,12 +17,14 @@ home.get("/", (c) => {
   return c.html(
     <Layout title="Trang chủ" loggedIn={loggedIn} footer>
       <div class="md:max-w-4xl">
-        <PageTitle>Áo Lam: quản lý sinh hoạt cho đơn vị Gia Đình Phật Tử</PageTitle>
+        <PageTitle>Áo Lam: cùng anh chị lo sổ sách cho đơn vị Gia Đình Phật Tử</PageTitle>
         <p class="mt-4 text-stone-700">
-          Ứng dụng giúp đơn vị quản lý danh sách Huynh trưởng và Đoàn sinh.
+          Anh chị Huynh trưởng thân mến, Áo Lam giúp đơn vị giữ danh sách Huynh trưởng và Đoàn sinh
+          cho gọn gàng, để anh chị còn thời gian lo cho các em.
         </p>
         <p class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800">
-          Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
+          Áo Lam là ứng dụng do cộng đồng làm ra, không phải sản phẩm chính thức của Gia Đình Phật
+          Tử.
         </p>
         {loggedIn ? (
           <a href="/vao-don-vi" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
@@ -36,11 +38,11 @@ home.get("/", (c) => {
 
         <section class="mt-12 md:grid md:grid-cols-[2fr_3fr] md:items-start md:gap-10">
           <div>
-            <h2 class={h2}>Ứng dụng làm được gì</h2>
+            <h2 class={h2}>Áo Lam giúp được gì</h2>
             <ul class="mt-3 list-disc space-y-2 pl-6 text-stone-700">
-              <li>Danh sách Đoàn sinh theo Đội, Chúng, Đàn và Đoàn.</li>
-              <li>Nhập danh sách từ file Excel hoặc CSV.</li>
-              <li>Phân quyền theo chức vụ của Huynh trưởng.</li>
+              <li>Xem danh sách các em theo Đội, Chúng, Đàn và Đoàn.</li>
+              <li>Nhập danh sách có sẵn từ file Excel hoặc CSV, khỏi gõ lại từng em.</li>
+              <li>Chia quyền theo chức vụ, ai lo việc nấy.</li>
             </ul>
           </div>
           <picture class="mt-6 block md:mt-0">
@@ -62,16 +64,17 @@ home.get("/", (c) => {
         </section>
 
         <section class="mt-12">
-          <h2 class={h2}>Ai dùng</h2>
+          <h2 class={h2}>Dành cho ai</h2>
           <p class="mt-3 text-stone-700">
-            Huynh trưởng của đơn vị. Đoàn sinh và phụ huynh không cần đăng nhập.
+            Anh chị Huynh trưởng trong đơn vị dùng. Các em Đoàn sinh và quý phụ huynh không cần đăng
+            nhập.
           </p>
         </section>
 
         <section class="mt-12">
-          <h2 class={h2}>Dữ liệu của đơn vị</h2>
+          <h2 class={h2}>Dữ liệu của đơn vị mình</h2>
           <p class="mt-3 text-stone-700">
-            Mỗi đơn vị có dữ liệu riêng, đơn vị khác không thấy. Chỉ Huynh trưởng của đơn vị xem
+            Mỗi đơn vị có sổ riêng, đơn vị khác không xem được. Chỉ Huynh trưởng của đơn vị mới mở
             được.
           </p>
           <p class="mt-3">
@@ -79,27 +82,29 @@ home.get("/", (c) => {
               href="/dieu-khoan"
               class="inline-flex min-h-12 items-center font-semibold text-brand-700 underline"
             >
-              Điều khoản về dữ liệu
+              Đọc điều khoản về dữ liệu
             </a>
           </p>
         </section>
 
         <section class="mt-12">
-          <h2 class={h2}>Cách bắt đầu</h2>
+          <h2 class={h2}>Bắt đầu thế nào</h2>
           <div class={`${card} mt-3 space-y-3 text-stone-700`}>
             <p>
-              <b>Đã có link của đơn vị:</b> mở link do Huynh trưởng khác gửi.
+              <b>Đã có link của đơn vị:</b> anh chị mở link do Huynh trưởng khác gửi.
             </p>
             <p>
-              <b>Chưa có đơn vị:</b> đăng nhập bằng Google, rồi tạo đơn vị.
+              <b>Chưa có đơn vị:</b> anh chị đăng nhập bằng Google, rồi tạo đơn vị mới.
             </p>
           </div>
         </section>
 
         <section class="mt-12 border-t border-stone-200 pt-6 text-base text-stone-600">
-          <h2 class="text-xl font-bold text-stone-900">Về dự án</h2>
-          <p class="mt-2">Áo Lam là dự án cộng đồng do tình nguyện viên vận hành, miễn phí.</p>
-          <p class="mt-2">Mã nguồn mở:</p>
+          <h2 class="text-xl font-bold text-stone-900">Về Áo Lam</h2>
+          <p class="mt-2">
+            Áo Lam là dự án của cộng đồng, do các bạn tình nguyện vận hành, miễn phí.
+          </p>
+          <p class="mt-2">Mã nguồn mở, ai cũng xem được tại:</p>
           <a
             href={REPO_URL}
             class="inline-flex min-h-12 items-center font-semibold text-brand-700 underline"
