@@ -75,6 +75,10 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Sinh hoạt phí | `Fund` | Đóng góp của Huynh trưởng, Đoàn sinh; tiền tự tạo; tiền hỗ trợ (`NQ III.19`). |
 | Chuyển sinh hoạt | `Transfer` | Huynh trưởng, Đoàn sinh chuyển sang đơn vị khác; báo cho cả hai đơn vị (`NQ IV.20.4`). |
 | Khen thưởng, Kỷ luật | `Commendation`, `Discipline` | `NQ VIII.42`, `NQ VIII.43`. |
+| Sĩ số tuần, bản ghi sĩ số | `AttendanceRecord` | Bản ghi một tuần (Thứ Hai–Chủ nhật) của một Đoàn: ngày sinh hoạt (mặc định Chủ nhật), từng Đoàn sinh được đánh dấu, hoặc "Đoàn nghỉ". Mỗi Đoàn nhiều nhất một bản ghi mỗi tuần (spec 004, Draft). |
+| Sĩ số | `attendanceCount` | Số Đoàn sinh có mặt trên tổng số Đoàn sinh trong bản ghi, vd. "Có mặt 18/24" (spec 004, Draft). |
+| Có mặt, Vắng có phép, Vắng không phép | `AttendanceMark.status` (`present`, `excused`, `unexcused`) | Trạng thái của một Đoàn sinh trong một bản ghi sĩ số; "không phép" theo "nghỉ không có lý do" (`NQ VIII.43.1.a`). Không lưu lý do vắng (spec 004, Draft). |
+| Đoàn nghỉ (tuần) | `AttendanceRecord.noMeeting` | Đoàn không sinh hoạt tuần đó; không tính vào sĩ số đơn vị (spec 004, Draft). |
 
 ## Ứng dụng
 
