@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/app";
+import { IMPORT_COLUMNS } from "../src/import-rows";
 import {
   APP_URL,
   connect,
@@ -347,5 +348,50 @@ describe("confirm: failure midway adds nothing (C2), no content in logs (M3)", (
       await owner.query(`drop function public.t4_refuse()`);
     }
     expect(await total()).toEqual(before);
+  });
+});
+
+describe("100 full rows: posted form size and confirm cost (plan 003, Risks)", () => {
+  it("the hidden field stays under the route's limit and confirm adds 100", async () => {
+    const cell = (c: (typeof IMPORT_COLUMNS)[number], i: number) =>
+      c.key === "name"
+        ? `Đoàn Sinh Thứ ${i}`
+        : c.key === "birth"
+          ? "15/08/2014"
+          : c.key === "gender"
+            ? "Nam"
+            : c.key === "troop"
+              ? "Oanh Vũ Nam"
+              : c.key === "squad"
+                ? `Đàn ${i % 4}`
+                : c.key.startsWith("lv:")
+                  ? "01/09/2020"
+                  : c.key.startsWith("camp:")
+                    ? "2021"
+                    : c.key.startsWith("passed:")
+                      ? "Có"
+                      : c.key === "phone"
+                        ? "0912 345 678"
+                        : c.key === "joined" || c.key === "vow"
+                          ? "01/01/2020"
+                          : "Chữ";
+    const csv = [
+      IMPORT_COLUMNS.map((c) => c.header).join(","),
+      ...Array.from({ length: 100 }, (_, i) => IMPORT_COLUMNS.map((c) => cell(c, i)).join(",")),
+    ].join("\n");
+    const c = cookie[SECRETARY] as string;
+    const res = await upload(u("/nhap-doan-sinh"), c, "a.csv", csv);
+    const html = await res.text();
+    const f = { rows: field(html, "rows"), fp: field(html, "fp") };
+    const formBytes = new TextEncoder().encode(new URLSearchParams(f).toString()).length;
+    const cpu0 = process.cpuUsage();
+    const out = await confirm(f);
+    const cpu = process.cpuUsage(cpu0);
+    expect(out.status).toBe(200);
+    expect((await total()).members).toBe(3 + 100);
+    console.info(
+      `100-row confirm: posted form ${formBytes} bytes (hidden field ${f.rows.length} chars), ${((cpu.user + cpu.system) / 1000).toFixed(1)} ms CPU (Node, incl. pg client)`,
+    );
+    expect(f.rows.length).toBeLessThan(400 * 1024);
   });
 });

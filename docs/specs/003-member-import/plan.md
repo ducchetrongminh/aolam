@@ -254,7 +254,7 @@ unchanged; only the example is replaced by that sentence.
   protection dossiers are written (`docs/legal/`, not yet in the repo) they must list the import
   as a processing activity.
 - **Large posted forms.** The confirm form re-posts up to about 100 KB of JSON plus the fingerprint. Workers accept it;
-  the hidden field is in a form that phones handle fine. Measured with a 100-row file in T4.
+  the hidden field is in a form that phones handle fine. Measured in T4 (100 full rows, Node): hidden field 79,585 characters, whole posted form 172,660 bytes (Vietnamese letters expand when URL-encoded), under the route's 400 KB limit; confirm ≈ 70 ms CPU in Node including the pg client and a first run, far above the 10 ms Workers budget, so the deployed figure must be checked (T12) before real units import 100 rows.
 - **Rows in the browser (ADR 0012).** While the preview is open the rows live in that tab, often
   on a shared phone. `Cache-Control: no-store` keeps them out of the back/forward cache and history;
   closing the tab, reloading, cancelling or confirming ends them.
