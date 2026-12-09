@@ -14,8 +14,7 @@ only for read-only commands (`git diff`, `git log`, running tests).
      would fail without it. Run the tests if a test command exists in `CLAUDE.md`.
    - Nothing beyond the spec's scope; nothing the spec excludes.
    - `docs/constitution.md` and accepted ADRs are obeyed — especially language
-     (ADR 0004: UI Vietnamese, code English) and member data (no real personal data
-     in code, tests, fixtures, logs or screenshots).
+     (ADR 0004) and member data (no real personal data anywhere).
    - Bugs, security holes, data-loss risks.
    - Docs left stale: spec status, ticked tasks, glossary/actors, CLAUDE.md commands.
 4. Output a list ranked most severe first: `file:line — problem — why it matters`.

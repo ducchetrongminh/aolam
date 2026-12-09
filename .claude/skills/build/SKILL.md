@@ -4,21 +4,15 @@ description: Implement and test the next task(s) of a planned spec and open a PR
 argument-hint: <spec number [task id] | issue number>
 ---
 
-1. Pick the next unticked task in `docs/specs/$ARGUMENTS-*/tasks.md` (or the issue).
-   Stop if its spec is not Approved or a Proposed ADR it needs is not Accepted.
-2. **New or reworked screen? Stop before any UI code.** Run `/uiux`, mock every screen and state
-   as static HTML in the scratchpad, screenshot it (phone and laptop), send it to the PO with
-   `SendUserFile` and **end your turn**. Build the screens only after the PO says OK. Combined
-   tasks or a hurry are no exception.
-3. Branch `feat/NNN-task` or `fix/<issue>`. Implement the smallest change that meets
-   the acceptance criteria. Write the tests first from the criteria where you can.
-4. Verify it yourself: run the test/lint/build commands in `CLAUDE.md`; for UI, run the
-   app, take screenshots with fake data of every screen and state, and review each one
-   against the UI checklist in `CLAUDE.md` before the PR (layout checks alone are not UX). Never call it done without output.
-5. Run the `spec-reviewer` agent. If the change touches personal data, login,
-   permissions, input handling or secrets, also run `/security-review`. Fix what is
-   real; rerun checks. Security findings you can't fix go in the PR for the PO.
-6. Tick the task, update stale docs, and update `CLAUDE.md` if you learned a command
-   or gotcha a future session needs.
-7. Open a draft PR from the template with the test output. Screenshots are shown to the PO in
-   the session, never committed or embedded (see "Screenshots" in `CLAUDE.md`).
+1. Take the next unticked task in `docs/specs/$ARGUMENTS-*/tasks.md` (or the issue). Stop if the
+   spec is not Approved or an ADR it needs is still Proposed.
+2. New or reworked screen: stop before UI code. `/uiux`, mock every screen and state as static
+   HTML in the scratchpad, send phone and laptop screenshots to the PO and end your turn. Build
+   only after the PO's OK, even for combined tasks or in a hurry.
+3. Branch `feat/NNN-task` or `fix/<issue>`. Write tests from the acceptance criteria first, then
+   the smallest change that meets them.
+4. Verify as `CLAUDE.md` says (checks, app run, screenshots against the checklist).
+5. `spec-reviewer` agent; `/security-review` too if personal data, login, permissions, input or
+   secrets are touched. Fix what is real; unfixed security findings go in the PR.
+6. Tick the task; update stale docs, and `CLAUDE.md` with any gotcha a future session needs.
+7. Draft PR from the template with the test output.

@@ -17,9 +17,13 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Pull request rules (scripts/pr-rules.ts)
+        if: github.event_name == 'pull_request'
+        run: npx tsx scripts/check-pr.ts ${{ github.event.pull_request.base.sha }}
       - run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f docker/roles.sql
       - run: npm run typecheck
       - run: npm run lint
