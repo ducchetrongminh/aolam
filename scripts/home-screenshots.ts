@@ -50,13 +50,18 @@ try {
 
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   for (const [file, viewport] of [
-    ["trang-chu-dien-thoai", { width: 360, height: 640 }],
-    ["trang-chu-may-tinh", { width: 1000, height: 640 }],
+    // 65px of app header is cut off (it would look like a second page header); the laptop shot
+    // is a narrow window so its text stays readable when shown at about 500px.
+    ["trang-chu-dien-thoai", { width: 360, height: 485 }],
+    ["trang-chu-may-tinh", { width: 600, height: 485 }],
   ] as const) {
     const page = await (await browser.newContext({ viewport })).newPage();
     await page.goto(`${BASE}/dang-nhap-thu-nghiem?email=${EMAIL}`);
     await page.goto(`${BASE}/don-vi/${unit}/doan-sinh`);
-    await page.screenshot({ path: `public/img/${file}.png` });
+    await page.screenshot({
+      path: `public/img/${file}.png`,
+      clip: { x: 0, y: 65, width: viewport.width, height: 420 },
+    });
   }
   await browser.close();
 } finally {

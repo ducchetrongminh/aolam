@@ -34,7 +34,7 @@ home.get("/", (c) => {
           </a>
         )}
 
-        <section class="mt-12 md:grid md:grid-cols-2 md:items-start md:gap-10">
+        <section class="mt-12 md:grid md:grid-cols-[2fr_3fr] md:items-start md:gap-10">
           <div>
             <h2 class={h2}>Ứng dụng làm được gì</h2>
             <ul class="mt-3 list-disc space-y-2 pl-6 text-stone-700">
@@ -47,14 +47,14 @@ home.get("/", (c) => {
             <source
               media="(min-width: 768px)"
               srcset="/img/trang-chu-may-tinh.png"
-              width="1000"
-              height="640"
+              width="600"
+              height="420"
             />
             <img
               src="/img/trang-chu-dien-thoai.png"
               alt="Màn hình danh sách Đoàn sinh của một đơn vị, với tên và số liệu giả"
               width="360"
-              height="640"
+              height="420"
               loading="lazy"
               class="mx-auto h-auto w-full max-w-xs rounded-2xl border border-stone-200 md:max-w-none"
             />
