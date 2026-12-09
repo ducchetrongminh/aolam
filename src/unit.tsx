@@ -10,6 +10,7 @@ import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
 import { doanSinhForm } from "./doan-sinh-form";
+import { importRoutes, readUploadFirst } from "./import";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
 import { leaders, managerCount } from "./leaders";
@@ -233,13 +234,14 @@ units.get("/don-vi-cua-toi", requireLogin, async (c) => {
   );
 });
 
-units.use("/don-vi/:unit/*", requireLogin, unitGuard);
+units.use("/don-vi/:unit/*", requireLogin, readUploadFirst, unitGuard);
 units.use("/don-vi/:unit", requireLogin, unitGuard);
 units.route("/", invite);
 units.route("/", requests);
 units.route("/", leaders);
 units.route("/", positions);
 units.route("/", troops);
+units.route("/", importRoutes);
 units.route("/", doanSinhForm);
 units.route("/", doanSinhActions);
 units.route("/", doanSinh);
@@ -267,6 +269,9 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
         )}
         <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
+        {u.roles.isManager && (
+          <NavRow href={`/don-vi/${u.unitId}/nhap-doan-sinh`}>Nhập Đoàn sinh từ file</NavRow>
+        )}
         <NavRow href={`/don-vi/${u.unitId}/doan`}>Đoàn</NavRow>
         {u.roles.isManager && (
           <>

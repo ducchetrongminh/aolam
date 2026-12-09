@@ -2,7 +2,7 @@
 
 Spec: `./spec.md`. Builds on plans 001 and 002 and ADRs 0006 (isolation), 0007 (stack), 0009,
 0010 (hosting, real data), 0011 (members), all Accepted. Needs **ADR 0012** (where an import's rows
-wait between preview and confirm) and **ADR 0013** (reading and writing spreadsheet files), both
+wait between preview and confirm, amended 2026-12-08: nowhere on the server) and **ADR 0013** (reading and writing spreadsheet files), both
 **Accepted** (PO, 2026-12-08). Acceptance criteria are referred to by the IDs in "Testing", in spec order.
 
 ## Approach
@@ -62,7 +62,7 @@ the same right as adding a Đoàn sinh) and answers 403 otherwise, before readin
    rows are male, Chúng if all female; otherwise "Chưa xếp" with a warning. The new group takes the
    spelling of the first row that names it. Bậc đang học: `suggestLevel` over the imported bậc
    dates (latest, ties → later in `NQ V.24`), else the smallest bậc of the Đoàn's ngành.
-4. *Routes and screens* (`src/import.tsx`): upload, preview, confirm, cancel, result, template.
+4. *Routes and screens* (`src/import.tsx`): start, upload and preview, confirm and result, template.
 
 **Name comparison (`nameKey`).** NFC, lower case, trimmed, inner spaces collapsed, and the tone
 mark of the syllable-final `oa`, `oe`, `uy` moved to one canonical position, the first vowel
@@ -73,37 +73,32 @@ existing unique indexes on Đoàn and group names ignore only case and spaces, s
 "Hoà" and "Hòa" as two Đoàn; a file naming either then matches two and the row is an error, as
 the spec says.
 
-**Where the rows wait (ADR 0012, option 2).** The upload request parses the file in
-memory and never stores it. It inserts one `member_import` row (no personal data: id, unit,
-starter's member id, SHA-256 of the rows, the preview's fingerprint, time) and answers with the
-preview page directly (no redirect). The page carries layer 1's output for the template columns
+**Where the rows wait (ADR 0012, option 2, as amended 2026-12-08).** The server stores nothing of a
+pending import: no table, no id in any URL, no hash of the rows, no expiry, no change to
+`purge_expired()`. The upload request parses the file in memory, never stores it, and answers with
+the preview page directly (no redirect). The page carries layer 1's output for the template columns
 only — each row's file row number and its typed cells (text, number or date), not the normalised
 values, so the warnings ("chỉ ghi năm", a dropped phone or bậc) can be rebuilt — as JSON in a
-hidden field of the confirm form (`autocomplete="off"`); `rows_sha256` covers that JSON. The
-fingerprint covers each row's group, Đoàn, group, stored values and warnings, and the groups to
-create; layers 2 and 3 are deterministic for the same cells, data and day, so an unchanged import
-gives the same fingerprint. Preview, result and "không còn" responses send `Cache-Control:
-no-store` so the browser does not keep the rows in its back/forward cache or history. Confirm posts
-them back to `/nhap-doan-sinh/<id>/xac-nhan`:
+hidden field of the confirm form (`autocomplete="off"`), plus the preview's fingerprint in a second
+hidden field. The fingerprint covers each row's group, Đoàn, group, stored values and warnings, and
+the groups to create; layers 2 and 3 are deterministic for the same cells, data and day, so an
+unchanged import gives the same fingerprint. Preview and result responses send `Cache-Control:
+no-store` so the browser does not keep the rows in its back/forward cache or history. Reload,
+leaving the page or cancelling all end at the start page: nothing is left to resume. Confirm posts
+both fields back to `POST /nhap-doan-sinh/xac-nhan` (no id):
 1. lock the unit row (`SELECT … FOR UPDATE`, as plan 002) so two confirms, or a confirm and a
    manager's edit, run one after the other;
-2. load `member_import` by id **and** the caller's member id (row-level security limits it to the
-   unit). Missing, someone else's, older than 24 hours, or a hash that does not match → the same
-   "Lần nhập này không còn" page with 404 for every case (AC P4; a person not active in the unit
-   never gets here: `unitGuard` redirects them to `NO_ACCESS` whatever the id, AC P3);
-3. run the posted cells through layers 2 and 3 again (they come from the client) against the
-   current data; if the fingerprint differs from the stored one, store the
-   new one and answer with the new preview and a notice "Dữ liệu đã thay đổi, hãy xem lại" (AC C4);
-4. otherwise insert the groups to create and all "Sẽ thêm" rows (one multi-row `INSERT` each,
-   status `active`, tu học columns, `current_level`), delete the `member_import` row, and answer
-   with the result page (not a redirect: the lists exist only in this response, AC C3).
-Any error rolls the whole transaction back (`unitGuard` already does). A second click finds no
-import row (deleted by the first, which held the lock) → "không còn" page; nothing is added twice
-(AC C5). Cancel deletes the row and redirects to the start page. An import row older than 24
-hours is refused at once (step 2) and removed by the next daily `purge_expired()` run (cron at
-20:17 UTC), so the row itself can last up to about 48 hours; it holds no personal data, so I read
-AC M2 as met by the refusal. The PO may prefer an hourly cron (one line in `wrangler.jsonc`).
-Nothing personal is stored, so nothing is in backups (AC M3).
+2. run the posted cells (they come from the client) through layers 2 and 3 again against the
+   current data. If the recomputed fingerprint differs from the posted one, add nothing and answer
+   with the new preview and a notice "Dữ liệu đã thay đổi, hãy xem lại" (AC C4);
+3. otherwise insert the groups to create and all "Sẽ thêm" rows (one multi-row `INSERT` each,
+   status `active`, tu học columns, `current_level`), and answer with the result page (not a
+   redirect: the lists exist only in this response, AC C3).
+Any error rolls the whole transaction back (`unitGuard` already does). A second click or a second
+tab finds the people "Đã có", so the fingerprint differs and nothing is added twice (AC C5). Cancel
+is a plain link to the start page with `?da-huy=1`, which shows "Đã hủy, không có gì được thêm."; it
+needs no request that changes anything. Nothing is stored, so nothing is in backups and nothing
+needs expiring (AC M2, M3).
 
 **Template (`importTemplate(troopNames)`).** Built per request by the same `xlsx.ts` (stored ZIP
 entries, no compression): sheet "Đoàn sinh" with the header row (bold, frozen) and every column in
@@ -131,29 +126,24 @@ is a card; from `md` up a table. Counts per group at the top, the groups to crea
 columns below them. `/uiux` and a static mock-up for the PO come before the screens (CLAUDE.md).
 
 ## Data
-`*` = personal data. One new table; no new column on existing tables; no `SECURITY DEFINER`
-function (the import runs as the app role inside the unit, like adding a Đoàn sinh).
-
-| Table | Fields | Notes |
-|---|---|---|
-| `MemberImport` (lần nhập) | `id` (uuid), `unit_id`, `member_id` (the Huynh trưởng who started it), `rows_sha256`, `preview_sha256`, `created_at` | No personal data (ADR 0012). Row-level security with the standard policy (the catalog test checks it). FK (`unit_id`, `member_id`) → `member` **cascade** (a deleted Huynh trưởng's pending import goes too), `unit_id` → `unit` cascade. Deleted on confirm and cancel; `purge_expired()` deletes rows older than 24 hours (migration replaces the function). |
+`*` = personal data. No new table: ADR 0012 amendment. No new column on existing tables; no
+`SECURITY DEFINER` function (the import runs as the app role inside the unit, like adding a Đoàn sinh).
 
 Rows added on confirm are ordinary `member` (`kind = doan_sinh`) and `squad` rows, exactly as the
 add form and the group form create them (plan 001), so every rule and policy of plan 001 applies.
 
 ## Screens / routes
 Vietnamese UI, 360px first, wider layout from `md` (768px) to 1920px, tap targets ≥ 44×44px.
-Entry points for managers only: a row "Nhập từ file" on the unit home and a secondary button on
-the Đoàn sinh list (next to "Thêm Đoàn sinh"); final placement decided at the mock-up.
+The only entry point is a row "Nhập Đoàn sinh từ file" on the unit home, for managers only (PO,
+08/12/2026); there is no button on the Đoàn sinh list.
 
 | Route | Screen | Who |
 |---|---|---|
 | `GET /don-vi/<u>/nhap-doan-sinh` | Start: download the template, short Google Sheets help (open the template in Google Sheets, fill it, **Tệp → Tải xuống** as `.xlsx` or `.csv`), file field, "Xem trước". No Đoàn → only the reminder and a button to `/doan` (AC F1) | `isManager` |
 | `GET /don-vi/<u>/nhap-doan-sinh/file-mau.xlsx` | The template (`Content-Disposition: attachment; filename="mau-nhap-doan-sinh.xlsx"`) | `isManager` |
-| `POST /don-vi/<u>/nhap-doan-sinh` | Upload → preview (counts, groups to create, ignored columns, rows; "Thêm N Đoàn sinh", "Hủy"), or the start page again with the file or column error | `isManager` |
-| `POST /don-vi/<u>/nhap-doan-sinh/<id>/xac-nhan` | Confirm → result ("Đã thêm N Đoàn sinh", rows not added with reasons, rows added with warnings, the reminder that re-importing will not fix them, link to the list) or a new preview | `isManager`, starter only |
-| `POST /don-vi/<u>/nhap-doan-sinh/<id>/huy` | Cancel → start page with "Đã hủy, không có gì được thêm." | `isManager`, starter only |
-| `GET /don-vi/<u>/nhap-doan-sinh/<id>` | "Lần nhập này không còn" + link to the start page (a reload or a pasted URL; nothing is stored to show) | `isManager` |
+| `POST /don-vi/<u>/nhap-doan-sinh` | Upload → preview (counts, groups to create, ignored columns, rows; "Thêm N Đoàn sinh", "Hủy" link), or the start page again with the file or column error | `isManager` |
+| `POST /don-vi/<u>/nhap-doan-sinh/xac-nhan` | Confirm (posted cells + fingerprint) → result ("Đã thêm N Đoàn sinh", rows not added with reasons, rows added with warnings, the reminder that re-importing will not fix them, link to the list) or a new preview with "Dữ liệu đã thay đổi, hãy xem lại" | `isManager` |
+| `GET /don-vi/<u>/nhap-doan-sinh?da-huy=1` | Start page with "Đã hủy, không có gì được thêm." (the preview's "Hủy" is a plain link here) | `isManager` |
 
 ## Testing
 Vitest against a real PostgreSQL as the app role (`npm test`). "Unit" = pure functions (`xlsx.ts`,
@@ -170,10 +160,10 @@ later but no longer required (this relaxes the fixture line of ADR 0013's conseq
 
 | AC | Spec criterion (short) | Test | Task |
 |---|---|---|---|
-| P1 | Non-manager: no entry, every route refused, also posted directly | Int (each route × each non-manager position; the "Nhập từ file" entry points absent from their unit home and Đoàn sinh list) | T3, T4 |
+| P1 | Non-manager: no entry, every route refused, also posted directly | Int (each route × each non-manager position; the "Nhập Đoàn sinh từ file" row absent from their unit home) | T3, T4 |
 | P2 | Everything added belongs to unit A; matching and duplicates only against A, even for a manager of A and B who edits the request | Int (B's Đoàn and member with the same names; posted ids of B), DB (composite FKs) | T3, T4 |
-| P3 | Not active in A (incl. manager of B) opening or confirming A's import → same as non-existent | Int (outsider's response for an existing import id equals that for a random id: `unitGuard`'s redirect) | T4 |
-| P4 | Another manager of A → same as non-existent | Int | T4 |
+| P3 | Not active in A (incl. manager of B) posting an upload or a confirm → refused like every unit page (`unitGuard`) | Int (outsider's upload and confirm get `unitGuard`'s redirect, nothing added) | T3, T4 |
+| P4 | Dropped (ADR 0012 amendment: no import row, no starter) | n/a | n/a |
 | P5 | Start in A, open B in another tab, confirm on A's page → into A | Int | T4 |
 | P6 | Starter loses manager rights or becomes Đã nghỉ before confirm → refused, nothing added | Int | T4 |
 | F1 | Unit with no Đoàn → reminder and button to create Đoàn | Int | T3 |
@@ -209,15 +199,15 @@ later but no longer required (this relaxes the fixture line of ADR 0013's conseq
 | D2 | "Duc" ≠ "Đức"; "Hoà" = "Hòa" = decomposed Unicode | Unit (`nameKey`) | T2 |
 | D3 | Row X equal to an existing member and to row Y → X "Đã có" (and so Y; see "Spec amendment" below); one group per row | Unit | T2 |
 | D4 | Two or more equal rows in the file, none existing → all "Trùng với dòng …" | Unit | T2 |
-| C1 | Preview: counts, every row with values and warnings; nothing stored but the import row | Int (no `member`/`squad` change) | T3 |
+| C1 | Preview: counts, every row with values and warnings; nothing stored | Int (no `member`/`squad` change, no new row anywhere) | T3 |
 | C2 | Confirm adds every "Sẽ thêm" row, tu học and new groups at once, status Đang sinh hoạt, visible in the list; a failure midway adds nothing | Int (forced failure on the last insert → no rows) | T4 |
 | C3 | Result: "Đã thêm N Đoàn sinh", rows not added with reasons, rows added with warnings, the reminder; gone once left | Int | T4 |
 | C4 | Data changed between preview and confirm (member added, group created, Đoàn renamed or deleted, same file confirmed in another tab) → nothing added, new preview | Int (each case) | T4 |
 | C5 | Confirm twice, or import the same file again → nothing added twice | Int | T4 |
-| C6 | Cancel at any step → nothing added, import row deleted | Int, DB | T3 |
-| M1 | After the preview the file is gone; only template columns kept | Int (no table holds file bytes or ignored values; the hidden field holds only template columns) | T3 |
-| M2 | After confirm or cancel nothing of the import is left; abandoned → gone within 24 hours | Int (a 25-hour-old row refused; `Cache-Control: no-store` on preview and result), DB (`purge_expired()` removes it) | T3, T4 |
-| M3 | Not in backups; no content in logs | Review (ADR 0012: nothing personal stored), Int (console spy with fake names, incl. a forced database error) | T3, T4 |
+| C6 | Cancel at any step → nothing added, back to the start page with the notice | Int (the cancel link, `?da-huy=1`) | T3 |
+| M1 | After the preview the file is gone; only template columns kept | Int (nothing server-side holds file bytes or ignored values; the hidden field holds only template columns) | T3 |
+| M2 | After confirm or cancel nothing of the import is left; abandoned → nothing to expire | Int (nothing of an import is stored on the server; `Cache-Control: no-store` on preview and result) | T3, T4 |
+| M3 | Not in backups; no content in logs | Review (ADR 0012 amendment: nothing stored), Int (console spy with fake names, incl. a forced database error) | T3, T4 |
 | U1 | Vietnamese only, template included; works at 360px (template, choose file, preview); ≥ 44×44px | UI per task, E2E (download, fill, upload, preview, confirm at 360px) | T3, T4 |
 
 ## Spec amendment (in this PR, approved when the PO merges it)
@@ -230,7 +220,8 @@ unchanged; only the example is replaced by that sentence.
 
 ## Decisions
 - **ADR 0012 (Accepted):** where an import's rows wait between preview and confirm. Chosen:
-  in the manager's browser, the server keeps only an id and a hash.
+  in the manager's browser; amended 2026-12-08: the server stores nothing at all (no table, id,
+  hash or expiry), confirm compares the preview's fingerprint with a recomputed one.
 - **ADR 0013 (Accepted):** our own minimal `.xlsx`/`.csv` reader and template writer, no new
   dependency (`fflate` as fallback).
 - Existing, Accepted: isolation by `unit_id` and row-level security (0006, 0007), hosting and real
@@ -244,8 +235,11 @@ unchanged; only the example is replaced by that sentence.
   (chunked sheet, early stop): 100 full rows ≈ 6–7 ms CPU, a 1,000-row file refused at row 102 in
   ≈ 7 ms; about 4 ms of that is fixed cost, mostly Node's stream and zlib wrappers, which Workers
   implements natively, so the real figure is likely lower but is only known once deployed. Rules
-  and rendering (T2, T3) add to it. If the deployed app exceeds 10 ms on 100 rows, the options are
-  a lower limit or the Workers Paid plan (PO).
+  and rendering (T2, T3) add to it. T3, upload → preview of 100 full rows (CSV, every column
+  filled), warm, Node 22: read 0.6 ms, parse 3 ms, classify 1.1 ms, fingerprint 1.3 ms, render
+  2.3 ms (a 270 KB page: every row as a card and a table row, plus the hidden cells), ≈ 8 ms in
+  all; a cold isolate costs more. If the deployed app exceeds 10 ms on 100 rows, the options are
+  a lower limit, a lighter page (one layout per row) or the Workers Paid plan (PO).
 - **Real-world files.** Excel, LibreOffice and Google Sheets write slightly different XML (shared
   vs inline strings, date styles, data descriptors). Fixtures come from openpyxl and LibreOffice
   (PO, 08/12/2026), not from the Excel and Google Sheets that users have, so Excel's extra markup
@@ -259,11 +253,11 @@ unchanged; only the example is replaced by that sentence.
   fixtures and screenshots; the ADR 0010 gates still apply before real data. When the data
   protection dossiers are written (`docs/legal/`, not yet in the repo) they must list the import
   as a processing activity.
-- **Large posted forms.** The confirm form re-posts up to about 100 KB of JSON. Workers accept it;
+- **Large posted forms.** The confirm form re-posts up to about 100 KB of JSON plus the fingerprint. Workers accept it;
   the hidden field is in a form that phones handle fine. Measured with a 100-row file in T4.
 - **Rows in the browser (ADR 0012).** While the preview is open the rows live in that tab, often
   on a shared phone. `Cache-Control: no-store` keeps them out of the back/forward cache and history;
-  closing the tab or confirming ends them.
+  closing the tab, reloading, cancelling or confirming ends them.
 - **Tone-mark normalisation.** `nameKey` covers the common old/new placements (`oa`, `oe`, `uy`);
   rarer variants are treated as different names, which at worst shows a duplicate as "Sẽ thêm"
   (the manager sees the preview). Covered by a table of examples in tests.

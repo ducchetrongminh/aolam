@@ -43,7 +43,8 @@ paper, Excel or Google Sheets, which will be migrated.
   code quotes original Vietnamese content in comments. Mixed doc, unclear split → ask.
   Domain terms go in `docs/domain/glossary.md` (Vietnamese ↔ code name).
   Never call Đội/Chúng/Đàn "nhóm" in UI or docs: write Đội, Chúng, Đàn, or "Đội/Chúng/Đàn" (PO).
-- Never edit an accepted ADR; supersede it with a new one.
+- Never rewrite an accepted ADR: supersede it with a new one, or (if the PO asks) add a dated
+  "Amendment" section at the end and leave the earlier text as it was.
 - Behavior changes ship with tests. Show test output (and screenshots for UI) in the PR.
 - If the PO's direction is ambiguous or conflicts with a doc, ask — don't guess.
 - UI work uses the `frontend-design` skill, but assume users of all ages, mostly on
@@ -74,7 +75,7 @@ laptop, in step order).
 | Non-negotiable principles | `docs/constitution.md` |
 | How the org operates (business analysis) | `docs/domain/` — `glossary.md`, `actors.md`, `processes/<name>.md` |
 | GĐPT rules (Nội quy), the domain's source of truth | `docs/domain/noi-quy-gdpt.md` — cite as `NQ Chương.Điều.Khoản.Điểm`, e.g. `NQ III.15.4.e` |
-| Decisions | `docs/decisions/NNNN-title.md` (MADR, numbered, immutable once accepted) |
+| Decisions | `docs/decisions/NNNN-title.md` (MADR, numbered; once accepted only superseded or amended, never rewritten) |
 | Feature specs | `docs/specs/NNN-feature/` — `spec.md`, `plan.md`, `tasks.md` |
 | Templates | `docs/templates/` |
 | Deploy and operate (runbook) | `docs/operations/runbook.md` |

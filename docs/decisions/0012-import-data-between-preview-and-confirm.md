@@ -70,3 +70,27 @@ for, at the cost of key management.
 - The confirm request is the one place where rows come from the client after the preview, so it
   must re-validate everything (it would anyway: the spec requires a recheck at confirm).
 - `purge_expired()` also deletes `member_import` rows older than 24 hours.
+
+## Amendment (2026-12-08, PO)
+Decided by the product owner while approving the T3 mock-ups; the text above is kept as the
+record of the first decision.
+
+The server keeps **nothing** of a pending import: no `member_import` row, so no id, no hashes, no
+24-hour expiry and no purge. Reloading, leaving or cancelling returns the manager to the start
+page to choose the file again. The rows still live only in the preview page (template columns,
+hidden field, `Cache-Control: no-store`), and the confirm form posts them back with the preview's
+fingerprint.
+
+Why the import row is not needed:
+- Confirm re-parses and re-classifies the posted rows against the unit's current data under the
+  unit lock, and adds only if the result's fingerprint equals the one posted with the form;
+  otherwise it shows the new preview. The posted fingerprint is the client's claim, but forging it
+  only lets a manager add rows that pass every check, which the manager may do anyway.
+- Confirming twice, or the same file in two tabs: the lock runs the confirms one after the other;
+  the second finds the people "Đã có", so its fingerprint differs and nothing is added twice.
+- "Only the starter may confirm" and the 24-hour window protected the stored row; with no row
+  they protect nothing (any manager of the unit may import the same file).
+
+Consequences instead of the ones above: no `member_import` table and no change to
+`purge_expired()`; no "this import is gone" page; reloading the preview makes the browser offer
+to post the file again, which only reads it again and stores nothing.

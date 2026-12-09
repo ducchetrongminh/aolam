@@ -582,15 +582,13 @@ function placeInSquads(
 }
 
 /**
- * SHA-256 (hex) of a canonical JSON of the preview: what would be stored and every warning. The
- * confirm step compares it with the one shown, so any change of the unit's data is noticed (AC C4).
+ * SHA-256 (hex) of the preview's JSON: what would be stored and every warning. The confirm step
+ * compares it with the one shown, so any change of the unit's data is noticed (AC C4). No key
+ * sorting is needed: `parseRow` and `classify` build every object in the same order for the same
+ * cells, data and day, and the preview and the confirm run the same code (sorting cost ~1 ms).
  */
 export async function fingerprint(p: Preview): Promise<string> {
-  const json = JSON.stringify(p, (_k, v) =>
-    v && typeof v === "object" && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-      : v,
-  );
+  const json = JSON.stringify(p);
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(json));
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
