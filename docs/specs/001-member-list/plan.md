@@ -224,8 +224,8 @@ will be written first.
 ## Risks
 - **Children's personal data (constitution VI, ADR 0010).** This is the first feature that stores
   it. Collect only the listed fields; no names in logs, tests or screenshots (fake data only);
-  `/security-review` on every task; no real data before the ADR 0010 gates (terms, consent, data
-  protection dossier, backups, restore drill).
+  `/security-review` on every task; no real data before the ADR 0010 gates (terms, consent, backups,
+  restore drill; the dossiers were dropped, ADR 0010 amendment).
 - **Rights are enforced in code, isolation in the database.** A missing `canEditMember` call is
   an authorization bug the database would not catch. Mitigation: one helper per rule, every route
   tested directly per position, and a test that walks every `POST` route of the app and posts it
