@@ -3,11 +3,15 @@
 
 ## Traces to
 <!-- Spec / task / issue / ADR this PR serves. -->
-- Spec: docs/specs/NNN-name/spec.md — task T?
+- Spec: docs/specs/NNN-name/spec.md — task T?   <!-- CI needs a real spec path (3 digits) or an issue number -->
 - Closes #
 
 ## Evidence
 <!-- Test command + output -->
+
+<!-- CI (scripts/pr-rules.ts) also reads these lines, add one only when it applies:
+No test: <why src/ changed without a test/ or e2e/ file>
+No new terms: <why a new spec adds nothing to docs/domain/glossary.md> -->
 
 ## Checklist
 - [ ] Follows `docs/constitution.md`
