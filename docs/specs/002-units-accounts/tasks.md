@@ -42,7 +42,7 @@ Each task updates `docs/domain/glossary.md` with the code names it introduces.
 - [x] T11 In the same PR that adds spec 001's `Member` (with `unit_id` `ON DELETE
   RESTRICT`): hide "Xóa đơn vị" and refuse deletion when the unit has any Đoàn sinh —
   covers D3
-- [ ] T12 Deployment per ADR 0009: Cloudflare Worker, Neon (Singapore) with owner and app
+- [x] T12 Deployment per ADR 0009: Cloudflare Worker, Neon (Singapore) with owner and app
   roles created by SQL, Hyperdrive with caching off (checked), daily cron trigger,
   GitHub Actions deploy (migrate, then deploy) on merge to `main`, fails if production
   sets `TEST_LOGIN`; Google OAuth consent screen in "Testing" with listed test accounts;
