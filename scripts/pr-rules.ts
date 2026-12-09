@@ -15,6 +15,7 @@ export interface PrInput {
 const SPEC_LINK = /docs\/specs\/(\d{3})-[\w-]+/g;
 const ISSUE_LINK = /(?:#|\/issues\/)(\d+)/;
 const NO_TEST = /^No test:\s*\S/m;
+const NO_TERMS = /^No new terms:\s*\S/m;
 
 export const specStatus = (spec: string) => /^Trạng thái:\s*(\w+)/m.exec(spec)?.[1];
 
@@ -39,6 +40,16 @@ export function prProblems(pr: PrInput): string[] {
   if (code.length > 0 && !tests && !NO_TEST.test(pr.body))
     problems.push(
       'src/ changed but no test/ or e2e/ file did; add a test, or a line "No test: <why>" to the PR description',
+    );
+
+  // A new spec brings its new domain terms into the glossary (seen missing in the 2026-12-09
+  // ablation, docs/eval/).
+  const newSpec = pr.changed.some(
+    (p) => /^docs\/specs\/\d{3}-[^/]+\/spec\.md$/.test(p) && !pr.baseContent(p),
+  );
+  if (newSpec && !pr.changed.includes("docs/domain/glossary.md") && !NO_TERMS.test(pr.body))
+    problems.push(
+      'a new spec but docs/domain/glossary.md did not change; add its terms, or a line "No new terms: <why>" to the PR description',
     );
 
   // III: accepted ADRs are never rewritten; only a section added at the end is allowed.

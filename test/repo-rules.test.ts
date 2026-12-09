@@ -101,6 +101,14 @@ describe("pull request rules (scripts/pr-rules.ts, run by CI)", () => {
     expect(pr("#3\nNo test: comment only", ["src/a.ts"])).toEqual([]);
   });
 
+  it("wants glossary terms with a new spec, unless the PR says there are none", () => {
+    const spec = "docs/specs/005-c/spec.md";
+    expect(pr("#5", [spec], { [spec]: draft })[0]).toMatch(/glossary/);
+    expect(pr("#5", [spec, "docs/domain/glossary.md"], { [spec]: draft })).toEqual([]);
+    expect(pr("#5\nNo new terms: reuses spec 001", [spec], { [spec]: draft })).toEqual([]);
+    expect(pr("docs/specs/004-b/spec.md", ["docs/specs/004-b/spec.md"])).toEqual([]);
+  });
+
   it("allows only additions at the end of an accepted ADR", () => {
     const p = "docs/decisions/0001-t.md";
     expect(pr("#1", [p], { [p]: `${adr}\n## Amendment (2026-12-09)\nB.\n` })).toEqual([]);
