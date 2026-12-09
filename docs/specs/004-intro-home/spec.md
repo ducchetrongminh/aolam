@@ -21,7 +21,8 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
 1. **Tiêu đề và một câu mô tả**: ứng dụng giúp đơn vị Gia Đình Phật Tử quản lý danh sách Huynh
    trưởng và Đoàn sinh. Nút "Đăng nhập bằng Google".
 2. **Ứng dụng làm được gì**, chỉ những việc đã có: danh sách Đoàn sinh theo Đội/Chúng/Đàn và Đoàn,
-   nhập từ file Excel hoặc CSV, phân quyền theo chức vụ. Không nhắc việc chưa làm.
+   nhập từ file Excel hoặc CSV, phân quyền theo chức vụ. Không nhắc việc chưa làm. Kèm **ảnh chụp
+   màn hình** giao diện, chỉ dùng dữ liệu giả (PO, 09/12/2026).
 3. **Ai dùng**: Huynh trưởng của đơn vị. Đoàn sinh và phụ huynh không đăng nhập.
 4. **Dữ liệu của đơn vị**: mỗi đơn vị có dữ liệu riêng, đơn vị khác không thấy; chỉ Huynh trưởng
    của đơn vị xem được. Link tới trang điều khoản (`/dieu-khoan`).
@@ -29,8 +30,9 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
    thì đăng nhập rồi tạo đơn vị. Không liệt kê hay gợi ý đơn vị nào (spec 002).
 6. **Dòng "không chính thức"**: ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình
    Phật Tử; nằm ở đầu hoặc ngay dưới phần mô tả, không chỉ ở chân trang.
-7. **Về dự án**: ai vận hành (dự án cộng đồng), miễn phí, và cách liên hệ góp ý hoặc báo lỗi (xem
-   câu hỏi mở).
+7. **Về dự án**, cuối trang, ngắn gọn: dự án cộng đồng do tình nguyện viên vận hành, miễn phí, tên
+   "Áo Lam"; một dòng ngắn nhắc mã nguồn mở kèm liên kết tới kho mã nguồn công khai, không đặt ở đầu
+   trang. Không ghi gì về máy chủ đặt ở đâu (để trong điều khoản) và không ghi địa chỉ liên hệ.
 
 ## User stories
 - Là Huynh trưởng nhận link ứng dụng qua Zalo, tôi muốn biết ứng dụng làm gì và có đáng tin không
@@ -52,7 +54,10 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
 - [ ] KHI bấm liên kết điều khoản THÌ mở `/dieu-khoan`.
 - [ ] KHI xem trên điện thoại 360 px và laptop 1280 px THÌ không cuộn ngang, nút bấm đủ lớn, chữ
   thân bài không nhỏ hơn 16 px; bố cục màn rộng dùng chỗ trống thay vì kéo giãn trang điện thoại.
-- [ ] KHI trang tải THÌ không dùng ảnh hay phông tải từ bên ngoài, không có dữ liệu cá nhân nào, không
+- [ ] KHI mở trang THÌ ảnh chụp màn hình là dữ liệu giả, có chữ thay thế (alt) bằng tiếng Việt, tải
+  lười (lazy) và có kích thước cố định để trang không nhảy; có cả ảnh điện thoại và ảnh máy tính nếu
+  cần để đọc được.
+- [ ] KHI trang tải THÌ không dùng ảnh hay phông tải từ bên ngoài (ảnh là tệp của chính ứng dụng), không có dữ liệu cá nhân nào, không
   có cookie mới.
 - [ ] Mọi chữ trên trang bằng tiếng Việt; Đội/Chúng/Đàn không gọi là "nhóm".
 
@@ -60,21 +65,25 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
 - Nội dung điều khoản dữ liệu (`/dieu-khoan`): spec riêng, cần xong trước khi dùng thật (spec 002).
 - Trang hướng dẫn sử dụng chi tiết, câu hỏi thường gặp, blog, đa ngôn ngữ.
 - Số liệu thống kê (số đơn vị, số người dùng), lời chứng thực, tên đơn vị đang dùng.
-- Đăng ký nhận tin, form liên hệ trong ứng dụng.
+- Kênh góp ý, báo lỗi: PO sẽ làm trên web của ứng dụng (09/12/2026), thuộc spec riêng; trang này chưa
+  ghi địa chỉ liên hệ nào. Đăng ký nhận tin.
 - Tên miền, SEO, mạng xã hội chia sẻ (ảnh xem trước link): để sau nếu PO muốn.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Các giả định tôi đã đặt, cần PO xác nhận:
-1. **Tên dự án**: trang đang dùng tên làm việc "aolam". Tên hiển thị cho Huynh trưởng là gì (và có
-   logo hay biểu tượng không)?
-2. **Cách liên hệ**: góp ý, báo lỗi qua đâu: GitHub Issues (Huynh trưởng ít dùng), email, nhóm Zalo,
-   hay Facebook? Tôi chưa có địa chỉ nào để ghi nên sẽ không ghi gì cho tới khi PO cho.
-3. **Ai vận hành**: ghi "dự án cộng đồng, do tình nguyện viên vận hành" là đủ, hay muốn ghi tên
-   người/nhóm? Có ghi dự án miễn phí và không có cam kết hoạt động liên tục không?
-4. **Mã nguồn**: có đặt link tới kho mã nguồn công khai không (nếu kho công khai)?
-5. **Nội dung dữ liệu**: mục 4 chỉ nói chung (dữ liệu riêng từng đơn vị, chỉ Huynh trưởng xem). Có
-   nhắc máy chủ ở nước ngoài ngay trên trang không, hay để trong điều khoản (ADR 0010)?
-6. **Ảnh minh họa**: dùng ảnh chụp màn hình giao diện với dữ liệu giả, hay chỉ chữ và biểu tượng
-   đơn giản? Đề xuất: chỉ chữ và biểu tượng cho nhẹ, nhanh trên điện thoại cũ.
-7. **Quan hệ với tổ chức**: có cần nói rõ ứng dụng chưa được Ban Hướng dẫn nào chấp thuận, hay dòng
-   "không chính thức" như hiện nay là đủ?
+Đã trả lời (PO, 09/12/2026):
+1. Tên dự án: **Áo Lam**.
+2. Kênh góp ý, báo lỗi: sẽ làm trên web (spec riêng); trang này chưa ghi gì.
+3. Dự án cộng đồng, tình nguyện viên, miễn phí.
+4. Nhắc ngắn gọn (mã nguồn mở), không đặt ở đầu trang.
+5. Không nhắc máy chủ ở nước ngoài trên trang.
+6. Dùng ảnh chụp màn hình.
+7. Dòng "không chính thức" như hiện nay là đủ.
+
+Còn lại, tôi hiểu như sau, PO xác nhận hoặc sửa:
+- Câu 4 tôi hiểu là liên kết tới mã nguồn công khai, nhắc ngắn ở cuối trang. Nếu ý PO là dòng "không
+  chính thức" cũng không để ở đầu, xin nói rõ: hiến chương IV đòi dòng đó phải hiện rõ.
+- Câu 2: "sẽ làm trên web" tôi hiểu là kênh góp ý nằm trong ứng dụng, làm sau; xin PO xác nhận.
+- Logo: chưa có; trang chỉ dùng tên "Áo Lam" bằng chữ.
+- Ảnh chụp màn hình phải nằm trong kho mã (là tài nguyên của trang), trong khi `CLAUDE.md` cấm commit
+  ảnh chụp. Tôi hiểu luật đó chỉ áp dụng cho ảnh kiểm thử trong PR, không áp dụng cho ảnh của trang
+  này, và chỉ dùng dữ liệu giả. PO xác nhận?
