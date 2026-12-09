@@ -13,6 +13,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
     items: [
       "Mỗi đơn vị GĐPT dùng ứng dụng là bên quyết định dùng dữ liệu của đơn vị mình để làm gì. Dự án chỉ giữ và xử lý dữ liệu đó giúp đơn vị, không dùng cho việc riêng.",
       "Người tạo đơn vị đồng ý các điều khoản này thay mặt đơn vị và chịu trách nhiệm về dữ liệu nhập vào.",
+      "Chỉ Huynh trưởng có tài khoản. Đoàn sinh và phụ huynh không có tài khoản, nên không tự đăng nhập hay tự nhập dữ liệu.",
     ],
   },
   {
@@ -29,6 +30,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
     title: "3. Dùng để làm gì",
     items: [
       "Chỉ để Huynh trưởng đăng nhập, vào đúng đơn vị, và quản lý danh sách Đoàn sinh của đơn vị. Không bán, không quảng cáo, không phân tích hành vi.",
+      "Dữ liệu không được đưa cho cá nhân hay tổ chức bên ngoài, trừ khi: được nêu trong điều khoản này, đơn vị tự quyết định xuất ra, hoặc pháp luật yêu cầu.",
     ],
   },
   {
@@ -42,21 +44,25 @@ const SECTIONS: { title: string; items: string[] }[] = [
     title: "5. Lưu ở đâu",
     items: [
       "Dữ liệu được lưu và xử lý ngoài Việt Nam: cơ sở dữ liệu tại Neon (Singapore), ứng dụng chạy trên Cloudflare, đăng nhập qua Google. Có bản sao lưu.",
-      "Khi đồng ý điều khoản này, đơn vị đồng ý việc lưu và xử lý ở nước ngoài như trên.",
+      "Khi đồng ý điều khoản này, đơn vị đồng ý việc lưu và xử lý ở nước ngoài như trên. Nếu thêm bên xử lý hạ tầng mới, điều khoản này sẽ được cập nhật.",
     ],
   },
   {
     title: "6. Đồng ý của Đoàn sinh và phụ huynh",
     items: [
-      "Đơn vị tự xin đồng ý của Đoàn sinh người lớn, của cha mẹ hoặc người giám hộ (với Đoàn sinh là trẻ em, và cho chính thông tin của họ), trước khi nhập dữ liệu vào ứng dụng. Dự án không làm việc này thay đơn vị.",
-      "Khi xin đồng ý, đơn vị cần nói rõ dữ liệu được lưu ở nước ngoài và người đồng ý có thể rút lại bất cứ lúc nào.",
+      "Đơn vị tự xin đồng ý trước khi nhập dữ liệu vào ứng dụng, và tự giữ bằng chứng (ai đồng ý, lúc nào, nội dung gì). Dự án không làm việc này thay đơn vị.",
+      "Cần xin đồng ý của: Đoàn sinh người lớn; cha mẹ hoặc người giám hộ của Đoàn sinh là trẻ em, và cho chính họ tên, số điện thoại của mình; với trẻ từ đủ 7 tuổi, cả của trẻ.",
+      "Khi xin đồng ý, đơn vị cần nói rõ: dữ liệu gồm những gì và dùng để làm gì; việc sinh hoạt GĐPT và pháp danh là dữ liệu nhạy cảm; dữ liệu được lưu ở nước ngoài; được rút lại đồng ý bất cứ lúc nào.",
+      "Nếu một người rút lại đồng ý hoặc không đồng ý thì đơn vị không nên nhập dữ liệu của người đó, hoặc phải xóa khỏi ứng dụng.",
     ],
   },
   {
     title: "7. Sửa, xóa, rút lại đồng ý",
     items: [
       "Người quản lý của đơn vị sửa dữ liệu, đánh dấu nghỉ hoặc xóa từng người. Dữ liệu đã xóa vẫn có thể còn trong bản sao lưu một thời gian ngắn rồi mất hẳn.",
-      "Yêu cầu xóa hoặc xem dữ liệu của một người: gửi cho đơn vị của người đó. Chức năng xuất toàn bộ dữ liệu và xóa cả đơn vị đã có Đoàn sinh hiện chưa có.",
+      "Yêu cầu xem, sửa, xóa dữ liệu hoặc rút lại đồng ý: gửi cho đơn vị của người đó. Đơn vị cần trả lời trong 2 ngày làm việc và hoàn thành trong 10 ngày (xem, sửa), 15 ngày (rút đồng ý), 20 ngày (xóa) theo Nghị định 356/2025/NĐ-CP.",
+      "Chức năng xuất toàn bộ dữ liệu của một người và xóa cả đơn vị đã có Đoàn sinh hiện chưa có; đơn vị xử lý thủ công trong lúc chờ.",
+      "Dữ liệu còn trong bản sao lưu sau khi xóa sẽ mất khi bản sao lưu hết hạn. Đơn vị không dùng nữa thì xóa Huynh trưởng và Đoàn sinh trong ứng dụng.",
       "Yêu cầu tham gia chưa được duyệt tự xóa sau 30 ngày.",
     ],
   },
