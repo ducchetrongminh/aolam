@@ -1,6 +1,7 @@
 # Instructions audit and ablation: report (2026-12-09)
 
-Pre-registration: `2026-12-09-instructions-ablation-prereg.md` (committed before any run).
+Rubric and prune rule were pre-registered in commit 4b42704 (pushed before any run); scripts,
+probe and per-run data were kept outside the repo.
 
 ## 1. Inventory
 
@@ -82,7 +83,10 @@ they are listed for completeness and were held constant in the ablation.
 
 Setup as pre-registered: 18 runs (2 tasks × 3 conditions × 3 replicates), each a fresh squashed
 repo, its own database and port, `claude -p` (Opus) with a scoped tool allowlist; judge Sonnet,
-blinded diffs, two passes. Harness, probe and per-run data: `harness/`, `2026-12-09-scorecard.json`.
+blinded diffs, two passes. Score per run 0–20: automated 12 (checks pass, committed, hidden
+probe of the fix, own test fails without the fix; for the spec: shape, Draft, open questions,
+KHI…THÌ criteria, no code, glossary, issue link) + judge 8. Rule: per condition, sum of the two
+task medians (0–40); a larger text set is kept only if it beats every smaller one by ≥ 2.
 
 ### Scorecard (score 0–20 = automated 12 + judge 8; medians of 3)
 
