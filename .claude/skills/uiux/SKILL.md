@@ -10,7 +10,7 @@ others only when the PO asks or Atlassian has no answer. PO decision, 07/12/2026
 
 ## How to use
 
-1. Name the job of the screen in one line (one purpose per screen, `CLAUDE.md` checklist).
+1. Name the job of the screen in one line (one purpose per screen).
 2. Find the matching pattern below; start from Atlassian. Use Primer, Carbon or Polaris only
    if the PO asks, or the Atlassian rule is missing.
 3. Draw the states first: read, edit, empty, refused/disabled, error, long list; phone and
