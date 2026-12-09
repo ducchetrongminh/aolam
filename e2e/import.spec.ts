@@ -4,8 +4,8 @@ import pg from "pg";
 import { OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
-// Spec 003 T3 through the browser, as a first-time manager would: home → start page → template →
-// a refused file → preview → cancel; a file with nothing to add; a unit without Đoàn. Set SHOTS to
+// Spec 003 T3 and T4 through the browser, as a first-time manager would: home → start page → template →
+// a refused file → preview → cancel → confirm and result; a file with nothing to add; a unit without Đoàn. Set SHOTS to
 // a folder to also save one screenshot per screen (fake data only; never committed).
 const SHOTS = process.env.SHOTS;
 const fixture = (name: string) => new URL(`../test/fixtures/${name}`, import.meta.url).pathname;
@@ -114,16 +114,27 @@ test("Nhập Đoàn sinh từ file: start, template, refused file, preview, canc
     await expect(page.getByText("Không có Đoàn sinh nào để thêm.")).toBeVisible();
     await shot("3b-preview-nothing-to-add");
 
+    // Confirm: upload again, add everyone "Sẽ thêm", see the result and the list.
+    await page.goto(`/don-vi/${A}/nhap-doan-sinh`);
+    await page.locator('input[type="file"]').setInputFiles(fixture("edge-cases.xlsx"));
+    await page.getByRole("button", { name: "Xem trước" }).click();
+    const addBtn = page.getByRole("button", { name: /Thêm \d+ Đoàn sinh/ });
+    const added = Number(/Thêm (\d+)/.exec((await addBtn.textContent()) ?? "")?.[1]);
+    await addBtn.click();
+    await expect(page.getByRole("heading", { name: `Đã thêm ${added} Đoàn sinh` })).toBeVisible();
+    await shot("4-result");
+    await page.getByRole("link", { name: "Xem danh sách Đoàn sinh" }).click();
+    await expect(page.getByText("Trần Văn An").first()).toBeVisible();
+    const count = await db.query(
+      `select count(*)::int as n from member where unit_id = $1 and kind = 'doan_sinh'`,
+      [A],
+    );
+    expect(count.rows[0].n).toBe(1 + added);
+
     await page.goto(`/don-vi/${empty}/nhap-doan-sinh`);
     await expect(page.getByText("Đơn vị chưa có Đoàn nào.")).toBeVisible();
     await shot("2e-start-no-troop");
 
-    // Nothing was added by any of this.
-    const { rows } = await db.query(
-      `select count(*)::int as n from member where unit_id = $1 and kind = 'doan_sinh'`,
-      [A],
-    );
-    expect(rows[0].n).toBe(1);
     expect(
       readFileSync(await download.path())
         .subarray(0, 2)

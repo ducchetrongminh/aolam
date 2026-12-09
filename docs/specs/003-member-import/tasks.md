@@ -31,7 +31,7 @@ UI-checklist review of phone and laptop screenshots (shown in the session, never
   the unit home (managers only; no button on the Đoàn sinh list); nothing is stored on the server
   (ADR 0012 amendment: no table, no purge); console spy test; 100-row CPU check with rendering —
   covers P1, P2, P3 (upload), F1, F2, F3–F6, F8, F9, S7, C1, C6, M1, M2, M3, U1
-- [ ] T4 Confirm and result: `POST …/nhap-doan-sinh/xac-nhan` with the posted cells and fingerprint,
+- [x] T4 Confirm and result: `POST …/nhap-doan-sinh/xac-nhan` with the posted cells and fingerprint,
   unit lock, re-parse and re-classify against current data, fingerprint compare (differs → new
   preview with "Dữ liệu đã thay đổi, hãy xem lại", nothing added), multi-row insert of groups and
   members with tu học and `current_level`, result page; isolation and rights-change tests;

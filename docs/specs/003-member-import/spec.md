@@ -1,6 +1,6 @@
 # Spec 003: Import members from Excel/Google Sheets (Nhập danh sách Đoàn sinh từ Excel/Google Sheets)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/7
 Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm" (spec 001): ô chỉ ghi năm được đọc là 01/01 của năm đó, kèm
 cảnh báo. Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
