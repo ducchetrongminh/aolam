@@ -13,7 +13,7 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
   integers; the `UUID` regexes become one `parseId`), `createUnit` takes its id with `nextval`
   before setting `app.unit_id`. Tests: fixtures `A`/`B` and every hard-coded UUID. The app role
   gets `USAGE` on the sequences. Plans 001 and 002 get the dated note ADR 0015 asks for.
-- **Writer (ADR 0016, Proposed).** `src/xlsx-write.ts`: `writeWorkbook(sheets)` where a sheet
+- **Writer (ADR 0016).** `src/xlsx-write.ts`: `writeWorkbook(sheets)` where a sheet
   is a name, headers, column widths and rows of typed cells (`text`, `number`, `date` from a
   `YYYY-MM-DD` string to an Excel serial, style `dd/mm/yyyy`). Header row bold and frozen.
   `importTemplate` moves onto it; its output must not change (existing tests).
@@ -34,7 +34,8 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
   - **Đoàn sinh**: Mã, Họ tên, Pháp danh, Ngày sinh, Giới tính, Tình trạng, Ngày vào GĐPT
     (`joined_on`), Ngày Quy y (`vow_on`), Đoàn, Đội/Chúng/Đàn, Vai trò
     trong Đội ("Trưởng"/"Phó", using the group's kind: "Đội trưởng", "Chúng phó", ...), Bậc hiện
-    tại, then per bậc in NQ V.24 order "Ngày lên <bậc>", "Ngày thi <bậc>", Tên phụ huynh, Số điện
+    tại, then per bậc in NQ V.24 order "Ngày lên <bậc>", "Ngày thi <bậc>", then per
+    trại in NQ V.25 order "Năm dự trại <trại>" (number) and "Đạt trại <trại>" (Có/Không), Tên phụ huynh, Số điện
     thoại phụ huynh (text cell, keeps the leading 0), Ngày thêm.
   - **Huynh trưởng**: Mã, Họ tên, Pháp danh, Tình trạng, Email đăng nhập, Quản trị
     viên (Có/Không), Chức vụ, Phụ trách Đoàn (Đoàn trưởng/phó positions plus giao tạm, spec 002
@@ -74,8 +75,8 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
 
 ## Decisions
 - ADR 0015 (`docs/decisions/0015-integer-ids.md`), Accepted: built in T1.
-- ADR 0016 (`docs/decisions/0016-writing-multi-sheet-xlsx-exports.md`), Proposed: PO accepts
-  before T2.
+- ADR 0016 (`docs/decisions/0016-writing-multi-sheet-xlsx-exports.md`), Accepted
+  (PR #76).
 
 ## Risks
 - The id migration (T1) touches every table, function and many tests; it is its own PR, and

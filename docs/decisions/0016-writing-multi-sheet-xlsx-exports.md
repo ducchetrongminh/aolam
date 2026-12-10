@@ -1,8 +1,8 @@
 # 0016. Writing multi-sheet `.xlsx` exports
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-10
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-10, PR #76)
 
 ## Context
 Spec 006 writes the whole unit to one `.xlsx`: three sheets, Vietnamese text, integer ids as
@@ -34,7 +34,7 @@ dependencies). Size: at most 100 Đoàn sinh per unit for now (issue #50) plus H
    a file of plain values; two spreadsheet stacks in one app.
 
 ## Decision
-Proposed: option 1. The export is still plain values with one date format; the code it needs is
+Option 1. The export is still plain values with one date format; the code it needs is
 mostly the template code made general. Revisit if a spec needs formulas, charts, merged cells or
 files much larger than one unit.
 
