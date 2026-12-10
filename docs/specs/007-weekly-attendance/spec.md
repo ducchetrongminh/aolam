@@ -1,14 +1,14 @@
-# Spec 005: Weekly attendance (Ghi nhận sĩ số tuần)
+# Spec 007: Weekly attendance (Ghi nhận sĩ số tuần)
 
 Trạng thái: Draft
 Phê duyệt: chưa
 Liên quan: issue #54 ("ghi nhận sĩ số tuần", PO, không có mô tả); spec 001 (Đoàn sinh, Đoàn,
 Đội/Chúng/Đàn, quyền phụ trách Đoàn; "Điểm danh" ở mục Ngoài phạm vi); spec 002 (người quản lý,
-phụ trách Đoàn); ADR 0006 (cách ly dữ liệu giữa các đơn vị); quy trình
+phụ trách Đoàn); spec 005 (xóa đơn vị); spec 006 (xuất dữ liệu đơn vị); ADR 0006 (cách ly dữ liệu giữa các đơn vị); quy trình
 [weekly-attendance.md](../../domain/processes/weekly-attendance.md); `NQ III.16.4.g`,
 `NQ III.17.4.b`, `NQ IV.20.3`, `NQ VIII.43.1.a`; `docs/constitution.md` VI.
-Phụ thuộc: spec 001 và spec 002. Như các spec trước, không dùng với dữ liệu thật trước khi spec
-trang giới thiệu và điều khoản dữ liệu xong (dữ liệu có trẻ em).
+Phụ thuộc: spec 001, 002, 005, 006 (đã Implemented hoặc Approved). Trang giới thiệu và điều khoản
+dữ liệu (spec 004, 002) đã xong.
 
 Ghi chú: PO viết issue không có mô tả và không có mặt khi viết spec này. Mọi lựa chọn dưới đây
 là đề xuất của Claude, ghi lại ở "Câu hỏi mở" để PO quyết định trước khi phê duyệt.
@@ -176,6 +176,12 @@ Liên quan đến spec 001
   do (như Đoàn còn Đoàn sinh, spec 001); Đoàn chỉ có bản ghi "Đoàn nghỉ" thì xóa được, các bản
   ghi đó xóa theo; đổi tên thì luôn được và lịch sử hiện tên mới. (Thêm một quy tắc vào spec
   001: khi spec này được duyệt, spec 001 có dòng Sửa đổi.)
+- [ ] KHI đơn vị bị xóa thật (spec 005) THÌ mọi bản ghi sĩ số của đơn vị bị xóa theo; trong 7
+  ngày chờ xóa THÌ không ai ghi, sửa sĩ số được (như mọi dữ liệu khác của đơn vị đang chờ xóa).
+- [ ] KHI người quản lý tải tệp xuất dữ liệu đơn vị (spec 006) THÌ tệp có thêm sheet "Sĩ số tuần":
+  mỗi Đoàn sinh trong mỗi bản ghi một dòng (Mã bản ghi, Đoàn, ngày sinh hoạt, Mã Đoàn sinh, họ
+  tên, trạng thái), và mỗi bản ghi "Đoàn nghỉ" một dòng không có Đoàn sinh. (Sửa spec 006, vốn
+  có đúng ba sheet; xem "Câu hỏi mở" 13.)
 - [ ] KHI chuyển Đoàn một Đoàn sinh (spec 001) THÌ các bản ghi cũ không đổi; tuần sau họ được ghi
   ở Đoàn mới.
 
@@ -194,8 +200,8 @@ Giao diện
 - Đi trễ, về sớm.
 - Nhắc tự động: báo Đoàn chưa ghi, cảnh báo Đoàn sinh vắng không phép nhiều tuần liền, gửi tin
   cho phụ huynh.
-- Tổng hợp theo tháng, quý, 6 tháng, năm; biểu đồ; xuất file, in; báo cáo lên Phân ban (PO chưa
-  quyết định về file xuất cho Phân ban).
+- Tổng hợp theo tháng, quý, 6 tháng, năm; biểu đồ; in; báo cáo lên Phân ban. Sĩ số chỉ ra file
+  qua tệp xuất toàn bộ dữ liệu đơn vị (spec 006).
 - Tự đề xuất phát nguyện dựa trên sĩ số (`NQ IV.20.3` chỉ nói "liên tục", chưa có quy tắc số).
 - Ghi khi không có mạng (lưu trên máy rồi gửi sau).
 - Đoàn sinh tự điểm danh, mã QR.
@@ -233,5 +239,8 @@ Mỗi câu ghi điều spec đang giả định và đề xuất của Claude.
 11. **"Đoàn nghỉ tuần này"** là giả định: Nội quy coi Chủ nhật và ngày lễ là ngày sinh hoạt thường
     lệ (`NQ III.17.4.b`), không nói khi nào Đoàn nghỉ. Các đơn vị có tuần nào không sinh hoạt
     không, và có cần ghi lại không?
-12. **Thứ tự sau spec này:** PO chưa quyết định làm gì sau danh sách Đoàn sinh;
-    spec này giả định issue #54 là việc tiếp theo.
+12. **Thứ tự:** spec 004, 005, 006 đã xong hoặc đã duyệt; spec này giả định issue #54 là việc tiếp
+    theo. PO xác nhận?
+13. **Sĩ số trong tệp xuất (spec 006):** spec 006 xuất "toàn bộ dữ liệu" nhưng có đúng ba sheet.
+    Đề xuất: thêm sheet "Sĩ số tuần" (mỗi dòng một Đoàn sinh trong một bản ghi), sửa spec 006 khi
+    spec này được duyệt. Phương án khác: không xuất sĩ số.
