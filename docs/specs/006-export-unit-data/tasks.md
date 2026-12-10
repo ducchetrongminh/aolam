@@ -7,7 +7,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it.
   in plans 001 and 002 — covers Mã integers, isolation
 - [x] T2 Writer (ADR 0016): `src/xlsx-write.ts` with text, number and date cells, N sheets, bold
   frozen header; `importTemplate` on it, output unchanged; CPU check — covers valid `.xlsx`, dates
-- [ ] T3 Export file: `GET /tai-du-lieu/tep`, three sheets, labels shared with the screens,
+- [x] T3 Export file: `GET /tai-du-lieu/tep`, three sheets, labels shared with the screens,
   chức vụ / phụ trách joined; manual Excel and Google Sheets open — covers sheets, Mã stable,
   Đoàn/Đội names, commas, A/B isolation, inactive included, excluded tables
 - [ ] T4 Screens and access: warning page, links on settings, delete confirm and waiting pages,

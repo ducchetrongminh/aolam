@@ -10,6 +10,7 @@ import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
 import { doanSinhForm } from "./doan-sinh-form";
+import { exportRoutes } from "./export";
 import { parseId } from "./ids";
 import { importRoutes, readUploadFirst } from "./import";
 import { invite } from "./invite";
@@ -280,6 +281,7 @@ units.route("/", doanSinhActions);
 units.route("/", doanSinh);
 units.route("/", unitInfo);
 units.route("/", deleteUnit);
+units.route("/", exportRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;

@@ -158,6 +158,13 @@ export const matchesQuery = (q: string, ...fields: (string | null)[]) => {
 const collator = new Intl.Collator("vi");
 const words = (name: string) => name.trim().split(/\s+/);
 
+/** Tình trạng as the screens and the export say it. */
+export const STATUS_LABEL = {
+  active: "Đang sinh hoạt",
+  inactive: "Đã nghỉ",
+  transferred: "Đã chuyển đi",
+} as const;
+
 /** Sort by given name (last word), then family name (first word), then the whole name (AC V1). */
 export function compareNames(a: string, b: string): number {
   const [wa, wb] = [words(a), words(b)];

@@ -36,6 +36,7 @@ import {
   genderWarning,
   matchesQuery,
   needsVowReminder,
+  STATUS_LABEL,
   todayVN,
 } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
@@ -82,11 +83,6 @@ const notFound = (c: Ctx) =>
   );
 
 const RESTING = ["inactive", "transferred"] as const;
-const STATUS_LABEL = {
-  active: "Đang sinh hoạt",
-  inactive: "Đã nghỉ",
-  transferred: "Đã chuyển đi",
-} as const;
 
 // ---- List: grouped list or table, same filters (PO, 08/12/2026) ----
 

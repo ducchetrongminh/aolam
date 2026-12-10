@@ -1,0 +1,225 @@
+import { eq } from "drizzle-orm";
+import { Hono } from "hono";
+import { GENDER_LABEL } from "./create-unit";
+import type { Tx } from "./db/client";
+import { account, commune, member, province, squad, troop, unit } from "./db/schema";
+import { managersOnly } from "./invite";
+import { leaderRoles, roleData } from "./leaders";
+import {
+  CAMPS,
+  campPassedCol,
+  campYearCol,
+  LEVELS,
+  levelExamCol,
+  levelLabel,
+  levelOnCol,
+} from "./levels";
+import { compareNames, STATUS_LABEL, todayVN } from "./member-rules";
+import { SQUAD_LABEL } from "./squads";
+import type { UnitEnv } from "./unit";
+import type { Cell } from "./xlsx";
+import { type Sheet, textRow, writeWorkbook } from "./xlsx-write";
+
+// "Tải dữ liệu đơn vị" (spec 006, plan 006): the whole unit as one `.xlsx`, one sheet per table.
+// Managers only. Every read goes through the request's transaction, so row-level security keeps
+// it to this unit (ADR 0006). The file is personal data: built per request, never stored, logged
+// or cached. Not exported: login sessions, the join link, allowed emails, join requests, the
+// terms record (PO, 10/12/2026).
+
+export const exportRoutes = new Hono<UnitEnv>();
+exportRoutes.use("/don-vi/:unit/tai-du-lieu", managersOnly);
+exportRoutes.use("/don-vi/:unit/tai-du-lieu/*", managersOnly);
+
+type Row = (Cell | undefined)[];
+const text = (v: string | null | undefined): Cell | undefined => (v ? { t: "text", v } : undefined);
+const num = (v: number | null | undefined): Cell | undefined =>
+  v === null || v === undefined ? undefined : { t: "number", v };
+const day = (v: string | null | undefined): Cell | undefined => (v ? { t: "date", v } : undefined);
+const yesNo = (v: boolean): Cell => ({ t: "text", v: v ? "Có" : "Không" });
+/** A timestamp as its date in Việt Nam. */
+const dayOf = (d: Date) => day(todayVN(d));
+const list = (v: string[]) => text(v.join(", "));
+
+const collator = new Intl.Collator("vi");
+
+async function unitSheet(tx: Tx): Promise<Sheet> {
+  const rows = await tx
+    .select({
+      id: unit.id,
+      name: unit.name,
+      commune: commune.name,
+      province: province.name,
+      templeName: unit.templeName,
+      templeAddress: unit.templeAddress,
+      createdAt: unit.createdAt,
+    })
+    .from(unit)
+    .innerJoin(commune, eq(commune.code, unit.commune))
+    .innerJoin(province, eq(province.code, commune.provinceCode));
+  return {
+    name: "Đơn vị",
+    rows: [
+      textRow([
+        "Mã",
+        "Tên đơn vị",
+        "Phường/xã",
+        "Tỉnh/thành",
+        "Tên chùa",
+        "Địa chỉ chùa",
+        "Ngày tạo",
+      ]),
+      ...rows.map((u) => [
+        num(u.id),
+        text(u.name),
+        text(u.commune),
+        text(u.province),
+        text(u.templeName),
+        text(u.templeAddress),
+        dayOf(u.createdAt),
+      ]),
+    ],
+  };
+}
+
+async function doanSinhSheet(tx: Tx): Promise<Sheet> {
+  const troops = await tx.select().from(troop);
+  const troopName = new Map(troops.map((t) => [t.id, t.name]));
+  const squads = new Map((await tx.select().from(squad)).map((s) => [s.id, s]));
+  const people = await tx.select().from(member).where(eq(member.kind, "doan_sinh"));
+  // Like the screens: by Đoàn, then by name.
+  people.sort(
+    (a, b) =>
+      collator.compare(troopName.get(a.troopId ?? 0) ?? "", troopName.get(b.troopId ?? 0) ?? "") ||
+      compareNames(a.fullName, b.fullName),
+  );
+  const header = [
+    "Mã",
+    "Họ tên",
+    "Pháp danh",
+    "Ngày sinh",
+    "Giới tính",
+    "Tình trạng",
+    "Ngày vào GĐPT",
+    "Ngày Quy y",
+    "Đoàn",
+    "Đội/Chúng/Đàn",
+    "Vai trò trong Đội",
+    "Bậc hiện tại",
+    ...LEVELS.flatMap((l) => [`Ngày lên ${l.label}`, `Ngày thi ${l.label}`]),
+    ...CAMPS.flatMap((k) => [`Năm dự trại ${k.label}`, `Đạt trại ${k.label}`]),
+    "Tên phụ huynh",
+    "Số điện thoại phụ huynh",
+    "Ngày thêm",
+  ];
+  const rows = people.map((m): Row => {
+    const g = m.squadId ? squads.get(m.squadId) : undefined;
+    const role =
+      g && m.squadRole
+        ? `${SQUAD_LABEL[g.kind]} ${m.squadRole === "leader" ? "trưởng" : "phó"}`
+        : undefined;
+    return [
+      num(m.id),
+      text(m.fullName),
+      text(m.dharmaName),
+      day(m.birthDate),
+      text(m.gender ? GENDER_LABEL[m.gender] : undefined),
+      text(STATUS_LABEL[m.status]),
+      day(m.joinedOn),
+      day(m.vowOn),
+      text(m.troopId ? troopName.get(m.troopId) : undefined),
+      text(g ? `${SQUAD_LABEL[g.kind]} ${g.name}` : undefined),
+      text(role),
+      text(m.currentLevel ? levelLabel(m.currentLevel) : undefined),
+      ...LEVELS.flatMap((l) => [day(m[levelOnCol(l.code)]), day(m[levelExamCol(l.code)])]),
+      ...CAMPS.flatMap((k) => {
+        const year = m[campYearCol(k.code)];
+        return [num(year), year === null ? undefined : yesNo(m[campPassedCol(k.code)])];
+      }),
+      text(m.guardianName),
+      text(m.guardianPhone), // text: keeps the leading 0
+      dayOf(m.createdAt),
+    ];
+  });
+  return { name: "Đoàn sinh", rows: [textRow(header), ...rows] };
+}
+
+async function leaderSheet(tx: Tx): Promise<Sheet> {
+  const people = await tx
+    .select({
+      id: member.id,
+      fullName: member.fullName,
+      dharmaName: member.dharmaName,
+      status: member.status,
+      createdAt: member.createdAt,
+      email: account.email,
+      isAdmin: account.isAdmin,
+    })
+    .from(member)
+    .leftJoin(account, eq(account.memberId, member.id))
+    .where(eq(member.kind, "huynh_truong"));
+  people.sort((a, b) => compareNames(a.fullName, b.fullName));
+  const roles = await roleData(tx);
+  return {
+    name: "Huynh trưởng",
+    rows: [
+      textRow([
+        "Mã",
+        "Họ tên",
+        "Pháp danh",
+        "Tình trạng",
+        "Email đăng nhập",
+        "Quản trị viên",
+        "Chức vụ",
+        "Phụ trách Đoàn",
+        "Ngày thêm",
+      ]),
+      ...people.map((l): Row => {
+        const r = leaderRoles(roles, l.id);
+        return [
+          num(l.id),
+          text(l.fullName),
+          text(l.dharmaName),
+          text(STATUS_LABEL[l.status]),
+          text(l.email),
+          yesNo(!!l.isAdmin),
+          list(r.positions),
+          list(r.inCharge),
+          dayOf(l.createdAt),
+        ];
+      }),
+    ],
+  };
+}
+
+/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng. */
+export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
+  return writeWorkbook([await unitSheet(tx), await doanSinhSheet(tx), await leaderSheet(tx)]);
+}
+
+/** `<unit name>-<dd-mm-yyyy>.xlsx`, without characters a file name cannot hold. */
+export function exportFileName(unitName: string, today: string): string {
+  const name = unitName
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: removing them is the point
+    .replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const date = today.split("-").reverse().join("-");
+  return `${name || "du-lieu-don-vi"}-${date}.xlsx`;
+}
+
+const encodeRfc5987 = (s: string) =>
+  encodeURIComponent(s).replace(
+    /['()*!]/g,
+    (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
+exportRoutes.get("/don-vi/:unit/tai-du-lieu/tep", async (c) => {
+  const u = c.var.unit;
+  const body = await unitWorkbook(u.tx);
+  const file = exportFileName(u.unitName, todayVN());
+  return c.body(body as Uint8Array<ArrayBuffer>, 200, {
+    "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "Content-Disposition": `attachment; filename="du-lieu-don-vi.xlsx"; filename*=UTF-8''${encodeRfc5987(file)}`,
+    "Cache-Control": "no-store",
+  });
+});
