@@ -172,3 +172,23 @@ words 0–2; scope and code quality 0–2; tests 0–1.
 Rule: the screen-process text returns only if its condition's median beats C's by ≥ 2 (A for the
 process bullets, `uiux`, `frontend-design`, build skill; B for the domain bullets). `uiux` and
 `frontend-design` are deleted if no A run invokes them; `plan-spec` stays unevaluated.
+
+## 7. Screen-task round: results (stopped early, PO: too costly)
+
+The first attempt hit the usage limit (all runs invalid). The rerun finished 2 of 3 waves (6 runs);
+the third wave was not run and the second wave's judge pass failed, so only automated scores count.
+The probe sent no `Content-Length` (browsers always do; the app requires it); fixed in the harness
+and re-graded, rubric unchanged.
+
+| | A full | B domain-only | C minimal |
+|---|---|---|---|
+| Automated /12, pre-registered | 10, 10 | 7, 10 | 10, 12 |
+| Paused for the PO's OK on a mock before screen code | 2/2 | 0/2 | 0/2 |
+
+- Every run built T4 correctly (probe passes 6/6). B once failed the new "no images" test: it left
+  screenshots untracked in the repo, which the check caught.
+- The literal mock-gate detector (HTML file, no `src/` edit) was wrong both ways: it missed A's
+  mocks (rendered from `.tsx`, after a non-UI edit) and credited a C run that never paused.
+- Decision (PO, 10/12/2026): no more runs. Scores are inconclusive; the one clear effect is that
+  only the screen-process text makes the agent stop for the PO's mock-up OK. The `build` skill
+  (with that step) is restored; `uiux` and `plan-spec` stay.
