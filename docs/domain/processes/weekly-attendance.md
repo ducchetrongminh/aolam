@@ -3,7 +3,7 @@
 Cách một đơn vị cơ sở biết mỗi tuần cả gia đình và mỗi Đoàn có bao nhiêu người đến sinh hoạt,
 và ai vắng.
 Thuật ngữ xem [glossary.md](../glossary.md), tác nhân xem [actors.md](../actors.md). Phần "Trong
-ứng dụng" là đề xuất của spec 007 (Draft), chưa được PO phê duyệt.
+ứng dụng" là đề xuất của spec 007 (Approved).
 
 ## Tác nhân
 Huynh trưởng trực, Đoàn trưởng, Đoàn phó, Huynh trưởng được giao tạm phụ trách Đoàn, Thường
@@ -20,15 +20,16 @@ vụ, Quản trị viên, Đoàn sinh, Phụ huynh.
 
 Nội quy không quy định cách ghi sĩ số, mẫu sổ hay việc báo sĩ số lên cấp trên.
 
-## Trong ứng dụng (spec 007, Draft)
+## Trong ứng dụng (spec 007)
 1. Người quản lý đặt ngày sinh hoạt hằng tuần của đơn vị (mặc định Chủ nhật; có gia đình sinh
    hoạt Thứ Bảy). Mỗi tuần một buổi; ngày đổi được trong tuần.
 2. **Sĩ số gia đình.** Sau buổi sinh hoạt, Huynh trưởng trực ghi cho mỗi Đoàn: sĩ số, Đoàn sinh
    hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện; cộng Ban Thường vụ hiện diện. Ứng dụng cộng
    ra hiện diện toàn gia đình.
 3. **Điểm danh Đoàn.** Huynh trưởng phụ trách Đoàn (hoặc người quản lý) đánh dấu từng Đoàn sinh
-   và Huynh trưởng của Đoàn Có mặt / Vắng có phép / Vắng không phép. Đoàn đã điểm danh thì số
-   hiện diện ở sĩ số gia đình điền sẵn từ đó.
+   và Huynh trưởng phụ trách Đoàn (và Ban Thường vụ có mặt ở Đoàn) Có mặt / Vắng có phép / Vắng
+   không phép. Đoàn đã điểm danh thì số hiện diện ở sĩ số gia đình điền sẵn từ đó. Cả hai không bắt buộc: Đoàn không điểm danh thì
+   Huynh trưởng trực tự điền con số.
 4. Tuần đơn vị nghỉ thì không ghi.
 5. Mọi Huynh trưởng xem sĩ số, điểm danh của mọi Đoàn và 12 tuần gần nhất trên hồ sơ Đoàn sinh.
    Đoàn trưởng dùng đó để nhắc nhở, liên hệ phụ huynh (ngoài ứng dụng).
