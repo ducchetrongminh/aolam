@@ -1,12 +1,13 @@
 # Weekly attendance (Ghi nhận sĩ số tuần)
 
-Cách một đơn vị cơ sở biết mỗi tuần mỗi Đoàn có bao nhiêu Đoàn sinh đến sinh hoạt, và ai vắng.
+Cách một đơn vị cơ sở biết mỗi tuần cả gia đình và mỗi Đoàn có bao nhiêu người đến sinh hoạt,
+và ai vắng.
 Thuật ngữ xem [glossary.md](../glossary.md), tác nhân xem [actors.md](../actors.md). Phần "Trong
 ứng dụng" là đề xuất của spec 007 (Draft), chưa được PO phê duyệt.
 
 ## Tác nhân
-Đoàn trưởng, Đoàn phó, Huynh trưởng được giao tạm phụ trách Đoàn, Thường vụ, Quản trị viên,
-Đoàn sinh, Phụ huynh.
+Huynh trưởng trực, Đoàn trưởng, Đoàn phó, Huynh trưởng được giao tạm phụ trách Đoàn, Thường
+vụ, Quản trị viên, Đoàn sinh, Phụ huynh.
 
 ## Ngoài đời (theo Nội quy)
 1. **Sinh hoạt.** Gia đình Phật tử sinh hoạt, tu học thường lệ vào Chủ nhật, ngày lễ, Sóc Vọng,
@@ -20,9 +21,14 @@ Thuật ngữ xem [glossary.md](../glossary.md), tác nhân xem [actors.md](../a
 Nội quy không quy định cách ghi sĩ số, mẫu sổ hay việc báo sĩ số lên cấp trên.
 
 ## Trong ứng dụng (spec 007, Draft)
-1. Sau buổi sinh hoạt, Huynh trưởng phụ trách Đoàn (hoặc người quản lý) mở "Sĩ số tuần", chọn
-   Đoàn, đánh dấu từng Đoàn sinh Có mặt / Vắng có phép / Vắng không phép, hoặc đánh dấu Đoàn nghỉ
-   tuần này. Mỗi Đoàn một bản ghi mỗi tuần, ngày mặc định Chủ nhật.
-2. Ứng dụng tính sĩ số "Có mặt X/Y" cho Đoàn và cộng cho đơn vị.
-3. Mọi Huynh trưởng xem sĩ số tuần của mọi Đoàn, lịch sử của từng Đoàn, và các tuần gần đây trên
-   hồ sơ Đoàn sinh. Đoàn trưởng dùng đó để nhắc nhở, liên hệ phụ huynh (ngoài ứng dụng).
+1. Người quản lý đặt ngày sinh hoạt hằng tuần của đơn vị (mặc định Chủ nhật; có gia đình sinh
+   hoạt Thứ Bảy). Mỗi tuần một buổi; ngày đổi được trong tuần.
+2. **Sĩ số gia đình.** Sau buổi sinh hoạt, Huynh trưởng trực ghi cho mỗi Đoàn: sĩ số, Đoàn sinh
+   hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện; cộng Ban Thường vụ hiện diện. Ứng dụng cộng
+   ra hiện diện toàn gia đình.
+3. **Điểm danh Đoàn.** Huynh trưởng phụ trách Đoàn (hoặc người quản lý) đánh dấu từng Đoàn sinh
+   và Huynh trưởng của Đoàn Có mặt / Vắng có phép / Vắng không phép. Đoàn đã điểm danh thì số
+   hiện diện ở sĩ số gia đình điền sẵn từ đó.
+4. Tuần đơn vị nghỉ thì không ghi.
+5. Mọi Huynh trưởng xem sĩ số, điểm danh của mọi Đoàn và 12 tuần gần nhất trên hồ sơ Đoàn sinh.
+   Đoàn trưởng dùng đó để nhắc nhở, liên hệ phụ huynh (ngoài ứng dụng).
