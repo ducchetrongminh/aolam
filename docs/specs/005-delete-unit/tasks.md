@@ -7,4 +7,4 @@ Plan: `./plan.md`. Tick a task in the PR that completes it.
 - [x] T2 Screens and access: `unitGuard` and join-link suspension, delete flow with Đoàn sinh, waiting
   page, cancel, Neon notice, disabled export button (mock first) — covers set wait, wrong name,
   non-manager, waiting state, cancel, notice
-- [ ] T3 e2e at 360 and 1280 — covers layout
+- [x] T3 e2e at 360 and 1280 — covers layout
