@@ -12,7 +12,7 @@ Thường vụ và Quản trị viên (người quản lý) xóa được cả �
 - Xóa qua hai bước như spec 002: xác nhận, rồi gõ lại đúng tên đơn vị.
 - **Chờ 7 ngày** (PO): sau khi xác nhận, đơn vị chuyển sang "đang chờ xóa" rồi mới xóa thật vào cuối ngày thứ 7. Trong thời gian chờ, mọi người quản lý thấy thông báo và nút **Hủy xóa**; người khác không dùng được đơn vị (link chung báo đơn vị tạm ngưng). Hủy xóa thì đơn vị dùng lại bình thường.
 - Xóa thật là vĩnh viễn trong ứng dụng. Link chung không còn vào được; tài khoản Google của Huynh trưởng ở đơn vị khác không đổi.
-- Bản ghi đồng ý điều khoản dữ liệu của đơn vị được giữ lại làm bằng chứng (như spec 002 làm với email Huynh trưởng).
+- Xóa xong không giữ lại gì về đơn vị, kể cả bản ghi đồng ý điều khoản dữ liệu và email người đồng ý (PO, 10/12/2026). Spec 002 chỉ giữ bản ghi này khi xóa một Huynh trưởng, không khi xóa cả đơn vị.
 - Dữ liệu còn trong cửa sổ khôi phục của Neon và bản sao lưu đến khi hết hạn; trang xác nhận nói rõ và ghi số ngày theo cấu hình hiện hành.
 - **Tải dữ liệu trước khi xóa**: chưa làm ở spec này. Trang xác nhận có sẵn chỗ cho nút "Tải dữ liệu" nhưng đang tắt, ghi "sắp có". Spec riêng sẽ làm việc xuất toàn bộ dữ liệu (PO định hướng: một tệp Excel, mỗi bảng một sheet).
 

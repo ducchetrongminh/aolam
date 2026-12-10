@@ -1,6 +1,6 @@
 # 0014. Deleting a unit that has Đoàn sinh
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-10
 - Decider: product owner
 

@@ -22,16 +22,9 @@ a daily job deletes it for real once 7 days have passed. All of the unit's table
   `my_units` still lists it so a manager finds the cancel button.
 - **Confirm page** shows the Neon recovery window and backup retention (from one constant in
   `src/delete-unit.tsx`, owner fills the real number), and a disabled "Tải dữ liệu (sắp có)" button.
-- **Terms record.** `unit` is deleted whole, including `terms_accepted_by_email`, so the proof
-  of consent the spec keeps needs a place that survives: a `terms_record` table without foreign
-  key (`unit_id` plain, `version`, `accepted_at`, `accepted_by_email`), written when the unit is
-  created and copied for existing units in the migration. No app role access except insert via
-  `create_unit`.
 
 ## Data
 - `unit.delete_requested_at timestamptz null` — not personal.
-- `terms_record(unit_id, version, accepted_at, accepted_by_email*)` — `*` personal (email), kept
-  by spec 002 as proof of consent.
 - FKs `member → troop` and `member → squad`: `RESTRICT` → `NO ACTION`.
 
 ## Screens / routes

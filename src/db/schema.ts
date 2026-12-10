@@ -64,6 +64,9 @@ export const unit = pgTable(
     termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }).notNull(),
     // Kept as proof of consent even if that leader is later deleted (PO, spec 002).
     termsAcceptedByEmail: text("terms_accepted_by_email").notNull(),
+    // Spec 005, ADR 0014: when a manager asked to delete the unit (null = not asked). Written only
+    // by the owner functions request_unit_delete / cancel_unit_delete; the app role cannot update it.
+    deleteRequestedAt: timestamp("delete_requested_at", { withTimezone: true }),
   },
   (t) => [isolation(t.id)],
 );
@@ -143,15 +146,16 @@ export const member = pgTable(
     ),
     check("member_squad_in_troop", sql`${t.squadId} is null or ${t.troopId} is not null`),
     check("member_role_needs_squad", sql`${t.squadRole} is null or ${t.squadId} is not null`),
-    // A Đoàn or group that still has anyone cannot be deleted (AC Q4).
+    // A Đoàn or group that still has anyone cannot be deleted (AC Q4). NO ACTION, not RESTRICT:
+    // checked at the end of the statement, so deleting a whole unit cascades in any order (ADR 0014).
     foreignKey({
       columns: [t.unitId, t.troopId],
       foreignColumns: [troop.unitId, troop.id],
-    }).onDelete("restrict"),
+    }).onDelete("no action"),
     foreignKey({
       columns: [t.unitId, t.troopId, t.squadId],
       foreignColumns: [squad.unitId, squad.troopId, squad.id],
-    }).onDelete("restrict"),
+    }).onDelete("no action"),
     // One trưởng per Đội/Chúng/Đàn (PO, 08/12/2026); the code checks first to name the holder.
     uniqueIndex("member_squad_leader").on(t.squadId).where(sql`${t.squadRole} = 'leader'`),
     // Exam date needs a bậc date; a camp "passed" needs a year (checks per column, below).
