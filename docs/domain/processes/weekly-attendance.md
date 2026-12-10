@@ -2,7 +2,7 @@
 
 Cách một đơn vị cơ sở biết mỗi tuần mỗi Đoàn có bao nhiêu Đoàn sinh đến sinh hoạt, và ai vắng.
 Thuật ngữ xem [glossary.md](../glossary.md), tác nhân xem [actors.md](../actors.md). Phần "Trong
-ứng dụng" là đề xuất của spec 004 (Draft), chưa được PO phê duyệt.
+ứng dụng" là đề xuất của spec 005 (Draft), chưa được PO phê duyệt.
 
 ## Tác nhân
 Đoàn trưởng, Đoàn phó, Huynh trưởng được giao tạm phụ trách Đoàn, Thường vụ, Quản trị viên,
@@ -19,7 +19,7 @@ Thuật ngữ xem [glossary.md](../glossary.md), tác nhân xem [actors.md](../a
 
 Nội quy không quy định cách ghi sĩ số, mẫu sổ hay việc báo sĩ số lên cấp trên.
 
-## Trong ứng dụng (spec 004, Draft)
+## Trong ứng dụng (spec 005, Draft)
 1. Sau buổi sinh hoạt, Huynh trưởng phụ trách Đoàn (hoặc người quản lý) mở "Sĩ số tuần", chọn
    Đoàn, đánh dấu từng Đoàn sinh Có mặt / Vắng có phép / Vắng không phép, hoặc đánh dấu Đoàn nghỉ
    tuần này. Mỗi Đoàn một bản ghi mỗi tuần, ngày mặc định Chủ nhật.

@@ -1,4 +1,4 @@
-# Spec 004: Weekly attendance (Ghi nhận sĩ số tuần)
+# Spec 005: Weekly attendance (Ghi nhận sĩ số tuần)
 
 Trạng thái: Draft
 Phê duyệt: chưa
