@@ -1,6 +1,6 @@
 # Spec 006: Export unit data (Xuất toàn bộ dữ liệu đơn vị)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: khi PO merge https://github.com/ducchetrongminh/aolam/pull/75 (PO trả lời câu hỏi mở 10/12/2026)
 Sửa đổi: 10/12/2026 — sheet Đoàn sinh thêm ngày sinh, ngày vào GĐPT, ngày Quy y, trại (năm dự, đạt hay chưa); sheet Huynh trưởng bỏ cột giới tính, vì ứng dụng chưa lưu giới tính Huynh trưởng, khi nào có thì xuất (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/76. Sửa đổi 10/12/2026 (PO, xem mock-up): màn hình gọi là "Xuất dữ liệu", không liệt kê các sheet. Phê duyệt: khi PO merge https://github.com/ducchetrongminh/aolam/pull/78.
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/47; spec 005 (nút "Tải dữ liệu" đang tắt trên trang xác nhận xóa); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0013 (đọc, ghi file bảng tính); ADR 0015 (mã số nguyên); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu một người, làm riêng).
