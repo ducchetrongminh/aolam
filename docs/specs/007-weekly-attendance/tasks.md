@@ -1,6 +1,6 @@
 # Tasks 007: Weekly attendance
 
-Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0017 accepted before T1.
+Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0017 accepted (PO, 10/12/2026).
 
 Part 1 — sĩ số gia đình
 - [ ] T1 Week rules and meeting day: `src/week.ts` with unit tests (VN time, Chủ nhật and Thứ

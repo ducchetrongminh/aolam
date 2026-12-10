@@ -46,7 +46,7 @@ khiển sinh hoạt Đoàn hằng tuần (`NQ III.16.4.g`).
 
 ### Phần 1: Sĩ số gia đình
 Huynh trưởng trực ghi cho cả đơn vị một **bảng sĩ số tuần**: mỗi Đoàn một dòng con số, cộng một
-ô cho Ban Thường vụ. Không ghi tên ai.
+dòng cho Ban Thường vụ. Không ghi tên ai.
 
 | Ô | Ý nghĩa |
 |---|---|
@@ -54,7 +54,8 @@ Huynh trưởng trực ghi cho cả đơn vị một **bảng sĩ số tuần**:
 | Đoàn sinh hiện diện | Số Đoàn sinh có mặt, kể cả Đoàn sinh mới |
 | Đoàn sinh mới (PO) | Trong số hiện diện, bao nhiêu người lần đầu đến sinh hoạt |
 | Huynh trưởng hiện diện | Số Huynh trưởng có mặt ở Đoàn, không tính người đã đếm ở Ban Thường vụ |
-| Ban Thường vụ hiện diện (một ô cho cả đơn vị; BTV = Ban Thường vụ, PO) | Số Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) có mặt |
+| Sĩ số Ban Thường vụ (một dòng cho cả đơn vị; BTV = Ban Thường vụ, PO) | Số Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) của đơn vị. Điền sẵn số Huynh trưởng đang sinh hoạt giữ chức vụ Thường vụ trong ứng dụng (spec 002), mỗi người đếm một lần (PO); người ghi sửa được |
+| Ban Thường vụ hiện diện | Số Thường vụ có mặt |
 
 - **Hiện diện toàn gia đình** = tổng Đoàn sinh hiện diện + tổng Huynh trưởng hiện diện + Ban
   Thường vụ hiện diện. Ứng dụng cộng, kèm tổng sĩ số và tổng Đoàn sinh mới.
@@ -135,7 +136,10 @@ Sĩ số gia đình
 - [ ] KHI Huynh trưởng mở trang chủ đơn vị THÌ có lối vào "Sĩ số".
 - [ ] KHI mở sĩ số một tuần chưa ghi THÌ mỗi Đoàn của đơn vị một dòng với các ô Sĩ số (điền sẵn
   số Đoàn sinh đang sinh hoạt của Đoàn), Đoàn sinh hiện diện, Đoàn sinh mới, Huynh trưởng hiện
-  diện, và một ô Ban Thường vụ hiện diện.
+  diện, và một dòng Ban Thường vụ với Sĩ số (điền sẵn số Huynh trưởng đang sinh hoạt giữ chức vụ
+  Thường vụ, một người giữ hai chức vụ đếm một lần) và Ban Thường vụ hiện diện (PO).
+- [ ] KHI Sĩ số điền sẵn THÌ tính theo số liệu lúc mở trang; đã lưu thì giữ số đã lưu, không tự
+  đổi khi sau này thêm, bớt Đoàn sinh hoặc đổi chức vụ.
 - [ ] KHI Đoàn đã có điểm danh tuần đó THÌ ô Đoàn sinh hiện diện và Huynh trưởng hiện diện của Đoàn điền sẵn số "Có mặt" từ điểm danh; sửa được. Đoàn không điểm danh THÌ
   các ô trống (trừ Sĩ số), người ghi tự điền.
 - [ ] KHI một Đoàn không bao giờ điểm danh THÌ sĩ số gia đình của Đoàn vẫn ghi, xem, cộng bình
@@ -151,7 +155,7 @@ Sĩ số gia đình
   (ngày sinh hoạt, hiện diện toàn gia đình, Đoàn sinh mới); 12 tuần một trang, có nút xem thêm;
   chưa ghi tuần nào THÌ nói vậy, không hiện bảng trống.
 - [ ] KHI đơn vị chưa có Đoàn nào THÌ trang nói chưa có Đoàn và chỉ chỗ tạo Đoàn (spec 001); vẫn
-  ghi được ô Ban Thường vụ.
+  ghi được dòng Ban Thường vụ.
 
 Điểm danh Đoàn
 - [ ] KHI Huynh trưởng mở trang chủ đơn vị THÌ có lối vào "Điểm danh"; trang hiện mỗi Đoàn một

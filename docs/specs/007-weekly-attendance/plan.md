@@ -17,7 +17,8 @@ and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new
   the existing settings form `/thong-tin` (`unit-info.tsx`, managers only).
 - **Sĩ số gia đình (`src/headcount.tsx`).** `GET /si-so?tuan=` is the week: one form with a row
   per Đoàn (Sĩ số, Đoàn sinh hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện;
-  `inputmode="numeric"`), one Ban Thường vụ field, the meeting date, totals, "ai lưu lần cuối".
+  `inputmode="numeric"`), one Ban Thường vụ row (Sĩ số prefilled with the
+  count of distinct active Huynh trưởng holding a `THUONG_VU` position, and hiện diện), the meeting date, totals, "ai lưu lần cuối".
   Every active Huynh trưởng may save (no role check beyond `unitGuard`). Prefill for an unsaved
   Đoàn row: Sĩ số = active Đoàn sinh of the Đoàn now (`activeCounts`, `member-queries.ts`); the
   two "hiện diện" from that week's roll call if any (part 2; "Có mặt" Đoàn sinh, "Có mặt"
@@ -58,12 +59,12 @@ and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new
   plan 006 T4.
 
 ## Data
-One migration per part (ADR 0017, Proposed). All tables: `unit_id` with `on delete cascade`,
+One migration per part (ADR 0017, Accepted). All tables: `unit_id` with `on delete cascade`,
 row-level security policy `unit_isolation`, grants to the app role, integer identity ids.
 - Part 1: `unit.meeting_weekday smallint not null default 7 check (1..7)`.
   `headcount (id, unit_id, week_start date, troop_id, meeting_on date, enrolled,
   doan_sinh_present, new_present, huynh_truong_present, saved_by, saved_at)`: one row per Đoàn per
-  week; the row with `troop_id` null is Ban Thường vụ (only `huynh_truong_present`).
+  week; the row with `troop_id` null is Ban Thường vụ (`enrolled` and `huynh_truong_present`).
   `unique nulls not distinct (unit_id, week_start, troop_id)`; numbers `int ≥ 0`,
   `new_present ≤ doan_sinh_present`; `week_start` a Monday, `meeting_on` in its week;
   `(unit_id, troop_id)` → troop cascade. Not personal.
@@ -102,7 +103,7 @@ Playwright at 360 and 1280 (`e2e/layout.spec.ts` plus `e2e/attendance.spec.ts`).
 | Prev/next week; no next on current week | Integration | T2 |
 | Meeting date in week saves; outside week or after today refused with reason | Unit `checkMeetingOn`; integration both parts | T1, T2, T4 |
 | Changing the unit's day keeps saved weeks' dates | Integration | T2 |
-| "Sĩ số" on home; rows per Đoàn, Sĩ số prefilled with active count, Ban Thường vụ field | Integration | T2 |
+| "Sĩ số" on home; rows per Đoàn, Sĩ số prefilled with active count, Ban Thường vụ row prefilled with distinct Thường vụ; saved numbers kept | Integration | T2 |
 | Prefill hiện diện from roll call; empty if none | Integration | T5 |
 | Integers ≥ 0, new ≤ present, error names the field, input kept | Integration | T2 |
 | Totals = Σ ĐS + Σ HT + BTV, plus Σ sĩ số and Σ mới; empty Đoàn "Chưa ghi", not added | Integration | T2 |
@@ -139,8 +140,8 @@ Playwright at 360 and 1280 (`e2e/layout.spec.ts` plus `e2e/attendance.spec.ts`).
 | 40 people on one phone page; 8 Đoàn headcount on one page, numeric keyboard | e2e (fixture with 40 Đoàn sinh, 8 Đoàn; `inputmode`) | T3, T7 |
 
 ## Decisions
-- ADR 0017 (`docs/decisions/0017-attendance-data-model.md`), **Proposed**: two tables (`headcount`, `roll_call`), keys, week
-  key, `saved_by`, one record per week. The PO accepts it before T1.
+- ADR 0017 (`docs/decisions/0017-attendance-data-model.md`), **Accepted** (PO, 10/12/2026): two tables (`headcount`, `roll_call`), keys, week
+  key, `saved_by`, one record per week. 
 - Reused: ADR 0006/0007 (isolation), 0015 (integer ids), 0016 (xlsx writer). No new dependency.
 
 ## Risks

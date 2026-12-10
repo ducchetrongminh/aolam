@@ -24,7 +24,7 @@ Nội quy không quy định cách ghi sĩ số, mẫu sổ hay việc báo sĩ 
 1. Người quản lý đặt ngày sinh hoạt hằng tuần của đơn vị (mặc định Chủ nhật; có gia đình sinh
    hoạt Thứ Bảy). Mỗi tuần một buổi; ngày đổi được trong tuần.
 2. **Sĩ số gia đình.** Sau buổi sinh hoạt, Huynh trưởng trực ghi cho mỗi Đoàn: sĩ số, Đoàn sinh
-   hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện; cộng Ban Thường vụ hiện diện. Ứng dụng cộng
+   hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện; cộng dòng Ban Thường vụ (sĩ số, hiện diện). Ứng dụng cộng
    ra hiện diện toàn gia đình.
 3. **Điểm danh Đoàn.** Huynh trưởng phụ trách Đoàn (hoặc Ban Thường vụ, Quản trị viên) đánh dấu từng Đoàn sinh
    và Huynh trưởng phụ trách Đoàn Có mặt / Vắng có phép / Vắng
