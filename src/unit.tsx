@@ -44,9 +44,23 @@ export type UnitContext = {
   tx: Tx;
   unitId: string;
   unitName: string;
+  /** Spec 005: when a manager asked to delete the unit; null = not asked. */
+  deleteRequestedAt: Date | null;
   leader: { id: string; fullName: string };
   roles: Roles;
 };
+export const Suspended = (p: { name: string }) => (
+  <Layout title="Đơn vị tạm ngưng" loggedIn>
+    <PageTitle eyebrow={p.name}>Đơn vị tạm ngưng</PageTitle>
+    <p class="mt-3 text-lg text-stone-700 md:max-w-xl">
+      Đơn vị này đang chờ xóa. Hãy hỏi Thường vụ hoặc Quản trị viên của đơn vị.
+    </p>
+    <a href="/don-vi-cua-toi" class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+      Đơn vị của tôi
+    </a>
+  </Layout>
+);
+
 export type UnitEnv = {
   Bindings: AppEnv["Bindings"];
   Variables: AppEnv["Variables"] & { unit: UnitContext };
@@ -71,6 +85,7 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
   const email = c.var.email;
   if (!email) return c.redirect(NO_ACCESS);
   let denied = false;
+  let early: Response | undefined;
   try {
     await withDb(c.var.env.DATABASE_URL, (db) =>
       withUnit(db, unitId.toLowerCase(), async (tx) => {
@@ -90,7 +105,7 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
               ),
             )
         )[0];
-        const unit = (await tx.execute(sql`select name from unit`)).rows[0];
+        const unit = (await tx.execute(sql`select name, delete_requested_at from unit`)).rows[0];
         if (!me || !unit) {
           denied = true;
           throw new Rollback();
@@ -103,16 +118,33 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           .select({ troopId: troopAssignment.troopId })
           .from(troopAssignment)
           .where(eq(troopAssignment.memberId, me.id));
+        const waiting = unit.delete_requested_at
+          ? new Date(String(unit.delete_requested_at))
+          : null;
+        const roles = rolesOf(
+          me.isAdmin,
+          held.map((h) => h.kind),
+          [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
+        );
+        // Spec 005: a unit waiting to be deleted is closed. Managers reach only the delete pages
+        // (to cancel); everyone else, and every other page, gets the "tạm ngưng" answer.
+        if (waiting) {
+          const home = `/don-vi/${unitId.toLowerCase()}`;
+          const path = new URL(c.req.url).pathname.replace(/\/+$/, "");
+          if (!(roles.isManager && (path === `${home}/xoa` || path.startsWith(`${home}/xoa/`)))) {
+            early = roles.isManager
+              ? c.redirect(`${home}/xoa`, 303)
+              : await c.html(<Suspended name={String(unit.name)} />, 423);
+            throw new Rollback();
+          }
+        }
         c.set("unit", {
           tx,
           unitId: unitId.toLowerCase(),
           unitName: String(unit.name),
+          deleteRequestedAt: waiting,
           leader: { id: me.id, fullName: me.fullName },
-          roles: rolesOf(
-            me.isAdmin,
-            held.map((h) => h.kind),
-            [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
-          ),
+          roles,
         });
         await next();
         if (c.error) throw new Rollback(); // handler failed: undo its writes
@@ -121,6 +153,7 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
   } catch (e) {
     if (!(e instanceof Rollback)) throw e;
   }
+  if (early) return early;
   if (denied) return c.redirect(NO_ACCESS);
 });
 

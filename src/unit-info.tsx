@@ -3,7 +3,6 @@ import { Hono } from "hono";
 import { commune, province, unit } from "./db/schema";
 import { managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, Field, input, Layout, linkBtn, PageTitle } from "./layout";
-import { countDoanSinh } from "./member-queries";
 import type { UnitEnv } from "./unit";
 
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
@@ -101,11 +100,9 @@ async function form(
           </a>
         </div>
       </form>
-      {(await countDoanSinh(u.tx)) === 0 && (
-        <a href={`${base}/xoa`} class={`${linkBtn} mt-10 -ml-3 text-red-700`}>
-          Xóa đơn vị
-        </a>
-      )}
+      <a href={`${base}/xoa`} class={`${linkBtn} mt-10 -ml-3 text-red-700`}>
+        Xóa đơn vị
+      </a>
     </Layout>,
     status,
   );

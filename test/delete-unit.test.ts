@@ -1,7 +1,16 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import {
+  APP_URL,
+  connect,
+  OWNER_URL,
+  resetUnits,
+  seedDoanSinh,
+  seedLeader,
+  seedTroop,
+  seedUnit,
+} from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, init: RequestInit = {}) =>
@@ -58,7 +67,7 @@ async function leftOver(unitId: string): Promise<Record<string, number>> {
 
 beforeEach(async () => {
   await owner.query(`delete from session`);
-  await owner.query(`delete from unit`);
+  await resetUnits(owner);
   A = await seedUnit(owner, NAME);
   B = await seedUnit(owner, "Đơn vị B");
   const mgr = await seedLeader(owner, A, MGR, { name: "Lê Quản Lý", admin: true });
@@ -158,5 +167,114 @@ describe("delete a unit (D2)", () => {
   it("the delete link is shown on the unit info page to a manager", async () => {
     const mgrInfo = await (await get(`/don-vi/${A}/thong-tin`, await login(MGR))).text();
     expect(mgrInfo).toContain(`href="/don-vi/${A}/xoa"`);
+  });
+});
+
+// Spec 005: a unit that has Đoàn sinh waits 7 days (ADR 0014).
+describe("delete a unit that has Đoàn sinh (spec 005)", () => {
+  const agoDays = (id: string, days: number) =>
+    owner.query(
+      `update unit set delete_requested_at = now() - make_interval(days => $2) where id = $1`,
+      [id, days],
+    );
+  const requestedAt = async (id: string) =>
+    (await owner.query(`select delete_requested_at t from unit where id = $1`, [id])).rows[0].t;
+  beforeEach(async () => {
+    const troop = await seedTroop(owner, A);
+    await seedDoanSinh(owner, A, troop);
+  });
+
+  it("the first page explains the 7 days and the backup, and offers no working export", async () => {
+    const html = await (await get(`/don-vi/${A}/xoa`, await login(MGR))).text();
+    expect(html).toContain("Xóa sau 7 ngày");
+    expect(html).toContain("6 giờ");
+    expect(html).toContain("sắp có");
+    expect(html).not.toContain("disabled");
+  });
+
+  it("typing the name starts the wait; nothing is deleted yet", async () => {
+    const cookie = await login(MGR);
+    const res = await post(`/don-vi/${A}/xoa/xac-nhan`, cookie, { ten: NAME });
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe(`/don-vi/${A}/xoa`);
+    expect(await requestedAt(A)).not.toBeNull();
+    expect((await leftOver(A)).member).toBeGreaterThan(0);
+    expect(await requestedAt(B)).toBeNull();
+  });
+
+  it("a wrong name starts nothing", async () => {
+    const res = await post(`/don-vi/${A}/xoa/xac-nhan`, await login(MGR), { ten: "Đơn vị B" });
+    expect(res.status).toBe(400);
+    expect(await requestedAt(A)).toBeNull();
+  });
+
+  it("a non-manager cannot start it, also by direct request", async () => {
+    await owner.query(`delete from "position" where kind = 'secretary'`);
+    const res = await post(`/don-vi/${A}/xoa/xac-nhan`, await login(ANN), { ten: NAME });
+    expect(res.status).toBe(403);
+    expect(await requestedAt(A)).toBeNull();
+  });
+
+  it("while it waits: a manager sees the date and Hủy xóa, every other page redirects to it", async () => {
+    await agoDays(A, 2);
+    const cookie = await login(MGR);
+    const page = await (await get(`/don-vi/${A}/xoa`, cookie)).text();
+    expect(page).toContain("Đơn vị đang chờ xóa");
+    expect(page).toContain("Hủy xóa");
+    expect(page).toMatch(/Sẽ xóa hẳn từ ngày \d{2}\/\d{2}\/\d{4}/);
+    for (const p of ["/", "/thong-tin", "/huynh-truong", "/doan-sinh"]) {
+      const res = await get(`/don-vi/${A}${p}`, cookie);
+      expect(res.status).toBe(303);
+      expect(res.headers.get("location")).toBe(`/don-vi/${A}/xoa`);
+    }
+    expect((await get(`/don-vi/${A}/xoa/xac-nhan`, cookie)).status).toBe(303);
+  });
+
+  it("while it waits: other leaders get the suspended page and cannot cancel", async () => {
+    await owner.query(`delete from "position" where kind = 'secretary'`);
+    await agoDays(A, 2);
+    const ann = await get(`/don-vi/${A}/`, await login(ANN));
+    expect(ann.status).toBe(423);
+    expect(await ann.text()).toContain("Đơn vị tạm ngưng");
+    expect((await get(`/don-vi/${A}/xoa`, await login(ANN))).status).toBe(423);
+    expect((await post(`/don-vi/${A}/xoa/huy`, await login(ANN))).status).toBe(423);
+    expect(await requestedAt(A)).not.toBeNull();
+    // Unit B still works.
+    expect((await get(`/don-vi/${B}/`, await login(MGR))).status).toBe(200);
+  });
+
+  it("the join link of a waiting unit is suspended and takes no new people", async () => {
+    await agoDays(A, 2);
+    const token = (await owner.query(`select join_token from unit where id = $1`, [A])).rows[0]
+      .join_token;
+    const cookie = await login("new@example.com");
+    const res = await get(`/tham-gia/${token}`, cookie);
+    expect(res.status).toBe(423);
+    expect(await res.text()).toContain("Đơn vị tạm ngưng");
+    await post(`/tham-gia/${token}`, cookie, { ho_ten: "Người Mới" });
+    expect(
+      (await owner.query(`select 1 from join_request where email = 'new@example.com'`)).rowCount,
+    ).toBe(0);
+  });
+
+  it("Hủy xóa brings the unit back with its data", async () => {
+    await agoDays(A, 2);
+    const cookie = await login(MGR);
+    const res = await post(`/don-vi/${A}/xoa/huy`, cookie);
+    expect(res.status).toBe(303);
+    expect(await requestedAt(A)).toBeNull();
+    expect((await get(`/don-vi/${A}/`, cookie)).status).toBe(200);
+    expect((await leftOver(A)).member).toBeGreaterThan(0);
+  });
+
+  it("after 7 days the daily job deletes everything; the link is gone", async () => {
+    const token = (await owner.query(`select join_token from unit where id = $1`, [A])).rows[0]
+      .join_token;
+    await agoDays(A, 8);
+    await owner.query(`select purge_expired()`);
+    const left = await leftOver(A);
+    expect(Object.values(left).every((n) => n === 0)).toBe(true);
+    expect((await get(`/tham-gia/${token}`, await login("new@example.com"))).status).toBe(404);
+    expect((await leftOver(B)).member).toBe(1);
   });
 });

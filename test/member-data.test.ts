@@ -199,23 +199,16 @@ describe("changing a Đoàn's gender (Q2)", () => {
   });
 });
 
-describe("deleting a unit that has Đoàn sinh (spec 002 D3)", () => {
-  it("hides the button, refuses the pages and posts, and the database refuses too", async () => {
-    const kid = await seedDoanSinh(owner, A, troopA);
-    const info = await (await get(`/don-vi/${A}/thong-tin`, cookie)).text();
-    expect(info).not.toContain("/xoa");
+describe("deleting a unit that has Đoàn sinh (spec 002 D3, changed by spec 005)", () => {
+  it("the pages work and start the 7-day wait; the database still refuses an early delete", async () => {
+    await seedDoanSinh(owner, A, troopA);
+    expect(await (await get(`/don-vi/${A}/thong-tin`, cookie)).text()).toContain("/xoa");
     for (const p of ["/xoa", "/xoa/xac-nhan"])
-      expect((await get(`/don-vi/${A}${p}`, cookie)).status, p).toBe(409);
-    const res = await post(`/don-vi/${A}/xoa/xac-nhan`, cookie, { ten: "Đơn vị A" });
-    expect(res.status).toBe(409);
+      expect((await get(`/don-vi/${A}${p}`, cookie)).status, p).toBe(200);
+    // Nothing is deleted by the request; the delete itself waits for the daily job (ADR 0014).
+    expect((await post(`/don-vi/${A}/xoa/xac-nhan`, cookie, { ten: "Đơn vị A" })).status).toBe(303);
     expect((await owner.query(`select 1 from unit where id = $1`, [A])).rowCount).toBe(1);
     await rejects(`delete from unit where id = $1`, [A], /still has Doan sinh/);
-
-    // Another unit without Đoàn sinh is unaffected, and so is A once they are gone.
-    await owner.query(`delete from member where id = $1`, [kid]);
-    expect((await get(`/don-vi/${A}/thong-tin`, cookie)).status).toBe(200);
-    expect(await (await get(`/don-vi/${A}/thong-tin`, cookie)).text()).toContain("/xoa");
-    expect((await get(`/don-vi/${A}/xoa`, cookie)).status).toBe(200);
   });
 
   it("a unit with Huynh trưởng only is deleted with them", async () => {
