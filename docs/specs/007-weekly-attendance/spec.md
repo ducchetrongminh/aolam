@@ -59,8 +59,8 @@ Huynh trưởng trực ghi cho cả đơn vị một **bảng sĩ số tuần**:
 - **Hiện diện toàn gia đình** = tổng Đoàn sinh hiện diện + tổng Huynh trưởng hiện diện + Ban
   Thường vụ hiện diện. Ứng dụng cộng, kèm tổng sĩ số và tổng Đoàn sinh mới.
 - Nếu Đoàn đã có điểm danh tuần đó (phần 2), các ô của Đoàn điền sẵn từ điểm danh (Đoàn sinh
-  hiện diện; Huynh trưởng hiện diện không tính Thường vụ); người ghi sửa được. Đoàn không điểm
-  danh thì người ghi tự điền.
+  hiện diện, Huynh trưởng hiện diện); người ghi sửa được, vd. bớt Thường vụ đã đếm ở ô
+  Ban Thường vụ. Đoàn không điểm danh thì người ghi tự điền.
 - Đoàn không có ai đến thì ghi 0. Đoàn để trống thì "Chưa ghi" và không cộng.
 - Ai ghi: mọi Huynh trưởng của đơn vị, kể cả Tập sự (ứng dụng không biết ai trực tuần nào; PO).
 
@@ -75,9 +75,9 @@ sinh và từng Huynh trưởng của Đoàn: **Có mặt**, **Vắng có phép*
   (như spec 001), cuối cùng là "Chưa xếp".
 - Huynh trưởng của Đoàn (PO): Huynh trưởng đang sinh hoạt **phụ trách** Đoàn (spec 002: Đoàn
   trưởng, Đoàn phó, được giao tạm), và chưa có trong bản điểm danh của Đoàn khác cùng tuần.
-- **Ban Thường vụ** (PO): Thường vụ không phụ trách Đoàn hiện ở mục riêng "Ban Thường vụ" trong
-  điểm danh của mọi Đoàn; không bắt buộc đánh dấu (họ có thể ở Đoàn khác). Một người chỉ được
-  đánh dấu ở một Đoàn mỗi tuần.
+- Không điểm danh Ban Thường vụ từng người (PO): Ban Thường vụ chỉ được đếm ở ô Ban Thường vụ
+  hiện diện của sĩ số gia đình. Thường vụ đồng thời phụ trách Đoàn thì có trong điểm danh Đoàn
+  đó như mọi Huynh trưởng phụ trách.
 - Ứng dụng chỉ biết Đoàn và trạng thái **hiện tại**; ghi muộn một tuần cũ thì người đã chuyển
   Đoàn, nghỉ, chuyển đi sau tuần đó không ghi được nữa (PO chấp nhận). Nên ghi ngay trong tuần.
 - Bản ghi giữ danh sách người lúc lưu: người sau đó chuyển Đoàn, nghỉ, chuyển đi vẫn nằm trong
@@ -95,8 +95,8 @@ vị bị xóa (PO).
 
 | Ai | Sĩ số gia đình | Điểm danh Đoàn |
 |---|---|---|
-| Người quản lý (Thường vụ, Quản trị viên — spec 002) | Xem, ghi, sửa | Xem; ghi, sửa mọi Đoàn |
-| Huynh trưởng phụ trách một Đoàn | Xem, ghi, sửa | Xem; ghi, sửa Đoàn mình phụ trách |
+| Người quản lý (Ban Thường vụ, và Quản trị viên vốn có mọi quyền Thường vụ — spec 002) | Xem, ghi, sửa | Xem; ghi, sửa mọi Đoàn (PO) |
+| Huynh trưởng phụ trách một Đoàn | Xem, ghi, sửa | Xem; ghi, sửa Đoàn mình phụ trách (PO) |
 | Huynh trưởng khác (kể cả Tập sự) | Xem, ghi, sửa | Chỉ xem (cả từng người, PO) |
 
 Sửa tuần cũ không giới hạn thời gian, không khóa (PO); chỉ ghi ai lưu lần cuối và lúc nào.
@@ -136,8 +136,7 @@ Sĩ số gia đình
 - [ ] KHI mở sĩ số một tuần chưa ghi THÌ mỗi Đoàn của đơn vị một dòng với các ô Sĩ số (điền sẵn
   số Đoàn sinh đang sinh hoạt của Đoàn), Đoàn sinh hiện diện, Đoàn sinh mới, Huynh trưởng hiện
   diện, và một ô Ban Thường vụ hiện diện.
-- [ ] KHI Đoàn đã có điểm danh tuần đó THÌ ô Đoàn sinh hiện diện và Huynh trưởng hiện diện (không
-  tính Thường vụ) của Đoàn điền sẵn số "Có mặt" từ điểm danh; sửa được. Đoàn không điểm danh THÌ
+- [ ] KHI Đoàn đã có điểm danh tuần đó THÌ ô Đoàn sinh hiện diện và Huynh trưởng hiện diện của Đoàn điền sẵn số "Có mặt" từ điểm danh; sửa được. Đoàn không điểm danh THÌ
   các ô trống (trừ Sĩ số), người ghi tự điền.
 - [ ] KHI một Đoàn không bao giờ điểm danh THÌ sĩ số gia đình của Đoàn vẫn ghi, xem, cộng bình
   thường; không có cảnh báo thiếu điểm danh.
@@ -159,13 +158,8 @@ Sĩ số gia đình
   dòng: "Đoàn sinh có mặt X/Y, Huynh trưởng có mặt A/B" nếu đã điểm danh, "Chưa điểm danh" nếu
   chưa.
 - [ ] KHI người có quyền mở điểm danh một Đoàn chưa điểm danh THÌ thấy Đoàn sinh đủ điều kiện
-  (xếp theo Đội/Chúng/Đàn rồi "Chưa xếp"), Huynh trưởng phụ trách Đoàn, và mục "Ban Thường vụ"
-  (Thường vụ không phụ trách Đoàn, chưa được đánh dấu ở Đoàn khác tuần đó), mỗi người chưa đánh
-  dấu.
-- [ ] KHI lưu điểm danh THÌ mọi Đoàn sinh và Huynh trưởng phụ trách Đoàn phải được đánh dấu; người
-  trong mục "Ban Thường vụ" không đánh dấu thì không vào bản ghi.
-- [ ] KHI một Thường vụ đã được đánh dấu ở Đoàn A tuần đó THÌ không hiện trong điểm danh Đoàn B
-  tuần đó.
+  (xếp theo Đội/Chúng/Đàn rồi "Chưa xếp") và Huynh trưởng phụ trách Đoàn, mỗi người chưa đánh
+  dấu; Thường vụ không phụ trách Đoàn không có trong danh sách.
 - [ ] KHI có Đoàn sinh, Huynh trưởng bị ẩn vì ngày gia nhập sau ngày sinh hoạt, hoặc vì đã có
   trong điểm danh của Đoàn khác cùng tuần THÌ trang ghi số người bị ẩn và lý do.
 - [ ] KHI người ghi đổi ngày sinh hoạt THÌ danh sách tính lại theo ngày mới.
@@ -248,5 +242,7 @@ bắt buộc, Đoàn không điểm danh thì Huynh trưởng trực điền con
 tuần, đổi được ngày trong tuần, đơn vị đặt ngày sinh hoạt; mọi Huynh trưởng xem điểm danh từng
 người và ghi được sĩ số gia đình; không khóa tuần cũ; không nhập file; giữ đến khi bị xóa; 12 tuần
 ổn; xóa Đoàn thì xóa luôn sĩ số; chấp nhận giới hạn ghi muộn; không có tính năng nghỉ; gọi
-"Đoàn sinh mới"; BTV là Ban Thường vụ; điểm danh gồm Huynh trưởng phụ trách Đoàn và Ban Thường
-vụ; xuất thêm hai sheet; build phần 1 trước, phần 2 sau; issue #54 là việc tiếp theo.
+"Đoàn sinh mới"; BTV là Ban Thường vụ; điểm danh gồm Đoàn sinh và Huynh trưởng phụ trách Đoàn;
+Ban Thường vụ hoặc Huynh trưởng phụ trách Đoàn điểm danh cho Đoàn, điểm danh Đoàn không gồm
+Ban Thường vụ (Ban Thường vụ đếm ở sĩ số gia đình); xuất thêm hai sheet;
+build phần 1 trước, phần 2 sau; issue #54 là việc tiếp theo.
