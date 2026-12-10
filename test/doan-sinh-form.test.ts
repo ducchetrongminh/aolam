@@ -4,6 +4,9 @@ import { app } from "../src/app";
 import {
   APP_URL,
   connect,
+  type Form,
+  formBody,
+  MISSING_ID,
   OWNER_URL,
   resetUnits,
   seedDoanSinh,
@@ -37,11 +40,11 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, cookie: string, form: Record<string, string> = {}) =>
+const post = (path: string, cookie: string, form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
     redirect: "manual",
   });
 
@@ -50,19 +53,19 @@ const CHIEF = "chief@example.com"; // Đoàn trưởng of t1
 const TEMP = "temp@example.com"; // giao tạm for t1
 const OTHER_CHIEF = "chief2@example.com"; // Đoàn trưởng of t2
 const PLAIN = "plain@example.com";
-let A: string;
-let B: string;
-let t1: string; // Thiếu Nam
-let t2: string; // Thiếu Chung
-let tDong: string; // Oanh Vũ Chung
-let sDoi: string;
-let sChung: string;
-let sDan: string;
-const ids = {} as { an: string; lan: string; inB: string };
+let A: number;
+let B: number;
+let t1: number; // Thiếu Nam
+let t2: number; // Thiếu Chung
+let tDong: number; // Oanh Vũ Chung
+let sDoi: number;
+let sChung: number;
+let sDan: number;
+const ids = {} as { an: number; lan: number; inB: number };
 const cookie: Record<string, string> = {};
 const u = (p: string, unit = A) => `/don-vi/${unit}${p}`;
 
-const valid = (o: Record<string, string> = {}) => ({
+const valid = (o: Form = {}) => ({
   doan: t1,
   name: "  Trần   Văn Mới ",
   dharma: "Thiện Tâm",
@@ -168,7 +171,7 @@ describe("add (T4)", () => {
   });
 
   it("E2, E3: future dates, a vow before joining, joining before birth are refused", async () => {
-    const tryIt = async (o: Record<string, string>, msg: RegExp) => {
+    const tryIt = async (o: Form, msg: RegExp) => {
       const res = await post(
         u("/doan-sinh/them"),
         cookie[SECRETARY] as string,
@@ -200,7 +203,7 @@ describe("add (T4)", () => {
   });
 
   it("E10: Đội only for nam, Chúng only for nữ, Đàn for anyone; the group must be the Đoàn's own", async () => {
-    const add = (o: Record<string, string>) =>
+    const add = (o: Form) =>
       post(u("/doan-sinh/them"), cookie[SECRETARY] as string, valid({ doan: t2, ...o }));
     const girl = await add({ name: "Bé Gái", gender: "nu", squad: sDoi });
     expect(girl.status).toBe(422);
@@ -303,7 +306,7 @@ describe("dates are typed and shown as dd/mm/yyyy", () => {
 });
 
 describe("edit (T5)", () => {
-  const edit = (id: string, who: string, o: Record<string, string> = {}) =>
+  const edit = (id: number, who: string, o: Form = {}) =>
     post(u(`/doan-sinh/${id}/sua`), cookie[who] as string, {
       name: "Nguyễn Văn An",
       dharma: "",
@@ -318,7 +321,7 @@ describe("edit (T5)", () => {
       level: "huong_thien",
       ...o,
     });
-  const state = async (id: string) =>
+  const state = async (id: number) =>
     (await owner.query(`select * from member where id = $1`, [id])).rows[0];
 
   it("E9, E4: a manager edits; the form shows the stored dates; the detail shows the change", async () => {
@@ -498,7 +501,7 @@ describe("every POST route as a view-only leader (A3)", () => {
         [A, SECRETARY],
       )
     ).rows[0].id;
-    const sub: Record<string, string> = { unit: A, action: "duyet" };
+    const sub: Record<string, string> = { unit: String(A), action: "duyet" };
     const routes = [
       ...new Set(app.routes.filter((r) => r.method === "POST").map((r) => r.path)),
     ].filter((p) => p.startsWith("/don-vi/:unit"));
@@ -516,11 +519,11 @@ describe("every POST route as a view-only leader (A3)", () => {
             ? sDoi
             : route.includes("/doan/")
               ? t1
-              : "00000000-0000-4000-8000-000000000000";
+              : MISSING_ID;
       const path = route
         .replace(":unit", sub.unit as string)
         .replace(/:action\{[^}]*\}/, "duyet")
-        .replace(":id", kind);
+        .replace(":id", String(kind));
       const res = await post(path, cookie[PLAIN] as string, valid({ name: "Hack", gender: "nam" }));
       expect(res.status, path).toBe(403);
     }

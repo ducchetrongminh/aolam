@@ -15,8 +15,8 @@ import {
 // Spec 005, ADR 0014: a unit with Đoàn sinh is deleted only after the 7-day wait, by the daily job.
 let owner: pg.Client;
 let app: pg.Client;
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
@@ -28,7 +28,7 @@ afterAll(async () => {
 });
 
 /** Runs `sql` as the app role inside a transaction scoped to `unitId`, like withUnit. */
-async function asApp(unitId: string, sql: string, args: unknown[] = []) {
+async function asApp(unitId: number, sql: string, args: unknown[] = []) {
   await app.query("begin");
   try {
     await app.query(`select set_config('app.unit_id', $1, true)`, [unitId]);
@@ -40,16 +40,16 @@ async function asApp(unitId: string, sql: string, args: unknown[] = []) {
     throw e;
   }
 }
-const requestedAgo = (id: string, days: number) =>
+const requestedAgo = (id: number, days: number) =>
   owner.query(
     `update unit set delete_requested_at = now() - make_interval(days => $2) where id = $1`,
     [id, days],
   );
-const exists = async (id: string) =>
+const exists = async (id: number) =>
   (await owner.query(`select 1 from unit where id = $1`, [id])).rowCount === 1;
 
 // A unit with every kind of row, Đoàn sinh in a Đội, so the cascade has to cross the member keys.
-async function seedFull(unitId: string, email: string) {
+async function seedFull(unitId: number, email: string) {
   const mgr = await seedLeader(owner, unitId, email, { admin: true, positions: ["secretary"] });
   const troop = await seedTroop(owner, unitId);
   const squad = await seedSquad(owner, unitId, troop);
@@ -68,7 +68,7 @@ async function seedFull(unitId: string, email: string) {
   );
 }
 
-async function rowsOf(unitId: string): Promise<Record<string, number>> {
+async function rowsOf(unitId: number): Promise<Record<string, number>> {
   const { rows: tables } = await owner.query(
     `select table_name from information_schema.columns where table_schema = 'public' and column_name = 'unit_id' order by 1`,
   );
@@ -121,7 +121,7 @@ describe("who can write the wait", () => {
     await requestedAgo(B, 2);
     expect((await asApp(A, `select cancel_unit_delete($1) as ok`, [B])).rows[0].ok).toBe(false);
     expect((await asApp(A, `select cancel_unit_delete($1) as ok`, [A])).rows[0].ok).toBe(true);
-    const t = (id: string) =>
+    const t = (id: number) =>
       owner.query(`select delete_requested_at t from unit where id = $1`, [id]);
     expect((await t(A)).rows[0].t).toBeNull();
     expect((await t(B)).rows[0].t).not.toBeNull();

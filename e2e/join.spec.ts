@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { OWNER, seedLeaders } from "./env";
+import { newUnitId, OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
 // T5 through the browser: a manager invites, a newcomer asks to join, then cancels.
@@ -11,7 +11,7 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
   const LISTED = `e2e-listed-${p}@example.com`;
   const db = new pg.Client({ connectionString: OWNER });
   await db.connect();
-  const id = crypto.randomUUID();
+  const id = await newUnitId(db);
   const token = crypto.randomUUID().replaceAll("-", "");
   await db.query(
     `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)

@@ -2,7 +2,7 @@
 
 Plan: `./plan.md`. Tick a task in the PR that completes it.
 
-- [ ] T1 Integer ids (ADR 0015): migration for every table, key, policy and function; schema,
+- [x] T1 Integer ids (ADR 0015): migration for every table, key, policy and function; schema,
   route id parsing, `createUnit` with `nextval`, sequence `USAGE`; tests and fixtures; dated notes
   in plans 001 and 002 — covers Mã integers, isolation
 - [ ] T2 Writer (ADR 0016): `src/xlsx-write.ts` with text, number and date cells, N sheets, bold

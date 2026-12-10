@@ -632,9 +632,9 @@ function readPosted(json: unknown): Row[] | undefined {
 }
 
 const memberValues = (
-  unitId: string,
-  r: ParsedRow & { troopId?: string; currentLevel?: LevelCode },
-  squadId: string | null,
+  unitId: number,
+  r: ParsedRow & { troopId?: number; currentLevel?: LevelCode },
+  squadId: number | null,
 ) => {
   const levels: Record<string, string | null> = {};
   for (const l of LEVELS) levels[levelOnCol(l.code)] = r.levels[l.code] ?? null;
@@ -651,7 +651,7 @@ const memberValues = (
     dharmaName: r.dharma ?? null,
     birthDate: r.birth as string,
     gender: r.gender as "nam" | "nu",
-    troopId: r.troopId as string,
+    troopId: r.troopId as number,
     squadId,
     joinedOn: r.joined ?? null,
     vowOn: r.vow ?? null,
@@ -724,7 +724,7 @@ importRoutes.post("/don-vi/:unit/nhap-doan-sinh/xac-nhan", async (c) => {
     );
 
   const unitId = c.var.unit.unitId;
-  const ids = new Map<string, string>();
+  const ids = new Map<string, number>();
   if (preview.newSquads.length) {
     const made = await tx
       .insert(squad)

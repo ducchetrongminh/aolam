@@ -7,7 +7,7 @@ import type { Roles } from "./unit";
 export const canManageStructure = (roles: Roles) => roles.isManager;
 
 /** Edit a Đoàn sinh of a Đoàn, create and rename its groups: a manager, or in charge of that Đoàn. */
-export const canEditMember = (roles: Roles, troopId: string | null) =>
+export const canEditMember = (roles: Roles, troopId: number | null) =>
   roles.isManager || (troopId !== null && roles.troopsInCharge.includes(troopId));
 
 /** Chuyển Đoàn: Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên. */

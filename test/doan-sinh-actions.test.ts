@@ -4,6 +4,8 @@ import { app } from "../src/app";
 import {
   APP_URL,
   connect,
+  type Form,
+  formBody,
   OWNER_URL,
   resetUnits,
   seedDoanSinh,
@@ -40,11 +42,11 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, who: string) => call(path, { headers: { cookie: cookie[who] ?? "" } });
-const post = (path: string, who: string, form: Record<string, string> = {}) =>
+const post = (path: string, who: string, form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie: cookie[who] ?? "", "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
     redirect: "manual",
   });
 
@@ -58,21 +60,21 @@ const LDT = "ldt@example.com"; // Liên Đoàn trưởng
 const LDP = "ldp@example.com"; // Liên Đoàn phó
 const TREASURER = "treasurer@example.com";
 const ADMIN = "admin@example.com";
-let A: string;
-let B: string;
-let t1: string; // Thiếu Nam
-let t2: string; // Thiếu Chung
-let tNu: string; // Thiếu Nữ
-let tDong: string; // Oanh Vũ Chung
-let tThanh: string; // Thanh Nam
-let tB: string;
-let sDoi: string;
-let sChung: string;
-let sSen: string; // an Đội in t1
-const ids = {} as { an: string; lan: string; inB: string; leader: string };
+let A: number;
+let B: number;
+let t1: number; // Thiếu Nam
+let t2: number; // Thiếu Chung
+let tNu: number; // Thiếu Nữ
+let tDong: number; // Oanh Vũ Chung
+let tThanh: number; // Thanh Nam
+let tB: number;
+let sDoi: number;
+let sChung: number;
+let sSen: number; // an Đội in t1
+const ids = {} as { an: number; lan: number; inB: number; leader: number };
 const cookie: Record<string, string> = {};
 const u = (p: string, unit = A) => `/don-vi/${unit}${p}`;
-const row = async (id: string) =>
+const row = async (id: number) =>
   (await owner.query(`select * from member where id = $1`, [id])).rows[0];
 
 beforeEach(async () => {

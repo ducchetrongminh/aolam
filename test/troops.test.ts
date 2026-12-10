@@ -1,7 +1,7 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import { APP_URL, connect, type Form, formBody, OWNER_URL, seedLeader, seedUnit } from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, init: RequestInit = {}) =>
@@ -23,11 +23,11 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, cookie = "", form: Record<string, string> = {}) =>
+const post = (path: string, cookie = "", form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
 const ADMIN = "admin@example.com";
@@ -35,30 +35,30 @@ const TREAS = "treasurer@example.com";
 const CHIEF = "chief@example.com"; // Đoàn trưởng of t1
 const TEMP = "temp@example.com"; // giao tạm for t1
 const PLAIN = "plain@example.com";
-let A: string;
-let B: string;
-const t: Record<string, string> = {};
-const sq: Record<string, string> = {};
+let A: number;
+let B: number;
+const t: Record<string, number> = {};
+const sq: Record<string, number> = {};
 const cookie: Record<string, string> = {};
 
-const addTroop = async (unit: string, name: string, branch = "thieu", gender = "nam") =>
+const addTroop = async (unit: number, name: string, branch = "thieu", gender = "nam") =>
   (
     await owner.query(
       `insert into troop (unit_id, name, branch, gender) values ($1, $2, $3, $4) returning id`,
       [unit, name, branch, gender],
     )
-  ).rows[0].id as string;
-const addSquad = async (unit: string, troop: string, name: string, kind: string) =>
+  ).rows[0].id as number;
+const addSquad = async (unit: number, troop: number, name: string, kind: string) =>
   (
     await owner.query(
       `insert into squad (unit_id, troop_id, name, kind) values ($1, $2, $3, $4) returning id`,
       [unit, troop, name, kind],
     )
-  ).rows[0].id as string;
-const squads = async (troop: string) =>
+  ).rows[0].id as number;
+const squads = async (troop: number) =>
   (await owner.query(`select name, kind from squad where troop_id = $1 order by name`, [troop]))
     .rows as { name: string; kind: string }[];
-const troopCount = async (unit: string) =>
+const troopCount = async (unit: number) =>
   Number(
     (await owner.query(`select count(*) from troop where unit_id = $1`, [unit])).rows[0].count,
   );
@@ -71,9 +71,9 @@ beforeEach(async () => {
   t.t1 = await addTroop(A, "Đoàn 1");
   t.t2 = await addTroop(A, "Đoàn 2", "thieu", "nu");
   t.inB = await addTroop(B, "Đoàn B");
-  sq.s1 = await addSquad(A, t.t1 as string, "Đội Sen", "doi");
-  sq.s2 = await addSquad(A, t.t2 as string, "Chúng Mai", "chung");
-  sq.inB = await addSquad(B, t.inB as string, "Đội B", "doi");
+  sq.s1 = await addSquad(A, t.t1 as number, "Đội Sen", "doi");
+  sq.s2 = await addSquad(A, t.t2 as number, "Chúng Mai", "chung");
+  sq.inB = await addSquad(B, t.inB as number, "Đội B", "doi");
   await seedLeader(owner, A, ADMIN, { admin: true });
   await seedLeader(owner, A, TREAS, { positions: ["treasurer"] });
   const chief = await seedLeader(owner, A, CHIEF);
@@ -128,7 +128,7 @@ describe("access (A1, A2)", () => {
     expect((await post(u(`/nhom/${sq.inB}/xoa`), c)).status).toBe(404);
     const rows = await owner.query(`select name from troop where id = $1`, [t.inB]);
     expect(rows.rows[0].name).toBe("Đoàn B");
-    expect((await squads(t.inB as string)).map((s) => s.name)).toEqual(["Đội B"]);
+    expect((await squads(t.inB as number)).map((s) => s.name)).toEqual(["Đội B"]);
   });
 
   it("A2: a unit's lists show only its own Đoàn", async () => {
@@ -196,7 +196,7 @@ describe("Đoàn: create, rename, gender, delete (A3, Q1, Q2)", () => {
     expect((await owner.query(`select name from troop where id = $1`, [t.t1])).rows[0].name).toBe(
       "Đoàn 1",
     );
-    expect((await squads(t.t1 as string)).length).toBe(1);
+    expect((await squads(t.t1 as number)).length).toBe(1);
   });
 
   it("A3: buttons are hidden from those who cannot use them", async () => {
@@ -231,14 +231,14 @@ describe("Đoàn: create, rename, gender, delete (A3, Q1, Q2)", () => {
     const c = cookie[ADMIN] as string;
     const gender = async () =>
       (await owner.query(`select gender from troop where id = $1`, [t.t1])).rows[0].gender;
-    const kinds = async () => (await squads(t.t1 as string)).map((s) => s.kind);
+    const kinds = async () => (await squads(t.t1 as number)).map((s) => s.kind);
     const change = (g: string, confirm = true) =>
       post(u(`/doan/${t.t1}/sua`), c, {
         name: "Đoàn 1",
         gender: g,
         ...(confirm ? { "xac-nhan": "1" } : {}),
       });
-    await addSquad(A, t.t1 as string, "Chúng Lan", "chung"); // a leftover Chúng in a Nam Đoàn
+    await addSquad(A, t.t1 as number, "Chúng Lan", "chung"); // a leftover Chúng in a Nam Đoàn
     const ask = await change("chung", false);
     expect(ask.status).toBe(200);
     expect(await ask.text()).toContain("Đổi giới tính của Đoàn?");
@@ -278,10 +278,10 @@ describe("Đoàn: create, rename, gender, delete (A3, Q1, Q2)", () => {
     const chung = await addTroop(A, "Thanh Chung", "thanh", "chung");
     const dong = await addTroop(A, "Oanh Vũ", "dong", "nam");
     const c = cookie[ADMIN] as string;
-    const h = async (id: string) => (await get(u(`/doan/${id}`), c)).text();
+    const h = async (id: number) => (await get(u(`/doan/${id}`), c)).text();
     expect(await h(chung)).toContain("Đoàn chưa có Đội/Chúng nào.");
     expect(await h(dong)).toContain("Đoàn chưa có Đàn nào.");
-    expect(await h(t.t2 as string)).toContain(">Chúng</h2>");
+    expect(await h(t.t2 as number)).toContain(">Chúng</h2>");
     await addSquad(A, chung, "Hổ", "doi");
     expect(await h(chung)).toContain(">Đội</span>"); // a Chung Đoàn labels each row
   });
@@ -290,10 +290,10 @@ describe("Đoàn: create, rename, gender, delete (A3, Q1, Q2)", () => {
     expect((await get(u(`/doan/${t.t1}/xoa`), cookie[ADMIN])).status).toBe(200);
     expect((await post(u(`/doan/${t.t1}/xoa`), cookie[ADMIN])).status).toBe(303);
     expect(await troopCount(A)).toBe(1);
-    expect((await squads(t.t1 as string)).length).toBe(0);
+    expect((await squads(t.t1 as number)).length).toBe(0);
     const left = await owner.query(`select count(*) from "position" where troop_id = $1`, [t.t1]);
     expect(Number(left.rows[0].count)).toBe(0);
-    expect((await squads(t.t2 as string)).length).toBe(1);
+    expect((await squads(t.t2 as number)).length).toBe(1);
   });
 });
 
@@ -304,8 +304,8 @@ describe("Đội / Chúng / Đàn (A3, A5, Q3)", () => {
     await post(u(`/doan/${t.t1}/nhom`), cookie[ADMIN], { name: "Đội Hổ", kind: "chung" });
     await post(u(`/doan/${t.t2}/nhom`), cookie[ADMIN], { name: "Chúng Lan", kind: "doi" });
     expect(await squads(dong)).toEqual([{ name: "Sen Hồng", kind: "dan" }]);
-    expect((await squads(t.t1 as string)).find((s) => s.name === "Đội Hổ")?.kind).toBe("doi");
-    expect((await squads(t.t2 as string)).find((s) => s.name === "Chúng Lan")?.kind).toBe("chung");
+    expect((await squads(t.t1 as number)).find((s) => s.name === "Đội Hổ")?.kind).toBe("doi");
+    expect((await squads(t.t2 as number)).find((s) => s.name === "Chúng Lan")?.kind).toBe("chung");
   });
 
   it("Q3: a Chung Đoàn makes the person choose Đội or Chúng", async () => {
@@ -331,7 +331,7 @@ describe("Đội / Chúng / Đàn (A3, A5, Q3)", () => {
     expect((await post(u(`/doan/${t.t2}/nhom`), cookie[ADMIN], { name: "Đội Sen" })).status).toBe(
       303,
     );
-    const other = await addSquad(A, t.t1 as string, "Đội Hổ", "doi");
+    const other = await addSquad(A, t.t1 as number, "Đội Hổ", "doi");
     const clash = await post(u(`/nhom/${other}`), cookie[ADMIN], { name: "Đội Sen" });
     expect(clash.status).toBe(422);
     expect((await post(u(`/nhom/${other}`), cookie[ADMIN], { name: "Đội Hổ Con" })).status).toBe(
@@ -350,7 +350,7 @@ describe("Đội / Chúng / Đàn (A3, A5, Q3)", () => {
       expect((await post(u(`/doan/${t.t2}/nhom`), c, { name: "Lấn" })).status).toBe(403);
       expect((await post(u(`/nhom/${sq.s2}`), c, { name: "Lấn" })).status).toBe(403);
     }
-    expect((await squads(t.t2 as string)).map((s) => s.name)).toEqual(["Chúng Mai"]);
+    expect((await squads(t.t2 as number)).map((s) => s.name)).toEqual(["Chúng Mai"]);
     // They cannot delete a group.
     expect((await post(u(`/nhom/${sq.s1}/xoa`), cookie[CHIEF])).status).toBe(403);
   });
@@ -360,7 +360,7 @@ describe("Đội / Chúng / Đàn (A3, A5, Q3)", () => {
     expect((await get(u(`/doan/${t.t1}/nhom`), c)).status).toBe(403);
     expect((await post(u(`/doan/${t.t1}/nhom`), c, { name: "Lấn" })).status).toBe(403);
     expect((await post(u(`/nhom/${sq.s1}`), c, { name: "Lấn" })).status).toBe(403);
-    expect((await squads(t.t1 as string)).map((s) => s.name)).toEqual(["Đội Sen"]);
+    expect((await squads(t.t1 as number)).map((s) => s.name)).toEqual(["Đội Sen"]);
   });
 
   it("A7-style: removing the position ends the right on the next request", async () => {
@@ -371,7 +371,7 @@ describe("Đội / Chúng / Đàn (A3, A5, Q3)", () => {
 
   it("a manager deletes a group; the Đoàn stays", async () => {
     expect((await post(u(`/nhom/${sq.s1}/xoa`), cookie[TREAS])).status).toBe(303);
-    expect((await squads(t.t1 as string)).length).toBe(0);
+    expect((await squads(t.t1 as number)).length).toBe(0);
     expect(await troopCount(A)).toBe(2);
   });
 });

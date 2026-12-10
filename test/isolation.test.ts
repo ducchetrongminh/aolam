@@ -18,8 +18,9 @@ const APP_FUNCTIONS = [
   "request_unit_delete",
   "cancel_unit_delete",
 ];
-const A = "11111111-1111-4111-8111-111111111111";
-const B = "22222222-2222-4222-8222-222222222222";
+// Fixed ids for the scratch table only (no real unit has them).
+const A = 1_900_000_001;
+const B = 1_900_000_002;
 let owner: pg.Client;
 
 beforeAll(async () => {
@@ -27,11 +28,11 @@ beforeAll(async () => {
   await owner.query(`drop table if exists scratch_thing`);
   // Same shape every unit table will have (plan 002, Data).
   await owner.query(
-    `create table scratch_thing (id serial primary key, unit_id uuid not null, name text not null)`,
+    `create table scratch_thing (id serial primary key, unit_id integer not null, name text not null)`,
   );
   await owner.query(`alter table scratch_thing enable row level security`);
   await owner.query(
-    `create policy unit_isolation on scratch_thing using (unit_id = NULLIF(current_setting('app.unit_id', true), '')::uuid)`,
+    `create policy unit_isolation on scratch_thing using (unit_id = NULLIF(current_setting('app.unit_id', true), '')::integer)`,
   );
   await owner.query(
     `insert into scratch_thing (unit_id, name) values ($1, 'a1'), ($1, 'a2'), ($2, 'b1')`,
@@ -70,11 +71,10 @@ describe("withUnit and row-level security (as the app role)", () => {
       ).rejects.toThrow();
     }));
 
-  it("rejects a unit id that is not a uuid", () =>
+  it("rejects a unit id that is not a positive 32-bit integer", () =>
     withDb(APP_URL, async (db) => {
-      await expect(
-        withUnit(db, "x'; drop table scratch_thing; --", async () => {}),
-      ).rejects.toThrow();
+      for (const bad of [0, -1, 1.5, Number.NaN, 2_147_483_648, "1; drop table scratch_thing"])
+        await expect(withUnit(db, bad as number, async () => {})).rejects.toThrow();
     }));
 });
 
@@ -83,8 +83,32 @@ describe("catalog test (ADR 0007)", () => {
     expect(await isolationProblems(owner, "aolam_app", APP_FUNCTIONS)).toEqual([]);
   });
 
+  it("has integer ids only (ADR 0015): no uuid column or function argument left", async () => {
+    const cols = await owner.query(
+      `select table_name, column_name, data_type from information_schema.columns
+       where table_schema = 'public' and (column_name = 'id' or column_name like '%\\_id')
+         and table_name not like 'scratch%'`,
+    );
+    expect(cols.rows.length).toBeGreaterThan(15);
+    expect(cols.rows.filter((r) => r.data_type !== "integer")).toEqual([]);
+    const fns = await owner.query(
+      `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'public' and (pg_get_function_arguments(p.oid) ~ 'uuid'
+         or pg_get_function_result(p.oid) ~ 'uuid' or p.prosrc ~ 'uuid')`,
+    );
+    expect(fns.rows).toEqual([]);
+  });
+
+  it("lets the app role take ids from every table's sequence", async () => {
+    const seqs = await owner.query(
+      `select sequencename from pg_sequences where schemaname = 'public'
+       and not has_sequence_privilege('aolam_app', schemaname || '.' || sequencename, 'USAGE')`,
+    );
+    expect(seqs.rows).toEqual([]);
+  });
+
   it("detects a unit table without row-level security", async () => {
-    await owner.query(`create table scratch_bad (unit_id uuid)`);
+    await owner.query(`create table scratch_bad (unit_id integer)`);
     try {
       expect(await isolationProblems(owner)).toContain(
         "scratch_bad has unit_id but no row-level security",
@@ -95,7 +119,7 @@ describe("catalog test (ADR 0007)", () => {
   });
 
   it("detects a policy that is not the standard one", async () => {
-    await owner.query(`create table scratch_open (unit_id uuid)`);
+    await owner.query(`create table scratch_open (unit_id integer)`);
     await owner.query(`alter table scratch_open enable row level security`);
     await owner.query(`create policy p on scratch_open using (true)`);
     try {

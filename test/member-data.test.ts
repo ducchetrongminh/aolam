@@ -4,6 +4,8 @@ import { app } from "../src/app";
 import {
   APP_URL,
   connect,
+  type Form,
+  formBody,
   OWNER_URL,
   resetUnits,
   seedDoanSinh,
@@ -37,18 +39,18 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie: string) => call(path, { headers: { cookie } });
-const post = (path: string, cookie: string, form: Record<string, string> = {}) =>
+const post = (path: string, cookie: string, form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
 const ADMIN = "admin@example.com";
-let A: string;
-let B: string;
-let troopA: string;
-let troopB: string;
+let A: number;
+let B: number;
+let troopA: number;
+let troopB: number;
 let cookie: string;
 
 beforeEach(async () => {

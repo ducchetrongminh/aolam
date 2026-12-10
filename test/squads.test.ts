@@ -37,7 +37,7 @@ describe("genderChoices", () => {
 
 describe("member-access (A3, A4)", () => {
   const manager = rolesOf(false, ["treasurer"]);
-  const inCharge = rolesOf(false, ["troop_leader"], ["t1"]);
+  const inCharge = rolesOf(false, ["troop_leader"], [1]);
   const key = rolesOf(false, ["secretary"]);
   const plain = rolesOf(false, []);
   it("structure: managers only", () => {
@@ -46,11 +46,11 @@ describe("member-access (A3, A4)", () => {
     expect(canManageStructure(plain)).toBe(false);
   });
   it("edit: a manager, or in charge of that Đoàn only", () => {
-    expect(canEditMember(manager, "t2")).toBe(true);
-    expect(canEditMember(inCharge, "t1")).toBe(true);
-    expect(canEditMember(inCharge, "t2")).toBe(false);
+    expect(canEditMember(manager, 2)).toBe(true);
+    expect(canEditMember(inCharge, 1)).toBe(true);
+    expect(canEditMember(inCharge, 2)).toBe(false);
     expect(canEditMember(inCharge, null)).toBe(false);
-    expect(canEditMember(plain, "t1")).toBe(false);
+    expect(canEditMember(plain, 1)).toBe(false);
   });
   it("transfer: key roles only, not Thủ quỹ", () => {
     expect(canTransfer(key)).toBe(true);

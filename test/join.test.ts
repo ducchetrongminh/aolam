@@ -1,7 +1,7 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import { APP_URL, connect, type Form, formBody, OWNER_URL, seedLeader, seedUnit } from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, init: RequestInit = {}) =>
@@ -23,15 +23,15 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, form: Record<string, string>, cookie = "") =>
+const post = (path: string, form: Form, cookie = "") =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 let TA: string; // A's join token
 let TB: string;
 const MANAGER = "manager@example.com";

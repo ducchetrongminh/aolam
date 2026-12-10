@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { type AppEnv, requireLogin } from "./auth";
 import { withDb } from "./db/client";
+import { parseId } from "./ids";
 import { chromeIntent, InAppNotice, inAppBrowser } from "./in-app";
 import {
   btnPrimary,
@@ -27,7 +28,6 @@ type Standing = {
 };
 
 const TOKEN = /^[0-9A-Za-z-]{8,64}$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function standing(c: { var: AppEnv["Variables"] }, token: string) {
   if (!TOKEN.test(token)) return undefined;
@@ -242,9 +242,9 @@ join.post("/tham-gia/:token", requireLogin, async (c) => {
 });
 
 join.post("/yeu-cau/:id/huy", requireLogin, async (c) => {
-  const id = c.req.param("id");
+  const id = parseId(c.req.param("id"));
   const th = c.var.tokenHash as string;
-  if (UUID.test(id))
+  if (id)
     await withDb(c.var.env.DATABASE_URL, (db) =>
       db.execute(sql`select cancel_my_request(${id}, ${th})`),
     );

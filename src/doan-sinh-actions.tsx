@@ -6,6 +6,7 @@ import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
 import { branchWithGender, type DoanSinh } from "./doan-sinh";
 import { DATE_SCRIPT, DateField, forbidden, inputCls } from "./doan-sinh-form";
+import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
   banner,
@@ -50,7 +51,6 @@ import type { UnitEnv } from "./unit";
 type Ctx = Context<UnitEnv>;
 type Troop = typeof troop.$inferSelect;
 type Squad = typeof squad.$inferSelect;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const clean = (s: unknown) => (typeof s === "string" ? s.trim() : "");
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
 const collator = new Intl.Collator("vi");
@@ -60,8 +60,8 @@ export const doanSinhActions = new Hono<UnitEnv>();
 doanSinhActions.use("/don-vi/:unit/doan-sinh/:id/xoa", managersOnly);
 
 async function find(c: Ctx): Promise<{ m: DoanSinh; t: Troop | undefined } | undefined> {
-  const id = c.req.param("id") ?? "";
-  if (!UUID.test(id)) return undefined;
+  const id = parseId(c.req.param("id"));
+  if (!id) return undefined;
   const tx = c.var.unit.tx;
   const m = (
     await tx
@@ -421,8 +421,10 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/xoa", async (c) => {
 const fits = (s: Squad, gender: string | null) =>
   s.kind === "dan" || (s.kind === "doi" ? gender === "nam" : gender === "nu");
 
-const findTroop = async (c: Ctx, id: string) =>
-  UUID.test(id) ? (await c.var.unit.tx.select().from(troop).where(eq(troop.id, id)))[0] : undefined;
+const findTroop = async (c: Ctx, raw: string) => {
+  const id = parseId(raw);
+  return id ? (await c.var.unit.tx.select().from(troop).where(eq(troop.id, id)))[0] : undefined;
+};
 
 const TransferForm = (p: { c: Ctx; m: DoanSinh; to: Troop; groups: Squad[]; error?: string }) => {
   const age = p.m.birthDate ? ageOf(p.m.birthDate, todayVN()) : undefined;
@@ -501,7 +503,7 @@ doanSinhActions.get("/don-vi/:unit/doan-sinh/:id/chuyen-doan", async (c) => {
   const others = (await c.var.unit.tx.select().from(troop))
     .filter((t) => t.id !== m.troopId && troopFits(t, m.gender))
     .sort((a, b) => collator.compare(a.name, b.name));
-  const to = others.find((t) => t.id === c.req.query("doan"));
+  const to = others.find((t) => t.id === parseId(c.req.query("doan")));
   if (to)
     return c.html(<TransferForm c={c} m={m} to={to} groups={await groupsFor(c, to, m.gender)} />);
   return c.html(
@@ -556,7 +558,7 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/chuyen-doan", async (c) => {
     );
   const groups = await groupsFor(c, to, m.gender);
   const squadId = clean(body.squad);
-  const group = squadId ? groups.find((s) => s.id === squadId) : undefined;
+  const group = squadId ? groups.find((s) => s.id === parseId(squadId)) : undefined;
   if (squadId && !group)
     return c.html(
       <TransferForm

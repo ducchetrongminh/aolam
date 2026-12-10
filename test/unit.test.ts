@@ -27,9 +27,9 @@ afterAll(async () => {
   await owner.end();
 });
 
-let A: string;
-let B: string;
-let C: string;
+let A: number;
+let B: number;
+let C: number;
 const ME = "me@example.com";
 
 /** Logs in through the test login; returns the cookie header. */
@@ -110,10 +110,7 @@ describe("roles (P1, P2 flags)", () => {
 
 describe("troops in charge (P6, P7)", () => {
   it("collects Đoàn from positions and giao tạm, once each, ignoring nulls", () => {
-    expect(rolesOf(false, ["troop_leader"], ["t1", null, "t1", "t2"]).troopsInCharge).toEqual([
-      "t1",
-      "t2",
-    ]);
+    expect(rolesOf(false, ["troop_leader"], [1, null, 1, 2]).troopsInCharge).toEqual([1, 2]);
     expect(rolesOf(false, [], []).troopsInCharge).toEqual([]);
   });
 });
@@ -274,7 +271,7 @@ describe("landing after login (L2)", () => {
 describe("row-level security on the unit tables (as the app role)", () => {
   it("shows only the open unit's rows; nothing without a unit", () =>
     withDb(APP_URL, async (db) => {
-      const names = async (id: string, table: string) =>
+      const names = async (id: number, table: string) =>
         (await withUnit(db, id, (tx) => tx.execute(`select * from ${table}`))).rows.length;
       expect(await names(A, "unit")).toBe(1);
       expect(await names(A, "member")).toBe(1);

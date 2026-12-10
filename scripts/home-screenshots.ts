@@ -11,7 +11,9 @@ const EMAIL = "gia-lap@example.com";
 
 const db = new pg.Client({ connectionString: OWNER });
 await db.connect();
-const unit = crypto.randomUUID();
+const unit = Number(
+  (await db.query(`select nextval(pg_get_serial_sequence('unit', 'id'))::int as id`)).rows[0].id,
+);
 try {
   await db.query(
     `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)

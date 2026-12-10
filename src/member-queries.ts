@@ -13,16 +13,16 @@ export async function countDoanSinh(tx: Tx, where?: ReturnType<typeof eq>): Prom
   return rows[0]?.n ?? 0;
 }
 
-export const countInTroop = (tx: Tx, troopId: string) =>
+export const countInTroop = (tx: Tx, troopId: number) =>
   countDoanSinh(tx, eq(member.troopId, troopId));
 
-export const countInSquad = (tx: Tx, squadId: string) =>
+export const countInSquad = (tx: Tx, squadId: number) =>
   countDoanSinh(tx, eq(member.squadId, squadId));
 
 /** Đoàn sinh whose gender differs from `gender` (a Nam/Nữ Đoàn; Chung has none). */
 export async function countOtherGender(
   tx: Tx,
-  troopId: string,
+  troopId: number,
   gender: "nam" | "nu" | "chung",
 ): Promise<number> {
   if (gender === "chung") return 0;
@@ -40,7 +40,7 @@ export async function countOtherGender(
 }
 
 /** Đoàn sinh đang sinh hoạt per Đoàn, for the Đoàn list. */
-export async function activeCounts(tx: Tx): Promise<Map<string, number>> {
+export async function activeCounts(tx: Tx): Promise<Map<number, number>> {
   const rows = await tx
     .select({ troopId: member.troopId, n: count() })
     .from(member)

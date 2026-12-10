@@ -290,7 +290,7 @@ describe("creating a unit (C1, C4, C5)", () => {
     );
     expect(res.status).toBe(303);
     const to = res.headers.get("location") ?? "";
-    expect(to).toMatch(/^\/don-vi\/[0-9a-f-]{36}\/$/);
+    expect(to).toMatch(/^\/don-vi\/[1-9][0-9]*\/$/);
     const id = to.split("/")[2];
 
     const u = (await owner.query(`select * from unit where id = $1`, [id])).rows[0];
