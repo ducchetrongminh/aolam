@@ -171,25 +171,58 @@ const byGivenName = (a: { fullName: string }, b: { fullName: string }) => {
   return collator.compare(ag, bg) || collator.compare(af, bf);
 };
 
-/** Position labels, Quản trị viên and giao tạm of every leader, keyed by leader id. */
-async function rolesByLeader(tx: Tx) {
+/** What `leaderRoles` reads: every Đoàn, position, giao tạm and admin of the unit. */
+export type RoleData = {
+  troops: Map<number, string>;
+  positions: { memberId: number; kind: string; troopId: number | null }[];
+  given: { memberId: number; troopId: number }[];
+  admins: Set<number>;
+};
+
+export async function roleData(tx: Tx): Promise<RoleData> {
   const troops = new Map((await tx.select().from(troop)).map((t) => [t.id, t.name]));
   const positions = await tx.select().from(position);
   const given = await tx.select().from(troopAssignment);
   const admins = new Set(
     (await selectLeaders(tx).where(leaderWhere(eq(account.isAdmin, true)))).map((l) => l.id),
   );
-  return (id: number) => [
-    ...(admins.has(id) ? ["Quản trị viên"] : []),
-    ...positions
-      .filter((p) => p.memberId === id)
-      .map((p) =>
-        p.kind in POSITION_LABEL
-          ? POSITION_LABEL[p.kind as keyof typeof POSITION_LABEL]
-          : `${RANK_LABEL[p.kind as keyof typeof RANK_LABEL]}${p.troopId ? ` ${troops.get(p.troopId) ?? ""}` : ""}`,
-      ),
-    ...given.filter((g) => g.memberId === id).map((g) => `Giao tạm ${troops.get(g.troopId) ?? ""}`),
-  ];
+  return { troops, positions, given, admins };
+}
+
+/**
+ * A leader's roles, worded once for the screens and the export (spec 006): `positions` as
+ * "Liên Đoàn trưởng", "Đoàn trưởng Oanh Vũ Nam"; `given` the giao tạm Đoàn; `inCharge` the Đoàn
+ * they are Đoàn trưởng or phó of or were given (spec 002 "phụ trách"), without repeats.
+ */
+export function leaderRoles(d: RoleData, id: number) {
+  const name = (t: number | null) => (t ? (d.troops.get(t) ?? "") : "");
+  const held = d.positions.filter((p) => p.memberId === id);
+  const given = d.given.filter((g) => g.memberId === id).map((g) => name(g.troopId));
+  return {
+    admin: d.admins.has(id),
+    positions: held.map((p) =>
+      p.kind in POSITION_LABEL
+        ? POSITION_LABEL[p.kind as keyof typeof POSITION_LABEL]
+        : `${RANK_LABEL[p.kind as keyof typeof RANK_LABEL]}${p.troopId ? ` ${name(p.troopId)}` : ""}`,
+    ),
+    given,
+    inCharge: [
+      ...new Set([...held.filter((p) => p.troopId).map((p) => name(p.troopId)), ...given]),
+    ],
+  };
+}
+
+/** Position labels, Quản trị viên and giao tạm of every leader, keyed by leader id. */
+async function rolesByLeader(tx: Tx) {
+  const d = await roleData(tx);
+  return (id: number) => {
+    const r = leaderRoles(d, id);
+    return [
+      ...(r.admin ? ["Quản trị viên"] : []),
+      ...r.positions,
+      ...r.given.map((n) => `Giao tạm ${n}`),
+    ];
+  };
 }
 
 /** The leader named by a `?param=<id>` flash, only if they are in `status` (nothing else is echoed). */

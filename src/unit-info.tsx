@@ -100,9 +100,14 @@ async function form(
           </a>
         </div>
       </form>
-      <a href={`${base}/xoa`} class={`${linkBtn} mt-10 -ml-3 text-red-700`}>
-        Xóa đơn vị
-      </a>
+      <div class="mt-10 -ml-3 flex flex-col items-start">
+        <a href={`${base}/xuat-du-lieu`} class={linkBtn}>
+          Xuất dữ liệu đơn vị
+        </a>
+        <a href={`${base}/xoa`} class={`${linkBtn} text-red-700`}>
+          Xóa đơn vị
+        </a>
+      </div>
     </Layout>,
     status,
   );

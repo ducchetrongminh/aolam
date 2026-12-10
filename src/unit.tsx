@@ -10,6 +10,7 @@ import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
 import { doanSinhForm } from "./doan-sinh-form";
+import { exportRoutes } from "./export";
 import { parseId } from "./ids";
 import { importRoutes, readUploadFirst } from "./import";
 import { invite } from "./invite";
@@ -127,11 +128,15 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
         );
         // Spec 005: a unit waiting to be deleted is closed. Managers reach only the delete pages
-        // (to cancel); everyone else, and every other page, gets the "tạm ngưng" answer.
+        // (to cancel) and the export pages; everyone else, and every other page, gets the "tạm ngưng" answer.
         if (waiting) {
           const home = `/don-vi/${unitId}`;
           const path = new URL(c.req.url).pathname.replace(/\/+$/, "");
-          if (!(roles.isManager && (path === `${home}/xoa` || path.startsWith(`${home}/xoa/`)))) {
+          // Spec 006: they may also export the data first.
+          const open = ["xoa", "xuat-du-lieu"].some(
+            (p) => path === `${home}/${p}` || path.startsWith(`${home}/${p}/`),
+          );
+          if (!(roles.isManager && open)) {
             early = roles.isManager
               ? c.redirect(`${home}/xoa`, 303)
               : await c.html(<Suspended name={String(unit.name)} />, 423);
@@ -280,6 +285,7 @@ units.route("/", doanSinhActions);
 units.route("/", doanSinh);
 units.route("/", unitInfo);
 units.route("/", deleteUnit);
+units.route("/", exportRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;

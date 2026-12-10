@@ -17,12 +17,13 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
   is a name, headers, column widths and rows of typed cells (`text`, `number`, `date` from a
   `YYYY-MM-DD` string to an Excel serial, style `dd/mm/yyyy`). Header row bold and frozen.
   `importTemplate` moves onto it; its output must not change (existing tests).
-- **Export (`src/export.tsx`).** `GET /don-vi/:unit/tai-du-lieu` shows the warning (children's
+- **Export (`src/export.tsx`).** `GET /don-vi/:unit/xuat-du-lieu` shows the warning (children's
   personal data, keep it safe, do not post it in group chats) and a "Tải tệp Excel" button;
-  `GET /don-vi/:unit/tai-du-lieu/tep` returns the file:
+  `GET /don-vi/:unit/xuat-du-lieu/tep` returns the file:
   `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
-  `Content-Disposition: attachment; filename*=UTF-8''<unit name>-<dd-mm-yyyy>.xlsx` (ASCII
-  fallback `du-lieu-don-vi.xlsx`), `Cache-Control: no-store`. Both `managersOnly`. All reads go
+  `Content-Disposition: attachment; filename="<unit name without diacritics>-<dd-mm-yyyy>.xlsx"`
+  (ASCII only: Chromium names the file "download" when `filename*` holds Vietnamese letters, found in
+  T5), `Cache-Control: no-store`. Both `managersOnly`. All reads go
   through `c.var.unit.tx`, so row-level security limits them to the unit (ADR 0006); no new SQL
   function, no owner connection.
 - **Rows.** One read per table (`unit` + `commune` + `province`, `member`, `troop`, `squad`,
@@ -42,10 +43,12 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
     "phụ trách"), Ngày thêm.
   - Multi-value cells joined with ", ". Timestamps (`created_at`) become the date in
     Asia/Ho_Chi_Minh.
-- **Entry points.** Settings page (`/thong-tin`): a "Tải dữ liệu đơn vị" link next to "Xóa đơn
-  vị". Delete confirm page: the "sắp có" line becomes a link "Tải dữ liệu về trước khi xóa". The
-  waiting page (unit waiting for deletion) gets the same link. `unitGuard` lets a manager of a
-  waiting unit open `/tai-du-lieu*` as well as `/xoa*`.
+- **Entry points.** Settings page (`/thong-tin`): a "Xuất dữ liệu đơn vị" link above "Xóa đơn
+  vị". Delete confirm page (with or without Đoàn sinh): the "sắp có" line becomes "Nên xuất dữ
+  liệu trước khi xóa." and the link. The waiting page gets "Muốn xuất dữ liệu?" and the link, and
+  says "Từ giờ, mọi người trong đơn vị không dùng được ứng dụng" (PO, 10/12/2026, on the mock-ups:
+  the word is "xuất dữ liệu", route `/xuat-du-lieu`; no list of sheets on the warning page). `unitGuard` lets a manager of a
+  waiting unit open `/xuat-du-lieu*` as well as `/xoa*`.
 
 ## Data
 - ADR 0015 migration: every id becomes an integer. Not personal.
@@ -54,8 +57,8 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
   (constitution VI).
 
 ## Screens / routes
-- `GET /don-vi/<unit>/tai-du-lieu` — warning and download button (managers).
-- `GET /don-vi/<unit>/tai-du-lieu/tep` — the `.xlsx` (managers; also while waiting).
+- `GET /don-vi/<unit>/xuat-du-lieu` — warning and download button (managers).
+- `GET /don-vi/<unit>/xuat-du-lieu/tep` — the `.xlsx` (managers; also while waiting).
 - Links on `/thong-tin`, `/xoa` and the waiting page.
 
 ## Testing

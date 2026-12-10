@@ -186,11 +186,12 @@ describe("delete a unit that has Đoàn sinh (spec 005)", () => {
     await seedDoanSinh(owner, A, troop);
   });
 
-  it("the first page explains the 7 days and the backup, and offers no working export", async () => {
+  it("the first page explains the 7 days and the backup, and links to the export (spec 006)", async () => {
     const html = await (await get(`/don-vi/${A}/xoa`, await login(MGR))).text();
     expect(html).toContain("Xóa sau 7 ngày");
     expect(html).toContain("6 giờ");
-    expect(html).toContain("sắp có");
+    expect(html).toContain("Nên xuất dữ liệu trước khi xóa.");
+    expect(html).toContain(`href="/don-vi/${A}/xuat-du-lieu"`);
     expect(html).not.toContain("disabled");
   });
 
