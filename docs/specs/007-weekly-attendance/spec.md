@@ -11,7 +11,7 @@ Phụ thuộc: spec 001, 002, 005, 006 (đã Implemented hoặc Approved).
 Sửa đổi: 10/12/2026 (PO, xem mock-up phần 1) — không đổi ngày sinh hoạt từng tuần, ngày là ngày
 sinh hoạt hằng tuần của đơn vị; sĩ số gia đình nhập riêng Đoàn sinh cũ, Đoàn sinh mới, Huynh
 trưởng (bỏ luật "mới không lớn hơn hiện diện"); trang xem tách khỏi trang ghi; lịch sử gọi là
-"Lịch sử sinh hoạt". Phê duyệt sửa đổi: khi PO merge PR build phần 1 (T1–T3).
+"Lịch sử sinh hoạt". Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/80.
 
 Ghi chú: PO trả lời câu hỏi mở 10/12/2026 và tách tính năng thành hai phần (PO): **Sĩ số gia
 đình** (con số, Huynh trưởng trực ghi cho cả đơn vị) và **Điểm danh Đoàn** (từng người, Đoàn tự
