@@ -67,7 +67,13 @@ const SECTIONS: { title: string; items: string[] }[] = [
     ],
   },
   {
-    title: "8. Sự cố và thay đổi",
+    title: "8. Liên hệ",
+    items: [
+      "Câu hỏi về điều khoản này, hoặc báo lỗi bảo mật: minhducqp97@gmail.com. Yêu cầu về dữ liệu của một người vẫn gửi cho đơn vị của người đó trước.",
+    ],
+  },
+  {
+    title: "9. Sự cố và thay đổi",
     items: [
       "Nếu dữ liệu bị lộ, dự án sẽ báo cho các đơn vị bị ảnh hưởng.",
       "Khi điều khoản đổi, đơn vị được báo để đồng ý lại.",
