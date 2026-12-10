@@ -31,11 +31,12 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
   `GENDER_LABEL`, `levelLabel`, `SQUAD_LABEL`, and the chức vụ text of `rolesByLeader`
   (`leaders.tsx`), split into an exported pure function so the screen and the file say the same.
   - **Đơn vị**: Mã, Tên đơn vị, Phường/xã, Tỉnh/thành, Tên chùa, Địa chỉ chùa, Ngày tạo.
-  - **Đoàn sinh**: Mã, Họ tên, Pháp danh, Giới tính, Tình trạng, Đoàn, Đội/Chúng/Đàn, Vai trò
+  - **Đoàn sinh**: Mã, Họ tên, Pháp danh, Ngày sinh, Giới tính, Tình trạng, Ngày vào GĐPT
+    (`joined_on`), Ngày Quy y (`vow_on`), Đoàn, Đội/Chúng/Đàn, Vai trò
     trong Đội ("Trưởng"/"Phó", using the group's kind: "Đội trưởng", "Chúng phó", ...), Bậc hiện
     tại, then per bậc in NQ V.24 order "Ngày lên <bậc>", "Ngày thi <bậc>", Tên phụ huynh, Số điện
     thoại phụ huynh (text cell, keeps the leading 0), Ngày thêm.
-  - **Huynh trưởng**: Mã, Họ tên, Pháp danh, Giới tính, Tình trạng, Email đăng nhập, Quản trị
+  - **Huynh trưởng**: Mã, Họ tên, Pháp danh, Tình trạng, Email đăng nhập, Quản trị
     viên (Có/Không), Chức vụ, Phụ trách Đoàn (Đoàn trưởng/phó positions plus giao tạm, spec 002
     "phụ trách"), Ngày thêm.
   - Multi-value cells joined with ", ". Timestamps (`created_at`) become the date in
@@ -80,10 +81,8 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
 - The id migration (T1) touches every table, function and many tests; it is its own PR, and
   must land before anything else merges on top of uuid code (open spec work, e.g. PR #64, is docs
   only).
-- Huynh trưởng have no gender in the data (plan 001: Huynh trưởng leave it empty), so that
-  column stays empty until a spec collects it.
-- The spec's Đoàn sinh columns leave out ngày sinh, ngày vào GĐPT, ngày Quy y and trại; the plan
-  follows the spec. Asked of the PO in the PR; adding them is a list entry each.
+- Huynh trưởng have no gender in the data, so the sheet has no gender column (PO, 10/12/2026);
+  added when a spec collects it.
 - CPU: 10 ms on the free plan. Build-time check: time `writeWorkbook` on 100 Đoàn sinh and 50
   Huynh trưởng in a test and keep it well under the limit; if not, compress less or stream.
 - Excel says "repair" for small part mistakes: the manual open is required before T3 merges.
