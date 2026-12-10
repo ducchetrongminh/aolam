@@ -1,0 +1,1751 @@
+{
+  "id": "59d8caee-439c-4646-b4bc-98f0261b1636",
+  "prevId": "593237b7-678a-4dfb-9360-b583480f31ea",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.account": {
+      "name": "account",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "account_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_admin": {
+          "name": "is_admin",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "account_unit_id_member_id_member_unit_id_id_fk": {
+          "name": "account_unit_id_member_id_member_unit_id_id_fk",
+          "tableFrom": "account",
+          "tableTo": "member",
+          "columnsFrom": [
+            "unit_id",
+            "member_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "account_member_id_unique": {
+          "name": "account_member_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "member_id"
+          ]
+        },
+        "account_unit_id_email_unique": {
+          "name": "account_unit_id_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "email"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"account\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "account_email_lower": {
+          "name": "account_email_lower",
+          "value": "\"account\".\"email\" = lower(\"account\".\"email\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.allowed_email": {
+      "name": "allowed_email",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "allowed_email_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "allowed_email_unit_id_unit_id_fk": {
+          "name": "allowed_email_unit_id_unit_id_fk",
+          "tableFrom": "allowed_email",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "allowed_email_unit_id_email_unique": {
+          "name": "allowed_email_unit_id_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "email"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"allowed_email\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "allowed_email_lower": {
+          "name": "allowed_email_lower",
+          "value": "\"allowed_email\".\"email\" = lower(\"allowed_email\".\"email\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.commune": {
+      "name": "commune",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "province_code": {
+          "name": "province_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "commune_province_code_province_code_fk": {
+          "name": "commune_province_code_province_code_fk",
+          "tableFrom": "commune",
+          "tableTo": "province",
+          "columnsFrom": [
+            "province_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.headcount": {
+      "name": "headcount",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "headcount_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "week_start": {
+          "name": "week_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "troop_id": {
+          "name": "troop_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meeting_on": {
+          "name": "meeting_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enrolled": {
+          "name": "enrolled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "returning_present": {
+          "name": "returning_present",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "new_present": {
+          "name": "new_present",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "huynh_truong_present": {
+          "name": "huynh_truong_present",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "saved_by": {
+          "name": "saved_by",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "saved_at": {
+          "name": "saved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "headcount_unit_id_unit_id_fk": {
+          "name": "headcount_unit_id_unit_id_fk",
+          "tableFrom": "headcount",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "headcount_unit_id_troop_id_troop_unit_id_id_fk": {
+          "name": "headcount_unit_id_troop_id_troop_unit_id_id_fk",
+          "tableFrom": "headcount",
+          "tableTo": "troop",
+          "columnsFrom": [
+            "unit_id",
+            "troop_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "headcount_week_troop": {
+          "name": "headcount_week_troop",
+          "nullsNotDistinct": true,
+          "columns": [
+            "unit_id",
+            "week_start",
+            "troop_id"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"headcount\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "headcount_week_monday": {
+          "name": "headcount_week_monday",
+          "value": "extract(isodow from \"headcount\".\"week_start\") = 1"
+        },
+        "headcount_meeting_in_week": {
+          "name": "headcount_meeting_in_week",
+          "value": "\"headcount\".\"meeting_on\" between \"headcount\".\"week_start\" and \"headcount\".\"week_start\" + 6"
+        },
+        "headcount_numbers": {
+          "name": "headcount_numbers",
+          "value": "\"headcount\".\"enrolled\" >= 0 and \"headcount\".\"huynh_truong_present\" >= 0 and coalesce(\"headcount\".\"returning_present\", 0) >= 0 and coalesce(\"headcount\".\"new_present\", 0) >= 0"
+        },
+        "headcount_row_kind": {
+          "name": "headcount_row_kind",
+          "value": "(\"headcount\".\"troop_id\" is null) = (\"headcount\".\"returning_present\" is null) and (\"headcount\".\"troop_id\" is null) = (\"headcount\".\"new_present\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.join_request": {
+      "name": "join_request",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "join_request_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dharma_name": {
+          "name": "dharma_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "join_request_unit_id_unit_id_fk": {
+          "name": "join_request_unit_id_unit_id_fk",
+          "tableFrom": "join_request",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "join_request_unit_id_email_unique": {
+          "name": "join_request_unit_id_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "email"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"join_request\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "join_request_email_lower": {
+          "name": "join_request_email_lower",
+          "value": "\"join_request\".\"email\" = lower(\"join_request\".\"email\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.member": {
+      "name": "member",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "member_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dharma_name": {
+          "name": "dharma_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "birth_date": {
+          "name": "birth_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gender": {
+          "name": "gender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "troop_id": {
+          "name": "troop_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "squad_id": {
+          "name": "squad_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "squad_role": {
+          "name": "squad_role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "joined_on": {
+          "name": "joined_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vow_on": {
+          "name": "vow_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guardian_name": {
+          "name": "guardian_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guardian_phone": {
+          "name": "guardian_phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "current_level": {
+          "name": "current_level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_mo_mat_on": {
+          "name": "lv_mo_mat_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_mo_mat_exam_on": {
+          "name": "lv_mo_mat_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_canh_mem_on": {
+          "name": "lv_canh_mem_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_canh_mem_exam_on": {
+          "name": "lv_canh_mem_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_chan_cung_on": {
+          "name": "lv_chan_cung_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_chan_cung_exam_on": {
+          "name": "lv_chan_cung_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_tung_bay_on": {
+          "name": "lv_tung_bay_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_tung_bay_exam_on": {
+          "name": "lv_tung_bay_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_huong_thien_on": {
+          "name": "lv_huong_thien_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_huong_thien_exam_on": {
+          "name": "lv_huong_thien_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_so_thien_on": {
+          "name": "lv_so_thien_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_so_thien_exam_on": {
+          "name": "lv_so_thien_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_trung_thien_on": {
+          "name": "lv_trung_thien_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_trung_thien_exam_on": {
+          "name": "lv_trung_thien_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_chanh_thien_on": {
+          "name": "lv_chanh_thien_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_chanh_thien_exam_on": {
+          "name": "lv_chanh_thien_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_hoa_on": {
+          "name": "lv_hoa_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_hoa_exam_on": {
+          "name": "lv_hoa_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_minh_on": {
+          "name": "lv_minh_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_minh_exam_on": {
+          "name": "lv_minh_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_kien_on": {
+          "name": "lv_kien_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_kien_exam_on": {
+          "name": "lv_kien_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_truc_on": {
+          "name": "lv_truc_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lv_truc_exam_on": {
+          "name": "lv_truc_exam_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "camp_tuyet_son_year": {
+          "name": "camp_tuyet_son_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "camp_tuyet_son_passed": {
+          "name": "camp_tuyet_son_passed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "camp_anoma_ni_lien_year": {
+          "name": "camp_anoma_ni_lien_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "camp_anoma_ni_lien_passed": {
+          "name": "camp_anoma_ni_lien_passed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "camp_tu_dat_da_ty_xa_khu_year": {
+          "name": "camp_tu_dat_da_ty_xa_khu_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "camp_tu_dat_da_ty_xa_khu_passed": {
+          "name": "camp_tu_dat_da_ty_xa_khu_passed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "member_squad_leader": {
+          "name": "member_squad_leader",
+          "columns": [
+            {
+              "expression": "squad_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"member\".\"squad_role\" = 'leader'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "member_unit_id_unit_id_fk": {
+          "name": "member_unit_id_unit_id_fk",
+          "tableFrom": "member",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "member_unit_id_troop_id_troop_unit_id_id_fk": {
+          "name": "member_unit_id_troop_id_troop_unit_id_id_fk",
+          "tableFrom": "member",
+          "tableTo": "troop",
+          "columnsFrom": [
+            "unit_id",
+            "troop_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "member_unit_id_troop_id_squad_id_squad_unit_id_troop_id_id_fk": {
+          "name": "member_unit_id_troop_id_squad_id_squad_unit_id_troop_id_id_fk",
+          "tableFrom": "member",
+          "tableTo": "squad",
+          "columnsFrom": [
+            "unit_id",
+            "troop_id",
+            "squad_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "troop_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "member_unit_id_id_unique": {
+          "name": "member_unit_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "id"
+          ]
+        },
+        "member_unit_id_id_kind_unique": {
+          "name": "member_unit_id_id_kind_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "id",
+            "kind"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"member\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "member_kind": {
+          "name": "member_kind",
+          "value": "\"member\".\"kind\" in ('doan_sinh', 'huynh_truong')"
+        },
+        "member_status": {
+          "name": "member_status",
+          "value": "\"member\".\"status\" in ('active', 'inactive', 'transferred')"
+        },
+        "member_gender": {
+          "name": "member_gender",
+          "value": "\"member\".\"gender\" in ('nam', 'nu')"
+        },
+        "member_squad_role": {
+          "name": "member_squad_role",
+          "value": "\"member\".\"squad_role\" in ('leader', 'assistant')"
+        },
+        "member_current_level": {
+          "name": "member_current_level",
+          "value": "\"member\".\"current_level\" in ('mo_mat', 'canh_mem', 'chan_cung', 'tung_bay', 'huong_thien', 'so_thien', 'trung_thien', 'chanh_thien', 'hoa', 'minh', 'kien', 'truc')"
+        },
+        "member_doan_sinh_profile": {
+          "name": "member_doan_sinh_profile",
+          "value": "\"member\".\"kind\" <> 'doan_sinh' or (\"member\".\"troop_id\" is not null and \"member\".\"birth_date\" is not null and \"member\".\"gender\" is not null)"
+        },
+        "member_squad_in_troop": {
+          "name": "member_squad_in_troop",
+          "value": "\"member\".\"squad_id\" is null or \"member\".\"troop_id\" is not null"
+        },
+        "member_role_needs_squad": {
+          "name": "member_role_needs_squad",
+          "value": "\"member\".\"squad_role\" is null or \"member\".\"squad_id\" is not null"
+        },
+        "member_lv_mo_mat_exam": {
+          "name": "member_lv_mo_mat_exam",
+          "value": "\"member\".\"lv_mo_mat_exam_on\" is null or \"member\".\"lv_mo_mat_on\" is not null"
+        },
+        "member_lv_canh_mem_exam": {
+          "name": "member_lv_canh_mem_exam",
+          "value": "\"member\".\"lv_canh_mem_exam_on\" is null or \"member\".\"lv_canh_mem_on\" is not null"
+        },
+        "member_lv_chan_cung_exam": {
+          "name": "member_lv_chan_cung_exam",
+          "value": "\"member\".\"lv_chan_cung_exam_on\" is null or \"member\".\"lv_chan_cung_on\" is not null"
+        },
+        "member_lv_tung_bay_exam": {
+          "name": "member_lv_tung_bay_exam",
+          "value": "\"member\".\"lv_tung_bay_exam_on\" is null or \"member\".\"lv_tung_bay_on\" is not null"
+        },
+        "member_lv_huong_thien_exam": {
+          "name": "member_lv_huong_thien_exam",
+          "value": "\"member\".\"lv_huong_thien_exam_on\" is null or \"member\".\"lv_huong_thien_on\" is not null"
+        },
+        "member_lv_so_thien_exam": {
+          "name": "member_lv_so_thien_exam",
+          "value": "\"member\".\"lv_so_thien_exam_on\" is null or \"member\".\"lv_so_thien_on\" is not null"
+        },
+        "member_lv_trung_thien_exam": {
+          "name": "member_lv_trung_thien_exam",
+          "value": "\"member\".\"lv_trung_thien_exam_on\" is null or \"member\".\"lv_trung_thien_on\" is not null"
+        },
+        "member_lv_chanh_thien_exam": {
+          "name": "member_lv_chanh_thien_exam",
+          "value": "\"member\".\"lv_chanh_thien_exam_on\" is null or \"member\".\"lv_chanh_thien_on\" is not null"
+        },
+        "member_lv_hoa_exam": {
+          "name": "member_lv_hoa_exam",
+          "value": "\"member\".\"lv_hoa_exam_on\" is null or \"member\".\"lv_hoa_on\" is not null"
+        },
+        "member_lv_minh_exam": {
+          "name": "member_lv_minh_exam",
+          "value": "\"member\".\"lv_minh_exam_on\" is null or \"member\".\"lv_minh_on\" is not null"
+        },
+        "member_lv_kien_exam": {
+          "name": "member_lv_kien_exam",
+          "value": "\"member\".\"lv_kien_exam_on\" is null or \"member\".\"lv_kien_on\" is not null"
+        },
+        "member_lv_truc_exam": {
+          "name": "member_lv_truc_exam",
+          "value": "\"member\".\"lv_truc_exam_on\" is null or \"member\".\"lv_truc_on\" is not null"
+        },
+        "member_camp_tuyet_son_passed": {
+          "name": "member_camp_tuyet_son_passed",
+          "value": "not \"member\".\"camp_tuyet_son_passed\" or \"member\".\"camp_tuyet_son_year\" is not null"
+        },
+        "member_camp_anoma_ni_lien_passed": {
+          "name": "member_camp_anoma_ni_lien_passed",
+          "value": "not \"member\".\"camp_anoma_ni_lien_passed\" or \"member\".\"camp_anoma_ni_lien_year\" is not null"
+        },
+        "member_camp_tu_dat_da_ty_xa_khu_passed": {
+          "name": "member_camp_tu_dat_da_ty_xa_khu_passed",
+          "value": "not \"member\".\"camp_tu_dat_da_ty_xa_khu_passed\" or \"member\".\"camp_tu_dat_da_ty_xa_khu_year\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.position": {
+      "name": "position",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "position_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_kind": {
+          "name": "member_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'huynh_truong'"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "troop_id": {
+          "name": "troop_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "position_single_holder": {
+          "name": "position_single_holder",
+          "columns": [
+            {
+              "expression": "unit_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"position\".\"kind\" in ('unit_head', 'head_leader', 'secretary', 'treasurer')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "position_member_kind": {
+          "name": "position_member_kind",
+          "columns": [
+            {
+              "expression": "member_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"position\".\"troop_id\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "position_troop_leader": {
+          "name": "position_troop_leader",
+          "columns": [
+            {
+              "expression": "troop_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"position\".\"kind\" = 'troop_leader'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "position_member_troop": {
+          "name": "position_member_troop",
+          "columns": [
+            {
+              "expression": "member_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "troop_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"position\".\"troop_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "position_unit_id_member_id_member_kind_member_unit_id_id_kind_fk": {
+          "name": "position_unit_id_member_id_member_kind_member_unit_id_id_kind_fk",
+          "tableFrom": "position",
+          "tableTo": "member",
+          "columnsFrom": [
+            "unit_id",
+            "member_id",
+            "member_kind"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id",
+            "kind"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "position_unit_id_troop_id_troop_unit_id_id_fk": {
+          "name": "position_unit_id_troop_id_troop_unit_id_id_fk",
+          "tableFrom": "position",
+          "tableTo": "troop",
+          "columnsFrom": [
+            "unit_id",
+            "troop_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"position\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "member_kind_huynh_truong": {
+          "name": "member_kind_huynh_truong",
+          "value": "\"position\".\"member_kind\" = 'huynh_truong'"
+        },
+        "position_kind": {
+          "name": "position_kind",
+          "value": "(\"position\".\"kind\" in ('unit_head', 'head_leader', 'deputy_head_leader', 'secretary', 'treasurer', 'trainee_leader') and \"position\".\"troop_id\" is null)\n        or (\"position\".\"kind\" in ('troop_leader', 'assistant_troop_leader') and \"position\".\"troop_id\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.province": {
+      "name": "province",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.session": {
+      "name": "session",
+      "schema": "",
+      "columns": {
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.squad": {
+      "name": "squad",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "squad_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "troop_id": {
+          "name": "troop_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "squad_troop_name": {
+          "name": "squad_troop_name",
+          "columns": [
+            {
+              "expression": "unit_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "troop_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(regexp_replace(btrim(\"name\"), '[[:space:]]+', ' ', 'g'))",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "squad_unit_id_troop_id_troop_unit_id_id_fk": {
+          "name": "squad_unit_id_troop_id_troop_unit_id_id_fk",
+          "tableFrom": "squad",
+          "tableTo": "troop",
+          "columnsFrom": [
+            "unit_id",
+            "troop_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "squad_unit_id_troop_id_id_unique": {
+          "name": "squad_unit_id_troop_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "troop_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"squad\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "squad_kind": {
+          "name": "squad_kind",
+          "value": "\"squad\".\"kind\" in ('doi', 'chung', 'dan')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.troop": {
+      "name": "troop",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "troop_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "branch": {
+          "name": "branch",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gender": {
+          "name": "gender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "troop_unit_name": {
+          "name": "troop_unit_name",
+          "columns": [
+            {
+              "expression": "unit_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(regexp_replace(btrim(\"name\"), '[[:space:]]+', ' ', 'g'))",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "troop_unit_id_unit_id_fk": {
+          "name": "troop_unit_id_unit_id_fk",
+          "tableFrom": "troop",
+          "tableTo": "unit",
+          "columnsFrom": [
+            "unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "troop_unit_id_id_unique": {
+          "name": "troop_unit_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unit_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"troop\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "troop_branch": {
+          "name": "troop_branch",
+          "value": "\"troop\".\"branch\" in ('dong', 'thieu', 'thanh')"
+        },
+        "troop_gender": {
+          "name": "troop_gender",
+          "value": "\"troop\".\"gender\" in ('nam', 'nu', 'chung')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.troop_assignment": {
+      "name": "troop_assignment",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "troop_assignment_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "unit_id": {
+          "name": "unit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "member_kind": {
+          "name": "member_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'huynh_truong'"
+        },
+        "troop_id": {
+          "name": "troop_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "troop_assignment_unit_id_member_id_member_kind_member_unit_id_id_kind_fk": {
+          "name": "troop_assignment_unit_id_member_id_member_kind_member_unit_id_id_kind_fk",
+          "tableFrom": "troop_assignment",
+          "tableTo": "member",
+          "columnsFrom": [
+            "unit_id",
+            "member_id",
+            "member_kind"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id",
+            "kind"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "troop_assignment_unit_id_troop_id_troop_unit_id_id_fk": {
+          "name": "troop_assignment_unit_id_troop_id_troop_unit_id_id_fk",
+          "tableFrom": "troop_assignment",
+          "tableTo": "troop",
+          "columnsFrom": [
+            "unit_id",
+            "troop_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "troop_assignment_member_id_troop_id_unique": {
+          "name": "troop_assignment_member_id_troop_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "member_id",
+            "troop_id"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"troop_assignment\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "member_kind_huynh_truong": {
+          "name": "member_kind_huynh_truong",
+          "value": "\"troop_assignment\".\"member_kind\" = 'huynh_truong'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.unit": {
+      "name": "unit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "unit_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "commune": {
+          "name": "commune",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "temple_name": {
+          "name": "temple_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "temple_address": {
+          "name": "temple_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "join_token": {
+          "name": "join_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "terms_version": {
+          "name": "terms_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms_accepted_at": {
+          "name": "terms_accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms_accepted_by_email": {
+          "name": "terms_accepted_by_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delete_requested_at": {
+          "name": "delete_requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meeting_weekday": {
+          "name": "meeting_weekday",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 7
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "unit_commune_commune_code_fk": {
+          "name": "unit_commune_commune_code_fk",
+          "tableFrom": "unit",
+          "tableTo": "commune",
+          "columnsFrom": [
+            "commune"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unit_join_token_unique": {
+          "name": "unit_join_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "join_token"
+          ]
+        }
+      },
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"unit\".\"id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
+      "checkConstraints": {
+        "unit_meeting_weekday": {
+          "name": "unit_meeting_weekday",
+          "value": "\"unit\".\"meeting_weekday\" between 1 and 7"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

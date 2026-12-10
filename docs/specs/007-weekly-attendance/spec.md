@@ -8,6 +8,10 @@ phụ trách Đoàn); spec 005 (xóa đơn vị); spec 006 (xuất dữ liệu �
 liệu giữa các đơn vị); quy trình [weekly-attendance.md](../../domain/processes/weekly-attendance.md);
 `NQ III.16.4.g`, `NQ III.17.4.b`, `NQ IV.20.3`, `NQ VIII.43.1.a`; `docs/constitution.md` VI.
 Phụ thuộc: spec 001, 002, 005, 006 (đã Implemented hoặc Approved).
+Sửa đổi: 10/12/2026 (PO, xem mock-up phần 1) — không đổi ngày sinh hoạt từng tuần, ngày là ngày
+sinh hoạt hằng tuần của đơn vị; sĩ số gia đình nhập riêng Đoàn sinh cũ, Đoàn sinh mới, Huynh
+trưởng (bỏ luật "mới không lớn hơn hiện diện"); trang xem tách khỏi trang ghi; lịch sử gọi là
+"Lịch sử sinh hoạt". Phê duyệt sửa đổi: khi PO merge PR build phần 1 (T1–T3).
 
 Ghi chú: PO trả lời câu hỏi mở 10/12/2026 và tách tính năng thành hai phần (PO): **Sĩ số gia
 đình** (con số, Huynh trưởng trực ghi cho cả đơn vị) và **Điểm danh Đoàn** (từng người, Đoàn tự
@@ -35,34 +39,40 @@ khiển sinh hoạt Đoàn hằng tuần (`NQ III.16.4.g`).
 - Một tuần tính từ Thứ Hai đến Chủ nhật. **Tuần hiện tại** là tuần có hôm nay. Mỗi tuần **một
   buổi sinh hoạt** (PO): mỗi Đoàn nhiều nhất một dòng sĩ số gia đình và một bản ghi điểm danh mỗi
   tuần. Các buổi ngày lễ, Sóc Vọng không ghi riêng.
-- **Ngày sinh hoạt** của một tuần: mặc định là ngày sinh hoạt hằng tuần của đơn vị trong tuần đó;
-  người ghi đổi được sang ngày khác trong cùng tuần (PO). Ngày sinh hoạt không được sau hôm nay.
+- **Ngày sinh hoạt** của một tuần là ngày sinh hoạt hằng tuần của đơn vị trong tuần đó; không
+  đổi, không chọn ngày khác (PO, sửa đổi 10/12/2026). Ngày được lưu cùng số liệu tuần.
 - Tuần mở mặc định: tuần của ngày sinh hoạt hằng tuần gần nhất, tính cả hôm nay (đơn vị sinh hoạt
   Chủ nhật: Chủ nhật mở tuần hiện tại, Thứ Hai đến Thứ Bảy mở tuần trước). Người dùng chuyển sang
-  tuần trước, tuần sau, không quá tuần hiện tại.
+  tuần trước, tuần sau, không quá tuần mặc định (ngày sinh hoạt không bao giờ sau hôm nay).
 - Tuần đơn vị nghỉ thì không ai ghi; không có tính năng "nghỉ" (PO). Tuần không có số liệu hiện
   "Chưa ghi".
 - Ngày viết như spec 001 (`dd/mm/yyyy`), có thêm thứ, vd. "Chủ nhật 06/12/2026".
 
 ### Phần 1: Sĩ số gia đình
 Huynh trưởng trực ghi cho cả đơn vị một **bảng sĩ số tuần**: mỗi Đoàn một dòng con số, cộng một
-dòng cho Ban Thường vụ. Không ghi tên ai.
+dòng cho Ban Thường vụ. Không ghi tên ai. Trang xem tuần chỉ hiện số; nút "Ghi sĩ số" (hoặc "Sửa
+sĩ số") mở trang ghi riêng (PO, mock-up).
 
 | Ô | Ý nghĩa |
 |---|---|
 | Sĩ số | Số Đoàn sinh của Đoàn. Điền sẵn số Đoàn sinh đang sinh hoạt của Đoàn trong ứng dụng (spec 001); người ghi sửa được |
-| Đoàn sinh hiện diện | Số Đoàn sinh có mặt, kể cả Đoàn sinh mới |
-| Đoàn sinh mới (PO) | Trong số hiện diện, bao nhiêu người lần đầu đến sinh hoạt |
+| Đoàn sinh cũ hiện diện | Số Đoàn sinh có mặt, **không** kể Đoàn sinh mới (PO, sửa đổi 10/12/2026) |
+| Đoàn sinh mới hiện diện (PO) | Số người lần đầu đến sinh hoạt |
 | Huynh trưởng hiện diện | Số Huynh trưởng có mặt ở Đoàn, không tính người đã đếm ở Ban Thường vụ |
 | Sĩ số Ban Thường vụ (một dòng cho cả đơn vị; BTV = Ban Thường vụ, PO) | Số Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) của đơn vị. Điền sẵn số Huynh trưởng đang sinh hoạt giữ chức vụ Thường vụ trong ứng dụng (spec 002), mỗi người đếm một lần (PO); người ghi sửa được |
 | Ban Thường vụ hiện diện | Số Thường vụ có mặt |
 
-- **Hiện diện toàn gia đình** = tổng Đoàn sinh hiện diện + tổng Huynh trưởng hiện diện + Ban
-  Thường vụ hiện diện. Ứng dụng cộng, kèm tổng sĩ số và tổng Đoàn sinh mới.
-- Nếu Đoàn đã có điểm danh tuần đó (phần 2), các ô của Đoàn điền sẵn từ điểm danh (Đoàn sinh
-  hiện diện, Huynh trưởng hiện diện); người ghi sửa được, vd. bớt Thường vụ đã đếm ở ô
-  Ban Thường vụ. Đoàn không điểm danh thì người ghi tự điền.
-- Đoàn không có ai đến thì ghi 0. Đoàn để trống thì "Chưa ghi" và không cộng.
+- Người ghi nhập từng thành phần; ứng dụng cộng (PO). **Hiện diện của Đoàn** = Đoàn sinh cũ +
+  Đoàn sinh mới + Huynh trưởng. **Đoàn sinh hiện diện** = cũ + mới. **Hiện diện toàn gia đình** =
+  tổng hiện diện các Đoàn + Ban Thường vụ hiện diện. Trang xem hiện hiện diện toàn gia đình, kèm
+  Đoàn sinh hiện diện / tổng sĩ số, Huynh trưởng, Ban Thường vụ hiện diện / sĩ số.
+- Sĩ số chỉ đếm Đoàn sinh, không tính Huynh trưởng (PO).
+- Nếu Đoàn đã có điểm danh tuần đó (phần 2), các ô của Đoàn điền sẵn từ điểm danh (số Đoàn sinh
+  "Có mặt" vào Đoàn sinh cũ, Huynh trưởng hiện diện); người ghi sửa được, vd. chuyển người mới
+  sang ô Đoàn sinh mới, bớt Thường vụ đã đếm ở ô Ban Thường vụ. Đoàn không điểm danh thì người ghi
+  tự điền.
+- Đoàn không có ai đến thì ghi 0. Đoàn để trống cả ba ô hiện diện thì "Chưa ghi" và không cộng;
+  ô trống trong một Đoàn đã ghi tính là 0.
 - Ai ghi: mọi Huynh trưởng của đơn vị, kể cả Tập sự (ứng dụng không biết ai trực tuần nào; PO).
 
 ### Phần 2: Điểm danh Đoàn
@@ -126,34 +136,33 @@ Ngày sinh hoạt của đơn vị, tuần
   Bảy VÀ mở vào Thứ Bảy hoặc Chủ nhật THÌ hiện tuần hiện tại; Thứ Hai đến Thứ Sáu THÌ tuần trước.
   Tiêu đề ghi ngày sinh hoạt, vd. "Thứ Bảy 05/12/2026".
 - [ ] KHI 23:30 Chủ nhật giờ Việt Nam THÌ vẫn là Chủ nhật, kể cả khi máy chủ chạy giờ UTC.
-- [ ] KHI bấm tuần trước / tuần sau THÌ trang chuyển tuần; ở tuần hiện tại THÌ không có nút tuần
-  sau.
-- [ ] KHI đổi ngày sinh hoạt của một tuần sang ngày khác trong cùng tuần THÌ lưu được; sang ngày
-  ngoài tuần hoặc sau hôm nay THÌ không lưu và được báo lý do.
+- [ ] KHI bấm tuần trước / tuần sau THÌ trang chuyển tuần; ở tuần mở mặc định THÌ không có nút
+  tuần sau, gửi thẳng một tuần sau đó cũng không ghi được.
 - [ ] KHI đổi ngày sinh hoạt hằng tuần của đơn vị THÌ các tuần đã ghi giữ nguyên ngày đã lưu.
 
 Sĩ số gia đình
 - [ ] KHI Huynh trưởng mở trang chủ đơn vị THÌ có lối vào "Sĩ số".
-- [ ] KHI mở sĩ số một tuần chưa ghi THÌ mỗi Đoàn của đơn vị một dòng với các ô Sĩ số (điền sẵn
-  số Đoàn sinh đang sinh hoạt của Đoàn), Đoàn sinh hiện diện, Đoàn sinh mới, Huynh trưởng hiện
-  diện, và một dòng Ban Thường vụ với Sĩ số (điền sẵn số Huynh trưởng đang sinh hoạt giữ chức vụ
-  Thường vụ, một người giữ hai chức vụ đếm một lần) và Ban Thường vụ hiện diện (PO).
+- [ ] KHI mở sĩ số một tuần chưa ghi THÌ trang nói tuần chưa ghi và có nút "Ghi sĩ số"; trang ghi
+  có mỗi Đoàn của đơn vị ba ô hiện diện (Đoàn sinh cũ, Đoàn sinh mới, Huynh trưởng) và Sĩ số Đoàn
+  sinh (điền sẵn số Đoàn sinh đang sinh hoạt của Đoàn, sửa được), và Ban Thường vụ với ô có mặt và
+  Sĩ số (điền sẵn số Huynh trưởng đang sinh hoạt giữ chức vụ Thường vụ, một người giữ hai chức vụ
+  đếm một lần) (PO).
 - [ ] KHI Sĩ số điền sẵn THÌ tính theo số liệu lúc mở trang; đã lưu thì giữ số đã lưu, không tự
   đổi khi sau này thêm, bớt Đoàn sinh hoặc đổi chức vụ.
-- [ ] KHI Đoàn đã có điểm danh tuần đó THÌ ô Đoàn sinh hiện diện và Huynh trưởng hiện diện của Đoàn điền sẵn số "Có mặt" từ điểm danh; sửa được. Đoàn không điểm danh THÌ
+- [ ] KHI Đoàn đã có điểm danh tuần đó THÌ ô Đoàn sinh cũ và Huynh trưởng hiện diện của Đoàn điền sẵn số "Có mặt" từ điểm danh; sửa được. Đoàn không điểm danh THÌ
   các ô trống (trừ Sĩ số), người ghi tự điền.
 - [ ] KHI một Đoàn không bao giờ điểm danh THÌ sĩ số gia đình của Đoàn vẫn ghi, xem, cộng bình
   thường; không có cảnh báo thiếu điểm danh.
-- [ ] KHI nhập số THÌ mỗi ô chỉ nhận số nguyên từ 0; Đoàn sinh mới không lớn hơn Đoàn sinh hiện
-  diện; sai THÌ không lưu, báo ô nào sai, số đã nhập vẫn còn.
-- [ ] KHI lưu THÌ trang hiện hiện diện toàn gia đình = tổng Đoàn sinh hiện diện + tổng Huynh
-  trưởng hiện diện + Ban Thường vụ hiện diện, kèm tổng sĩ số và tổng Đoàn sinh mới; Đoàn để trống
-  hiện "Chưa ghi" và không cộng.
+- [ ] KHI nhập số THÌ mỗi ô chỉ nhận số nguyên từ 0; sai THÌ không lưu, báo ô nào sai, số đã
+  nhập vẫn còn.
+- [ ] KHI lưu THÌ trang xem hiện hiện diện toàn gia đình = tổng (Đoàn sinh cũ + Đoàn sinh mới +
+  Huynh trưởng) các Đoàn + Ban Thường vụ hiện diện, kèm Đoàn sinh hiện diện / tổng sĩ số; mỗi
+  Đoàn hiện hiện diện của Đoàn; Đoàn để trống hiện "Chưa ghi" và không cộng.
 - [ ] KHI mở một tuần đã ghi THÌ thấy số đã lưu, ai lưu lần cuối và lúc nào; sửa, lưu là thay số
   cũ; mỗi tuần chỉ một bảng sĩ số gia đình.
-- [ ] KHI mở lịch sử sĩ số gia đình THÌ thấy các tuần đã ghi, mới nhất trước, mỗi tuần một dòng
-  (ngày sinh hoạt, hiện diện toàn gia đình, Đoàn sinh mới); 12 tuần một trang, có nút xem thêm;
-  chưa ghi tuần nào THÌ nói vậy, không hiện bảng trống.
+- [ ] KHI mở "Lịch sử sinh hoạt" THÌ thấy các tuần đã ghi, mới nhất trước, mỗi tuần một dòng
+  (ngày sinh hoạt, hiện diện toàn gia đình, Đoàn sinh hiện diện / sĩ số, Huynh trưởng, Ban Thường
+  vụ); 12 tuần một trang, có nút xem thêm; chưa ghi tuần nào THÌ nói vậy, không hiện bảng trống.
 - [ ] KHI đơn vị chưa có Đoàn nào THÌ trang nói chưa có Đoàn và chỉ chỗ tạo Đoàn (spec 001); vẫn
   ghi được dòng Ban Thường vụ.
 
@@ -166,7 +175,6 @@ Sĩ số gia đình
   dấu; Thường vụ không phụ trách Đoàn không có trong danh sách.
 - [ ] KHI có Đoàn sinh, Huynh trưởng bị ẩn vì ngày gia nhập sau ngày sinh hoạt, hoặc vì đã có
   trong điểm danh của Đoàn khác cùng tuần THÌ trang ghi số người bị ẩn và lý do.
-- [ ] KHI người ghi đổi ngày sinh hoạt THÌ danh sách tính lại theo ngày mới.
 - [ ] KHI điểm danh THÌ mỗi người có ba lựa chọn "Có mặt", "Vắng có phép", "Vắng không phép",
   mỗi lựa chọn có vùng bấm ít nhất 44×44px; số có mặt và số người chưa đánh dấu cập nhật ngay.
 - [ ] KHI bấm "Tất cả có mặt" THÌ mọi người chưa đánh dấu thành "Có mặt"; người đã đánh dấu giữ
@@ -243,7 +251,7 @@ Giao diện
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
 Không còn. PO trả lời ngày 10/12/2026: tách hai phần (sĩ số gia đình, điểm danh Đoàn), cả hai không
 bắt buộc, Đoàn không điểm danh thì Huynh trưởng trực điền con số; ba trạng thái; một buổi mỗi
-tuần, đổi được ngày trong tuần, đơn vị đặt ngày sinh hoạt; mọi Huynh trưởng xem điểm danh từng
+tuần, đơn vị đặt ngày sinh hoạt (sửa đổi 10/12/2026: không đổi ngày từng tuần); mọi Huynh trưởng xem điểm danh từng
 người và ghi được sĩ số gia đình; không khóa tuần cũ; không nhập file; giữ đến khi bị xóa; 12 tuần
 ổn; xóa Đoàn thì xóa luôn sĩ số; chấp nhận giới hạn ghi muộn; không có tính năng nghỉ; gọi
 "Đoàn sinh mới"; BTV là Ban Thường vụ; điểm danh gồm Đoàn sinh và Huynh trưởng phụ trách Đoàn;

@@ -11,6 +11,7 @@ import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
 import { doanSinhForm } from "./doan-sinh-form";
 import { exportRoutes } from "./export";
+import { headcountRoutes } from "./headcount";
 import { parseId } from "./ids";
 import { importRoutes, readUploadFirst } from "./import";
 import { invite } from "./invite";
@@ -286,6 +287,7 @@ units.route("/", doanSinh);
 units.route("/", unitInfo);
 units.route("/", deleteUnit);
 units.route("/", exportRoutes);
+units.route("/", headcountRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
@@ -306,6 +308,7 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
             Yêu cầu tham gia
           </NavRow>
         )}
+        <NavRow href={`/don-vi/${u.unitId}/si-so`}>Sĩ số</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
         {u.roles.isManager && (

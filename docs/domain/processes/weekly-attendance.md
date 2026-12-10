@@ -22,10 +22,10 @@ Nội quy không quy định cách ghi sĩ số, mẫu sổ hay việc báo sĩ 
 
 ## Trong ứng dụng (spec 007)
 1. Người quản lý đặt ngày sinh hoạt hằng tuần của đơn vị (mặc định Chủ nhật; có gia đình sinh
-   hoạt Thứ Bảy). Mỗi tuần một buổi; ngày đổi được trong tuần.
-2. **Sĩ số gia đình.** Sau buổi sinh hoạt, Huynh trưởng trực ghi cho mỗi Đoàn: sĩ số, Đoàn sinh
-   hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện; cộng dòng Ban Thường vụ (sĩ số, hiện diện). Ứng dụng cộng
-   ra hiện diện toàn gia đình.
+   hoạt Thứ Bảy). Mỗi tuần một buổi, vào ngày đó.
+2. **Sĩ số gia đình.** Sau buổi sinh hoạt, Huynh trưởng trực ghi cho mỗi Đoàn: sĩ số Đoàn sinh,
+   Đoàn sinh cũ, Đoàn sinh mới và Huynh trưởng hiện diện; cộng dòng Ban Thường vụ (sĩ số, hiện
+   diện). Ứng dụng cộng ra hiện diện từng Đoàn và toàn gia đình.
 3. **Điểm danh Đoàn.** Huynh trưởng phụ trách Đoàn (hoặc Ban Thường vụ, Quản trị viên) đánh dấu từng Đoàn sinh
    và Huynh trưởng phụ trách Đoàn Có mặt / Vắng có phép / Vắng
    không phép. Đoàn đã điểm danh thì số hiện diện ở sĩ số gia đình điền sẵn từ đó. Cả hai không bắt buộc: Đoàn không điểm danh thì

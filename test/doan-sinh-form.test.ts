@@ -508,7 +508,8 @@ describe("every POST route as a view-only leader (A3)", () => {
     expect(routes.length).toBeGreaterThan(15);
     const before = (await owner.query(`select count(*) from member`)).rows[0].count;
     const beforeTroops = (await owner.query(`select count(*) from troop`)).rows[0].count;
-    const allowed = new Set(["/don-vi/:unit/roi"]); // anyone may leave a unit
+    // Anyone may leave a unit; every Huynh trưởng may save sĩ số gia đình (spec 007, PO).
+    const allowed = new Set(["/don-vi/:unit/roi", "/don-vi/:unit/si-so/ghi"]);
     for (const route of routes) {
       if (allowed.has(route)) continue;
       const kind = route.includes("/doan-sinh/")

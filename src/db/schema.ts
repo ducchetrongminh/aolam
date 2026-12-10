@@ -8,6 +8,7 @@ import {
   integer,
   pgPolicy,
   pgTable,
+  smallint,
   text,
   timestamp,
   unique,
@@ -68,8 +69,10 @@ export const unit = pgTable(
     // Spec 005, ADR 0014: when a manager asked to delete the unit (null = not asked). Written only
     // by the owner functions request_unit_delete / cancel_unit_delete; the app role cannot update it.
     deleteRequestedAt: timestamp("delete_requested_at", { withTimezone: true }),
+    // Spec 007, ADR 0017: the weekly meeting day, ISO 1 = Thứ Hai … 7 = Chủ nhật (NQ III.17.4.b).
+    meetingWeekday: smallint("meeting_weekday").notNull().default(7),
   },
-  (t) => [isolation(t.id)],
+  (t) => [check("unit_meeting_weekday", sql`${t.meetingWeekday} between 1 and 7`), isolation(t.id)],
 );
 
 // Every member of the unit (ADR 0011): a Đoàn sinh or a Huynh trưởng. Spec 001 adds the Đoàn
@@ -399,3 +402,48 @@ export const commune = pgTable("commune", {
     .notNull()
     .references(() => province.code),
 });
+
+// Sĩ số gia đình (spec 007 part 1, ADR 0017): one row per Đoàn per week, plus the Ban Thường vụ
+// row (`troop_id` null: `enrolled` and `huynh_truong_present` only). Numbers, no names. Saving a
+// week writes `meeting_on`, `saved_by` and `saved_at` equal on every row (`headcount.tsx`).
+export const headcount = pgTable(
+  "headcount",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    troopId: integer("troop_id"),
+    meetingOn: date("meeting_on", { mode: "string" }).notNull(),
+    enrolled: integer("enrolled").notNull(),
+    returningPresent: integer("returning_present"),
+    newPresent: integer("new_present"),
+    huynhTruongPresent: integer("huynh_truong_present").notNull(),
+    // Set to null when that Huynh trưởng is deleted (migration 0026: `set null (saved_by)`).
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("headcount_week_troop").on(t.unitId, t.weekStart, t.troopId).nullsNotDistinct(),
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    check("headcount_week_monday", sql`extract(isodow from ${t.weekStart}) = 1`),
+    check(
+      "headcount_meeting_in_week",
+      sql`${t.meetingOn} between ${t.weekStart} and ${t.weekStart} + 6`,
+    ),
+    check(
+      "headcount_numbers",
+      sql`${t.enrolled} >= 0 and ${t.huynhTruongPresent} >= 0 and coalesce(${t.returningPresent}, 0) >= 0 and coalesce(${t.newPresent}, 0) >= 0`,
+    ),
+    // A Đoàn row has both Đoàn sinh numbers; the Ban Thường vụ row has neither.
+    check(
+      "headcount_row_kind",
+      sql`(${t.troopId} is null) = (${t.returningPresent} is null) and (${t.troopId} is null) = (${t.newPresent} is null)`,
+    ),
+    isolation(t.unitId),
+  ],
+);
