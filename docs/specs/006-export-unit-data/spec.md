@@ -2,6 +2,7 @@
 
 Trạng thái: Approved
 Phê duyệt: khi PO merge https://github.com/ducchetrongminh/aolam/pull/75 (PO trả lời câu hỏi mở 10/12/2026)
+Sửa đổi: 10/12/2026 — sheet Đoàn sinh thêm ngày sinh, ngày vào GĐPT, ngày Quy y, trại (năm dự, đạt hay chưa); sheet Huynh trưởng bỏ cột giới tính, vì ứng dụng chưa lưu giới tính Huynh trưởng, khi nào có thì xuất (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/76.
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/47; spec 005 (nút "Tải dữ liệu" đang tắt trên trang xác nhận xóa); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0013 (đọc, ghi file bảng tính); ADR 0015 (mã số nguyên); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu một người, làm riêng).
 
 ## Tại sao
@@ -19,8 +20,8 @@ Thường vụ và Quản trị viên (người quản lý) tải về **một t
 - Giá trị mã hóa ghi thành chữ tiếng Việt như trên màn hình (vd. "Đang sinh hoạt", "Nam", "Oanh Vũ"); ngày ghi kiểu ngày của Excel, hiển thị dd/mm/yyyy.
 - Ba sheet (PO, 10/12/2026):
   - **Đơn vị**: mã, tên, phường/xã, tỉnh, tên chùa, địa chỉ chùa, ngày tạo.
-  - **Đoàn sinh**: mã, họ tên, pháp danh, giới tính, tình trạng, Đoàn, Đội/Chúng/Đàn, vai trò trong Đội, bậc hiện tại, ngày lên từng bậc, ngày thi từng bậc, tên và số điện thoại phụ huynh, ngày thêm.
-  - **Huynh trưởng**: mã, họ tên, pháp danh, giới tính, tình trạng, email đăng nhập, Quản trị viên (Có/Không), chức vụ (vd. "Liên Đoàn trưởng, Đoàn trưởng Oanh Vũ Nam"), phụ trách Đoàn (vd. "Thiếu Nam, Thiếu Nữ"), ngày thêm.
+  - **Đoàn sinh**: mã, họ tên, pháp danh, ngày sinh, giới tính, tình trạng, ngày vào GĐPT, ngày Quy y, Đoàn, Đội/Chúng/Đàn, vai trò trong Đội, bậc hiện tại, ngày lên từng bậc, ngày thi từng bậc, năm dự và đạt (Có/Không) từng trại, tên và số điện thoại phụ huynh, ngày thêm.
+  - **Huynh trưởng**: mã, họ tên, pháp danh, tình trạng, email đăng nhập, Quản trị viên (Có/Không), chức vụ (vd. "Liên Đoàn trưởng, Đoàn trưởng Oanh Vũ Nam"), phụ trách Đoàn (vd. "Thiếu Nam, Thiếu Nữ"), ngày thêm.
 - Tải được ở: trang cài đặt đơn vị, và nút "Tải dữ liệu" trên trang xác nhận xóa (spec 005), kể cả khi đơn vị đang chờ xóa.
 - Trước khi tải, nhắc: tệp chứa dữ liệu cá nhân của trẻ em; giữ cẩn thận, không gửi lên nhóm chung.
 
