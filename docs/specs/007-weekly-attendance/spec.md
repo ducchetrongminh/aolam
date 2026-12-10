@@ -1,7 +1,7 @@
 # Spec 007: Weekly attendance (Sĩ số và điểm danh hằng tuần)
 
 Trạng thái: Approved
-Phê duyệt: khi PO merge PR của nhánh này (PO trả lời mọi câu hỏi mở 10/12/2026)
+Phê duyệt: khi PO merge https://github.com/ducchetrongminh/aolam/pull/64 (PO trả lời mọi câu hỏi mở 10/12/2026)
 Liên quan: issue #54 ("ghi nhận sĩ số tuần", PO); spec 001 (Đoàn sinh, Đoàn, Đội/Chúng/Đàn,
 quyền phụ trách Đoàn; "Điểm danh" ở mục Ngoài phạm vi); spec 002 (người quản lý, Thường vụ,
 phụ trách Đoàn); spec 005 (xóa đơn vị); spec 006 (xuất dữ liệu đơn vị); ADR 0006 (cách ly dữ
