@@ -52,5 +52,6 @@ a daily job deletes it for real once 7 days have passed. All of the unit's table
 - Cascade through `troop`, `squad`, `member`, `position`, `account` in one statement: the DB test
   deletes a unit with every kind of row (that is why `NO ACTION` is needed).
 - A late cron means deletion after 7 days, never before; the wait is a minimum.
-- Neon recovery window and backup length are not in the repo; the confirm page says "một thời gian"
-  until the owner sets `BACKUP_DAYS` in `src/delete-unit.tsx`.
+- Neon recovery window and backup length are not in the repo; the PO gave 6 hours (Neon history) and a weekly backup file kept 5 to 10 weeks; the page states
+  6 hours and 10 weeks. The weekly backup job is not built yet and must exist before real data
+  (runbook).

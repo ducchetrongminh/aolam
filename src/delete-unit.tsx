@@ -25,9 +25,11 @@ deleteUnit.use("/don-vi/:unit/xoa", managersOnly);
 deleteUnit.use("/don-vi/:unit/xoa/*", managersOnly);
 
 export const GRACE_DAYS = 7;
-// How long Neon's recovery window and backups still hold the data after the real delete (spec 005).
-// The owner has not given the number yet; the page says so without one until it is set.
-const BACKUP_DAYS: number | null = null;
+// How long copies of the data outlive the delete (spec 005): Neon's history window (PO, 10/12/2026:
+// 6 hours) and the weekly backup file kept for BACKUP_WEEKS weeks (PO's plan, 5 to 10 files; the
+// larger number is stated). The backup job itself is not built yet (runbook, "Backups and restore").
+const NEON_HOURS = 6;
+const BACKUP_WEEKS = 10;
 
 const same = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 
@@ -63,9 +65,7 @@ deleteUnit.get("/don-vi/:unit/xoa", async (c) => {
               phục lại được trong ứng dụng.
             </p>
             <p class="mt-2 text-base text-stone-600">
-              {BACKUP_DAYS
-                ? `Bản sao lưu của hệ thống còn giữ dữ liệu thêm ${BACKUP_DAYS} ngày sau khi xóa.`
-                : "Bản sao lưu của hệ thống còn giữ dữ liệu thêm một thời gian sau khi xóa."}
+              {`Bản sao lưu của hệ thống còn giữ dữ liệu thêm ${NEON_HOURS} giờ (lịch sử cơ sở dữ liệu) và tối đa ${BACKUP_WEEKS} tuần (bản sao lưu hằng tuần) sau khi xóa.`}
             </p>
           </div>
           <p class="mt-4 text-base text-stone-600 md:max-w-xl">

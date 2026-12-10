@@ -187,7 +187,8 @@ describe("delete a unit that has Đoàn sinh (spec 005)", () => {
   it("the first page explains the 7 days and the backup, and offers no working export", async () => {
     const html = await (await get(`/don-vi/${A}/xoa`, await login(MGR))).text();
     expect(html).toContain("Xóa sau 7 ngày");
-    expect(html).toContain("Bản sao lưu của hệ thống");
+    expect(html).toContain("6 giờ");
+    expect(html).toContain("10 tuần");
     expect(html).toContain("sắp có");
     expect(html).not.toContain("disabled");
   });
