@@ -39,11 +39,11 @@ export const SECTIONS: { title: string; items: string[] }[] = [
   {
     title: "Điều 3. Loại dữ liệu xử lý",
     items: [
-      "Dữ liệu về Huynh trưởng, Đoàn sinh, phụ huynh và người đỡ đầu, theo các nhóm: thông tin nhận dạng (họ tên, pháp danh, ngày sinh, giới tính); thông tin liên hệ (email, số điện thoại); thông tin sinh hoạt GĐPT (đơn vị, Đoàn, chức vụ, quá trình tu học, trạng thái); tài liệu của đơn vị (ảnh, giấy tờ, công văn, tệp đính kèm, khi ứng dụng có tính năng đó).",
+      "Dữ liệu về Huynh trưởng, Đoàn sinh, phụ huynh và người đỡ đầu, theo các loại: thông tin nhận dạng (họ tên, pháp danh, ngày sinh, giới tính); thông tin liên hệ (email, số điện thoại); thông tin sinh hoạt GĐPT (đơn vị, Đoàn, chức vụ, quá trình tu học, trạng thái); tài liệu của đơn vị (ảnh, giấy tờ, công văn, tệp đính kèm, khi ứng dụng có tính năng đó).",
       "Dữ liệu kỹ thuật để đăng nhập và vận hành: email đăng nhập, phiên đăng nhập, nhật ký kỹ thuật của máy chủ.",
       "Việc sinh hoạt GĐPT, pháp danh và các thông tin cho thấy niềm tin tôn giáo là dữ liệu nhạy cảm.",
-      "Dự án chỉ lưu dữ liệu cần cho mục đích ở Điều 4. Các trường dữ liệu cụ thể do ứng dụng hiển thị khi nhập; thêm trường mới trong các nhóm trên không cần cập nhật điều khoản.",
-      "Giấy tờ tùy thân, ảnh của trẻ em và dữ liệu nhạy cảm khác chỉ được nhập khi đơn vị đã có đồng ý riêng cho loại dữ liệu đó (Điều 12). Nhóm dữ liệu mới nằm ngoài các nhóm trên thì phải cập nhật điều khoản trước (Điều 14).",
+      "Dự án chỉ lưu dữ liệu cần cho mục đích ở Điều 4. Các trường dữ liệu cụ thể do ứng dụng hiển thị khi nhập; thêm trường mới trong các loại trên không cần cập nhật điều khoản.",
+      "Giấy tờ tùy thân, ảnh của trẻ em và dữ liệu nhạy cảm khác chỉ được nhập khi đơn vị đã có đồng ý riêng cho loại dữ liệu đó (Điều 12). Loại dữ liệu mới nằm ngoài các loại trên thì phải cập nhật điều khoản trước (Điều 14).",
     ],
   },
   {
@@ -147,7 +147,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
   {
     title: "Điều 14. Sửa đổi điều khoản",
     items: [
-      "Thay đổi nằm trong phạm vi sẵn có của Điều 3 (thêm nhóm dữ liệu cùng loại), Điều 5 và Điều 8 (thêm công cụ, nhà cung cấp) không cần xin đồng ý lại. Trang này được cập nhật, đổi số phiên bản, và người quản lý các đơn vị được thông báo trong ứng dụng trước khi áp dụng.",
+      "Thay đổi nằm trong phạm vi sẵn có của Điều 3 (thêm dữ liệu cùng loại), Điều 5 và Điều 8 (thêm công cụ, nhà cung cấp) không cần xin đồng ý lại. Trang này được cập nhật, đổi số phiên bản, và người quản lý các đơn vị được thông báo trong ứng dụng trước khi áp dụng.",
       "Thay đổi mục đích mới (Điều 4), hoặc chuyển dữ liệu cho bên dùng dữ liệu cho mục đích riêng của họ, cần đơn vị đồng ý lại. Chưa đồng ý thì không áp dụng cho đơn vị đó.",
       "Đơn vị không đồng ý với thay đổi có quyền xuất dữ liệu và đóng đơn vị.",
     ],
