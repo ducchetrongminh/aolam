@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { account, member, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
+import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import { Avatar, btnPrimary, btnSecondary, Field, input, Layout, linkBtn, lozenge } from "./layout";
 import {
@@ -25,7 +26,6 @@ const KINDS: readonly Kind[] = [...THUONG_VU, TRAINEE];
 const KEY: readonly string[] = ["unit_head", "head_leader", "secretary", "admin"];
 const SINGLE: readonly string[] = ["unit_head", "head_leader", "secretary", "treasurer"];
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const label = (k: Kind) => (k === TRAINEE ? RANK_LABEL.trainee_leader : POSITION_LABEL[k]);
 
 export const positions = new Hono<UnitEnv>();
@@ -47,7 +47,7 @@ const TROOP_ROLE_LABEL: Record<TroopRole, string> = {
 const MAX_ASSISTANTS = 2;
 
 /** A Huynh trưởng with the login data (email, admin flag) of their account. */
-const huynhTruong = (id: string) => and(eq(member.id, id), eq(member.kind, "huynh_truong"));
+const huynhTruong = (id: number) => and(eq(member.id, id), eq(member.kind, "huynh_truong"));
 
 type Naming = { fullName: string; dharmaName: string; error?: string };
 
@@ -76,7 +76,7 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
   const noSelf = l.id === u.leader.id && !keyRights;
 
   // What the person holds now, each with a Gỡ button; what is not held is offered in one drop-down.
-  type Held = { text: string; kind: string; troop?: string; role?: TroopRole; key: boolean };
+  type Held = { text: string; kind: string; troop?: number; role?: TroopRole; key: boolean };
   const holds: Held[] = [
     ...(l.isAdmin ? [{ text: "Quản trị viên", kind: "admin", key: true }] : []),
     ...everyone
@@ -85,9 +85,9 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
     ...everyone
       .filter((h) => h.memberId === l.id && h.troopId)
       .map((h) => ({
-        text: `${TROOP_ROLE_LABEL[h.kind as TroopRole]} · ${troopName.get(h.troopId as string)}`,
+        text: `${TROOP_ROLE_LABEL[h.kind as TroopRole]} · ${troopName.get(h.troopId as number)}`,
         kind: h.kind,
-        troop: h.troopId as string,
+        troop: h.troopId as number,
         role: h.kind as TroopRole,
         key: false,
       })),
@@ -358,7 +358,7 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
 });
 
 // Editing a name happens on the leader's page (`?sua=ten`); the old address leads there.
-const mayEdit = (c: Ctx, id: string) => c.var.unit.roles.isManager || id === c.var.unit.leader.id;
+const mayEdit = (c: Ctx, id: number) => c.var.unit.roles.isManager || id === c.var.unit.leader.id;
 const forbidden = (c: Ctx) =>
   c.html(
     <Page c={c} title="Không có quyền" back={list(c)}>
@@ -473,8 +473,8 @@ async function setTroopRole(c: Ctx, body: Body) {
   const here = `${list(c)}/${l.id}${c.req.query("sua") === "1" ? "?sua=1" : ""}`;
   const role = TROOP_ROLES.find((r) => r === body.role);
   const act = body.act === "gan" || body.act === "go" ? body.act : undefined;
-  const troopId = typeof body.troop === "string" ? body.troop : "";
-  if (!role || !act || !UUID.test(troopId)) return c.redirect(here, 303);
+  const troopId = parseId(body.troop);
+  if (!role || !act || !troopId) return c.redirect(here, 303);
   const tx = u.tx;
   await tx.execute(sql`select id from unit for update`); // holders, the 2-Đoàn-phó count
   const current = (await tx.select().from(member).where(huynhTruong(l.id)))[0];

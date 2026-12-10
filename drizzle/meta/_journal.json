@@ -162,6 +162,27 @@
       "when": 1796710444151,
       "tag": "0022_unit_delete_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796882131455,
+      "tag": "0023_unit_delete_wait",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796899191197,
+      "tag": "0024_join_suspended",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796902514523,
+      "tag": "0025_integer_ids",
+      "breakpoints": true
     }
   ]
 }

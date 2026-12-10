@@ -1,7 +1,7 @@
 import type pg from "pg";
 
 // ADR 0007's one policy, as pg_get_expr prints it with spaces removed.
-const POLICY = "(unit_id=(NULLIF(current_setting('app.unit_id'::text,true),''::text))::uuid)";
+const POLICY = "(unit_id=(NULLIF(current_setting('app.unit_id'::text,true),''::text))::integer)";
 
 // The same policy on `unit`, which is keyed by its own id.
 const UNIT_POLICY = POLICY.replace("unit_id", "id");

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { OWNER, seedLeaders } from "./env";
+import { newUnitId, OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
 // Spec 001 T1 through the browser: Đoàn list, create, rename, gender change, groups.
@@ -10,7 +10,7 @@ test("Đoàn and Đội/Chúng/Đàn screens", async ({ browser }, testInfo) => 
   const MGR = `e2e-doan-${p}@example.com`;
   const db = new pg.Client({ connectionString: OWNER });
   await db.connect();
-  const id = crypto.randomUUID();
+  const id = await newUnitId(db);
   await db.query(
     `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
      values ($1, $2, '00004', 'Chùa Test', '1 Test', $3, 'draft', now(), $4)`,

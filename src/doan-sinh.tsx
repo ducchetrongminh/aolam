@@ -5,6 +5,7 @@ import { getCookie, setCookie } from "hono/cookie";
 import { raw } from "hono/html";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
+import { parseId } from "./ids";
 import {
   btnOutline,
   btnPrimary,
@@ -35,13 +36,13 @@ import {
   genderWarning,
   matchesQuery,
   needsVowReminder,
+  STATUS_LABEL,
   todayVN,
 } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
 const collator = new Intl.Collator("vi");
 
@@ -59,8 +60,8 @@ export function branchWithGender(branch: Troop["branch"], gender: string): strin
 const GENDER_WORD = { nam: "Nam", nu: "Nữ" } as const;
 
 async function findDoanSinh(c: Ctx): Promise<DoanSinh | undefined> {
-  const id = c.req.param("id") ?? "";
-  if (!UUID.test(id)) return undefined;
+  const id = parseId(c.req.param("id"));
+  if (!id) return undefined;
   return (
     await c.var.unit.tx
       .select()
@@ -82,18 +83,13 @@ const notFound = (c: Ctx) =>
   );
 
 const RESTING = ["inactive", "transferred"] as const;
-const STATUS_LABEL = {
-  active: "Đang sinh hoạt",
-  inactive: "Đã nghỉ",
-  transferred: "Đã chuyển đi",
-} as const;
 
 // ---- List: grouped list or table, same filters (PO, 08/12/2026) ----
 
 type Row = DoanSinh;
 type Ref = {
-  troops: Map<string, Troop>;
-  squads: Map<string, typeof squad.$inferSelect>;
+  troops: Map<number, Troop>;
+  squads: Map<number, typeof squad.$inferSelect>;
   today: string;
 };
 
@@ -125,19 +121,19 @@ const COLUMNS: {
   {
     key: "doan",
     label: "Đoàn",
-    cell: (m, r) => r.troops.get(m.troopId ?? "")?.name ?? "",
-    sort: (m, r) => fold(r.troops.get(m.troopId ?? "")?.name ?? ""),
+    cell: (m, r) => r.troops.get(m.troopId ?? 0)?.name ?? "",
+    sort: (m, r) => fold(r.troops.get(m.troopId ?? 0)?.name ?? ""),
   },
   {
     key: "nhom",
     label: "Đội/Chúng/Đàn",
     cell: (m, r) => {
-      const g = r.squads.get(m.squadId ?? "");
+      const g = r.squads.get(m.squadId ?? 0);
       return g
         ? `${SQUAD_LABEL[g.kind]} ${g.name}${m.squadRole === "leader" ? " (trưởng)" : m.squadRole === "assistant" ? " (phó)" : ""}`
         : "";
     },
-    sort: (m, r) => fold(r.squads.get(m.squadId ?? "")?.name ?? "~"),
+    sort: (m, r) => fold(r.squads.get(m.squadId ?? 0)?.name ?? "~"),
   },
   {
     key: "bac",
@@ -188,7 +184,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
   const resting = c.req.query("trang-thai") === "da-nghi";
   const today = todayVN();
   const troops = (await u.tx.select().from(troop)).sort((a, b) => collator.compare(a.name, b.name));
-  const filter = troops.find((t) => t.id === c.req.query("doan"))?.id ?? "";
+  const filter = troops.find((t) => t.id === parseId(c.req.query("doan")))?.id;
   const gender = ["nam", "nu"].includes(c.req.query("gt") ?? "")
     ? (c.req.query("gt") as "nam" | "nu")
     : "";
@@ -241,7 +237,13 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
     today,
   };
   const hrefBase = `${base(c)}/doan-sinh`;
-  const keep = { q, doan: filter, gt: gender, bac: level, "trang-thai": resting ? "da-nghi" : "" };
+  const keep = {
+    q,
+    doan: filter ? String(filter) : "",
+    gt: gender,
+    bac: level,
+    "trang-thai": resting ? "da-nghi" : "",
+  };
   const qs = (extra: Record<string, string>) => {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries({ ...keep, ...extra })) if (v) p.set(k, v);
@@ -388,7 +390,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
           .filter((s) => s.troopId === t.id)
           .sort((a, b) => collator.compare(a.name, b.name))
           .map((s) => ({
-            key: s.id,
+            key: String(s.id),
             title: `${SQUAD_LABEL[s.kind]} ${s.name}`,
             rows: inTroop.filter((m) => m.squadId === s.id),
           }))

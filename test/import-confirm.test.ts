@@ -6,6 +6,8 @@ import { IMPORT_COLUMNS } from "../src/import-rows";
 import {
   APP_URL,
   connect,
+  type Form,
+  formBody,
   OWNER_URL,
   resetUnits,
   seedDoanSinh,
@@ -57,11 +59,11 @@ async function upload(path: string, cookie: string, name: string, bytes: Uint8Ar
     redirect: "manual",
   });
 }
-const post = (path: string, cookie: string, fields: Record<string, string>) =>
+const post = (path: string, cookie: string, fields: Form) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(fields),
+    body: formBody(fields),
     redirect: "manual",
   });
 const field = (html: string, name: string) =>
@@ -75,8 +77,8 @@ const SECRETARY = "secretary@example.com";
 const OTHER = "other@example.com"; // second manager of A
 const PLAIN = "plain@example.com";
 const OUTSIDER = "outsider@example.com";
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 const cookie: Record<string, string> = {};
 const u = (p: string, unit = A) => `/don-vi/${unit}${p}`;
 const total = async () =>

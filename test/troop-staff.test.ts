@@ -1,7 +1,7 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import { APP_URL, connect, type Form, formBody, OWNER_URL, seedLeader, seedUnit } from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, init: RequestInit = {}) =>
@@ -23,31 +23,31 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, cookie = "", form: Record<string, string> = {}) =>
+const post = (path: string, cookie = "", form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 const ADMIN = "admin@example.com";
 const TREAS = "treasurer@example.com"; // manager without key rights
 const PLAIN = "plain@example.com";
 const L2 = "l2@example.com";
 const L3 = "l3@example.com";
-const id: Record<string, string> = {};
-const troopId: Record<string, string> = {};
+const id: Record<string, number> = {};
+const troopId: Record<string, number> = {};
 
-const addTroop = async (unit: string, name: string) =>
+const addTroop = async (unit: number, name: string) =>
   (
     await owner.query(
       `insert into troop (unit_id, name, branch, gender) values ($1, $2, 'thieu', 'nam') returning id`,
       [unit, name],
     )
-  ).rows[0].id as string;
-const inCharge = async (leaderId: string, troop: string) =>
+  ).rows[0].id as number;
+const inCharge = async (leaderId: number, troop: number) =>
   (
     await owner.query(
       `select (select count(*) from "position" where member_id = $1 and troop_id = $2) +
@@ -55,14 +55,14 @@ const inCharge = async (leaderId: string, troop: string) =>
       [leaderId, troop],
     )
   ).rows[0].n > 0;
-const kindsIn = async (leaderId: string, troop: string) =>
+const kindsIn = async (leaderId: number, troop: number) =>
   (
     await owner.query(`select kind from "position" where member_id = $1 and troop_id = $2`, [
       leaderId,
       troop,
     ])
   ).rows.map((r) => r.kind as string);
-const given = async (leaderId: string) =>
+const given = async (leaderId: number) =>
   Number(
     (await owner.query(`select count(*) from troop_assignment where member_id = $1`, [leaderId]))
       .rows[0].count,
@@ -70,7 +70,7 @@ const given = async (leaderId: string) =>
 const act = (as: string, target: string, troop: string, role: string, a: "gan" | "go", unit = A) =>
   login(as).then((c) =>
     post(`/don-vi/${unit}/huynh-truong/${id[target]}/doan`, c, {
-      troop: troopId[troop] as string,
+      troop: String(troopId[troop]),
       role,
       act: a,
     }),
@@ -98,8 +98,8 @@ describe("Đoàn positions (P4, P5, P6)", () => {
     expect((await act(ADMIN, "l2", "t1", "assistant_troop_leader", "gan")).status).toBe(303);
     expect((await act(ADMIN, "l3", "t1", "temp", "gan")).status).toBe(303);
     for (const who of ["plain", "l2", "l3"]) {
-      expect(await inCharge(id[who] as string, troopId.t1 as string)).toBe(true);
-      expect(await inCharge(id[who] as string, troopId.t2 as string)).toBe(false);
+      expect(await inCharge(id[who] as number, troopId.t1 as number)).toBe(true);
+      expect(await inCharge(id[who] as number, troopId.t2 as number)).toBe(false);
     }
   });
 
@@ -110,7 +110,7 @@ describe("Đoàn positions (P4, P5, P6)", () => {
     expect(await res.text()).toContain("đã phụ trách");
     await act(ADMIN, "l2", "t1", "temp", "gan");
     expect((await act(ADMIN, "l2", "t1", "temp", "gan")).status).toBe(409);
-    expect(await given(id.l2 as string)).toBe(1);
+    expect(await given(id.l2 as number)).toBe(1);
   });
 
   it("P4: one Đoàn trưởng per Đoàn; the refusal names the holder; another Đoàn is free", async () => {
@@ -118,7 +118,7 @@ describe("Đoàn positions (P4, P5, P6)", () => {
     const res = await act(ADMIN, "l2", "t1", "troop_leader", "gan");
     expect(res.status).toBe(409);
     expect(await res.text()).toContain("Huynh Trưởng Thường");
-    expect(await kindsIn(id.l2 as string, troopId.t1 as string)).toEqual([]);
+    expect(await kindsIn(id.l2 as number, troopId.t1 as number)).toEqual([]);
     expect((await act(ADMIN, "l2", "t2", "troop_leader", "gan")).status).toBe(303);
     await act(ADMIN, "plain", "t1", "troop_leader", "go");
     expect((await act(ADMIN, "l2", "t1", "troop_leader", "gan")).status).toBe(303);
@@ -130,21 +130,21 @@ describe("Đoàn positions (P4, P5, P6)", () => {
     const res = await act(ADMIN, "l3", "t1", "assistant_troop_leader", "gan");
     expect(res.status).toBe(409);
     expect(await res.text()).toContain("Người Hai");
-    expect(await kindsIn(id.l3 as string, troopId.t1 as string)).toEqual([]);
+    expect(await kindsIn(id.l3 as number, troopId.t1 as number)).toEqual([]);
   });
 
   it("P5: no one is both Đoàn trưởng and Đoàn phó of the same Đoàn, but may be in two Đoàn", async () => {
     await act(ADMIN, "plain", "t1", "troop_leader", "gan");
     expect((await act(ADMIN, "plain", "t1", "assistant_troop_leader", "gan")).status).toBe(409);
-    expect(await kindsIn(id.plain as string, troopId.t1 as string)).toEqual(["troop_leader"]);
+    expect(await kindsIn(id.plain as number, troopId.t1 as number)).toEqual(["troop_leader"]);
     expect((await act(ADMIN, "plain", "t2", "assistant_troop_leader", "gan")).status).toBe(303);
   });
 
   it("a position replaces the person's giao tạm of that Đoàn", async () => {
     await act(ADMIN, "plain", "t1", "temp", "gan");
     await act(ADMIN, "plain", "t1", "troop_leader", "gan");
-    expect(await given(id.plain as string)).toBe(0);
-    expect(await kindsIn(id.plain as string, troopId.t1 as string)).toEqual(["troop_leader"]);
+    expect(await given(id.plain as number)).toBe(0);
+    expect(await kindsIn(id.plain as number, troopId.t1 as number)).toEqual(["troop_leader"]);
   });
 
   it("two managers racing for the same Đoàn trưởng: exactly one wins", async () => {
@@ -186,8 +186,8 @@ describe("removal and rights (P7, P10)", () => {
     await act(ADMIN, "l2", "t1", "temp", "gan");
     await act(ADMIN, "plain", "t1", "assistant_troop_leader", "go");
     await act(ADMIN, "l2", "t1", "temp", "go");
-    expect(await inCharge(id.plain as string, troopId.t1 as string)).toBe(false);
-    expect(await inCharge(id.l2 as string, troopId.t1 as string)).toBe(false);
+    expect(await inCharge(id.plain as number, troopId.t1 as number)).toBe(false);
+    expect(await inCharge(id.l2 as number, troopId.t1 as number)).toBe(false);
   });
 
   it("P10: deleting a Đoàn removes its positions and giao tạm, and no other Đoàn's", async () => {
@@ -195,9 +195,9 @@ describe("removal and rights (P7, P10)", () => {
     await act(ADMIN, "l2", "t1", "temp", "gan");
     await act(ADMIN, "plain", "t2", "assistant_troop_leader", "gan");
     await owner.query(`delete from troop where id = $1`, [troopId.t1]);
-    expect(await inCharge(id.plain as string, troopId.t1 as string)).toBe(false);
-    expect(await given(id.l2 as string)).toBe(0);
-    expect(await kindsIn(id.plain as string, troopId.t2 as string)).toEqual([
+    expect(await inCharge(id.plain as number, troopId.t1 as number)).toBe(false);
+    expect(await given(id.l2 as number)).toBe(0);
+    expect(await kindsIn(id.plain as number, troopId.t2 as number)).toEqual([
       "assistant_troop_leader",
     ]);
   });
@@ -207,8 +207,8 @@ describe("removal and rights (P7, P10)", () => {
     await act(ADMIN, "plain", "t2", "temp", "gan");
     const cookie = await login(ADMIN);
     await post(`/don-vi/${A}/huynh-truong/${id.plain}/nghi`, cookie);
-    expect(await inCharge(id.plain as string, troopId.t1 as string)).toBe(false);
-    expect(await given(id.plain as string)).toBe(0);
+    expect(await inCharge(id.plain as number, troopId.t1 as number)).toBe(false);
+    expect(await given(id.plain as number)).toBe(0);
     expect((await act(ADMIN, "plain", "t1", "troop_leader", "gan")).status).toBe(409); // inactive
   });
 });
@@ -216,7 +216,7 @@ describe("removal and rights (P7, P10)", () => {
 describe("rights read by the guard (P6, P7)", () => {
   it("the guard computes troopsInCharge from positions and giao tạm on each request", async () => {
     const { rolesOf } = await import("../src/unit");
-    const read = async (leaderId: string) => {
+    const read = async (leaderId: number) => {
       const kinds = (
         await owner.query(`select kind, troop_id from "position" where member_id = $1`, [leaderId])
       ).rows;
@@ -231,10 +231,10 @@ describe("rights read by the guard (P6, P7)", () => {
     };
     await act(ADMIN, "plain", "t1", "assistant_troop_leader", "gan");
     await act(ADMIN, "plain", "t2", "temp", "gan");
-    expect((await read(id.plain as string)).sort()).toEqual([troopId.t1, troopId.t2].sort());
+    expect((await read(id.plain as number)).sort()).toEqual([troopId.t1, troopId.t2].sort());
     await act(ADMIN, "plain", "t1", "assistant_troop_leader", "go");
     await act(ADMIN, "plain", "t2", "temp", "go");
-    expect(await read(id.plain as string)).toEqual([]);
+    expect(await read(id.plain as number)).toEqual([]);
   });
 });
 
@@ -242,27 +242,27 @@ describe("who may (P11, I1) and the page", () => {
   it("P11: a non-manager is refused, also by a direct post", async () => {
     const res = await act(PLAIN, "l2", "t1", "troop_leader", "gan");
     expect(res.status).toBe(403);
-    expect(await kindsIn(id.l2 as string, troopId.t1 as string)).toEqual([]);
+    expect(await kindsIn(id.l2 as number, troopId.t1 as number)).toEqual([]);
   });
 
   it("any manager (even without key rights) may give Đoàn positions, but not to themselves", async () => {
     expect((await act(TREAS, "plain", "t1", "troop_leader", "gan")).status).toBe(303);
     const res = await act(TREAS, "treas", "t2", "troop_leader", "gan");
     expect(res.status).toBe(409);
-    expect(await kindsIn(id.treas as string, troopId.t2 as string)).toEqual([]);
+    expect(await kindsIn(id.treas as number, troopId.t2 as number)).toEqual([]);
     expect((await act(ADMIN, "admin", "t2", "troop_leader", "gan")).status).toBe(303);
   });
 
   it("I1: another unit's Đoàn or leader is not found or refused, nothing changes", async () => {
     const cookie = await login(ADMIN);
     const wrongTroop = await post(`/don-vi/${A}/huynh-truong/${id.plain}/doan`, cookie, {
-      troop: troopId.inB as string,
+      troop: String(troopId.inB),
       role: "troop_leader",
       act: "gan",
     });
     expect(wrongTroop.status).toBe(409);
     const wrongLeader = await post(`/don-vi/${A}/huynh-truong/${id.inB}/doan`, cookie, {
-      troop: troopId.t1 as string,
+      troop: String(troopId.t1),
       role: "troop_leader",
       act: "gan",
     });
@@ -277,8 +277,8 @@ describe("who may (P11, I1) and the page", () => {
     const cookie = await login(ADMIN);
     for (const form of [
       { troop: "x", role: "troop_leader", act: "gan" },
-      { troop: troopId.t1 as string, role: "treasurer", act: "gan" },
-      { troop: troopId.t1 as string, role: "troop_leader", act: "??" },
+      { troop: String(troopId.t1), role: "treasurer", act: "gan" },
+      { troop: String(troopId.t1), role: "troop_leader", act: "??" },
     ])
       expect((await post(`/don-vi/${A}/huynh-truong/${id.plain}/doan`, cookie, form)).status).toBe(
         303,
@@ -322,14 +322,14 @@ describe("the Thêm chức vụ drop-down", () => {
     expect((await them(ADMIN, "plain", "treasurer")).status).toBe(409); // held by Thủ Quỹ
     expect((await them(ADMIN, "plain", "trainee_leader")).status).toBe(303);
     expect((await them(ADMIN, "l2", `assistant_troop_leader|${troopId.t1}`)).status).toBe(303);
-    expect(await kindsIn(id.l2 as string, troopId.t1 as string)).toEqual([
+    expect(await kindsIn(id.l2 as number, troopId.t1 as number)).toEqual([
       "assistant_troop_leader",
     ]);
     expect((await them(ADMIN, "l3", `temp|${troopId.t2}`)).status).toBe(303);
-    expect(await given(id.l3 as string)).toBe(1);
+    expect(await given(id.l3 as number)).toBe(1);
     for (const junk of ["", "x", "x|y", "troop_leader|nope"])
       expect((await them(ADMIN, "l3", junk)).status).toBe(303);
-    expect(await given(id.l3 as string)).toBe(1);
+    expect(await given(id.l3 as number)).toBe(1);
   });
 
   it("a non-manager is refused", async () => {

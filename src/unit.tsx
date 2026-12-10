@@ -10,6 +10,8 @@ import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
 import { doanSinhForm } from "./doan-sinh-form";
+import { exportRoutes } from "./export";
+import { parseId } from "./ids";
 import { importRoutes, readUploadFirst } from "./import";
 import { invite } from "./invite";
 import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
@@ -19,7 +21,7 @@ import { pendingCount, requests } from "./requests";
 import { troops } from "./troops";
 import { unitInfo } from "./unit-info";
 
-export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: string[] };
+export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: number[] };
 
 /**
  * The only role checks (plan 002); later specs reuse them, never recompute them.
@@ -30,29 +32,42 @@ export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCha
 export function rolesOf(
   isAdmin: boolean,
   kinds: string[],
-  troopIds: (string | null)[] = [],
+  troopIds: (number | null)[] = [],
 ): Roles {
   const some = (ks: readonly string[]) => kinds.some((k) => ks.includes(k));
   return {
     isManager: isAdmin || some(THUONG_VU),
     canGrantKeyRoles: isAdmin || some(["unit_head", "head_leader", "secretary"]),
-    troopsInCharge: [...new Set(troopIds.filter((t): t is string => !!t))],
+    troopsInCharge: [...new Set(troopIds.filter((t): t is number => !!t))],
   };
 }
 
 export type UnitContext = {
   tx: Tx;
-  unitId: string;
+  unitId: number;
   unitName: string;
-  leader: { id: string; fullName: string };
+  /** Spec 005: when a manager asked to delete the unit; null = not asked. */
+  deleteRequestedAt: Date | null;
+  leader: { id: number; fullName: string };
   roles: Roles;
 };
+export const Suspended = (p: { name: string }) => (
+  <Layout title="Đơn vị tạm ngưng" loggedIn>
+    <PageTitle eyebrow={p.name}>Đơn vị tạm ngưng</PageTitle>
+    <p class="mt-3 text-lg text-stone-700 md:max-w-xl">
+      Đơn vị này đang chờ xóa. Hãy hỏi Thường vụ hoặc Quản trị viên của đơn vị.
+    </p>
+    <a href="/don-vi-cua-toi" class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+      Đơn vị của tôi
+    </a>
+  </Layout>
+);
+
 export type UnitEnv = {
   Bindings: AppEnv["Bindings"];
   Variables: AppEnv["Variables"] & { unit: UnitContext };
 };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 class Rollback extends Error {}
 
 // One answer for every reason the user cannot enter (no such unit, never a member, Đã nghỉ,
@@ -66,14 +81,15 @@ export const NO_ACCESS = "/don-vi-cua-toi?thong-bao=khong-vao-duoc";
  * Roles are read from the database on every request, never cached.
  */
 export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
-  const unitId = c.req.param("unit") ?? "";
-  if (!UUID.test(unitId)) return c.redirect(NO_ACCESS);
+  const unitId = parseId(c.req.param("unit"));
+  if (!unitId) return c.redirect(NO_ACCESS);
   const email = c.var.email;
   if (!email) return c.redirect(NO_ACCESS);
   let denied = false;
+  let early: Response | undefined;
   try {
     await withDb(c.var.env.DATABASE_URL, (db) =>
-      withUnit(db, unitId.toLowerCase(), async (tx) => {
+      withUnit(db, unitId, async (tx) => {
         const me = (
           await tx
             .select({ id: member.id, fullName: member.fullName, isAdmin: account.isAdmin })
@@ -90,7 +106,7 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
               ),
             )
         )[0];
-        const unit = (await tx.execute(sql`select name from unit`)).rows[0];
+        const unit = (await tx.execute(sql`select name, delete_requested_at from unit`)).rows[0];
         if (!me || !unit) {
           denied = true;
           throw new Rollback();
@@ -103,16 +119,37 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           .select({ troopId: troopAssignment.troopId })
           .from(troopAssignment)
           .where(eq(troopAssignment.memberId, me.id));
+        const waiting = unit.delete_requested_at
+          ? new Date(String(unit.delete_requested_at))
+          : null;
+        const roles = rolesOf(
+          me.isAdmin,
+          held.map((h) => h.kind),
+          [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
+        );
+        // Spec 005: a unit waiting to be deleted is closed. Managers reach only the delete pages
+        // (to cancel) and the export pages; everyone else, and every other page, gets the "tạm ngưng" answer.
+        if (waiting) {
+          const home = `/don-vi/${unitId}`;
+          const path = new URL(c.req.url).pathname.replace(/\/+$/, "");
+          // Spec 006: they may also export the data first.
+          const open = ["xoa", "xuat-du-lieu"].some(
+            (p) => path === `${home}/${p}` || path.startsWith(`${home}/${p}/`),
+          );
+          if (!(roles.isManager && open)) {
+            early = roles.isManager
+              ? c.redirect(`${home}/xoa`, 303)
+              : await c.html(<Suspended name={String(unit.name)} />, 423);
+            throw new Rollback();
+          }
+        }
         c.set("unit", {
           tx,
-          unitId: unitId.toLowerCase(),
+          unitId,
           unitName: String(unit.name),
+          deleteRequestedAt: waiting,
           leader: { id: me.id, fullName: me.fullName },
-          roles: rolesOf(
-            me.isAdmin,
-            held.map((h) => h.kind),
-            [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
-          ),
+          roles,
         });
         await next();
         if (c.error) throw new Rollback(); // handler failed: undo its writes
@@ -121,14 +158,15 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
   } catch (e) {
     if (!(e instanceof Rollback)) throw e;
   }
+  if (early) return early;
   if (denied) return c.redirect(NO_ACCESS);
 });
 
 type MyUnit = {
   kind: "member" | "pending";
-  unit_id: string;
+  unit_id: number;
   unit_name: string;
-  request_id: string | null;
+  request_id: number | null;
 };
 async function myUnits(c: { var: AppEnv["Variables"] }): Promise<MyUnit[]> {
   const th = c.var.tokenHash;
@@ -147,7 +185,7 @@ export const units = new Hono<UnitEnv>();
 // active → the only unit → "Đơn vị của tôi".
 units.get("/vao-don-vi", requireLogin, async (c) => {
   const mine = (await myUnits(c)).filter((m) => m.kind === "member");
-  const recent = (getCookie(c, "recent_units") ?? "").split(",");
+  const recent = (getCookie(c, "recent_units") ?? "").split(",").map(parseId);
   const unit =
     recent.map((id) => mine.find((m) => m.unit_id === id)).find(Boolean) ??
     (mine.length === 1 ? mine[0] : undefined);
@@ -247,6 +285,7 @@ units.route("/", doanSinhActions);
 units.route("/", doanSinh);
 units.route("/", unitInfo);
 units.route("/", deleteUnit);
+units.route("/", exportRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;

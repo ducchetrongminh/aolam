@@ -5,6 +5,7 @@ import { createMiddleware } from "hono/factory";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
 import { account, member, position, THUONG_VU, troop, troopAssignment } from "./db/schema";
+import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
   Avatar,
@@ -23,10 +24,9 @@ import { countDoanSinh } from "./member-queries";
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Active managers other than `exceptId`; a change that leaves none is refused (spec 002, P8). */
-export async function otherManagers(tx: Tx, exceptId: string): Promise<number> {
+export async function otherManagers(tx: Tx, exceptId: number): Promise<number> {
   const kinds = sql.join(
     THUONG_VU.map((k) => sql`${k}`),
     sql`, `,
@@ -39,8 +39,8 @@ export async function otherManagers(tx: Tx, exceptId: string): Promise<number> {
   return Number(r.rows[0]?.n ?? 0);
 }
 
-const NIL = "00000000-0000-0000-0000-000000000000";
-export const managerCount = (tx: Tx) => otherManagers(tx, NIL);
+// Ids start at 1 (ADR 0015), so 0 excludes no one.
+export const managerCount = (tx: Tx) => otherManagers(tx, 0);
 
 class NoManager extends Error {}
 /**
@@ -61,7 +61,7 @@ export async function keepsManager(tx: Tx, change: (t: Tx) => Promise<void>): Pr
 }
 
 /** Đã nghỉ: access ends, positions, giao tạm and admin go, the profile stays (AC R4). */
-export async function retire(tx: Tx, id: string) {
+export async function retire(tx: Tx, id: number) {
   await tx.delete(position).where(eq(position.memberId, id));
   await tx.delete(troopAssignment).where(eq(troopAssignment.memberId, id));
   await tx
@@ -106,7 +106,8 @@ for (const path of [
 
 /** The leader's own page is open to them; everyone else's is for managers (spec 002, R3). */
 export const managerOrSelf = createMiddleware<UnitEnv>(async (c, next) => {
-  if (c.var.unit.roles.isManager || c.req.param("id") === c.var.unit.leader.id) return next();
+  if (c.var.unit.roles.isManager || parseId(c.req.param("id")) === c.var.unit.leader.id)
+    return next();
   return managersOnly(c, next);
 });
 
@@ -145,8 +146,8 @@ export const list = (c: Ctx) => `${base(c)}/huynh-truong`;
 
 export type Leader = NonNullable<Awaited<ReturnType<typeof find>>>;
 export async function find(c: Ctx) {
-  const id = c.req.param("id") ?? "";
-  return UUID.test(id)
+  const id = parseId(c.req.param("id"));
+  return id
     ? (await selectLeaders(c.var.unit.tx).where(leaderWhere(eq(member.id, id))))[0]
     : undefined;
 }
@@ -170,31 +171,64 @@ const byGivenName = (a: { fullName: string }, b: { fullName: string }) => {
   return collator.compare(ag, bg) || collator.compare(af, bf);
 };
 
-/** Position labels, Quản trị viên and giao tạm of every leader, keyed by leader id. */
-async function rolesByLeader(tx: Tx) {
+/** What `leaderRoles` reads: every Đoàn, position, giao tạm and admin of the unit. */
+export type RoleData = {
+  troops: Map<number, string>;
+  positions: { memberId: number; kind: string; troopId: number | null }[];
+  given: { memberId: number; troopId: number }[];
+  admins: Set<number>;
+};
+
+export async function roleData(tx: Tx): Promise<RoleData> {
   const troops = new Map((await tx.select().from(troop)).map((t) => [t.id, t.name]));
   const positions = await tx.select().from(position);
   const given = await tx.select().from(troopAssignment);
   const admins = new Set(
     (await selectLeaders(tx).where(leaderWhere(eq(account.isAdmin, true)))).map((l) => l.id),
   );
-  return (id: string) => [
-    ...(admins.has(id) ? ["Quản trị viên"] : []),
-    ...positions
-      .filter((p) => p.memberId === id)
-      .map((p) =>
-        p.kind in POSITION_LABEL
-          ? POSITION_LABEL[p.kind as keyof typeof POSITION_LABEL]
-          : `${RANK_LABEL[p.kind as keyof typeof RANK_LABEL]}${p.troopId ? ` ${troops.get(p.troopId) ?? ""}` : ""}`,
-      ),
-    ...given.filter((g) => g.memberId === id).map((g) => `Giao tạm ${troops.get(g.troopId) ?? ""}`),
-  ];
+  return { troops, positions, given, admins };
+}
+
+/**
+ * A leader's roles, worded once for the screens and the export (spec 006): `positions` as
+ * "Liên Đoàn trưởng", "Đoàn trưởng Oanh Vũ Nam"; `given` the giao tạm Đoàn; `inCharge` the Đoàn
+ * they are Đoàn trưởng or phó of or were given (spec 002 "phụ trách"), without repeats.
+ */
+export function leaderRoles(d: RoleData, id: number) {
+  const name = (t: number | null) => (t ? (d.troops.get(t) ?? "") : "");
+  const held = d.positions.filter((p) => p.memberId === id);
+  const given = d.given.filter((g) => g.memberId === id).map((g) => name(g.troopId));
+  return {
+    admin: d.admins.has(id),
+    positions: held.map((p) =>
+      p.kind in POSITION_LABEL
+        ? POSITION_LABEL[p.kind as keyof typeof POSITION_LABEL]
+        : `${RANK_LABEL[p.kind as keyof typeof RANK_LABEL]}${p.troopId ? ` ${name(p.troopId)}` : ""}`,
+    ),
+    given,
+    inCharge: [
+      ...new Set([...held.filter((p) => p.troopId).map((p) => name(p.troopId)), ...given]),
+    ],
+  };
+}
+
+/** Position labels, Quản trị viên and giao tạm of every leader, keyed by leader id. */
+async function rolesByLeader(tx: Tx) {
+  const d = await roleData(tx);
+  return (id: number) => {
+    const r = leaderRoles(d, id);
+    return [
+      ...(r.admin ? ["Quản trị viên"] : []),
+      ...r.positions,
+      ...r.given.map((n) => `Giao tạm ${n}`),
+    ];
+  };
 }
 
 /** The leader named by a `?param=<id>` flash, only if they are in `status` (nothing else is echoed). */
 async function flashed(c: Ctx, param: string, status: "active" | "inactive") {
-  const id = c.req.query(param) ?? "";
-  if (!UUID.test(id)) return undefined;
+  const id = parseId(c.req.query(param));
+  if (!id) return undefined;
   const l = (await selectLeaders(c.var.unit.tx).where(leaderWhere(eq(member.id, id))))[0];
   return l?.status === status ? l : undefined;
 }
@@ -401,7 +435,7 @@ leaders.post("/don-vi/:unit/huynh-truong/:id/nghi", async (c) => {
 /** Delete confirmation, or why it cannot be done (last manager, AC P8). */
 const Delete = (p: {
   c: Ctx;
-  l: { id: string; fullName: string; dharmaName: string | null; email: string; status: string };
+  l: { id: number; fullName: string; dharmaName: string | null; email: string; status: string };
   blocked?: boolean;
   status?: number;
 }) => {

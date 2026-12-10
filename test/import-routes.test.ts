@@ -60,8 +60,8 @@ async function upload(path: string, cookie: string, name: string, bytes: Uint8Ar
 const SECRETARY = "secretary@example.com";
 const PLAIN = "plain@example.com";
 const OUTSIDER = "outsider@example.com"; // manager of B only
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 const cookie: Record<string, string> = {};
 const u = (p: string, unit = A) => `/don-vi/${unit}${p}`;
 const counts = async () =>

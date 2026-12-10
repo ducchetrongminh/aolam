@@ -243,8 +243,8 @@ describe("landing page", () => {
 });
 
 describe("middleware on a scratch app (L1, recent_units)", () => {
-  const unit = "11111111-1111-4111-8111-111111111111";
-  const unit2 = "22222222-2222-4222-8222-222222222222";
+  const unit = 11;
+  const unit2 = 22;
   const scratch = new Hono<AppEnv>();
   scratch.use(async (c, next) => {
     c.set("env", parseEnv(c.env));
@@ -278,10 +278,7 @@ describe("middleware on a scratch app (L1, recent_units)", () => {
     c = `${session}; recent_units=${unit2},${unit}`;
     res = await s(`/don-vi/${unit}/`, c);
     expect(cookies(res).recent_units).toContain(`recent_units=${unit}%2C${unit2};`);
-    const many = Array.from(
-      { length: 12 },
-      (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
-    );
+    const many = Array.from({ length: 12 }, (_, i) => String(100 + i));
     res = await s(`/don-vi/${unit}/`, `${session}; recent_units=${many.join(",")}`);
     const v = decodeURIComponent(cookies(res).recent_units.split("=")[1].split(";")[0]);
     expect(v.split(",")).toHaveLength(10);

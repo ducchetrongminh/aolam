@@ -53,15 +53,15 @@ const parse = (values: Record<string, Cell | string>, n = 2) =>
 // The unit of test/fixtures/make-fixtures.py ("edge-cases").
 const UNIT: UnitData = {
   troops: [
-    { id: "ov-nam", name: "Oanh Vũ Nam", branch: "dong", gender: "nam" },
-    { id: "ov-nu", name: "Oanh Vũ Nữ", branch: "dong", gender: "nu" },
-    { id: "th-nam", name: "Thiếu Nam", branch: "thieu", gender: "nam" },
-    { id: "th-nu", name: "Thiếu Nữ", branch: "thieu", gender: "nu" },
-    { id: "tn-chung", name: "Thanh Chung", branch: "thanh", gender: "chung" },
+    { id: 1, name: "Oanh Vũ Nam", branch: "dong", gender: "nam" },
+    { id: 2, name: "Oanh Vũ Nữ", branch: "dong", gender: "nu" },
+    { id: 3, name: "Thiếu Nam", branch: "thieu", gender: "nam" },
+    { id: 4, name: "Thiếu Nữ", branch: "thieu", gender: "nu" },
+    { id: 5, name: "Thanh Chung", branch: "thanh", gender: "chung" },
   ],
   squads: [
-    { id: "dan-hoa", troopId: "ov-nu", name: "Đàn Hoa", kind: "dan" },
-    { id: "doi-bach-ho", troopId: "th-nam", name: "Đội Bạch Hổ", kind: "doi" },
+    { id: 11, troopId: 2, name: "Đàn Hoa", kind: "dan" },
+    { id: 12, troopId: 3, name: "Đội Bạch Hổ", kind: "doi" },
   ],
   members: [
     { fullName: "Nguyễn Văn Đức", birthDate: "2012-08-15" },
@@ -361,7 +361,7 @@ describe("classification: D1, D3, D4, R3, R5", () => {
       parse({ "Họ và tên": "B", Đoàn: "Oanh Vu Nam" }, 3),
       parse({ "Họ và tên": "C", Đoàn: "Nam Oanh Vũ" }, 4),
     ]).rows;
-    expect(rows[0]).toMatchObject({ status: "add", troopId: "ov-nam" });
+    expect(rows[0]).toMatchObject({ status: "add", troopId: 1 });
     expect(rows[1]).toMatchObject({ status: "error" });
     expect(rows[1]?.errors).toEqual([
       "Không có Đoàn “Oanh Vu Nam” trong đơn vị. Các Đoàn: Oanh Vũ Nam, Oanh Vũ Nữ, Thiếu Nam, Thiếu Nữ, Thanh Chung.",
@@ -371,7 +371,7 @@ describe("classification: D1, D3, D4, R3, R5", () => {
       ...UNIT,
       troops: [
         ...UNIT.troops,
-        { id: "x", name: "Oanh Vũ Nam ", branch: "dong" as const, gender: "nam" as const },
+        { id: 99, name: "Oanh Vũ Nam ", branch: "dong" as const, gender: "nam" as const },
       ],
     };
     expect(run([parse({})], twice).rows[0]?.errors[0]).toMatch(/^Có nhiều Đoàn tên/);
@@ -468,7 +468,7 @@ describe("groups: S1–S6", () => {
 
   it("an existing group by name and gender; none created (S1)", () => {
     const p = run([g("A", "Thiếu Nam", "Nam", "đội  bạch hổ", 2)]);
-    expect(p.rows[0]?.place).toEqual({ squadId: "doi-bach-ho" });
+    expect(p.rows[0]?.place).toEqual({ squadId: 12 });
     expect(p.newSquads).toEqual([]);
   });
 
@@ -479,8 +479,8 @@ describe("groups: S1–S6", () => {
       g("C", "Oanh Vũ Nam", "Nam", "đàn hoà", 4, "01/01/2016"),
     ]);
     expect(p.newSquads.map((s) => [s.name, s.kind, s.troopId])).toEqual([
-      ["Đàn Hoa", "dan", "ov-nam"],
-      ["Đàn Hòa", "dan", "ov-nam"],
+      ["Đàn Hoa", "dan", 1],
+      ["Đàn Hòa", "dan", 1],
     ]);
     expect(p.rows[2]?.place).toEqual(p.rows[1]?.place);
   });
@@ -533,10 +533,7 @@ describe("groups: S1–S6", () => {
   it("two groups of that name in the Đoàn → “Chưa xếp”; a name over 100 characters → “Chưa xếp”", () => {
     const two = {
       ...UNIT,
-      squads: [
-        ...UNIT.squads,
-        { id: "x", troopId: "th-nam", name: "đội bạch  hổ", kind: "doi" as const },
-      ],
+      squads: [...UNIT.squads, { id: 99, troopId: 3, name: "đội bạch  hổ", kind: "doi" as const }],
     };
     const p = run([g("A", "Thiếu Nam", "Nam", "Đội Bạch Hổ", 2)], two);
     expect(p.rows[0]?.place).toBeUndefined();
@@ -660,12 +657,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
         xlsx ? [32, 2, 13] : [33, 2, 12],
       );
       expect(preview.newSquads.map((s) => `${s.troopId}:${s.name}:${s.kind}`).sort()).toEqual(
-        [
-          "ov-nam:Đàn Hoa:dan",
-          "ov-nam:Đàn Hòa:dan",
-          "ov-nam:Đàn Sen:dan",
-          "th-nu:Chúng Mai:chung",
-        ].sort(),
+        ["1:Đàn Hoa:dan", "1:Đàn Hòa:dan", "1:Đàn Sen:dan", "4:Chúng Mai:chung"].sort(),
       );
     });
 
@@ -683,7 +675,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
         dharma: "Minh An",
         birth: "2014-08-15",
         gender: "nam",
-        troopId: "ov-nam",
+        troopId: 1,
         joined: "2019-01-01",
         vow: "2020-08-15",
         guardian: "Trần Văn Bố",
@@ -714,7 +706,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       has("giới tính lạ", "Giới tính “X” không đọc được");
       has("tên Đoàn không dấu", "Không có Đoàn “Oanh Vu Nam”");
       has("tên Đoàn đảo chữ", "Không có Đoàn “Nam Oanh Vũ”");
-      expect(r("tên Đoàn chữ thường")).toMatchObject({ status: "add", troopId: "th-nam" });
+      expect(r("tên Đoàn chữ thường")).toMatchObject({ status: "add", troopId: 3 });
       has("nữ ở Đoàn Nam", "Là nữ nhưng ở Đoàn Nam.");
       expect(r("Đội có sẵn khác giới tính").place).toBeUndefined();
       has("Đội có sẵn khác giới tính", "“Đội Bạch Hổ” chỉ dành cho nam.");

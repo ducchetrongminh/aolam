@@ -1,0 +1,71 @@
+-- Spec 005: a unit waiting to be deleted takes no new people. The link page shows it as
+-- 'suspended' and join_unit refuses (the unit row is already locked there).
+CREATE OR REPLACE FUNCTION unit_by_token(p_join_token text, p_token_hash text)
+RETURNS TABLE (unit_id uuid, unit_name text, province_name text, commune_name text, status text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+  SELECT u.id, u.name, p.name, c.name,
+    (CASE
+      WHEN u.delete_requested_at IS NOT NULL THEN 'suspended'
+      WHEN s.email IS NULL THEN 'anonymous'
+      WHEN m.status IS NOT NULL THEN m.status
+      WHEN r.id IS NOT NULL THEN 'pending'
+      WHEN al.id IS NOT NULL THEN 'allowlisted'
+      ELSE 'none'
+    END)::text
+  FROM public.unit u
+  JOIN public.commune c ON c.code = u.commune
+  JOIN public.province p ON p.code = c.province_code
+  LEFT JOIN public."session" s ON s.token_hash = p_token_hash AND s.expires_at > now()
+  LEFT JOIN public.account ac ON ac.unit_id = u.id AND ac.email = s.email
+  LEFT JOIN public.member m ON m.unit_id = ac.unit_id AND m.id = ac.member_id AND m.kind = 'huynh_truong'
+  LEFT JOIN public.join_request r ON r.unit_id = u.id AND r.email = s.email
+    AND r.created_at > now() - interval '30 days'
+  LEFT JOIN public.allowed_email al ON al.unit_id = u.id AND al.email = s.email
+  WHERE u.join_token = p_join_token
+$$;--> statement-breakpoint--> statement-breakpoint
+CREATE OR REPLACE FUNCTION join_unit(p_join_token text, p_token_hash text, p_full_name text, p_dharma_name text)
+RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+DECLARE
+  v_name text := btrim(p_full_name);
+  v_dharma text := NULLIF(btrim(p_dharma_name), '');
+  v_email text;
+  v_unit uuid;
+  v_status text;
+  v_member uuid;
+BEGIN
+  IF v_name IS NULL OR v_name = '' OR length(v_name) > 200 OR length(coalesce(v_dharma, '')) > 200 THEN
+    RAISE EXCEPTION 'invalid name';
+  END IF;
+  SELECT s.email INTO v_email FROM public."session" s
+    WHERE s.token_hash = p_token_hash AND s.expires_at > now();
+  IF v_email IS NULL THEN RETURN 'not_logged_in'; END IF;
+  SELECT u.id INTO v_unit FROM public.unit u WHERE u.join_token = p_join_token FOR UPDATE;
+  IF v_unit IS NULL THEN RETURN 'invalid'; END IF;
+  IF EXISTS (SELECT 1 FROM public.unit u WHERE u.id = v_unit AND u.delete_requested_at IS NOT NULL) THEN
+    RETURN 'suspended';
+  END IF;
+  SELECT m.status INTO v_status FROM public.account ac
+    JOIN public.member m ON m.unit_id = ac.unit_id AND m.id = ac.member_id
+    WHERE ac.unit_id = v_unit AND ac.email = v_email AND m.kind = 'huynh_truong';
+  IF v_status = 'active' THEN RETURN 'already_member'; END IF;
+  IF v_status = 'inactive' THEN RETURN 'inactive'; END IF;
+  -- A request older than 30 days counts as absent (the daily purge may not have run yet).
+  DELETE FROM public.join_request r
+    WHERE r.unit_id = v_unit AND r.email = v_email AND r.created_at <= now() - interval '30 days';
+  IF EXISTS (SELECT 1 FROM public.join_request r WHERE r.unit_id = v_unit AND r.email = v_email) THEN
+    RETURN 'already_pending';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.allowed_email a WHERE a.unit_id = v_unit AND a.email = v_email) THEN
+    v_member := gen_random_uuid();
+    INSERT INTO public.member (id, unit_id, kind, full_name, dharma_name)
+      VALUES (v_member, v_unit, 'huynh_truong', v_name, v_dharma);
+    INSERT INTO public.account (unit_id, member_id, email) VALUES (v_unit, v_member, v_email);
+    DELETE FROM public.allowed_email a WHERE a.unit_id = v_unit AND a.email = v_email;
+    RETURN 'joined';
+  END IF;
+  INSERT INTO public.join_request (unit_id, email, full_name, dharma_name)
+    VALUES (v_unit, v_email, v_name, v_dharma);
+  RETURN 'requested';
+END
+$$;

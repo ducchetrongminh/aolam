@@ -2,7 +2,7 @@ import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { sentAgo } from "../src/requests";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import { APP_URL, connect, type Form, formBody, OWNER_URL, seedLeader, seedUnit } from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, init: RequestInit = {}) =>
@@ -24,26 +24,26 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, cookie = "", form: Record<string, string> = {}) =>
+const post = (path: string, cookie = "", form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 const MANAGER = "manager@example.com";
 const PLAIN = "plain@example.com";
 const NEWBIE = "newbie@example.com";
 
-async function request(unit: string, email: string, name = "Người mới", dharma = "Diệu Test") {
+async function request(unit: number, email: string, name = "Người mới", dharma = "Diệu Test") {
   return (
     await owner.query(
       `insert into join_request (unit_id, email, full_name, dharma_name) values ($1, $2, $3, $4) returning id`,
       [unit, email, name, dharma],
     )
-  ).rows[0].id as string;
+  ).rows[0].id as number;
 }
 const leaders = async (unit = A) =>
   (

@@ -79,7 +79,7 @@ test("create a unit end to end", async ({ page }, testInfo) => {
     await page.getByLabel("Tôi đồng ý").check();
     await page.getByRole("button", { name: "Tạo đơn vị" }).click();
 
-    await expect(page).toHaveURL(/\/don-vi\/[0-9a-f-]{36}\/$/);
+    await expect(page).toHaveURL(/\/don-vi\/[1-9][0-9]*\/$/);
     await expect(page.getByRole("heading", { name: NAME })).toBeVisible();
     const n = await db.query(
       `select count(*)::int n from troop t join unit u on u.id = t.unit_id where u.name = $1`,

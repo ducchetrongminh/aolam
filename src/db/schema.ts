@@ -12,7 +12,6 @@ import {
   timestamp,
   unique,
   uniqueIndex,
-  uuid,
 } from "drizzle-orm/pg-core";
 import {
   CAMPS,
@@ -43,13 +42,15 @@ const isolation = (col: AnyPgColumn) =>
     as: "permissive",
     for: "all",
     to: "public",
-    using: sql`${col} = NULLIF(current_setting('app.unit_id', true), '')::uuid`,
+    using: sql`${col} = NULLIF(current_setting('app.unit_id', true), '')::integer`,
   });
 
 export const unit = pgTable(
   "unit",
   {
-    id: uuid("id").primaryKey(),
+    // ADR 0015: integer ids. `createUnit` takes the id with nextval before the insert (row-level
+    // security needs app.unit_id set first), so the identity is BY DEFAULT.
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
     name: text("name").notNull(),
     // Commune code (the province follows from it).
     commune: text("commune")
@@ -64,6 +65,9 @@ export const unit = pgTable(
     termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }).notNull(),
     // Kept as proof of consent even if that leader is later deleted (PO, spec 002).
     termsAcceptedByEmail: text("terms_accepted_by_email").notNull(),
+    // Spec 005, ADR 0014: when a manager asked to delete the unit (null = not asked). Written only
+    // by the owner functions request_unit_delete / cancel_unit_delete; the app role cannot update it.
+    deleteRequestedAt: timestamp("delete_requested_at", { withTimezone: true }),
   },
   (t) => [isolation(t.id)],
 );
@@ -98,8 +102,8 @@ const campColumns = Object.fromEntries(
 export const member = pgTable(
   "member",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id")
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
     kind: text("kind").$type<(typeof MEMBER_KINDS)[number]>().notNull(),
@@ -110,8 +114,8 @@ export const member = pgTable(
     // Spec 001 (Đoàn sinh; Huynh trưởng leave them empty). Dates are plain dates, no time zone.
     birthDate: dateCol("birth_date"),
     gender: text("gender").$type<(typeof MEMBER_GENDERS)[number]>(),
-    troopId: uuid("troop_id"),
-    squadId: uuid("squad_id"),
+    troopId: integer("troop_id"),
+    squadId: integer("squad_id"),
     squadRole: text("squad_role").$type<(typeof SQUAD_ROLES)[number]>(),
     joinedOn: dateCol("joined_on"),
     vowOn: dateCol("vow_on"),
@@ -143,15 +147,16 @@ export const member = pgTable(
     ),
     check("member_squad_in_troop", sql`${t.squadId} is null or ${t.troopId} is not null`),
     check("member_role_needs_squad", sql`${t.squadRole} is null or ${t.squadId} is not null`),
-    // A Đoàn or group that still has anyone cannot be deleted (AC Q4).
+    // A Đoàn or group that still has anyone cannot be deleted (AC Q4). NO ACTION, not RESTRICT:
+    // checked at the end of the statement, so deleting a whole unit cascades in any order (ADR 0014).
     foreignKey({
       columns: [t.unitId, t.troopId],
       foreignColumns: [troop.unitId, troop.id],
-    }).onDelete("restrict"),
+    }).onDelete("no action"),
     foreignKey({
       columns: [t.unitId, t.troopId, t.squadId],
       foreignColumns: [squad.unitId, squad.troopId, squad.id],
-    }).onDelete("restrict"),
+    }).onDelete("no action"),
     // One trưởng per Đội/Chúng/Đàn (PO, 08/12/2026); the code checks first to name the holder.
     uniqueIndex("member_squad_leader").on(t.squadId).where(sql`${t.squadRole} = 'leader'`),
     // Exam date needs a bậc date; a camp "passed" needs a year (checks per column, below).
@@ -180,9 +185,9 @@ export const member = pgTable(
 export const account = pgTable(
   "account",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id").notNull(),
-    memberId: uuid("member_id").notNull().unique(),
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id").notNull(),
+    memberId: integer("member_id").notNull().unique(),
     email: text("email").notNull(),
     isAdmin: boolean("is_admin").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -204,8 +209,8 @@ export const account = pgTable(
 export const allowedEmail = pgTable(
   "allowed_email",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id")
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
@@ -221,8 +226,8 @@ export const allowedEmail = pgTable(
 export const joinRequest = pgTable(
   "join_request",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id")
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
@@ -244,8 +249,8 @@ export const GENDERS = ["nam", "nu", "chung"] as const; // Nam, Nữ, Chung
 export const troop = pgTable(
   "troop",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id")
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
@@ -273,9 +278,9 @@ export const SQUAD_KINDS = ["doi", "chung", "dan"] as const;
 export const squad = pgTable(
   "squad",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id").notNull(),
-    troopId: uuid("troop_id").notNull(),
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id").notNull(),
+    troopId: integer("troop_id").notNull(),
     name: text("name").notNull(),
     kind: text("kind").$type<(typeof SQUAD_KINDS)[number]>().notNull(),
   },
@@ -313,15 +318,15 @@ export const TRAINEE = "trainee_leader" as const;
 export const position = pgTable(
   "position",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id").notNull(),
-    memberId: uuid("member_id").notNull(),
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id").notNull(),
+    memberId: integer("member_id").notNull(),
     // Always 'huynh_truong': lets the foreign key below refuse a Đoàn sinh (ADR 0011).
     memberKind: text("member_kind").$type<"huynh_truong">().notNull().default("huynh_truong"),
     kind: text("kind")
       .$type<(typeof THUONG_VU)[number] | (typeof TROOP_KINDS)[number] | typeof TRAINEE>()
       .notNull(),
-    troopId: uuid("troop_id"),
+    troopId: integer("troop_id"),
   },
   (t) => [
     foreignKey({
@@ -360,11 +365,11 @@ export const position = pgTable(
 export const troopAssignment = pgTable(
   "troop_assignment",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    unitId: uuid("unit_id").notNull(),
-    memberId: uuid("member_id").notNull(),
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id").notNull(),
+    memberId: integer("member_id").notNull(),
     memberKind: text("member_kind").$type<"huynh_truong">().notNull().default("huynh_truong"),
-    troopId: uuid("troop_id").notNull(),
+    troopId: integer("troop_id").notNull(),
   },
   (t) => [
     foreignKey({
