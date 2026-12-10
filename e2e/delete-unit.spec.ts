@@ -43,7 +43,7 @@ test("delete a unit with Đoàn sinh: wait, cancel, suspended pages", async ({
     await mgr.goto(`/don-vi/${id}/xoa`);
     await expect(mgr.getByRole("heading", { name: "Xóa đơn vị?" })).toBeVisible();
     await expect(mgr.getByText("Xóa sau 7 ngày")).toBeVisible();
-    await expect(mgr.getByText("sắp có")).toBeVisible();
+    await expect(mgr.getByRole("link", { name: "Xuất dữ liệu đơn vị" })).toBeVisible();
     await checkPhoneLayout(mgr);
     await mgr.getByRole("link", { name: "Tiếp tục xóa" }).click();
     await mgr.getByLabel(/Gõ lại tên đơn vị/).fill("sai tên");

@@ -9,6 +9,7 @@ import {
   Field,
   input,
   Layout,
+  linkBtn,
   notice,
   PageTitle,
 } from "./layout";
@@ -66,11 +67,12 @@ deleteUnit.get("/don-vi/:unit/xoa", async (c) => {
               {`Cơ sở dữ liệu còn giữ lịch sử thêm ${NEON_HOURS} giờ sau khi xóa.`}
             </p>
           </div>
-          <p class="mt-4 text-base text-stone-600 md:max-w-xl">
-            Tải dữ liệu về trước khi xóa: sắp có. Hiện chưa làm được.
-          </p>
         </>
       )}
+      <p class="mt-4 text-base text-stone-600 md:max-w-xl">Nên xuất dữ liệu trước khi xóa.</p>
+      <a href={`${here(c)}/xuat-du-lieu`} class={`${linkBtn} -ml-3`}>
+        Xuất dữ liệu đơn vị
+      </a>
       <div class="mt-6 flex flex-col gap-3 md:flex-row">
         <a href={`${here(c)}/xoa/xac-nhan`} class={`${btnDanger} w-full md:w-auto`}>
           Tiếp tục xóa
@@ -91,7 +93,7 @@ function waitingPage(c: import("hono").Context<UnitEnv>, since: Date) {
       <div role="status" class={`${notice} mt-5 md:max-w-xl`}>
         <p class="font-semibold">Sẽ xóa hẳn từ ngày {vnDate(since)}</p>
         <p class="mt-1">
-          Đến lúc đó mọi dữ liệu của đơn vị mất hẳn. Từ giờ, mọi người trong đơn vị chưa dùng được
+          Đến lúc đó mọi dữ liệu của đơn vị mất hẳn. Từ giờ, mọi người trong đơn vị không dùng được
           ứng dụng.
         </p>
       </div>
@@ -107,6 +109,10 @@ function waitingPage(c: import("hono").Context<UnitEnv>, since: Date) {
       <p class="mt-3 text-base text-stone-600 md:max-w-xl">
         Hủy xóa thì đơn vị dùng lại bình thường, dữ liệu còn nguyên.
       </p>
+      <p class="mt-6 text-base text-stone-600 md:max-w-xl">Muốn xuất dữ liệu?</p>
+      <a href={`${here(c)}/xuat-du-lieu`} class={`${linkBtn} -ml-3`}>
+        Xuất dữ liệu đơn vị
+      </a>
     </Layout>,
   );
 }

@@ -4,6 +4,7 @@ import { GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
 import { account, commune, member, province, squad, troop, unit } from "./db/schema";
 import { managersOnly } from "./invite";
+import { btnPrimary, btnSecondary, Layout, notice, PageTitle } from "./layout";
 import { leaderRoles, roleData } from "./leaders";
 import {
   CAMPS,
@@ -20,15 +21,15 @@ import type { UnitEnv } from "./unit";
 import type { Cell } from "./xlsx";
 import { type Sheet, textRow, writeWorkbook } from "./xlsx-write";
 
-// "Tải dữ liệu đơn vị" (spec 006, plan 006): the whole unit as one `.xlsx`, one sheet per table.
+// "Xuất dữ liệu đơn vị" (spec 006, plan 006): the whole unit as one `.xlsx`, one sheet per table.
 // Managers only. Every read goes through the request's transaction, so row-level security keeps
 // it to this unit (ADR 0006). The file is personal data: built per request, never stored, logged
 // or cached. Not exported: login sessions, the join link, allowed emails, join requests, the
 // terms record (PO, 10/12/2026).
 
 export const exportRoutes = new Hono<UnitEnv>();
-exportRoutes.use("/don-vi/:unit/tai-du-lieu", managersOnly);
-exportRoutes.use("/don-vi/:unit/tai-du-lieu/*", managersOnly);
+exportRoutes.use("/don-vi/:unit/xuat-du-lieu", managersOnly);
+exportRoutes.use("/don-vi/:unit/xuat-du-lieu/*", managersOnly);
 
 type Row = (Cell | undefined)[];
 const text = (v: string | null | undefined): Cell | undefined => (v ? { t: "text", v } : undefined);
@@ -213,7 +214,38 @@ const encodeRfc5987 = (s: string) =>
     (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`,
   );
 
-exportRoutes.get("/don-vi/:unit/tai-du-lieu/tep", async (c) => {
+// The warning before the download (PO, 10/12/2026: no list of sheets on the screen).
+exportRoutes.get("/don-vi/:unit/xuat-du-lieu", (c) => {
+  const u = c.var.unit;
+  const home = `/don-vi/${u.unitId}`;
+  // While the unit waits for deletion the managers' only other page is /xoa.
+  const back = u.deleteRequestedAt ? `${home}/xoa` : `${home}/thong-tin`;
+  return c.html(
+    <Layout title="Xuất dữ liệu đơn vị" loggedIn>
+      <PageTitle eyebrow={u.unitName}>Xuất dữ liệu đơn vị</PageTitle>
+      <p class="mt-3 text-lg text-stone-700 md:max-w-xl">
+        Một tệp Excel, mở được bằng Excel hoặc Google Sheets.
+      </p>
+      <div class={`${notice} mt-5 md:max-w-xl`}>
+        <p class="font-semibold">Tệp có dữ liệu cá nhân của các em</p>
+        <p class="mt-1">
+          Họ tên, ngày sinh, số điện thoại phụ huynh. Hãy giữ cẩn thận: chỉ gửi cho người cần, không
+          đăng lên Zalo, Facebook hay chỗ đông người xem.
+        </p>
+      </div>
+      <div class="mt-6 flex flex-col gap-3 md:flex-row">
+        <a href={`${home}/xuat-du-lieu/tep`} download class={`${btnPrimary} w-full md:w-auto`}>
+          Tải tệp Excel
+        </a>
+        <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
+          Quay lại
+        </a>
+      </div>
+    </Layout>,
+  );
+});
+
+exportRoutes.get("/don-vi/:unit/xuat-du-lieu/tep", async (c) => {
   const u = c.var.unit;
   const body = await unitWorkbook(u.tx);
   const file = exportFileName(u.unitName, todayVN());

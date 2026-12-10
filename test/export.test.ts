@@ -26,7 +26,10 @@ let owner: pg.Client;
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await resetUnits(owner); // later files delete units directly; Đoàn sinh left here would block them
+  await owner.end();
+});
 
 async function login(email: string): Promise<string> {
   const res = await call(`/dang-nhap-thu-nghiem?email=${encodeURIComponent(email)}`);
@@ -109,7 +112,7 @@ beforeEach(async () => {
 });
 
 const download = async (cookie: string, unit = A) => {
-  const res = await get(`/don-vi/${unit}/tai-du-lieu/tep`, cookie);
+  const res = await get(`/don-vi/${unit}/xuat-du-lieu/tep`, cookie);
   return { res, file: new Uint8Array(await res.arrayBuffer()) };
 };
 
@@ -275,5 +278,59 @@ describe("exportFileName", () => {
       "abcde f-02-01-2026.xlsx",
     );
     expect(exportFileName("///", "2026-01-02")).toBe("du-lieu-don-vi-02-01-2026.xlsx");
+  });
+});
+
+describe("export screens and access (spec 006 T4)", () => {
+  it("warning page: personal data of the children, download button, back to settings; no list of sheets", async () => {
+    const res = await get(`/don-vi/${A}/xuat-du-lieu`, await login(MGR));
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("Xuất dữ liệu đơn vị");
+    expect(html).toContain("Tệp có dữ liệu cá nhân của các em");
+    expect(html).toContain("không đăng lên Zalo, Facebook");
+    expect(html).toMatch(new RegExp(`href="/don-vi/${A}/xuat-du-lieu/tep"[^>]* download`));
+    expect(html).toContain(`href="/don-vi/${A}/thong-tin"`);
+    expect(html).not.toContain("Huynh trưởng,"); // PO: no list of sheets
+  });
+
+  it("links on the settings page and on the delete page, with or without Đoàn sinh", async () => {
+    const cookie = await login(MGR);
+    const link = `href="/don-vi/${A}/xuat-du-lieu"`;
+    expect(await (await get(`/don-vi/${A}/thong-tin`, cookie)).text()).toContain(link);
+    expect(await (await get(`/don-vi/${A}/xoa`, cookie)).text()).toContain(link);
+    await owner.query(`delete from member where unit_id = $1 and kind = 'doan_sinh'`, [A]);
+    const empty = await (await get(`/don-vi/${A}/xoa`, cookie)).text();
+    expect(empty).toContain("Nên xuất dữ liệu trước khi xóa.");
+    expect(empty).toContain(link);
+  });
+
+  it("a non-manager sees no link and is refused the page and the file", async () => {
+    const cookie = await login(PLAIN);
+    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain("xuat-du-lieu");
+    for (const path of ["xuat-du-lieu", "xuat-du-lieu/tep"])
+      expect((await get(`/don-vi/${A}/${path}`, cookie)).status).toBe(403);
+  });
+
+  it("unit waiting for deletion: managers still export; others get the suspended answer", async () => {
+    await owner.query(`update unit set delete_requested_at = now() where id = $1`, [A]);
+    const cookie = await login(MGR);
+    const waiting = await (await get(`/don-vi/${A}/xoa`, cookie)).text();
+    expect(waiting).toContain("Từ giờ, mọi người trong đơn vị không dùng được");
+    expect(waiting).toContain("Muốn xuất dữ liệu?");
+    expect(waiting).toContain(`href="/don-vi/${A}/xuat-du-lieu"`);
+    const page = await get(`/don-vi/${A}/xuat-du-lieu`, cookie);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain(`href="/don-vi/${A}/xoa"`); // back to the delete page
+    const { res, file } = await download(cookie);
+    expect(res.status).toBe(200);
+    expect(sheetNames(file)).toEqual(["Đơn vị", "Đoàn sinh", "Huynh trưởng"]);
+    // Other pages still go to the delete page.
+    expect((await get(`/don-vi/${A}/huynh-truong`, cookie)).headers.get("location")).toBe(
+      `/don-vi/${A}/xoa`,
+    );
+    const plain = await login(PLAIN);
+    for (const path of ["xuat-du-lieu", "xuat-du-lieu/tep"])
+      expect((await get(`/don-vi/${A}/${path}`, plain)).status).toBe(423);
   });
 });

@@ -2,7 +2,7 @@
 
 Trạng thái: Approved
 Phê duyệt: khi PO merge https://github.com/ducchetrongminh/aolam/pull/75 (PO trả lời câu hỏi mở 10/12/2026)
-Sửa đổi: 10/12/2026 — sheet Đoàn sinh thêm ngày sinh, ngày vào GĐPT, ngày Quy y, trại (năm dự, đạt hay chưa); sheet Huynh trưởng bỏ cột giới tính, vì ứng dụng chưa lưu giới tính Huynh trưởng, khi nào có thì xuất (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/76.
+Sửa đổi: 10/12/2026 — sheet Đoàn sinh thêm ngày sinh, ngày vào GĐPT, ngày Quy y, trại (năm dự, đạt hay chưa); sheet Huynh trưởng bỏ cột giới tính, vì ứng dụng chưa lưu giới tính Huynh trưởng, khi nào có thì xuất (PO). Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/76. Sửa đổi 10/12/2026 (PO, xem mock-up): màn hình gọi là "Xuất dữ liệu", không liệt kê các sheet. Phê duyệt: khi PO merge https://github.com/ducchetrongminh/aolam/pull/78.
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/47; spec 005 (nút "Tải dữ liệu" đang tắt trên trang xác nhận xóa); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0013 (đọc, ghi file bảng tính); ADR 0015 (mã số nguyên); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu một người, làm riêng).
 
 ## Tại sao
@@ -22,7 +22,7 @@ Thường vụ và Quản trị viên (người quản lý) tải về **một t
   - **Đơn vị**: mã, tên, phường/xã, tỉnh, tên chùa, địa chỉ chùa, ngày tạo.
   - **Đoàn sinh**: mã, họ tên, pháp danh, ngày sinh, giới tính, tình trạng, ngày vào GĐPT, ngày Quy y, Đoàn, Đội/Chúng/Đàn, vai trò trong Đội, bậc hiện tại, ngày lên từng bậc, ngày thi từng bậc, năm dự và đạt (Có/Không) từng trại, tên và số điện thoại phụ huynh, ngày thêm.
   - **Huynh trưởng**: mã, họ tên, pháp danh, tình trạng, email đăng nhập, Quản trị viên (Có/Không), chức vụ (vd. "Liên Đoàn trưởng, Đoàn trưởng Oanh Vũ Nam"), phụ trách Đoàn (vd. "Thiếu Nam, Thiếu Nữ"), ngày thêm.
-- Tải được ở: trang cài đặt đơn vị, và nút "Tải dữ liệu" trên trang xác nhận xóa (spec 005), kể cả khi đơn vị đang chờ xóa.
+- Tải được ở: trang cài đặt đơn vị, và link "Xuất dữ liệu đơn vị" trên trang xác nhận xóa (spec 005), kể cả khi đơn vị đang chờ xóa.
 - Trước khi tải, nhắc: tệp chứa dữ liệu cá nhân của trẻ em; giữ cẩn thận, không gửi lên nhóm chung.
 
 ## User stories
@@ -31,7 +31,7 @@ Thường vụ và Quản trị viên (người quản lý) tải về **một t
 - Là người quản lý, tôi muốn tải dữ liệu trước khi xóa đơn vị để đơn vị còn giữ bản của mình.
 
 ## Tiêu chí chấp nhận
-- [ ] KHI người quản lý bấm "Tải dữ liệu" THÌ nhận một tệp .xlsx mở được bằng Excel và Google Sheets, có đúng ba sheet Đơn vị, Đoàn sinh, Huynh trưởng.
+- [ ] KHI người quản lý bấm "Xuất dữ liệu đơn vị" rồi "Tải tệp Excel" THÌ nhận một tệp .xlsx mở được bằng Excel và Google Sheets, có đúng ba sheet Đơn vị, Đoàn sinh, Huynh trưởng.
 - [ ] KHI mở tệp THÌ cột Mã là số nguyên, không có UUID; tải hai lần liên tiếp THÌ cùng một người có cùng mã.
 - [ ] KHI Đoàn sinh thuộc một Đoàn và Đội THÌ dòng của Đoàn sinh ghi tên Đoàn, tên Đội.
 - [ ] KHI Huynh trưởng giữ nhiều chức vụ hoặc phụ trách nhiều Đoàn THÌ một dòng, các giá trị nối bằng dấu phẩy.
