@@ -1,7 +1,8 @@
-# 0010. Real data on the free tier abroad, with data protection dossiers
+# 0010. Real data on the free tier abroad
 
 - Status: Accepted
 - Date: 2026-12-07
+- Amended: 2026-12-09 — PO drops the dossiers (see "Amendment")
 - Decider: product owner (PR #9)
 - Supersedes: the "test data only until the PO decides where real data lives" part of
   ADR 0009
@@ -43,6 +44,15 @@ until the PO decides otherwise. Real unit data may go in once all of these are d
 
 A lawyer's review of the dossiers, the terms and the consent wording remains strongly
 recommended (ADR 0006); the PO decides whether to wait for it.
+
+## Amendment (PO, 2026-12-09)
+The PO drops both dossiers (processing impact assessment, cross-border transfer
+assessment) and deletes the drafts in `docs/legal/`; no lawyer is available. The PO accepts
+the legal risk of not preparing or submitting them. What remains before real data: the
+public data terms (`/dieu-khoan`, done), parental consent collected by each unit, backups
+and a tested restore, the Google consent screen. Superseded: the dossier gate above and
+"each new spec updates `docs/legal/`" below. If a regulator or lawyer later says the
+dossiers are required, write them then; the content is in git history (PR #13 branch).
 
 ## Consequences
 - Easier: no hosting cost; no migration before launch.

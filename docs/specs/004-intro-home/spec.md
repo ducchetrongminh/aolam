@@ -70,7 +70,7 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
 - [ ] Mọi chữ trên trang bằng tiếng Việt; Đội/Chúng/Đàn không gọi là "nhóm".
 
 ## Ngoài phạm vi
-- Nội dung điều khoản dữ liệu (`/dieu-khoan`): spec riêng, cần xong trước khi dùng thật (spec 002).
+- Nội dung điều khoản dữ liệu (`/dieu-khoan`): đã viết (PO, 09/12/2026), phiên bản trong `src/terms-wording.ts`.
 - Trang hướng dẫn sử dụng chi tiết, câu hỏi thường gặp, blog, đa ngôn ngữ.
 - Số liệu thống kê (số đơn vị, số người dùng), lời chứng thực, tên đơn vị đang dùng.
 - Kênh góp ý, báo lỗi: PO sẽ làm trên web của ứng dụng (09/12/2026), thuộc spec riêng; trang này chưa
