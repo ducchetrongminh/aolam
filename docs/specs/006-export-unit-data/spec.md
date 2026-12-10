@@ -1,52 +1,53 @@
 # Spec 006: Export unit data (Xuất toàn bộ dữ liệu đơn vị)
 
-Trạng thái: Draft
-Phê duyệt: chưa
-Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/47; spec 005 (nút "Tải dữ liệu" đang tắt trên trang xác nhận xóa); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0013 (đọc, ghi file bảng tính); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu một người, làm riêng).
+Trạng thái: Approved
+Phê duyệt: khi PO merge PR của spec này (PO trả lời câu hỏi mở 10/12/2026)
+Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/47; spec 005 (nút "Tải dữ liệu" đang tắt trên trang xác nhận xóa); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0013 (đọc, ghi file bảng tính); ADR 0015 (mã số nguyên); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu một người, làm riêng).
 
 ## Tại sao
-Đơn vị có thể ngừng dùng ứng dụng: chuyển sang Excel/Google Sheets, hoặc xóa đơn vị (spec 005). Hiện không có cách lấy dữ liệu ra, phải chép tay từ màn hình. Dữ liệu là của đơn vị; đơn vị phải mang đi được, đọc được mà không cần ứng dụng.
+Dữ liệu là của đơn vị; đơn vị phải lấy ra được, đọc được mà không cần ứng dụng. Hiện không có cách nào, phải chép tay từ màn hình. Ba trường hợp (PO):
+- Đơn vị chuyển sang quản lý bằng Excel/Google Sheets, không dùng ứng dụng nữa.
+- Đơn vị chủ động sao lưu dữ liệu của mình.
+- Đơn vị tải dữ liệu về trước khi xóa đơn vị (spec 005).
 
 ## Cái gì
-Người quản lý (Thường vụ, Quản trị viên) tải về **một tệp Excel (.xlsx)** chứa toàn bộ dữ liệu của đơn vị đang mở (PO).
+Thường vụ và Quản trị viên (người quản lý) tải về **một tệp Excel (.xlsx)** chứa toàn bộ dữ liệu của đơn vị đang mở (PO).
 - **Mỗi bảng một sheet** (PO). Tên sheet, tên cột bằng tiếng Việt.
-- **Mã là số nguyên** (PO): mỗi sheet có cột "STT" 1, 2, 3…; sheet khác tham chiếu tới dòng nào thì ghi STT đó. Mã chỉ có nghĩa trong tệp này.
-- **Chỉ bảng liên quan** (PO): không xuất danh mục tỉnh thành, phường xã, phiên đăng nhập, link chung. Phường/xã, tỉnh ghi thành tên.
-- **Danh sách nhỏ ghi thành tên** (PO): Đoàn, Đội/Chúng/Đàn ghi tên ngay trong dòng của người, không cần sheet riêng để tra mã.
+- **Mã là số nguyên** (PO): mỗi sheet có cột "Mã", là mã của dòng trong ứng dụng (ADR 0015), giữ nguyên giữa các lần xuất, nên so được hai bản sao lưu.
+- **Chỉ bảng liên quan** (PO): không xuất danh mục tỉnh thành, phường xã, phiên đăng nhập, link chung, danh sách email được phép vào, yêu cầu tham gia, bản ghi đồng ý điều khoản (PO, 10/12/2026). Phường/xã, tỉnh ghi thành tên.
+- **Danh sách nhỏ ghi thành tên** (PO): Đoàn, Đội/Chúng/Đàn, chức vụ ghi thành chữ ngay trong dòng của người; nhiều giá trị nối bằng dấu phẩy (PO, 10/12/2026).
 - Giá trị mã hóa ghi thành chữ tiếng Việt như trên màn hình (vd. "Đang sinh hoạt", "Nam", "Oanh Vũ"); ngày ghi kiểu ngày của Excel, hiển thị dd/mm/yyyy.
-- Sheet dự kiến (PO duyệt ở câu hỏi mở):
-  - **Đơn vị**: tên, phường/xã, tỉnh, tên chùa, địa chỉ chùa, ngày tạo.
-  - **Đoàn sinh**: STT, họ tên, pháp danh, giới tính, tình trạng, Đoàn, Đội/Chúng/Đàn, vai trò trong Đội, bậc hiện tại, ngày lên từng bậc, ngày thi từng bậc, tên và số điện thoại phụ huynh, ngày thêm.
-  - **Huynh trưởng**: STT, họ tên, pháp danh, giới tính, tình trạng, email đăng nhập, Quản trị viên (Có/Không), ngày thêm.
-  - **Chức vụ**: STT Huynh trưởng, họ tên (để đọc), chức vụ, Đoàn (nếu chức vụ theo Đoàn).
-  - **Phụ trách Đoàn**: STT Huynh trưởng, họ tên, Đoàn.
+- Ba sheet (PO, 10/12/2026):
+  - **Đơn vị**: mã, tên, phường/xã, tỉnh, tên chùa, địa chỉ chùa, ngày tạo.
+  - **Đoàn sinh**: mã, họ tên, pháp danh, giới tính, tình trạng, Đoàn, Đội/Chúng/Đàn, vai trò trong Đội, bậc hiện tại, ngày lên từng bậc, ngày thi từng bậc, tên và số điện thoại phụ huynh, ngày thêm.
+  - **Huynh trưởng**: mã, họ tên, pháp danh, giới tính, tình trạng, email đăng nhập, Quản trị viên (Có/Không), chức vụ (vd. "Liên Đoàn trưởng, Đoàn trưởng Oanh Vũ Nam"), phụ trách Đoàn (vd. "Thiếu Nam, Thiếu Nữ"), ngày thêm.
 - Tải được ở: trang cài đặt đơn vị, và nút "Tải dữ liệu" trên trang xác nhận xóa (spec 005), kể cả khi đơn vị đang chờ xóa.
 - Trước khi tải, nhắc: tệp chứa dữ liệu cá nhân của trẻ em; giữ cẩn thận, không gửi lên nhóm chung.
 
 ## User stories
 - Là người quản lý, tôi muốn tải toàn bộ dữ liệu đơn vị thành một tệp Excel để tiếp tục quản lý bằng Excel/Google Sheets mà không cần ứng dụng.
+- Là người quản lý, tôi muốn tải dữ liệu định kỳ để đơn vị tự giữ bản sao lưu.
 - Là người quản lý, tôi muốn tải dữ liệu trước khi xóa đơn vị để đơn vị còn giữ bản của mình.
 
 ## Tiêu chí chấp nhận
-- [ ] KHI người quản lý bấm "Tải dữ liệu" THÌ nhận một tệp .xlsx mở được bằng Excel và Google Sheets, đủ các sheet ở trên.
-- [ ] KHI mở tệp THÌ không có mã UUID nào; mỗi sheet có STT số nguyên bắt đầu từ 1; STT tham chiếu trỏ đúng người.
+- [ ] KHI người quản lý bấm "Tải dữ liệu" THÌ nhận một tệp .xlsx mở được bằng Excel và Google Sheets, có đúng ba sheet Đơn vị, Đoàn sinh, Huynh trưởng.
+- [ ] KHI mở tệp THÌ cột Mã là số nguyên, không có UUID; tải hai lần liên tiếp THÌ cùng một người có cùng mã.
 - [ ] KHI Đoàn sinh thuộc một Đoàn và Đội THÌ dòng của Đoàn sinh ghi tên Đoàn, tên Đội.
+- [ ] KHI Huynh trưởng giữ nhiều chức vụ hoặc phụ trách nhiều Đoàn THÌ một dòng, các giá trị nối bằng dấu phẩy.
 - [ ] KHI tệp có dữ liệu đơn vị A THÌ không có dòng nào của đơn vị B.
-- [ ] KHI Huynh trưởng không phải người quản lý THÌ không thấy nút tải và gọi trực tiếp bị từ chối.
-- [ ] KHI đơn vị đang chờ xóa THÌ người quản lý vẫn tải được từ trang chờ xóa.
+- [ ] KHI Huynh trưởng không phải Thường vụ hay Quản trị viên THÌ không thấy nút tải và gọi trực tiếp bị từ chối.
+- [ ] KHI đơn vị đang chờ xóa THÌ người quản lý vẫn tải được.
 - [ ] Đoàn sinh đã nghỉ và Huynh trưởng ngừng sinh hoạt cũng có trong tệp.
+- [ ] Tệp không có email được phép vào, yêu cầu tham gia, link chung, bản ghi đồng ý điều khoản.
 - [ ] Ngày trong tệp là ô ngày của Excel, hiển thị dd/mm/yyyy.
 - [ ] Màn hình tải dùng được trên điện thoại và máy tính.
 
 ## Ngoài phạm vi
 - Xuất dữ liệu một người cho chủ thể dữ liệu (issue #12).
 - Định dạng khác (CSV, PDF), báo cáo theo Nội quy, in danh bộ.
-- Nhập lại tệp này vào ứng dụng.
+- Khôi phục: nhập lại tệp này vào ứng dụng.
+- Sao lưu tự động theo lịch.
 - Lịch sử thay đổi (ứng dụng không lưu).
 
-## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. Danh sách sheet và cột ở trên đủ chưa, có bỏ gì không?
-2. Chức vụ, phụ trách Đoàn: để sheet riêng như trên, hay gộp thành chữ trong dòng Huynh trưởng (vd. "Đoàn trưởng Oanh Vũ Nam; Thư ký")? Gộp thì Excel dễ đọc hơn, sheet riêng thì dễ lọc.
-3. Có xuất danh sách email được phép vào và yêu cầu tham gia đang chờ không? Đề xuất: không (chỉ dùng để vận hành ứng dụng).
-4. Có xuất bản ghi đồng ý điều khoản (phiên bản, ngày, email người đồng ý) vào sheet Đơn vị không? Đề xuất: có.
-5. Ai được tải: chỉ người quản lý (đề xuất), hay mọi Huynh trưởng?
+## Câu hỏi mở
+Không còn. PO đã trả lời ngày 10/12/2026: danh sách sheet ổn; chức vụ và phụ trách Đoàn gộp vào sheet Huynh trưởng, nối bằng dấu phẩy; không xuất email được phép vào, yêu cầu tham gia, bản ghi đồng ý điều khoản; Thường vụ và Quản trị viên được tải; thêm mục đích sao lưu; mã dùng số nguyên trong cơ sở dữ liệu (ADR 0015).
