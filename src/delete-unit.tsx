@@ -166,7 +166,7 @@ deleteUnit.post("/don-vi/:unit/xoa/xac-nhan", async (c) => {
   const typed = same((await c.req.parseBody()).ten);
   if (!typed || typed !== same(u.unitName)) return confirmPage(c, true);
   if ((await countDoanSinh(u.tx)) > 0) {
-    await u.tx.execute(sql`select request_unit_delete(${u.unitId}::uuid)`);
+    await u.tx.execute(sql`select request_unit_delete(${u.unitId}::integer)`);
     return c.redirect(`${here(c)}/xoa`, 303);
   }
   await u.tx.delete(unit).where(eq(unit.id, u.unitId));
@@ -175,6 +175,6 @@ deleteUnit.post("/don-vi/:unit/xoa/xac-nhan", async (c) => {
 
 deleteUnit.post("/don-vi/:unit/xoa/huy", async (c) => {
   const u = c.var.unit;
-  await u.tx.execute(sql`select cancel_unit_delete(${u.unitId}::uuid)`);
+  await u.tx.execute(sql`select cancel_unit_delete(${u.unitId}::integer)`);
   return c.redirect(`${here(c)}/`, 303);
 });

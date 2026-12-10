@@ -219,12 +219,18 @@ class DuplicateTroop extends Error {}
  * transaction. With `withUnit`, the only code that sets `app.unit_id` (ADR 0007).
  */
 export async function createUnit(url: string, email: string, communeCode: string, v: Valid) {
-  const id = crypto.randomUUID();
   const joinToken = [...crypto.getRandomValues(new Uint8Array(16))]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
-  await withDb(url, (db) =>
-    withUnit(db, id, async (tx) => {
+  // The insert must pass row-level security, so app.unit_id is set first: the id is taken from the
+  // table's sequence before the insert (ADR 0015). A rolled-back insert only leaves a gap.
+  let id = 0;
+  await withDb(url, async (db) => {
+    const r = await db.execute(
+      sql`select nextval(pg_get_serial_sequence('unit', 'id'))::int as id`,
+    );
+    id = Number(r.rows[0]?.id);
+    return withUnit(db, id, async (tx) => {
       await tx.insert(unit).values({
         id,
         name: v.name,
@@ -268,8 +274,8 @@ export async function createUnit(url: string, email: string, communeCode: string
       if (err?.cause?.constraint === "troop_unit_name" || err?.constraint === "troop_unit_name")
         throw new DuplicateTroop();
       throw err;
-    }),
-  );
+    });
+  });
   return id;
 }
 

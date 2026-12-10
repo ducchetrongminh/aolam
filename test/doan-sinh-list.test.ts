@@ -39,13 +39,13 @@ async function login(email: string): Promise<string> {
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
 
 const PLAIN = "plain@example.com";
-let A: string;
-let B: string;
-let t1: string;
-let t2: string;
-let s1: string;
+let A: number;
+let B: number;
+let t1: number;
+let t2: number;
+let s1: number;
 let cookie: string;
-const ids: Record<string, string> = {};
+const ids: Record<string, number> = {};
 
 beforeEach(async () => {
   await owner.query(`delete from session`);

@@ -417,8 +417,8 @@ export function parseRows(rows: Row[], today: string): { header: Header; rows: P
 
 // ---- Classification (layer 3) ----
 
-export type UnitTroop = { id: string; name: string; branch: Branch; gender: Gender };
-export type UnitSquad = { id: string; troopId: string; name: string; kind: SquadKind };
+export type UnitTroop = { id: number; name: string; branch: Branch; gender: Gender };
+export type UnitSquad = { id: number; troopId: number; name: string; kind: SquadKind };
 export type UnitData = {
   troops: UnitTroop[];
   squads: UnitSquad[];
@@ -426,12 +426,12 @@ export type UnitData = {
   members: { fullName: string; birthDate: string }[];
 };
 
-export type NewSquad = { key: string; troopId: string; name: string; kind: SquadKind };
-export type Placement = { squadId: string } | { newSquad: string } | undefined;
+export type NewSquad = { key: string; troopId: number; name: string; kind: SquadKind };
+export type Placement = { squadId: number } | { newSquad: string } | undefined;
 
 export type PreviewRow = ParsedRow & {
   status: "add" | "existing" | "error";
-  troopId?: string;
+  troopId?: number;
   /** Where an "add" row goes: an existing group, a group to create, or "Chưa xếp" (undefined). */
   place?: Placement;
   /** Bậc đang học of an "add" row. */
@@ -508,7 +508,7 @@ export function classify(parsed: ParsedRow[], unit: UnitData, today: string): Pr
   const troopOf = new Map(unit.troops.map((t) => [t.id, t]));
   const adds = rows.filter((r) => r.status === "add");
   for (const r of adds) {
-    const t = troopOf.get(r.troopId as string) as UnitTroop;
+    const t = troopOf.get(r.troopId as number) as UnitTroop;
     const age = ageWarning(t.branch, ageOf(r.birth as string, today));
     if (age) r.warnings.push(age);
     const g = genderWarning(t.gender, r.gender as "nam" | "nu");
@@ -529,7 +529,7 @@ const fits = (kind: SquadKind, gender: "nam" | "nu") =>
 function placeInSquads(
   adds: PreviewRow[],
   unit: UnitData,
-  troopOf: Map<string, UnitTroop>,
+  troopOf: Map<number, UnitTroop>,
 ): NewSquad[] {
   const squadsByKey = new Map<string, UnitSquad[]>();
   for (const s of unit.squads) {
@@ -557,7 +557,7 @@ function placeInSquads(
   const created: NewSquad[] = [];
   for (const [key, rs] of pending) {
     const first = rs[0] as PreviewRow;
-    const t = troopOf.get(first.troopId as string) as UnitTroop;
+    const t = troopOf.get(first.troopId as number) as UnitTroop;
     const name = first.squadText as string;
     const males = rs.filter((r) => r.gender === "nam").length;
     let kind: SquadKind | undefined;

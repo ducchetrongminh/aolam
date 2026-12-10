@@ -5,6 +5,7 @@ import { raw } from "hono/html";
 import type { Tx } from "./db/client";
 import { member, squad, troop } from "./db/schema";
 import { branchWithGender, type DoanSinh } from "./doan-sinh";
+import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
   btnPrimary,
@@ -33,7 +34,6 @@ import type { UnitEnv } from "./unit";
 type Ctx = Context<UnitEnv>;
 type Troop = typeof troop.$inferSelect;
 type Squad = typeof squad.$inferSelect;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
 const collator = new Intl.Collator("vi");
@@ -88,7 +88,7 @@ const fromRow = (m: DoanSinh): Values => ({
   dharma: m.dharmaName ?? "",
   birth: m.birthDate ? formatDate(m.birthDate) : "",
   gender: m.gender ?? "",
-  squad: m.squadId ?? "",
+  squad: m.squadId ? String(m.squadId) : "",
   role: m.squadRole ?? "",
   joined: m.joinedOn ? formatDate(m.joinedOn) : "",
   vow: m.vowOn ? formatDate(m.vowOn) : "",
@@ -244,7 +244,7 @@ const Form = (p: {
             <select id="squad" name="squad" class={inputCls(p.e.squad)}>
               <option value="">Chưa xếp</option>
               {p.squads.map((s) => (
-                <option value={s.id} selected={p.v.squad === s.id}>
+                <option value={s.id} selected={p.v.squad === String(s.id)}>
                   {SQUAD_LABEL[s.kind]} {s.name}
                 </option>
               ))}
@@ -308,7 +308,7 @@ const Form = (p: {
 );
 
 /** Validates a posted profile against its Đoàn; the parsed columns when there is no error. */
-async function validate(tx: Tx, t: Troop, v: Values, selfId?: string) {
+async function validate(tx: Tx, t: Troop, v: Values, selfId?: number) {
   const e: Record<string, string> = {};
   if (!v.name) e.name = "Hãy nhập họ và tên.";
   else if (v.name.length > NAME_MAX) e.name = `Họ và tên dài tối đa ${NAME_MAX} ký tự.`;
@@ -336,12 +336,13 @@ async function validate(tx: Tx, t: Troop, v: Values, selfId?: string) {
 
   let group: Squad | undefined;
   if (v.squad) {
-    group = UUID.test(v.squad)
+    const squadId = parseId(v.squad);
+    group = squadId
       ? (
           await tx
             .select()
             .from(squad)
-            .where(and(eq(squad.id, v.squad), eq(squad.troopId, t.id)))
+            .where(and(eq(squad.id, squadId), eq(squad.troopId, t.id)))
         )[0]
       : undefined;
     if (!group) e.squad = "Hãy chọn Đội/Chúng/Đàn của Đoàn này.";
@@ -369,9 +370,11 @@ async function validate(tx: Tx, t: Troop, v: Values, selfId?: string) {
   return { e, group, dates };
 }
 
-const findTroop = async (tx: Tx, id: string) =>
-  UUID.test(id) ? (await tx.select().from(troop).where(eq(troop.id, id)))[0] : undefined;
-const squadsOf = async (tx: Tx, troopId: string) =>
+const findTroop = async (tx: Tx, raw: string | number) => {
+  const id = typeof raw === "number" ? raw : parseId(raw);
+  return id ? (await tx.select().from(troop).where(eq(troop.id, id)))[0] : undefined;
+};
+const squadsOf = async (tx: Tx, troopId: number) =>
   (await tx.select().from(squad).where(eq(squad.troopId, troopId))).sort((a, b) =>
     collator.compare(a.name, b.name),
   );
@@ -409,7 +412,7 @@ doanSinhForm.get("/don-vi/:unit/doan-sinh/them", async (c) => {
   const tx = c.var.unit.tx;
   const troops = (await tx.select().from(troop)).sort((a, b) => collator.compare(a.name, b.name));
   const chosen =
-    troops.find((t) => t.id === c.req.query("doan")) ??
+    troops.find((t) => t.id === parseId(c.req.query("doan"))) ??
     (troops.length === 1 ? troops[0] : undefined);
   if (chosen)
     return c.html(
@@ -462,7 +465,7 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/them", async (c) => {
   const t = await findTroop(tx, clean(body.doan));
   if (!t) return notFound(c);
   const v = fromBody(body);
-  const { e, dates } = await validate(tx, t, v);
+  const { e, group, dates } = await validate(tx, t, v);
   if (Object.keys(e).length > 0)
     return c.html(
       <Form
@@ -488,8 +491,8 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/them", async (c) => {
       birthDate: dates.birth,
       gender: v.gender as "nam" | "nu",
       troopId: t.id,
-      squadId: v.squad || null,
-      squadRole: v.squad && v.role ? (v.role as "leader" | "assistant") : null,
+      squadId: group?.id ?? null,
+      squadRole: group && v.role ? (v.role as "leader" | "assistant") : null,
       joinedOn: dates.joined ?? null,
       vowOn: dates.vow ?? null,
       guardianName: v.guardian || null,
@@ -503,9 +506,9 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/them", async (c) => {
 // ---- Edit (T5) ----
 
 async function loadForEdit(c: Ctx) {
-  const id = c.req.param("id") ?? "";
+  const id = parseId(c.req.param("id"));
   const tx = c.var.unit.tx;
-  const m = UUID.test(id)
+  const m = id
     ? (
         await tx
           .select()
@@ -548,7 +551,7 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/:id/sua", async (c) => {
   const body = await c.req.parseBody();
   const v = fromBody(body);
   // The Đoàn is fixed: moving to another Đoàn is "Chuyển Đoàn".
-  const groupChanged = v.squad !== (m.squadId ?? "");
+  const groupChanged = v.squad !== (m.squadId ? String(m.squadId) : "");
   const genderChanged = v.gender !== m.gender;
   const wasInSquad = !!m.squadId && !groupChanged;
   const level = isLevel(v.level) ? v.level : (m.currentLevel as LevelCode | null);

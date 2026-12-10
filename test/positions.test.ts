@@ -1,7 +1,7 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import { APP_URL, connect, type Form, formBody, OWNER_URL, seedLeader, seedUnit } from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, init: RequestInit = {}) =>
@@ -23,27 +23,27 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, cookie = "", form: Record<string, string> = {}) =>
+const post = (path: string, cookie = "", form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 const ADMIN = "admin@example.com";
 const HEAD = "head@example.com"; // Gia trưởng (key)
 const TREAS = "treasurer@example.com"; // Thủ quỹ (manager, not key)
 const PLAIN = "plain@example.com";
 const OTHER = "other@example.com";
-const id: Record<string, string> = {};
+const id: Record<string, number> = {};
 
-const kinds = async (leaderId: string) =>
+const kinds = async (leaderId: number) =>
   (
     await owner.query(`select kind from "position" where member_id = $1 order by kind`, [leaderId])
   ).rows.map((r) => r.kind as string);
-const isAdmin = async (leaderId: string) =>
+const isAdmin = async (leaderId: number) =>
   (await owner.query(`select is_admin from account where member_id = $1`, [leaderId])).rows[0]
     .is_admin as boolean;
 const act = (as: string, target: string, kind: string, a: "gan" | "go", unit = A) =>
@@ -69,7 +69,7 @@ describe("assign and remove (P1, P2, P7)", () => {
     const cookie = await login(PLAIN);
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(403);
     expect((await act(ADMIN, "plain", "deputy_head_leader", "gan")).status).toBe(303);
-    expect(await kinds(id.plain as string)).toEqual(["deputy_head_leader"]);
+    expect(await kinds(id.plain as number)).toEqual(["deputy_head_leader"]);
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(200);
     expect((await act(ADMIN, "plain", "deputy_head_leader", "go")).status).toBe(303);
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(403);
@@ -78,7 +78,7 @@ describe("assign and remove (P1, P2, P7)", () => {
   it("P2/P7: granting and removing admin applies on the next request", async () => {
     const cookie = await login(PLAIN);
     await act(ADMIN, "plain", "admin", "gan");
-    expect(await isAdmin(id.plain as string)).toBe(true);
+    expect(await isAdmin(id.plain as number)).toBe(true);
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(200);
     await act(ADMIN, "plain", "admin", "go");
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(403);
@@ -97,7 +97,7 @@ describe("assign and remove (P1, P2, P7)", () => {
 
   it("removing a position that is not held changes nothing", async () => {
     expect((await act(ADMIN, "plain", "treasurer", "go")).status).toBe(303);
-    expect(await kinds(id.treas as string)).toEqual(["treasurer"]);
+    expect(await kinds(id.treas as number)).toEqual(["treasurer"]);
   });
 });
 
@@ -111,15 +111,15 @@ describe("who may change what (P3, P11)", () => {
       ["admin", "admin", "go"],
     ] as const)
       expect((await act(TREAS, target, kind, a)).status, `${kind} ${a}`).toBe(403);
-    expect(await kinds(id.head as string)).toEqual(["unit_head"]);
-    expect(await isAdmin(id.admin as string)).toBe(true);
-    expect(await kinds(id.plain as string)).toEqual([]);
+    expect(await kinds(id.head as number)).toEqual(["unit_head"]);
+    expect(await isAdmin(id.admin as number)).toBe(true);
+    expect(await kinds(id.plain as number)).toEqual([]);
   });
 
   it("P3: people without key rights cannot give themselves a position, page or post", async () => {
     for (const kind of ["deputy_head_leader", "trainee_leader"])
       expect((await act(TREAS, "treas", kind, "gan")).status, kind).toBe(409);
-    expect(await kinds(id.treas as string)).toEqual(["treasurer"]);
+    expect(await kinds(id.treas as number)).toEqual(["treasurer"]);
     const html = await (
       await get(`/don-vi/${A}/huynh-truong/${id.treas}?sua=1`, await login(TREAS))
     ).text();
@@ -130,9 +130,9 @@ describe("who may change what (P3, P11)", () => {
   it("P3: Gia trưởng, Liên Đoàn trưởng, Thư ký and admins may give themselves a position", async () => {
     expect((await act(ADMIN, "admin", "deputy_head_leader", "gan")).status).toBe(303);
     expect((await act(ADMIN, "admin", "head_leader", "gan")).status).toBe(303);
-    expect(await kinds(id.admin as string)).toEqual(["deputy_head_leader", "head_leader"]);
+    expect(await kinds(id.admin as number)).toEqual(["deputy_head_leader", "head_leader"]);
     expect((await act(HEAD, "head", "secretary", "gan")).status).toBe(303);
-    expect(await kinds(id.head as string)).toEqual(["secretary", "unit_head"]);
+    expect(await kinds(id.head as number)).toEqual(["secretary", "unit_head"]);
   });
 
   it("P11: a non-manager is refused the page and the post, by direct request", async () => {
@@ -143,7 +143,7 @@ describe("who may change what (P3, P11)", () => {
       act: "gan",
     });
     expect(res.status).toBe(403);
-    expect(await kinds(id.other as string)).toEqual([]);
+    expect(await kinds(id.other as number)).toEqual([]);
   });
 
   it("the page shows only the buttons the viewer may use", async () => {
@@ -169,10 +169,10 @@ describe("single holder (P4)", () => {
     const res = await act(ADMIN, "plain", "unit_head", "gan");
     expect(res.status).toBe(409);
     expect(await res.text()).toContain("Gia Trưởng");
-    expect(await kinds(id.plain as string)).toEqual([]);
+    expect(await kinds(id.plain as number)).toEqual([]);
     await act(ADMIN, "head", "unit_head", "go");
     expect((await act(ADMIN, "plain", "unit_head", "gan")).status).toBe(303);
-    expect(await kinds(id.plain as string)).toEqual(["unit_head"]);
+    expect(await kinds(id.plain as number)).toEqual(["unit_head"]);
   });
 
   it("the database refuses two holders even if the code did not check", async () => {
@@ -209,8 +209,8 @@ describe("single holder (P4)", () => {
     await act(ADMIN, "plain", "deputy_head_leader", "gan");
     await act(ADMIN, "other", "deputy_head_leader", "gan");
     await act(ADMIN, "other", "secretary", "gan");
-    expect(await kinds(id.other as string)).toEqual(["deputy_head_leader", "secretary"]);
-    expect(await kinds(id.plain as string)).toEqual(["deputy_head_leader"]);
+    expect(await kinds(id.other as number)).toEqual(["deputy_head_leader", "secretary"]);
+    expect(await kinds(id.plain as number)).toEqual(["deputy_head_leader"]);
   });
 });
 
@@ -227,7 +227,7 @@ describe("the last manager (P8, P9)", () => {
     const res = await act(ADMIN, "admin", "admin", "go");
     expect(res.status).toBe(409);
     expect(await res.text()).toContain("ít nhất một người quản lý");
-    expect(await isAdmin(id.admin as string)).toBe(true);
+    expect(await isAdmin(id.admin as number)).toBe(true);
   });
 
   it("P8: allowed once another manager exists; removing a position counts too", async () => {
@@ -236,7 +236,7 @@ describe("the last manager (P8, P9)", () => {
     // plain is now the only manager, through a position
     const res = await act(PLAIN, "plain", "deputy_head_leader", "go");
     expect(res.status).toBe(409);
-    expect(await kinds(id.plain as string)).toEqual(["deputy_head_leader"]);
+    expect(await kinds(id.plain as number)).toEqual(["deputy_head_leader"]);
   });
 
   it("P9: the only manager is reminded on the unit home; with two, no reminder", async () => {
@@ -266,19 +266,19 @@ describe("others (I1, Đã nghỉ)", () => {
         })
       ).status,
     ).toBe(404);
-    expect(await kinds(id.inB as string)).toEqual([]);
+    expect(await kinds(id.inB as number)).toEqual([]);
   });
 
   it("a leader who is Đã nghỉ cannot be given a position", async () => {
     await owner.query(`update member set status = 'inactive' where id = $1`, [id.other]);
     const res = await act(ADMIN, "other", "deputy_head_leader", "gan");
     expect(res.status).toBe(409);
-    expect(await kinds(id.other as string)).toEqual([]);
+    expect(await kinds(id.other as number)).toEqual([]);
   });
 
   it("an unknown kind changes nothing", async () => {
     const res = await act(ADMIN, "plain", "troop_leader", "gan");
     expect(res.status).toBe(303);
-    expect(await kinds(id.plain as string)).toEqual([]);
+    expect(await kinds(id.plain as number)).toEqual([]);
   });
 });

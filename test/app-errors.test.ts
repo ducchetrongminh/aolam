@@ -13,7 +13,7 @@ import { APP_URL, connect, OWNER_URL, resetUnits, seedLeader, seedUnit } from ".
 
 const NAME = "Trần Thị Bí Mật";
 let owner: pg.Client;
-let unit: string;
+let unit: number;
 
 beforeAll(async () => {
   owner = await connect(OWNER_URL);

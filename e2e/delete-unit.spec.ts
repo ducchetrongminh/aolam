@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { OWNER, seedLeaders } from "./env";
+import { newUnitId, OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
 // Spec 005 through the browser: a unit with Đoàn sinh waits 7 days; managers can cancel, everyone
@@ -14,7 +14,7 @@ test("delete a unit with Đoàn sinh: wait, cancel, suspended pages", async ({
   const NAME = `GĐPT Chờ xóa ${p}`;
   const db = new pg.Client({ connectionString: OWNER });
   await db.connect();
-  const id = crypto.randomUUID();
+  const id = await newUnitId(db);
   const token = crypto.randomUUID().replaceAll("-", "");
   await db.query(
     `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)

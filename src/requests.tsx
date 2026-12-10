@@ -2,6 +2,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Tx } from "./db/client";
 import { account, joinRequest, member } from "./db/schema";
+import { parseId } from "./ids";
 import { fresh, managersOnly } from "./invite";
 import {
   Avatar,
@@ -14,8 +15,6 @@ import {
   success,
 } from "./layout";
 import type { UnitEnv } from "./unit";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function pendingCount(tx: Tx): Promise<number> {
   return (await tx.select({ id: joinRequest.id }).from(joinRequest).where(fresh)).length;
@@ -50,8 +49,8 @@ requests.get("/don-vi/:unit/yeu-cau", async (c) => {
     .orderBy(asc(joinRequest.createdAt));
   // Feedback after a decision, carried in the redirect: approving names the new leader (looked
   // up by id inside the unit), rejecting cannot (the request is gone), AC J10 is the amber one.
-  const approvedId = c.req.query("da-duyet") ?? "";
-  const approved = UUID.test(approvedId)
+  const approvedId = parseId(c.req.query("da-duyet"));
+  const approved = approvedId
     ? (
         await u.tx
           .select()
@@ -126,10 +125,10 @@ requests.get("/don-vi/:unit/yeu-cau", async (c) => {
 // (or never existed, or belongs to another unit: row-level security hides it), AC J10.
 requests.post("/don-vi/:unit/yeu-cau/:id/:action{duyet|tu-choi}", async (c) => {
   const u = c.var.unit;
-  const id = c.req.param("id");
+  const id = parseId(c.req.param("id"));
   const back = `/don-vi/${u.unitId}/yeu-cau`;
   const gone = () => c.redirect(`${back}?thong-bao=da-xu-ly`, 303);
-  if (!UUID.test(id)) return gone();
+  if (!id) return gone();
   // Lock the unit so two managers cannot both pass (and the leader insert cannot race).
   await u.tx.execute(sql`select id from unit for update`);
   const r = (

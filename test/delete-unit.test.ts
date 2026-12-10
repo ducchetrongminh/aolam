@@ -4,6 +4,8 @@ import { app } from "../src/app";
 import {
   APP_URL,
   connect,
+  type Form,
+  formBody,
   OWNER_URL,
   resetUnits,
   seedDoanSinh,
@@ -32,21 +34,21 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, cookie = "", form: Record<string, string> = {}) =>
+const post = (path: string, cookie = "", form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
-let A: string;
-let B: string;
+let A: number;
+let B: number;
 const MGR = "manager@example.com"; // admin of A and B
 const ANN = "ann@example.com"; // plain leader of A
 const NAME = "Đơn vị A";
 
 // Every table that carries a unit_id, so a new unit table cannot be forgotten here.
-async function leftOver(unitId: string): Promise<Record<string, number>> {
+async function leftOver(unitId: number): Promise<Record<string, number>> {
   const { rows: tables } = await owner.query(
     `select table_name from information_schema.columns
      where table_schema = 'public' and column_name in ('unit_id') order by 1`,
@@ -172,12 +174,12 @@ describe("delete a unit (D2)", () => {
 
 // Spec 005: a unit that has Đoàn sinh waits 7 days (ADR 0014).
 describe("delete a unit that has Đoàn sinh (spec 005)", () => {
-  const agoDays = (id: string, days: number) =>
+  const agoDays = (id: number, days: number) =>
     owner.query(
       `update unit set delete_requested_at = now() - make_interval(days => $2) where id = $1`,
       [id, days],
     );
-  const requestedAt = async (id: string) =>
+  const requestedAt = async (id: number) =>
     (await owner.query(`select delete_requested_at t from unit where id = $1`, [id])).rows[0].t;
   beforeEach(async () => {
     const troop = await seedTroop(owner, A);

@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { BRANCH_LABEL, GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
 import { type BRANCHES, squad, troop } from "./db/schema";
+import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
   btnDanger,
@@ -33,7 +34,6 @@ import {
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 const collator = new Intl.Collator("vi");
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
@@ -51,13 +51,13 @@ type Troop = typeof troop.$inferSelect;
 type Squad = typeof squad.$inferSelect;
 
 async function findTroop(c: Ctx): Promise<Troop | undefined> {
-  const id = c.req.param("id") ?? "";
-  if (!UUID.test(id)) return undefined;
+  const id = parseId(c.req.param("id"));
+  if (!id) return undefined;
   return (await c.var.unit.tx.select().from(troop).where(eq(troop.id, id)))[0];
 }
 async function findSquad(c: Ctx): Promise<(Squad & { troop: Troop }) | undefined> {
-  const id = c.req.param("id") ?? "";
-  if (!UUID.test(id)) return undefined;
+  const id = parseId(c.req.param("id"));
+  if (!id) return undefined;
   const s = (await c.var.unit.tx.select().from(squad).where(eq(squad.id, id)))[0];
   if (!s) return undefined;
   const t = (await c.var.unit.tx.select().from(troop).where(eq(troop.id, s.troopId)))[0];
@@ -165,7 +165,7 @@ async function nameTaken(
   tx: Tx,
   table: typeof troop | typeof squad,
   name: string,
-  exceptId?: string,
+  exceptId?: number,
   scope?: ReturnType<typeof eq>,
 ) {
   const norm = (v: ReturnType<typeof sql>) =>

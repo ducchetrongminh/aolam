@@ -1,7 +1,7 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { APP_URL, connect, OWNER_URL, seedLeader, seedUnit } from "./helpers";
+import { APP_URL, connect, type Form, formBody, OWNER_URL, seedLeader, seedUnit } from "./helpers";
 
 const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
 const call = (path: string, init: RequestInit = {}) =>
@@ -23,30 +23,30 @@ async function login(email: string): Promise<string> {
   );
 }
 const get = (path: string, cookie = "") => call(path, { headers: { cookie } });
-const post = (path: string, cookie = "", form: Record<string, string> = {}) =>
+const post = (path: string, cookie = "", form: Form = {}) =>
   call(path, {
     method: "POST",
     headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form),
+    body: formBody(form),
   });
 
-let A: string;
-let B: string;
-let mgr: string; // admin of A and B
-let ann: string; // plain, active, in A
+let A: number;
+let B: number;
+let mgr: number; // admin of A and B
+let ann: number; // plain, active, in A
 const MGR = "manager@example.com";
 const ANN = "ann@example.com";
 const THAO = "thao@example.com"; // Thường vụ (secretary) in A
 const GONE = "gone@example.com"; // Đã nghỉ in A
 
-const row = async (id: string) =>
+const row = async (id: number) =>
   (
     await owner.query(
       `select m.*, a.email, a.is_admin from member m left join account a on a.member_id = m.id where m.id = $1`,
       [id],
     )
   ).rows[0];
-const positions = async (id: string) =>
+const positions = async (id: number) =>
   (await owner.query(`select kind from "position" where member_id = $1`, [id])).rows.length;
 
 beforeEach(async () => {
@@ -104,14 +104,14 @@ describe("leaders list (R1, I3)", () => {
 
   it("a manager's rows link to each leader's page, with the Đã nghỉ link", async () => {
     const html = await (await get(`/don-vi/${A}/huynh-truong`, await login(MGR))).text();
-    expect(html.match(/huynh-truong\/[0-9a-f-]{36}"/g)?.length).toBe(3);
+    expect(html.match(/huynh-truong\/[0-9]+"/g)?.length).toBe(3);
     expect(html).toContain("Đã nghỉ");
     expect(html).not.toContain(">Quản lý<");
   });
 
   it("buttons: a plain leader may edit only themselves, never see manager actions", async () => {
     const html = await (await get(`/don-vi/${A}/huynh-truong`, await login(ANN))).text();
-    expect(html.match(/huynh-truong\/[0-9a-f-]{36}"/g)?.length).toBe(1); // only their own row links
+    expect(html.match(/huynh-truong\/[0-9]+"/g)?.length).toBe(1); // only their own row links
     for (const s of ["Cho nghỉ", "Xóa", "Đã nghỉ"]) expect(html).not.toContain(s);
   });
 });

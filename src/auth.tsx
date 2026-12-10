@@ -6,6 +6,7 @@ import { createMiddleware } from "hono/factory";
 import { withDb } from "./db/client";
 import type { Env } from "./env";
 import * as google from "./google";
+import { parseId } from "./ids";
 import { chromeIntent, InAppNotice, inAppBrowser } from "./in-app";
 import { btnPrimary, Layout, PageTitle } from "./layout";
 
@@ -63,12 +64,12 @@ export const requireLogin = createMiddleware<AppEnv>(async (c, next) => {
 /** Remembers the last 10 units opened on this device, newest first (spec 002 landing rule). Grants nothing. */
 export const recentUnits = createMiddleware<AppEnv>(async (c, next) => {
   await next();
-  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  const id = /^\/don-vi\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1]?.toLowerCase();
-  if (!id || !UUID.test(id) || c.res.status !== 200) return;
+  const id = parseId(/^\/don-vi\/([^/]+)(?:\/|$)/.exec(new URL(c.req.url).pathname)?.[1]);
+  if (!id || c.res.status !== 200) return;
   const old = (getCookie(c, "recent_units") ?? "")
     .split(",")
-    .filter((x) => UUID.test(x) && x !== id);
+    .map(parseId)
+    .filter((x) => x && x !== id);
   setCookie(c, "recent_units", [id, ...old].slice(0, 10).join(","), {
     path: "/",
     httpOnly: true,

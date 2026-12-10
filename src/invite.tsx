@@ -5,6 +5,7 @@ import { createMiddleware } from "hono/factory";
 import { raw } from "hono/html";
 import { z } from "zod";
 import { account, allowedEmail, joinRequest, member, unit } from "./db/schema";
+import { parseId } from "./ids";
 import {
   btnDanger,
   btnPrimary,
@@ -22,7 +23,6 @@ import type { UnitEnv } from "./unit";
 type Ctx = Context<UnitEnv>;
 // Requests older than 30 days count as absent even if the daily purge has not run (plan 002).
 export const fresh = gt(joinRequest.createdAt, sql`now() - interval '30 days'`);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // "Mời Huynh trưởng" (spec 002): the unit's link and the list of emails that join without approval.
 // Managers only; checked here for pages and posts alike, on top of the unit guard.
@@ -231,9 +231,9 @@ invite.post("/don-vi/:unit/moi/email", async (c) => {
 });
 
 invite.post("/don-vi/:unit/moi/email/:id/xoa", async (c) => {
-  const id = c.req.param("id");
+  const id = parseId(c.req.param("id"));
   // Row-level security limits this to the unit; an id of another unit deletes nothing.
-  if (UUID.test(id)) await c.var.unit.tx.delete(allowedEmail).where(eq(allowedEmail.id, id));
+  if (id) await c.var.unit.tx.delete(allowedEmail).where(eq(allowedEmail.id, id));
   return c.redirect(`/don-vi/${c.var.unit.unitId}/moi#email`, 303);
 });
 
