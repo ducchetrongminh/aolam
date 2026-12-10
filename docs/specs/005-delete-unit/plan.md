@@ -21,7 +21,7 @@ a daily job deletes it for real once 7 days have passed. All of the unit's table
   `unit_by_token` and `join_unit` treat a waiting unit as suspended (link, requests).
   `my_units` still lists it so a manager finds the cancel button.
 - **Confirm page** shows the Neon recovery window and backup retention (from one constant in
-  `src/delete-unit.tsx`, owner fills the real number), and a disabled "Tải dữ liệu (sắp có)" button.
+  `src/delete-unit.tsx`, owner fills the real number), and a line "Tải dữ liệu về trước khi xóa: sắp có" (not a disabled button: Atlassian's button guidance says disabled buttons cannot explain why; the line does).
 
 ## Data
 - `unit.delete_requested_at timestamptz null` — not personal.
@@ -52,5 +52,5 @@ a daily job deletes it for real once 7 days have passed. All of the unit's table
 - Cascade through `troop`, `squad`, `member`, `position`, `account` in one statement: the DB test
   deletes a unit with every kind of row (that is why `NO ACTION` is needed).
 - A late cron means deletion after 7 days, never before; the wait is a minimum.
-- Neon recovery window and backup length are not in the repo; the owner supplies the numbers
-  before the confirm page ships (T2).
+- Neon recovery window and backup length are not in the repo; the confirm page says "một thời gian"
+  until the owner sets `BACKUP_DAYS` in `src/delete-unit.tsx`.

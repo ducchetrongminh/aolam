@@ -23,7 +23,7 @@ type Standing = {
   unit_name: string;
   province_name: string;
   commune_name: string;
-  status: "anonymous" | "none" | "allowlisted" | "pending" | "active" | "inactive";
+  status: "suspended" | "anonymous" | "none" | "allowlisted" | "pending" | "active" | "inactive";
 };
 
 const TOKEN = /^[0-9A-Za-z-]{8,64}$/;
@@ -79,6 +79,17 @@ join.get("/tham-gia/:token", async (c) => {
     );
 
   switch (s.status) {
+    case "suspended":
+      // Spec 005: the unit is waiting to be deleted; no new people.
+      return c.html(
+        <Layout title="Đơn vị tạm ngưng" loggedIn={!!c.var.email}>
+          <PageTitle eyebrow="Link mời">Đơn vị tạm ngưng</PageTitle>
+          <p class="mt-3 text-lg text-stone-700 md:max-w-xl">
+            Đơn vị này đang tạm ngưng nên chưa nhận người mới. Hãy hỏi người gửi link cho bạn.
+          </p>
+        </Layout>,
+        423,
+      );
     case "anonymous": {
       const inApp = inAppBrowser(c.req.header("user-agent"));
       if (inApp)
