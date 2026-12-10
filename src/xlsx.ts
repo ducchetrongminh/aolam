@@ -508,7 +508,7 @@ function toCell(
   }
 }
 
-// ---- ZIP writer (the import template, spec 003; test fixtures) ----
+// ---- ZIP writer (`xlsx-write.ts`, test fixtures) ----
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
@@ -521,8 +521,11 @@ const CRC_TABLE = (() => {
 })();
 
 export function crc32(b: Uint8Array): number {
+  // Indexed loop: `for…of` over bytes was most of the export's CPU (spec 006, ADR 0016).
+  const t = CRC_TABLE;
   let c = 0xffffffff;
-  for (const x of b) c = (CRC_TABLE[(c ^ x) & 0xff] ?? 0) ^ (c >>> 8);
+  for (let i = 0, n = b.length; i < n; i++)
+    c = (t[(c ^ (b[i] as number)) & 0xff] as number) ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
 
