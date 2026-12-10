@@ -6,18 +6,18 @@ Part 1 — sĩ số gia đình
 - [ ] T1 Week rules and meeting day: `src/week.ts` with unit tests (VN time, Chủ nhật and Thứ
   Bảy units, meeting date checks); migration `unit.meeting_weekday`; field on `/thong-tin`
   (managers) — covers meeting day, default week, 23:30 Chủ nhật, date checks
-- [ ] T2 Headcount data and week page (mock first): migration `headcount`, `headcount_troop`
-  (ADR 0017); `GET|POST /si-so`, prefill Sĩ số, validation, totals, prev/next, who/when,
-  concurrent save, every Huynh trưởng, no-Đoàn state; home row; isolation tests — covers part 1
+- [ ] T2 Headcount data and week page (mock first): migration `headcount` (ADR 0017);
+  `GET|POST /si-so`, prefill Sĩ số, validation, totals, prev/next, who/when, one record per week
+  (second save refused), every Huynh trưởng, no-Đoàn state; home row; isolation tests — covers part 1
   week ACs, permissions, A/B
 - [ ] T3 Headcount history, export, e2e: `/si-so/lich-su`; Đoàn delete drops rows; unit delete;
   "Sĩ số" sheet in export and spec 006 Sửa đổi line; e2e layout 360/1280 and 8-Đoàn phone page —
   covers history, delete, export, layout
 
 Part 2 — điểm danh Đoàn
-- [ ] T4 Roll call data, list and save (mock first): migration `roll_call`, `roll_call_mark`
-  (ADR 0017); `rollCallPeople` with unit tests; `/diem-danh` overview; `/diem-danh/doan/:id` view
-  and save without script; all-marked rule, eligibility check on POST, concurrent save,
+- [ ] T4 Roll call data, list and save (mock first): migration `roll_call` (ADR 0017);
+  `rollCallPeople` with unit tests; `/diem-danh` overview; `/diem-danh/doan/:id` view and save
+  without script; all-marked rule, eligibility check on POST, one record per week,
   permissions (manager or in charge), read-only view; home row; isolation tests — covers
   overview, list, hidden count, save, reopen, refusals, A/B
 - [ ] T5 Roll call script and links: live counts, "Tất cả có mặt", "Chưa có trong tuần này" on

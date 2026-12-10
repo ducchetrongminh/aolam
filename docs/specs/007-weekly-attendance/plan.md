@@ -43,9 +43,11 @@ and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new
     "Tất cả có mặt" (unmarked only). The page works without it (counts after save).
   - `GET /diem-danh/doan/:id/lich-su?trang=`: 12 weeks per page. Profile (`/doan-sinh/:id`):
     section "Điểm danh" with the last 12 marks and the three counts.
-- **Concurrent saves (both parts, ADR 0017):** hidden `base` = loaded `saved_at` (empty if new);
-  mismatch or unique violation → page re-rendered with the user's input and "Đã có người lưu
-  tuần này. Mở lại để xem bản mới." (status 409).
+- **One record per week, two phones (both parts, ADR 0017):** never two versions of a week. If
+  two people have the same week open, the first "Lưu" wins; the second is refused, not merged:
+  hidden `base` = loaded `saved_at` (empty if new); mismatch or unique violation → page
+  re-rendered with the user's input and "Đã có người lưu tuần này. Mở lại để xem bản mới."
+  (status 409).
 - **Waiting units (spec 005):** nothing to add: `unitGuard` already closes every page but delete
   and export.
 - **Export (spec 006):** `export.tsx` adds sheets "Sĩ số" (part 1) and "Điểm danh" (part 2) with
@@ -59,17 +61,21 @@ and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new
 One migration per part (ADR 0017, Proposed). All tables: `unit_id` with `on delete cascade`,
 row-level security policy `unit_isolation`, grants to the app role, integer identity ids.
 - Part 1: `unit.meeting_weekday smallint not null default 7 check (1..7)`.
-  `headcount (id, unit_id, week_start date, meeting_on date, ban_thuong_vu int ≥ 0, saved_by,
-  saved_at)`, `unique (unit_id, week_start)`, check `meeting_on - week_start between 0 and 6`,
-  `week_start` is a Monday. `headcount_troop (id, unit_id, headcount_id → cascade, troop_id →
-  troop cascade, enrolled, doan_sinh_present, new_present, huynh_truong_present)`, all
-  `int ≥ 0`, `new_present ≤ doan_sinh_present`, `unique (headcount_id, troop_id)`. Not personal.
-- Part 2: `roll_call (id, unit_id, troop_id → troop cascade, week_start, meeting_on, saved_by,
-  saved_at)`, `unique (troop_id, week_start)`. `roll_call_mark (id, unit_id, roll_call_id →
-  cascade, week_start, member_id → member cascade, status in ('present','excused','unexcused'))`,
-  `unique (unit_id, week_start, member_id)` (one Đoàn per person per week). **Personal data**
+  `headcount (id, unit_id, week_start date, troop_id, meeting_on date, enrolled,
+  doan_sinh_present, new_present, huynh_truong_present, saved_by, saved_at)`: one row per Đoàn per
+  week; the row with `troop_id` null is Ban Thường vụ (only `huynh_truong_present`).
+  `unique nulls not distinct (unit_id, week_start, troop_id)`; numbers `int ≥ 0`,
+  `new_present ≤ doan_sinh_present`; `week_start` a Monday, `meeting_on` in its week;
+  `(unit_id, troop_id)` → troop cascade. Not personal.
+- Part 2: `roll_call (id, unit_id, week_start, troop_id, meeting_on, member_id, status in
+  ('present','excused','unexcused'), saved_by, saved_at)`: one row per person per week; a Đoàn's
+  roll call is its rows of the week, counts are counted. `unique (unit_id, week_start,
+  member_id)` (one Đoàn per person per week); `(unit_id, troop_id)` → troop cascade, `(unit_id,
+  member_id)` → member cascade; index `(unit_id, member_id)` for the profile. **Personal data**
   (constitution VI): children's attendance; no reason for absence; kept until the person, Đoàn
   or unit is deleted (PO).
+- One record per week (PO): saving again replaces the rows; `meeting_on`, `saved_by`,
+  `saved_at` are written equal on every row of a save.
 - `saved_by` → member `on delete set null (saved_by)`; the screen says "Huynh trưởng đã bị xóa"
   then.
 
@@ -133,8 +139,8 @@ Playwright at 360 and 1280 (`e2e/layout.spec.ts` plus `e2e/attendance.spec.ts`).
 | 40 people on one phone page; 8 Đoàn headcount on one page, numeric keyboard | e2e (fixture with 40 Đoàn sinh, 8 Đoàn; `inputmode`) | T3, T7 |
 
 ## Decisions
-- ADR 0017 (`docs/decisions/0017-attendance-data-model.md`), **Proposed**: tables, keys, week
-  key, `saved_by`, concurrent saves. The PO accepts it before T1.
+- ADR 0017 (`docs/decisions/0017-attendance-data-model.md`), **Proposed**: two tables (`headcount`, `roll_call`), keys, week
+  key, `saved_by`, one record per week. The PO accepts it before T1.
 - Reused: ADR 0006/0007 (isolation), 0015 (integer ids), 0016 (xlsx writer). No new dependency.
 
 ## Risks
@@ -142,7 +148,7 @@ Playwright at 360 and 1280 (`e2e/layout.spec.ts` plus `e2e/attendance.spec.ts`).
 - A week edited long after: eligibility uses today's Đoàn and status (spec, PO accepted); the
   hidden-count line explains missing names.
 - CPU (10 ms free plan): a 40-person save is one delete and one multi-row insert; the profile
-  query is indexed by `(unit_id, member_id)`. Add the index on `roll_call_mark (member_id)`.
+  query is indexed by `(unit_id, member_id)`. 
 - Personal data: no marks in logs (`errorLogLine` already logs only codes); test fixtures use
   fake names.
 - The headcount page is open to every Huynh trưởng (PO): a mistaken save is visible by "ai lưu
