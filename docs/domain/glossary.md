@@ -75,6 +75,11 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Sinh hoạt phí | `Fund` | Đóng góp của Huynh trưởng, Đoàn sinh; tiền tự tạo; tiền hỗ trợ (`NQ III.19`). |
 | Chuyển sinh hoạt | `Transfer` | Huynh trưởng, Đoàn sinh chuyển sang đơn vị khác; báo cho cả hai đơn vị (`NQ IV.20.4`). |
 | Khen thưởng, Kỷ luật | `Commendation`, `Discipline` | `NQ VIII.42`, `NQ VIII.43`. |
+| Ngày sinh hoạt hằng tuần | `Unit.meetingWeekday` | Thứ trong tuần đơn vị sinh hoạt, người quản lý đặt; mặc định Chủ nhật (`NQ III.17.4.b`), có gia đình sinh hoạt Thứ Bảy (PO, spec 007). |
+| Sĩ số (gia đình) | `UnitHeadcount` | Con số một tuần, Huynh trưởng trực ghi cho cả đơn vị: mỗi Đoàn sĩ số, Đoàn sinh hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện; cộng dòng Ban Thường vụ (sĩ số, hiện diện). Cộng lại ra hiện diện toàn gia đình (PO, spec 007). |
+| Đoàn sinh mới | `newMemberCount` | Người lần đầu đến sinh hoạt tuần đó; Nội quy không có từ riêng, chỉ có "Đoàn sinh chính thức" sau phát nguyện (`NQ IV.20.3`) (spec 007). |
+| Điểm danh (Đoàn) | `AttendanceRecord` | Bản ghi một tuần (Thứ Hai–Chủ nhật) của một Đoàn: từng Đoàn sinh và Huynh trưởng phụ trách Đoàn được đánh dấu (không gồm Ban Thường vụ). Không bắt buộc. Mỗi Đoàn nhiều nhất một bản mỗi tuần (PO, spec 007). |
+| Có mặt, Vắng có phép, Vắng không phép | `AttendanceMark.status` (`present`, `excused`, `unexcused`) | Trạng thái của một người trong bản điểm danh; "không phép" theo "nghỉ không có lý do" (`NQ VIII.43.1.a`). Không lưu lý do vắng (spec 007). |
 
 ## Ứng dụng
 
