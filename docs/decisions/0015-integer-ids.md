@@ -1,8 +1,8 @@
 # 0015. Integer ids instead of UUIDs
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-10
-- Decider: product owner (decided 2026-12-10 in chat, issue #47; accepted when the PO merges this ADR)
+- Decider: product owner (decided 2026-12-10, issue #47; accepted 2026-12-10, PR #75)
 
 ## Context
 Plan 002 (Data) made every id a UUID for two reasons: ids are not guessable, and the app can

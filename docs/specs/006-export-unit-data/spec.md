@@ -1,7 +1,7 @@
 # Spec 006: Export unit data (Xuất toàn bộ dữ liệu đơn vị)
 
 Trạng thái: Approved
-Phê duyệt: khi PO merge PR của spec này (PO trả lời câu hỏi mở 10/12/2026)
+Phê duyệt: khi PO merge https://github.com/ducchetrongminh/aolam/pull/75 (PO trả lời câu hỏi mở 10/12/2026)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/47; spec 005 (nút "Tải dữ liệu" đang tắt trên trang xác nhận xóa); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0013 (đọc, ghi file bảng tính); ADR 0015 (mã số nguyên); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu một người, làm riêng).
 
 ## Tại sao
