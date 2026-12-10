@@ -110,7 +110,7 @@ describe("Google login (L1, L6, L7)", () => {
       const res = await call("/dang-nhap/google/phan-hoi?code=c", {
         headers: { cookie: cookieHeader(start) },
       });
-      expect(res.headers.get("location"), bad).toBe("/");
+      expect(res.headers.get("location"), bad).toBe("/vao-don-vi");
     }
   });
 

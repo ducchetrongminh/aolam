@@ -250,11 +250,10 @@ unchanged; only the example is replaced by that sentence.
   PO, 08/12/2026: no extra check; the preview shows the names, and wrong ones are fixed in the app.
 - **Children's data in bulk.** The import is where most children's data enters (spec). Nothing
   of a pending import is stored (ADR 0012); `/security-review` on every task; fake data only in
-  fixtures and screenshots; the ADR 0010 gates still apply before real data. When the data
-  protection dossiers are written (`docs/legal/`, not yet in the repo) they must list the import
-  as a processing activity.
+  fixtures and screenshots; the ADR 0010 gates still apply before real data (the dossiers were dropped, ADR 0010
+  amendment).
 - **Large posted forms.** The confirm form re-posts up to about 100 KB of JSON plus the fingerprint. Workers accept it;
-  the hidden field is in a form that phones handle fine. Measured with a 100-row file in T4.
+  the hidden field is in a form that phones handle fine. Measured in T4 (100 full rows, Node): hidden field 79,585 characters, whole posted form 172,660 bytes (Vietnamese letters expand when URL-encoded), under the route's 400 KB limit; confirm ≈ 70 ms CPU in Node including the pg client and a first run, far above the 10 ms Workers budget, so the deployed figure must be checked (T12) before real units import 100 rows.
 - **Rows in the browser (ADR 0012).** While the preview is open the rows live in that tab, often
   on a shared phone. `Cache-Control: no-store` keeps them out of the back/forward cache and history;
   closing the tab, reloading, cancelling or confirming ends them.

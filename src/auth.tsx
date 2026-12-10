@@ -85,7 +85,9 @@ async function startSession(c: Ctx, email: string, next?: string | null) {
     db.execute(sql`select session_create(${th}, ${email.toLowerCase()})`),
   );
   setCookie(c, "session", token, cookieOpts(MONTH));
-  return c.redirect(safeNext(next));
+  // No page to return to: the landing rule (spec 004; `/` is the intro page for everyone).
+  const to = safeNext(next);
+  return c.redirect(to === "/" ? "/vao-don-vi" : to);
 }
 
 const Problem = (p: { title: string; children: string }) => (

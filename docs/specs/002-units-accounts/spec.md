@@ -1,6 +1,6 @@
 # Spec 002: Units, accounts, login, roles (Tạo đơn vị, tài khoản, đăng nhập, chức vụ)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/6
 Sửa đổi: trang tạo đơn vị hỏi luôn các Đoàn, mỗi Đoàn có giới tính (điền sẵn 6 Đoàn) và cho người
 tạo chọn mình làm Đoàn trưởng hoặc Đoàn phó của một Đoàn (PO, 06/12/2026, trả lời câu hỏi của

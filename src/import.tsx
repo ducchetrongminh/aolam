@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -12,6 +13,7 @@ import {
   type Header,
   IMPORT_COLUMNS,
   longDate,
+  type ParsedRow,
   type Preview,
   type PreviewRow,
   parseRows,
@@ -28,6 +30,7 @@ import {
   noticeOk,
   PageTitle,
 } from "./layout";
+import { CAMPS, campPassedCol, campYearCol, LEVELS, type LevelCode, levelOnCol } from "./levels";
 import { todayVN } from "./member-rules";
 import type { UnitEnv } from "./unit";
 import { type Cell, MAX_FILE_BYTES, type Row } from "./xlsx";
@@ -583,3 +586,167 @@ export const PreviewPage = (p: {
     </Layout>
   );
 };
+
+// ---- Confirm → result (T4) ----
+
+const MAX_CELLS_FIELD = 400 * 1024;
+
+/** The posted cells, checked: they come from the client, so only the exact shape is accepted. */
+function readPosted(json: unknown): Row[] | undefined {
+  if (typeof json !== "string" || json.length > MAX_CELLS_FIELD) return undefined;
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    return undefined;
+  }
+  if (!Array.isArray(data) || data.length === 0 || data.length > 100) return undefined;
+  const width = IMPORT_COLUMNS.length;
+  const header: Row = {
+    n: 1,
+    cells: IMPORT_COLUMNS.map((col) => ({ t: "text", v: col.header }) as Cell),
+  };
+  const rows: Row[] = [header];
+  for (const r of data as unknown[]) {
+    if (typeof r !== "object" || r === null) return undefined;
+    const { n, c } = r as { n?: unknown; c?: unknown };
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 2 || n > 1_000_000) return undefined;
+    if (!Array.isArray(c) || c.length !== width) return undefined;
+    const cells: (Cell | undefined)[] = [];
+    for (const x of c as unknown[]) {
+      if (x === null) cells.push(undefined);
+      else if (typeof x !== "object") return undefined;
+      else {
+        const { t, v } = x as { t?: unknown; v?: unknown };
+        if (t === "text" && typeof v === "string" && v.length <= 1000) cells.push({ t, v });
+        else if (t === "number" && typeof v === "number" && Number.isFinite(v))
+          cells.push({ t, v });
+        else if (t === "date" && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v))
+          cells.push({ t, v });
+        else return undefined;
+      }
+    }
+    rows.push({ n, cells });
+  }
+  return rows;
+}
+
+const memberValues = (
+  unitId: string,
+  r: ParsedRow & { troopId?: string; currentLevel?: LevelCode },
+  squadId: string | null,
+) => {
+  const levels: Record<string, string | null> = {};
+  for (const l of LEVELS) levels[levelOnCol(l.code)] = r.levels[l.code] ?? null;
+  const camps: Record<string, number | boolean | null> = {};
+  for (const k of CAMPS) {
+    const v = r.camps[k.code];
+    camps[campYearCol(k.code)] = v?.year ?? null;
+    camps[campPassedCol(k.code)] = v?.passed ?? false;
+  }
+  return {
+    unitId,
+    kind: "doan_sinh" as const,
+    fullName: r.name as string,
+    dharmaName: r.dharma ?? null,
+    birthDate: r.birth as string,
+    gender: r.gender as "nam" | "nu",
+    troopId: r.troopId as string,
+    squadId,
+    joinedOn: r.joined ?? null,
+    vowOn: r.vow ?? null,
+    guardianName: r.guardian ?? null,
+    guardianPhone: r.phone ?? null,
+    currentLevel: r.currentLevel as LevelCode,
+    ...levels,
+    ...camps,
+  };
+};
+
+const ResultPage = (p: { c: Ctx; unit: UnitData; preview: Preview; added: number }) => {
+  const all = p.preview.rows.map((r) => ({ status: r.status, s: shown(r, p.unit, p.preview) }));
+  const of = (f: (x: (typeof all)[number]) => boolean) => all.filter(f).map((x) => x.s);
+  const errors = of((x) => x.status === "error");
+  const warned = of((x) => x.status === "add" && x.s.warnings.length > 0);
+  const had = of((x) => x.status === "existing");
+  return (
+    <Layout title="Kết quả nhập" loggedIn wide>
+      <PageTitle eyebrow={p.c.var.unit.unitName}>Kết quả nhập</PageTitle>
+      <p role="status" class={`${noticeOk} mt-5 md:max-w-2xl`}>
+        <b class="font-semibold">Đã thêm {p.added} Đoàn sinh</b>, trạng thái Đang sinh hoạt.
+        {had.length > 0 && ` ${had.length} dòng đã có nên bỏ qua.`}
+      </p>
+      {(errors.length > 0 || warned.length > 0) && (
+        <div class={`${notice} mt-4 md:max-w-2xl`}>
+          Phần bị bỏ của các dòng đã thêm phải sửa trong ứng dụng. Nhập lại file sẽ không sửa được,
+          vì những người đó đã có.
+        </div>
+      )}
+      <a
+        href={`/don-vi/${p.c.var.unit.unitId}/doan-sinh`}
+        class={`${btnPrimary} mt-5 w-full md:w-auto`}
+      >
+        Xem danh sách Đoàn sinh
+      </a>
+      <RowGroup id="loi" title="Không thêm được" rows={errors} />
+      <RowGroup id="canh-bao" title="Đã thêm, có cảnh báo" rows={warned} />
+    </Layout>
+  );
+};
+
+importRoutes.post("/don-vi/:unit/nhap-doan-sinh/xac-nhan", async (c) => {
+  const tx = c.var.unit.tx;
+  const body = await c.req.parseBody();
+  const rows = readPosted(body.rows);
+  const fp = typeof body.fp === "string" ? body.fp : "";
+  if (!rows || !/^[0-9a-f]{64}$/.test(fp)) return c.redirect(start(c), 303);
+
+  await tx.execute(sql`select id from unit for update`);
+  const today = todayVN();
+  const { rows: parsed } = parseRows(rows, today);
+  const unit = await unitData(tx);
+  const preview = classify(parsed, unit, today);
+  c.header("Cache-Control", "no-store");
+  const now = await fingerprint(preview);
+  if (now !== fp)
+    return c.html(
+      <PreviewPage
+        c={c}
+        unit={unit}
+        preview={preview}
+        ignored={[]}
+        cells={JSON.stringify(
+          rows.slice(1).map((r) => ({ n: r.n, c: r.cells.map((x) => x ?? null) })),
+        )}
+        fp={now}
+        changed
+      />,
+    );
+
+  const unitId = c.var.unit.unitId;
+  const ids = new Map<string, string>();
+  if (preview.newSquads.length) {
+    const made = await tx
+      .insert(squad)
+      .values(
+        preview.newSquads.map((s) => ({ unitId, troopId: s.troopId, name: s.name, kind: s.kind })),
+      )
+      .returning({ id: squad.id, name: squad.name, troopId: squad.troopId });
+    preview.newSquads.forEach((s) => {
+      const m = made.find((x) => x.troopId === s.troopId && x.name === s.name);
+      if (m) ids.set(s.key, m.id);
+    });
+  }
+  const adds = preview.rows.filter((r) => r.status === "add");
+  if (adds.length)
+    await tx.insert(member).values(
+      adds.map((r) => {
+        const pl = r.place;
+        const squadId = !pl ? null : "squadId" in pl ? pl.squadId : (ids.get(pl.newSquad) ?? null);
+        return memberValues(unitId, r, squadId);
+      }),
+    );
+  // The result lists exist only in this response (AC C3); the unit now includes the new people.
+  const after = await unitData(tx);
+  return c.html(<ResultPage c={c} unit={after} preview={preview} added={adds.length} />);
+});

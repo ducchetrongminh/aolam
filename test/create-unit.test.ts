@@ -105,7 +105,7 @@ describe("pages (C2, C3)", () => {
     expect(out.status).toBe(200);
     const html = await out.text();
     expect(html).toContain("Điều khoản dữ liệu");
-    expect(html).toContain("Bản nháp");
+    expect(html).toContain("Phiên bản");
     expect(html).not.toContain("Đăng xuất");
     expect(html).not.toContain("Tạo đơn vị mới");
   });
@@ -147,7 +147,7 @@ describe("one page per step", () => {
     const r = await page({ step: "ban" });
     const sentence = r.html.slice(r.html.indexOf("Tôi đồng ý"));
     expect(sentence).toMatch(/Tôi đồng ý <a [^>]*href="\/dieu-khoan"[^>]*>điều khoản dữ liệu<\/a>/);
-    expect(sentence).toContain("(bản nháp)"); // the terms are still a draft
+    expect(sentence).not.toContain("bản nháp");
     expect(r.html).not.toMatch(/Bước \d/); // no step counter
   });
 
@@ -299,7 +299,7 @@ describe("creating a unit (C1, C4, C5)", () => {
       commune: BA_DINH,
       temple_name: "Chùa Quán Sứ",
       temple_address: "12 Hàng Bài",
-      terms_version: "draft",
+      terms_version: "2026-12-10",
       terms_accepted_by_email: "creator@example.com",
     });
     expect(u.join_token).toMatch(/^[0-9a-f]{32}$/);

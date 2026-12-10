@@ -24,6 +24,7 @@ import {
   lozenge,
   PageTitle,
 } from "./layout";
+import { TERMS_VERSION } from "./terms-wording";
 
 export const BRANCH_LABEL = { dong: "Đồng", thieu: "Thiếu", thanh: "Thanh" } as const;
 export const GENDER_LABEL = { nam: "Nam", nu: "Nữ", chung: "Chung" } as const;
@@ -231,8 +232,7 @@ export async function createUnit(url: string, email: string, communeCode: string
         templeName: v.templeName,
         templeAddress: v.address,
         joinToken,
-        // The text of the terms is a later spec; the record is kept from now on.
-        termsVersion: "draft",
+        termsVersion: TERMS_VERSION,
         termsAcceptedAt: new Date(),
         termsAcceptedByEmail: email,
       });
@@ -735,7 +735,7 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
                 >
                   điều khoản dữ liệu
                 </a>{" "}
-                (bản nháp) và thay mặt đơn vị chịu trách nhiệm về dữ liệu nhập vào.
+                và thay mặt đơn vị chịu trách nhiệm về dữ liệu nhập vào.
               </span>
             </label>
             <Err>{e.terms}</Err>

@@ -4,12 +4,10 @@ description: Write the technical plan, task list and proposed ADRs for an approv
 argument-hint: <spec number>
 ---
 
-1. Open `docs/specs/$ARGUMENTS-*/spec.md`. If it is not `Trạng thái: Approved`, stop
-   and tell the PO.
-2. Read the code and ADRs it touches. Prefer what already exists over new code or
-   dependencies.
-3. Write `plan.md` and `tasks.md` from `docs/templates/` (English). Map every
-   acceptance criterion to a test in "Testing" and to a task. Tasks are PR-sized.
+1. Stop unless `docs/specs/$ARGUMENTS-*/spec.md` is `Trạng thái: Approved`.
+2. Read the code and ADRs it touches; prefer what exists over new code or dependencies.
+3. `plan.md`, `tasks.md` from `docs/templates/` (English). Map every acceptance criterion to a
+   test and a task. Tasks are PR-sized.
 4. Each hard-to-reverse choice (dependency, data model, hosting, auth) gets an ADR from
-   `docs/templates/adr.md` with `Status: Proposed` and real options.
-5. Open a PR. Name the ADRs the PO must accept before `/build` can start.
+   `docs/templates/adr.md`, `Status: Proposed`, with real options.
+5. PR naming the ADRs the PO must accept before `/build`.
