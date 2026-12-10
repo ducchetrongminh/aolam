@@ -12,4 +12,4 @@ Plan: `./plan.md`. Tick a task in the PR that completes it.
   Đoàn/Đội names, commas, A/B isolation, inactive included, excluded tables
 - [x] T4 Screens and access: warning page, links on settings, delete confirm and waiting pages,
   `unitGuard` allows `/xuat-du-lieu*` while waiting (mock first) — covers non-manager, waiting
-- [ ] T5 e2e: download and layout at 360 and 1280 — covers phone and computer
+- [x] T5 e2e: download and layout at 360 and 1280 — covers phone and computer

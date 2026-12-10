@@ -21,8 +21,9 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
   personal data, keep it safe, do not post it in group chats) and a "Tải tệp Excel" button;
   `GET /don-vi/:unit/xuat-du-lieu/tep` returns the file:
   `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
-  `Content-Disposition: attachment; filename*=UTF-8''<unit name>-<dd-mm-yyyy>.xlsx` (ASCII
-  fallback `du-lieu-don-vi.xlsx`), `Cache-Control: no-store`. Both `managersOnly`. All reads go
+  `Content-Disposition: attachment; filename="<unit name without diacritics>-<dd-mm-yyyy>.xlsx"`
+  (ASCII only: Chromium names the file "download" when `filename*` holds Vietnamese letters, found in
+  T5), `Cache-Control: no-store`. Both `managersOnly`. All reads go
   through `c.var.unit.tx`, so row-level security limits them to the unit (ADR 0006); no new SQL
   function, no owner connection.
 - **Rows.** One read per table (`unit` + `commune` + `province`, `member`, `troop`, `squad`,

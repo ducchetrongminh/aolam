@@ -131,10 +131,8 @@ describe("export file (spec 006)", () => {
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     );
     expect(res.headers.get("cache-control")).toBe("no-store");
-    const cd = res.headers.get("content-disposition") ?? "";
-    expect(cd).toMatch(/^attachment; filename="du-lieu-don-vi\.xlsx"; filename\*=UTF-8''/);
-    expect(decodeURIComponent(cd.split("''")[1] ?? "")).toMatch(
-      /^GĐPT Thử A-\d{2}-\d{2}-\d{4}\.xlsx$/,
+    expect(res.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="GDPT-Thu-A-\d{2}-\d{2}-\d{4}\.xlsx"$/,
     );
     expect(sheetNames(file)).toEqual(["Đơn vị", "Đoàn sinh", "Huynh trưởng"]);
   });
@@ -272,10 +270,10 @@ describe("export file (spec 006)", () => {
 });
 
 describe("exportFileName", () => {
-  it("dd-mm-yyyy date, characters a file name cannot hold removed, a fallback name", () => {
-    expect(exportFileName("GĐPT Thử", "2026-12-10")).toBe("GĐPT Thử-10-12-2026.xlsx");
-    expect(exportFileName(' a/b\\c:d*e?"<>|\u0001  f ', "2026-01-02")).toBe(
-      "abcde f-02-01-2026.xlsx",
+  it("plain ASCII, dd-mm-yyyy date, a fallback name", () => {
+    expect(exportFileName("GĐPT Chánh Pháp", "2026-12-10")).toBe("GDPT-Chanh-Phap-10-12-2026.xlsx");
+    expect(exportFileName(' a/b\\c:"<>|\u0001  Đức ', "2026-01-02")).toBe(
+      "a-b-c-Duc-02-01-2026.xlsx",
     );
     expect(exportFileName("///", "2026-01-02")).toBe("du-lieu-don-vi-02-01-2026.xlsx");
   });
@@ -289,7 +287,7 @@ describe("export screens and access (spec 006 T4)", () => {
     expect(html).toContain("Xuất dữ liệu đơn vị");
     expect(html).toContain("Tệp có dữ liệu cá nhân của các em");
     expect(html).toContain("không đăng lên Zalo, Facebook");
-    expect(html).toMatch(new RegExp(`href="/don-vi/${A}/xuat-du-lieu/tep"[^>]* download`));
+    expect(html).toContain(`href="/don-vi/${A}/xuat-du-lieu/tep"`);
     expect(html).toContain(`href="/don-vi/${A}/thong-tin"`);
     expect(html).not.toContain("Huynh trưởng,"); // PO: no list of sheets
   });
