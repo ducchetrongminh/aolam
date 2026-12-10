@@ -188,7 +188,6 @@ describe("delete a unit that has Đoàn sinh (spec 005)", () => {
     const html = await (await get(`/don-vi/${A}/xoa`, await login(MGR))).text();
     expect(html).toContain("Xóa sau 7 ngày");
     expect(html).toContain("6 giờ");
-    expect(html).toContain("10 tuần");
     expect(html).toContain("sắp có");
     expect(html).not.toContain("disabled");
   });
