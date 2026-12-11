@@ -1,6 +1,6 @@
 # Spec 008: Feedback and bug report (Góp ý và báo lỗi)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: 11/12/2026, PO duyệt trong PR https://github.com/ducchetrongminh/aolam/pull/82
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/14; hiến pháp VI (bảo vệ dữ liệu), IX (điện thoại và máy tính); ADR 0006 (cách ly dữ liệu giữa các đơn vị)
 
@@ -31,18 +31,18 @@ Thông tin kèm theo khi Báo lỗi (tự động, người gửi xem được t
 - Là người vận hành, tôi muốn có thông tin kỹ thuật kèm theo để tìm và sửa lỗi.
 
 ## Tiêu chí chấp nhận
-- [ ] KHI Huynh trưởng đã đăng nhập mở bất kỳ màn hình nào THÌ thấy nút "Góp ý / Báo lỗi".
-- [ ] KHI chọn Góp ý, nhập chữ rồi gửi THÌ lần gửi được lưu với loại, nội dung, đơn vị, người gửi, ngày.
-- [ ] KHI đính kèm hình THÌ hình được nén (cạnh dài nhất ≤ 1280 px, ≤ khoảng 300 KB) và lưu nhỏ hơn bản gốc.
-- [ ] KHI hình lớn hơn 10 MB THÌ bị từ chối kèm thông báo tiếng Việt.
-- [ ] KHI đính kèm hơn 3 hình, hoặc tệp không phải hình THÌ bị từ chối kèm thông báo tiếng Việt.
-- [ ] KHI chọn Báo lỗi THÌ thấy trước thông tin kỹ thuật sẽ gửi; gửi xong thông tin được lưu cùng lần gửi.
-- [ ] KHI nội dung trống (và không có hình) THÌ không gửi được.
-- [ ] Thông tin kỹ thuật không chứa nội dung ô nhập, nội dung trả về của máy chủ, họ tên hay dữ liệu Đoàn sinh.
-- [ ] KHI chưa đăng nhập THÌ không gửi được, gọi trực tiếp bị từ chối.
-- [ ] Ứng dụng không có màn hình nào cho Huynh trưởng xem lần gửi của người khác.
-- [ ] KHI lần gửi quá 6 tháng, hoặc đơn vị bị xóa THÌ lần gửi và hình bị xóa.
-- [ ] Biểu mẫu dùng được trên điện thoại và máy tính; chụp hình từ máy ảnh điện thoại được.
+- [x] KHI Huynh trưởng đã đăng nhập mở bất kỳ màn hình nào THÌ thấy nút "Góp ý / Báo lỗi".
+- [x] KHI chọn Góp ý, nhập chữ rồi gửi THÌ lần gửi được lưu với loại, nội dung, đơn vị, người gửi, ngày.
+- [x] KHI đính kèm hình THÌ hình được nén (cạnh dài nhất ≤ 1280 px, ≤ khoảng 300 KB) và lưu nhỏ hơn bản gốc.
+- [x] KHI hình lớn hơn 10 MB THÌ bị từ chối kèm thông báo tiếng Việt.
+- [x] KHI đính kèm hơn 3 hình, hoặc tệp không phải hình THÌ bị từ chối kèm thông báo tiếng Việt.
+- [x] KHI chọn Báo lỗi THÌ thấy trước thông tin kỹ thuật sẽ gửi; gửi xong thông tin được lưu cùng lần gửi.
+- [x] KHI nội dung trống (và không có hình) THÌ không gửi được.
+- [x] Thông tin kỹ thuật không chứa nội dung ô nhập, nội dung trả về của máy chủ, họ tên hay dữ liệu Đoàn sinh.
+- [x] KHI chưa đăng nhập THÌ không gửi được, gọi trực tiếp bị từ chối.
+- [x] Ứng dụng không có màn hình nào cho Huynh trưởng xem lần gửi của người khác.
+- [x] KHI lần gửi quá 6 tháng, hoặc đơn vị bị xóa THÌ lần gửi và hình bị xóa.
+- [x] Biểu mẫu dùng được trên điện thoại và máy tính; chụp hình từ máy ảnh điện thoại được.
 
 ## Ngoài phạm vi
 - Trang xem các lần gửi trong ứng dụng.
