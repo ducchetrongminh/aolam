@@ -4,6 +4,7 @@ import { commune, province, unit } from "./db/schema";
 import { managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, Field, input, Layout, linkBtn, PageTitle } from "./layout";
 import type { UnitEnv } from "./unit";
+import { isWeekday, WEEKDAY_LABEL, type Weekday } from "./week";
 
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 
@@ -11,7 +12,7 @@ export const unitInfo = new Hono<UnitEnv>();
 unitInfo.use("/don-vi/:unit/thong-tin", managersOnly);
 unitInfo.use("/don-vi/:unit/thong-tin/*", managersOnly);
 
-type Vals = { name: string; templeName: string; address: string };
+type Vals = { name: string; templeName: string; address: string; weekday: string };
 type Errors = Partial<Record<keyof Vals, string>>;
 
 async function form(
@@ -35,6 +36,7 @@ async function form(
     name: row?.name ?? "",
     templeName: row?.templeName ?? "",
     address: row?.templeAddress ?? "",
+    weekday: String(row?.meetingWeekday ?? 7),
   };
   const base = `/don-vi/${u.unitId}`;
   const cls = (e?: string) => (e ? `${input} border-red-700!` : input);
@@ -80,6 +82,20 @@ async function form(
             aria-invalid={errors.address ? "true" : undefined}
           />
         </Field>
+        <Field id="meetingWeekday" label="Ngày sinh hoạt hằng tuần" error={errors.weekday}>
+          <select
+            class={cls(errors.weekday)}
+            name="meetingWeekday"
+            id="meetingWeekday"
+            aria-invalid={errors.weekday ? "true" : undefined}
+          >
+            {([1, 2, 3, 4, 5, 6, 7] as Weekday[]).map((d) => (
+              <option value={String(d)} selected={v.weekday === String(d)}>
+                {WEEKDAY_LABEL[d]}
+              </option>
+            ))}
+          </select>
+        </Field>
         <div class="mt-5">
           <p class="font-semibold">Phường / xã</p>
           <div class="mt-1 flex min-h-12 items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 pl-4 pr-1">
@@ -121,15 +137,24 @@ unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
     name: clean(body.name).slice(0, 200),
     templeName: clean(body.templeName).slice(0, 200),
     address: clean(body.address).slice(0, 300),
+    weekday: clean(body.meetingWeekday),
   };
   const errors: Errors = {};
   if (!v.name) errors.name = "Hãy nhập tên đơn vị.";
   if (!v.templeName) errors.templeName = "Hãy nhập tên tự viện.";
   if (!v.address) errors.address = "Hãy nhập địa chỉ tự viện.";
+  const weekday = Number(v.weekday);
+  if (!/^[1-7]$/.test(v.weekday) || !isWeekday(weekday))
+    errors.weekday = "Hãy chọn ngày sinh hoạt hằng tuần.";
   if (Object.keys(errors).length > 0) return form(c, v, errors, 400);
   await c.var.unit.tx
     .update(unit)
-    .set({ name: v.name, templeName: v.templeName, templeAddress: v.address })
+    .set({
+      name: v.name,
+      templeName: v.templeName,
+      templeAddress: v.address,
+      meetingWeekday: weekday,
+    })
     .where(eq(unit.id, c.var.unit.unitId));
   return c.redirect(`/don-vi/${c.var.unit.unitId}/thong-tin?da-luu=1`, 303);
 });

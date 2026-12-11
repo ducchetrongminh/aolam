@@ -2,30 +2,41 @@
 
 Spec: `./spec.md`
 
+Sửa đổi 10/12/2026 (PO, mock-up phần 1): no per-week meeting date; three hiện diện numbers per
+Đoàn (cũ, mới, Huynh trưởng); separate view and entry pages; "Lịch sử sinh hoạt".
+
 ## Approach
 Two parts built in order (PO): part 1 (meeting day, sĩ số gia đình), then part 2 (điểm danh
 Đoàn). Both are server-rendered Hono pages under `/don-vi/<unit>/…`, behind `unitGuard`, reading
 and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new dependency.
 
 - **Week rules (`src/week.ts`, pure).** From `todayVN()` (`member-rules.ts`, already Asia/Ho_Chi_Minh):
-  `weekStart(date)` (Monday), `defaultWeek(today, weekday)` (week of the last meeting weekday on or
-  before today), `defaultMeetingOn(weekStart, weekday, today)` (that weekday, or today if it is
-  later in the current week), `checkMeetingOn(on, weekStart, today)` (in the week, not after
-  today), `weekLabel` ("Thứ Bảy 05/12/2026"). Weeks in URLs as `?tuan=YYYY-MM-DD` (the Monday);
-  a bad or future value falls back to the default week.
+  `weekStart(date)` (Monday), `meetingOn(weekStart, weekday)` (that weekday of the week),
+  `defaultWeek(today, weekday)` (week of the last meeting weekday on or before today),
+  `pickWeek(param, today, weekday)` (the asked week if it is a date not after the default week,
+  else the default week), `dayLabel` ("Thứ Bảy 05/12/2026"). Weeks in URLs as `?tuan=YYYY-MM-DD`
+  (the Monday). The meeting date is never chosen per week (PO): a new week takes
+  `meetingOn(week, unit.meeting_weekday)`, a saved week keeps its stored `meeting_on`.
 - **Meeting day.** `unit.meeting_weekday` (ADR 0017), a select "Ngày sinh hoạt hằng tuần" on
   the existing settings form `/thong-tin` (`unit-info.tsx`, managers only).
-- **Sĩ số gia đình (`src/headcount.tsx`).** `GET /si-so?tuan=` is the week: one form with a row
-  per Đoàn (Sĩ số, Đoàn sinh hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện;
-  `inputmode="numeric"`), one Ban Thường vụ row (Sĩ số prefilled with the
-  count of distinct active Huynh trưởng holding a `THUONG_VU` position, and hiện diện), the meeting date, totals, "ai lưu lần cuối".
+- **Sĩ số gia đình (`src/headcount.tsx`).** Two pages (PO, mock-up; Atlassian: enter data on a
+  dedicated page, not in table cells):
+  - `GET /si-so?tuan=` shows the week, numbers only: hiện diện toàn gia đình (large), "Đoàn sinh
+    X/Y · Huynh trưởng Z · Ban Thường vụ A/B", one line per Đoàn (its hiện diện, Đoàn sinh
+    present/sĩ số, Huynh trưởng) or "Chưa ghi", "ai lưu lần cuối", button "Ghi sĩ số" / "Sửa sĩ
+    số", prev/next week, link "Lịch sử sinh hoạt".
+  - `GET|POST /si-so/ghi?tuan=` is the entry form, one column: per Đoàn three fields (Đoàn sinh
+    cũ, Đoàn sinh mới, Huynh trưởng; `inputmode="numeric"`) and "Sĩ số Đoàn sinh: N · Sửa"
+    (`<details>` with the field); Ban Thường vụ "Có mặt" and its Sĩ số (prefilled with the count
+    of distinct active Huynh trưởng holding a `THUONG_VU` position). Saving redirects to the view.
   Every active Huynh trưởng may save (no role check beyond `unitGuard`). Prefill for an unsaved
-  Đoàn row: Sĩ số = active Đoàn sinh of the Đoàn now (`activeCounts`, `member-queries.ts`); the
-  two "hiện diện" from that week's roll call if any (part 2; "Có mặt" Đoàn sinh, "Có mặt"
-  Huynh trưởng). A Đoàn row is "Chưa ghi" when both hiện diện fields are empty; other empty
-  numbers in a filled row are 0. Validation: integers ≥ 0, Đoàn sinh mới ≤ Đoàn sinh hiện diện;
-  errors keep the input. `POST /si-so` replaces the week (rows of filled Đoàn only).
-  `GET /si-so/lich-su?trang=` lists saved weeks, 12 per page, newest first.
+  Đoàn: Sĩ số = active Đoàn sinh of the Đoàn now (`activeCounts`, `member-queries.ts`); the
+  "Đoàn sinh cũ" and "Huynh trưởng" from that week's roll call if any (part 2). A Đoàn is "Chưa
+  ghi" when its three hiện diện fields are empty; other empty numbers in a filled Đoàn are 0.
+  Validation: integers ≥ 0; errors keep the input. The POST replaces the week (rows of filled Đoàn
+  only; all empty deletes the week).
+  `GET /si-so/lich-su?trang=N` lists saved weeks newest first, 12 × N (the "Xem thêm" button asks
+  for N + 1).
 - **Điểm danh Đoàn (`src/roll-call.tsx`).** `GET /diem-danh?tuan=` lists Đoàn with "Đoàn sinh có
   mặt X/Y, Huynh trưởng có mặt A/B" or "Chưa điểm danh". `GET /diem-danh/doan/:id?tuan=` shows
   the record: editable (radio groups, three labelled options ≥ 44×44px) for
@@ -63,10 +74,10 @@ One migration per part (ADR 0017, Accepted). All tables: `unit_id` with `on dele
 row-level security policy `unit_isolation`, grants to the app role, integer identity ids.
 - Part 1: `unit.meeting_weekday smallint not null default 7 check (1..7)`.
   `headcount (id, unit_id, week_start date, troop_id, meeting_on date, enrolled,
-  doan_sinh_present, new_present, huynh_truong_present, saved_by, saved_at)`: one row per Đoàn per
-  week; the row with `troop_id` null is Ban Thường vụ (`enrolled` and `huynh_truong_present`).
-  `unique nulls not distinct (unit_id, week_start, troop_id)`; numbers `int ≥ 0`,
-  `new_present ≤ doan_sinh_present`; `week_start` a Monday, `meeting_on` in its week;
+  returning_present, new_present, huynh_truong_present, saved_by, saved_at)`: one row per Đoàn per
+  week; the row with `troop_id` null is Ban Thường vụ (`enrolled` and `huynh_truong_present`; the
+  two Đoàn sinh numbers null). `unique nulls not distinct (unit_id, week_start, troop_id)`;
+  numbers `int ≥ 0`; `week_start` a Monday, `meeting_on` in its week;
   `(unit_id, troop_id)` → troop cascade. Not personal.
 - Part 2: `roll_call (id, unit_id, week_start, troop_id, meeting_on, member_id, status in
   ('present','excused','unexcused'), saved_by, saved_at)`: one row per person per week; a Đoàn's
@@ -82,7 +93,8 @@ row-level security policy `unit_isolation`, grants to the app role, integer iden
 
 ## Screens / routes
 - `/thong-tin`: field "Ngày sinh hoạt hằng tuần" (managers).
-- `GET|POST /don-vi/<unit>/si-so?tuan=` — sĩ số gia đình of a week (every Huynh trưởng).
+- `GET /don-vi/<unit>/si-so?tuan=` — sĩ số gia đình of a week (every Huynh trưởng).
+- `GET|POST /don-vi/<unit>/si-so/ghi?tuan=` — entry form of that week (every Huynh trưởng).
 - `GET /don-vi/<unit>/si-so/lich-su?trang=` — history.
 - `GET /don-vi/<unit>/diem-danh?tuan=` — Đoàn of the week.
 - `GET|POST /don-vi/<unit>/diem-danh/doan/<id>?tuan=` — one Đoàn's roll call.
@@ -100,13 +112,12 @@ Playwright at 360 and 1280 (`e2e/layout.spec.ts` plus `e2e/attendance.spec.ts`).
 | Managers set meeting day, default Chủ nhật; others refused, also by direct POST | Integration | T1 |
 | Default week for Chủ nhật and Thứ Bảy units, by weekday; title shows meeting date | Unit `week.test.ts` (every weekday × both settings); integration on title | T1, T2 |
 | 23:30 Chủ nhật VN is Chủ nhật on a UTC server | Unit with fixed `Date`, `TZ=UTC` | T1 |
-| Prev/next week; no next on current week | Integration | T2 |
-| Meeting date in week saves; outside week or after today refused with reason | Unit `checkMeetingOn`; integration both parts | T1, T2, T4 |
+| Prev/next week; no next on the default week; a later week is not saved | Unit `pickWeek`; integration | T1, T2 |
 | Changing the unit's day keeps saved weeks' dates | Integration | T2 |
-| "Sĩ số" on home; rows per Đoàn, Sĩ số prefilled with active count, Ban Thường vụ row prefilled with distinct Thường vụ; saved numbers kept | Integration | T2 |
+| "Sĩ số" on home; unsaved week says so with "Ghi sĩ số"; form per Đoàn with three fields, Sĩ số prefilled with active count, Ban Thường vụ prefilled with distinct Thường vụ; saved numbers kept | Integration | T2 |
 | Prefill hiện diện from roll call; empty if none | Integration | T5 |
-| Integers ≥ 0, new ≤ present, error names the field, input kept | Integration | T2 |
-| Totals = Σ ĐS + Σ HT + BTV, plus Σ sĩ số and Σ mới; empty Đoàn "Chưa ghi", not added | Integration | T2 |
+| Integers ≥ 0, error names the field, input kept | Integration | T2 |
+| Totals = Σ (cũ + mới + HT) + BTV, plus Đoàn sinh present / Σ sĩ số; per-Đoàn total; empty Đoàn "Chưa ghi", not added | Integration | T2 |
 | Saved week shows numbers, who/when; save replaces; one per week | Integration + unique key | T2 |
 | History newest first, 12 per page, "xem thêm"; empty state | Integration | T3 |
 | No Đoàn: message and link to create Đoàn; Ban Thường vụ still saves | Integration | T2 |
@@ -114,7 +125,6 @@ Playwright at 360 and 1280 (`e2e/layout.spec.ts` plus `e2e/attendance.spec.ts`).
 | "Điểm danh" on home; overview per Đoàn with counts or "Chưa điểm danh" | Integration | T4 |
 | Eligible Đoàn sinh sorted by group, Huynh trưởng in charge; Thường vụ not in charge absent | Unit `rollCallPeople`; integration | T4 |
 | Hidden count and reason (joined later, marked in another Đoàn) | Unit; integration | T4 |
-| Changing meeting date recomputes the list | Integration (GET with `ngay=`) and script e2e | T4, T7 |
 | Three options, ≥ 44×44px; live counts | e2e (box size, counts) | T5, T7 |
 | "Tất cả có mặt" marks unmarked only | e2e | T5, T7 |
 | Save with unmarked refused, count shown, marks kept | Integration | T4 |

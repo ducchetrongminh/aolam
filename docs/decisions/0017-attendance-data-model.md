@@ -3,11 +3,15 @@
 - Status: Accepted
 - Date: 2026-12-10
 - Decider: product owner (accepted 2026-12-10, PR #64)
+- Amended: 2026-12-10, spec 007 sửa đổi (PO): the Đoàn sinh numbers are cũ and mới, entered
+  separately (`returning_present`, `new_present`), no longer "hiện diện including mới"; the check
+  `new_present ≤ doan_sinh_present` is gone. The meeting date is not chosen per week.
 
 ## Context
 Spec 007 adds two weekly records that are independent and both optional:
 - **Sĩ số gia đình** (headcount): per unit and week, per Đoàn four numbers (sĩ số, Đoàn sinh
-  hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện), plus a Ban Thường vụ row (sĩ số, hiện diện). No names.
+  cũ hiện diện, Đoàn sinh mới hiện diện, Huynh trưởng hiện diện), plus a Ban Thường vụ row (sĩ số,
+  hiện diện). No names.
 - **Điểm danh Đoàn** (roll call): per Đoàn and week, one of three marks per Đoàn sinh and per
   Huynh trưởng in charge of the Đoàn.
 
@@ -27,7 +31,7 @@ headcount is not. The schema is hard to change once units have years of weeks in
 
 ## Options
 1. **Two tables, one row per Đoàn and one row per person** (PO's proposal).
-   - `headcount (unit_id, week_start, troop_id, meeting_on, enrolled, doan_sinh_present,
+   - `headcount (unit_id, week_start, troop_id, meeting_on, enrolled, returning_present,
      new_present, huynh_truong_present, saved_by, saved_at)`: one row per Đoàn per week; the Ban
      Thường vụ row is the one with `troop_id` null (`enrolled` and `huynh_truong_present` used).
      `unique nulls not distinct (unit_id, week_start, troop_id)`.

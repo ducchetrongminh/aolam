@@ -417,6 +417,7 @@ describe("unit info (U1)", () => {
       name: "GĐPT Tên Mới",
       templeName: "Chùa Mới",
       address: "2 Mới",
+      meetingWeekday: "7",
     });
     expect(ok.status).toBe(303);
     expect(ok.headers.get("location")).toBe(`/don-vi/${A}/thong-tin?da-luu=1`);

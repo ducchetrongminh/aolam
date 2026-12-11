@@ -3,14 +3,15 @@
 Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0017 accepted (PO, 10/12/2026).
 
 Part 1 — sĩ số gia đình
-- [ ] T1 Week rules and meeting day: `src/week.ts` with unit tests (VN time, Chủ nhật and Thứ
-  Bảy units, meeting date checks); migration `unit.meeting_weekday`; field on `/thong-tin`
-  (managers) — covers meeting day, default week, 23:30 Chủ nhật, date checks
-- [ ] T2 Headcount data and week page (mock first): migration `headcount` (ADR 0017);
-  `GET|POST /si-so`, prefill Sĩ số, validation, totals, prev/next, who/when, one record per week
+- [x] T1 Week rules and meeting day: `src/week.ts` with unit tests (VN time, Chủ nhật and Thứ
+  Bảy units, week picking); migration `unit.meeting_weekday`; field on `/thong-tin`
+  (managers) — covers meeting day, default week, 23:30 Chủ nhật
+- [x] T2 Headcount data and week page (mock first): migration `headcount` (ADR 0017);
+  `GET /si-so` view and `GET|POST /si-so/ghi` entry (sửa đổi 10/12/2026), prefill Sĩ số,
+  validation, totals, prev/next, who/when, one record per week
   (second save refused), every Huynh trưởng, no-Đoàn state; home row; isolation tests — covers part 1
   week ACs, permissions, A/B
-- [ ] T3 Headcount history, export, e2e: `/si-so/lich-su`; Đoàn delete drops rows; unit delete;
+- [x] T3 Headcount history, export, e2e: `/si-so/lich-su`; Đoàn delete drops rows; unit delete;
   "Sĩ số" sheet in export and spec 006 Sửa đổi line; e2e layout 360/1280 and 8-Đoàn phone page —
   covers history, delete, export, layout
 

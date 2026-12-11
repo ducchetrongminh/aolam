@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { account, commune, member, province, squad, troop, unit } from "./db/schema";
+import { account, commune, headcount, member, province, squad, troop, unit } from "./db/schema";
 import { managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, Layout, notice, PageTitle } from "./layout";
 import { leaderRoles, roleData } from "./leaders";
@@ -192,9 +192,72 @@ async function leaderSheet(tx: Tx): Promise<Sheet> {
   };
 }
 
-/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng. */
+// Spec 007: sĩ số gia đình, one row per Đoàn per week plus the Ban Thường vụ row; oldest first.
+// A row is known by its date and Đoàn ("Mã Đoàn"): a save rewrites the week's rows, so their own ids
+// are not kept between saves and are not exported.
+async function headcountSheet(tx: Tx): Promise<Sheet> {
+  const rows = await tx
+    .select({
+      on: headcount.meetingOn,
+      troopId: headcount.troopId,
+      troop: troop.name,
+      enrolled: headcount.enrolled,
+      old: headcount.returningPresent,
+      new: headcount.newPresent,
+      leaders: headcount.huynhTruongPresent,
+      by: member.fullName,
+      at: headcount.savedAt,
+    })
+    .from(headcount)
+    .leftJoin(troop, eq(troop.id, headcount.troopId))
+    .leftJoin(member, eq(member.id, headcount.savedBy));
+  rows.sort(
+    (a, b) =>
+      a.on.localeCompare(b.on) ||
+      Number(a.troop === null) - Number(b.troop === null) ||
+      collator.compare(a.troop ?? "", b.troop ?? ""),
+  );
+  return {
+    name: "Sĩ số",
+    rows: [
+      textRow([
+        "Ngày sinh hoạt",
+        "Mã Đoàn",
+        "Đoàn",
+        "Sĩ số",
+        "Đoàn sinh cũ",
+        "Đoàn sinh mới",
+        "Huynh trưởng hiện diện",
+        "Hiện diện",
+        "Người lưu",
+        "Ngày lưu",
+      ]),
+      ...rows.map(
+        (r): Row => [
+          day(r.on),
+          num(r.troopId),
+          text(r.troop ?? "Ban Thường vụ"),
+          num(r.enrolled),
+          num(r.old),
+          num(r.new),
+          num(r.leaders),
+          num((r.old ?? 0) + (r.new ?? 0) + r.leaders),
+          text(r.by ?? "Huynh trưởng đã bị xóa"),
+          dayOf(r.at),
+        ],
+      ),
+    ],
+  };
+}
+
+/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số. */
 export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
-  return writeWorkbook([await unitSheet(tx), await doanSinhSheet(tx), await leaderSheet(tx)]);
+  return writeWorkbook([
+    await unitSheet(tx),
+    await doanSinhSheet(tx),
+    await leaderSheet(tx),
+    await headcountSheet(tx),
+  ]);
 }
 
 /**

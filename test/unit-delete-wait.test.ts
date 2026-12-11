@@ -59,6 +59,12 @@ async function seedFull(unitId: number, email: string) {
     `insert into troop_assignment (unit_id, member_id, troop_id) values ($1, $2, $3)`,
     [unitId, mgr, troop],
   );
+  // Spec 007: a Đoàn row and the Ban Thường vụ row of sĩ số gia đình, saved by the manager.
+  await owner.query(
+    `insert into headcount (unit_id, week_start, troop_id, meeting_on, enrolled, returning_present, new_present, huynh_truong_present, saved_by)
+     values ($1, '2026-11-30', $2, '2026-12-06', 10, 8, 1, 2, $3), ($1, '2026-11-30', null, '2026-12-06', 3, null, null, 3, $3)`,
+    [unitId, troop, mgr],
+  );
   await owner.query(`insert into allowed_email (unit_id, email) values ($1, 'x@example.com')`, [
     unitId,
   ]);
