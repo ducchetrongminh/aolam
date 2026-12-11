@@ -1,6 +1,6 @@
 # 0018. Feedback images: stored in Postgres, compressed on the phone
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Decider: product owner
 
