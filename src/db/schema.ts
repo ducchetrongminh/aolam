@@ -521,6 +521,8 @@ export const feedback = pgTable(
     check("feedback_kind", sql`${t.kind} in ('gop_y', 'bao_loi')`),
     check("feedback_body_len", sql`char_length(${t.body}) <= 4000`),
     index("feedback_created_at").on(t.createdAt),
+    // Same policy as every unit table (catalog test). Nobody but the owner reaches the table anyway.
+    isolation(t.unitId),
   ],
 );
 

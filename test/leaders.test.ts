@@ -85,7 +85,8 @@ describe("leaders list (R1, I3)", () => {
     const at = async (q: string) => (await get(`/don-vi/${A}/huynh-truong${q}`, cookie)).text();
     expect(await at(`?da-nghi=${thao}`)).not.toContain("Đã cho"); // active, so not "just retired"
     expect(await at(`?da-nghi=${gone}`)).toContain("Đã cho Phạm Đã Nghỉ nghỉ.");
-    expect(await at(`?da-nghi=<script>`)).not.toContain("<script>");
+    // Every logged-in page has its own inline script (the feedback collector); the raw input must not be echoed.
+    expect(await at(`?da-nghi=<script>zzmark`)).not.toContain("zzmark");
     expect(await at(`/da-nghi?da-dua-lai=${gone}`)).not.toContain("Đã đưa");
   });
 

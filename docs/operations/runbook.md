@@ -162,6 +162,24 @@ fails, the log says which; fix the setting and re-run the failed job (**Re-run f
 - **Query use:** Cloudflare dashboard → Hyperdrive; free cap is about 100,000 queries a day.
 - Cron: `purge_expired()` runs daily at 20:17 UTC; check the Worker's cron logs once.
 
+## Reading feedback and bug reports (spec 008)
+
+Góp ý and báo lỗi land in `feedback` and `feedback_image`. The app has no screen for them and
+its role cannot read them; read with the owner role (Neon SQL editor or `psql`).
+
+```sql
+-- Newest first. `debug` is the bug-report data (null for góp ý); `unit_id` is null outside a unit.
+select id, created_at, kind, unit_id, leader_id, body, debug,
+       (select count(*) from feedback_image i where i.feedback_id = f.id) as images
+from feedback f order by created_at desc limit 50;
+
+-- One image: save `bytes` as a .jpg (every image is a JPEG, at most 400 KB).
+select bytes from feedback_image where feedback_id = 123 and position = 1;
+```
+
+Size check (the free tier is small, plan 008 Risks): `select pg_size_pretty(sum(octet_length(bytes))) from feedback_image;`.
+Submissions are deleted after 6 months by the daily `purge_expired()`, and with their unit.
+
 ## Hyperdrive uses the wrong role (every unit sees all units)
 
 Symptom: inside one unit the app shows other units' data. Cause: Hyperdrive connects as

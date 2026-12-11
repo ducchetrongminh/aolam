@@ -299,7 +299,7 @@ describe("creating a unit (C1, C4, C5)", () => {
       commune: BA_DINH,
       temple_name: "Chùa Quán Sứ",
       temple_address: "12 Hàng Bài",
-      terms_version: "2026-12-10",
+      terms_version: "2026-12-11",
       terms_accepted_by_email: "creator@example.com",
     });
     expect(u.join_token).toMatch(/^[0-9a-f]{32}$/);

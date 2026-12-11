@@ -1,5 +1,5 @@
 {
-  "id": "fbd38135-ebae-4106-8817-72f2e3c4bc33",
+  "id": "5fbc1fbd-840f-476b-b6b0-ae1e2952b89c",
   "prevId": "45390dde-6eb7-4d2a-90fa-2819446dd5ff",
   "version": "7",
   "dialect": "postgresql",
@@ -351,7 +351,17 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
+      "policies": {
+        "unit_isolation": {
+          "name": "unit_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"feedback\".\"unit_id\" = NULLIF(current_setting('app.unit_id', true), '')::integer"
+        }
+      },
       "checkConstraints": {
         "feedback_kind": {
           "name": "feedback_kind",
