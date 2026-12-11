@@ -5,7 +5,7 @@ Spec: `./spec.md`
 ## Approach
 One server-rendered form, one small script, one table pair. No new dependency, no new service.
 
-- **Button.** `Layout` (`src/layout.tsx`) gets a "Góp ý / Báo lỗi" link in the header nav when
+- **Button.** `Layout` (`src/layout.tsx`) gets a "Góp ý" link (short, PO 11/12/2026; the page itself is titled "Góp ý / Báo lỗi") in the header nav when
   `loggedIn`, so it is on every page, in and out of a unit (spec: "mọi màn hình"). It goes to
   `GET /gop-y?tu=<current path>`.
 - **Form (`src/feedback.tsx`).** `GET /gop-y` (`tu` = the page the person came from, a local
@@ -13,7 +13,7 @@ One server-rendered form, one small script, one table pair. No new dependency, n
   radio), nội dung (textarea), up to 3 images (`<input type=file accept=image/* multiple>`, camera
   on phones), hidden `debug` (JSON, filled by the script). Needs login (`sessionGuard`), no unit
   needed: the unit is taken from `tu` when it is `/don-vi/<id>/…` and the person is a member,
-  else null. Result: redirect back to `tu` with the banner "Đã gửi, cảm ơn".
+  else null. Result: redirect back to `tu`; a 2-minute cookie `da-gui` makes `sentBanner` (middleware) put the banner "Đã gửi, cảm ơn" under the first `<h1>` of the next HTML page, once.
 - **Compression on the phone (ADR 0018).** The script (`public/feedback.js`, plain, no
   build step; loaded only on `/gop-y`) draws each chosen image on a canvas, longest side 1280 px,
   JPEG quality 0.7 (steps down to 0.5 until ≤ 300 KB), and replaces the file in the form with the
@@ -23,8 +23,9 @@ One server-rendered form, one small script, one table pair. No new dependency, n
   original over 10 MB is refused by the script before reading it ("Hình quá lớn, tối đa 10 MB").
 - **Debug data (Báo lỗi only).** A tiny collector, inline in `Layout` for logged-in pages (≈ 40
   lines, no dependency), keeps in `sessionStorage` (never sent until the person presses "Gửi"):
-  the last error (`window.onerror`, `unhandledrejection`: message, file, line; messages are cut
-  to 300 chars) and the last 5 requests from `PerformanceNavigationTiming`/`resource` entries
+  the last error (`window.onerror`, `unhandledrejection`: name, message cut to 300 chars, file,
+  line, column, stack cut to 1500 chars; URLs lose host and query string — PO asked 11/12/2026 for
+  enough to debug a minified bundle) and the last 5 requests from `PerformanceNavigationTiming`/`resource` entries
   (path without query string, `responseStatus`, duration). `/gop-y` adds user agent, screen and
   viewport size, language, the page `tu`, time. The form shows the JSON in a `<details>` "Thông
   tin kèm theo" before sending. Server adds `session` hash, leader id, unit id; it never
@@ -73,7 +74,7 @@ Migration `0028_feedback.sql` (Drizzle schema in `src/db/schema.ts` first).
 | Not logged in refused | `test/feedback.test.ts` |
 | No app read right; no screen | `test/isolation.test.ts`: `aolam_app` cannot `select` `feedback`; `test/feedback.test.ts` no GET list route |
 | 6 months and unit delete remove rows and images | `test/feedback.test.ts` (purge with an old row; delete unit) |
-| Phone and desktop layout, camera input | `e2e/layout.spec.ts` entries 360 and 1280 for `/gop-y`; `accept` and `multiple` asserted |
+| Phone and desktop layout, camera input | `e2e/feedback.spec.ts` (logged-in page, needs a seeded unit, so not in `layout.spec.ts`): `checkPhoneLayout` at 360 on every state, both projects run (360 and 1280); `accept` and `multiple` asserted |
 
 ## Decisions
 - ADR 0018: where feedback images are stored (Postgres) and where they are compressed (the
@@ -86,5 +87,7 @@ Migration `0028_feedback.sql` (Drizzle schema in `src/db/schema.ts` first).
 - Old or odd browsers without canvas compression: text-only fallback; server refuses big files.
 - The collector runs on every logged-in page: kept tiny, errors in it are swallowed so it can
   never break a page.
+- A script error message can contain a value (e.g. a JSON parse error quotes text). Mitigation: cut
+  to 300 chars and the person sees the data before sending.
 - Photos can show other children's data: the form says "Đừng đính kèm hình có tên, mặt trẻ em
   nếu không cần" (constitution VI).

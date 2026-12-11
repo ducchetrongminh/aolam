@@ -17,6 +17,7 @@ const APP_FUNCTIONS = [
   "purge_expired",
   "request_unit_delete",
   "cancel_unit_delete",
+  "feedback_submit",
 ];
 // Fixed ids for the scratch table only (no real unit has them).
 const A = 1_900_000_001;

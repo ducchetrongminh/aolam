@@ -3,6 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
 import { createUnitRoutes } from "./create-unit";
 import { parseEnv } from "./env";
+import { feedback, sentBanner } from "./feedback";
 import { home } from "./home";
 import { join } from "./join";
 import { btnPrimary, Layout, PageTitle } from "./layout";
@@ -57,6 +58,7 @@ app.use(async (c, next) => {
   await next();
 });
 app.use(sessionMiddleware);
+app.use(sentBanner);
 app.use(recentUnits);
 
 app.route("/", auth);
@@ -66,3 +68,4 @@ app.route("/", join);
 app.route("/", units);
 app.route("/", createUnitRoutes);
 app.route("/", termsRoutes);
+app.route("/", feedback);

@@ -1,4 +1,5 @@
 import type { Child } from "hono/jsx";
+import { COLLECTOR } from "./feedback-collector";
 
 // Shared look (PO: bright, clean, minimal, green). Everything is at least 48px tall: users
 // are of all ages, mostly on phones (constitution IX).
@@ -134,6 +135,13 @@ export function Layout(props: {
                 >
                   Đơn vị của tôi
                 </a>
+                <a
+                  href="/gop-y"
+                  id="feedback-link"
+                  class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
+                >
+                  Góp ý
+                </a>
                 <form method="post" action="/dang-xuat">
                   <button
                     type="submit"
@@ -151,6 +159,7 @@ export function Layout(props: {
         >
           {props.children}
         </main>
+        {props.loggedIn && <script dangerouslySetInnerHTML={{ __html: COLLECTOR }} />}
         {props.footer && (
           <footer class="border-t border-stone-200 px-4 py-5 text-center text-sm text-stone-500">
             Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.

@@ -82,6 +82,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
       "Người quản lý xóa một người thì dữ liệu của người đó bị xóa khỏi cơ sở dữ liệu. Riêng email của người đã đồng ý điều khoản được giữ làm bằng chứng đồng ý.",
       "Đơn vị đóng hoặc bị xóa: toàn bộ dữ liệu của đơn vị bị xóa, và mất hẳn khỏi mọi bản sao lưu trong tối đa 3 tháng.",
       "Yêu cầu tham gia chưa được duyệt tự xóa sau 30 ngày. Phiên đăng nhập hết hạn sau 30 ngày không dùng.",
+      'Góp ý và báo lỗi gửi bằng nút "Góp ý" (chữ, hình, thông tin kỹ thuật) do người vận hành dự án đọc, không nằm trong dữ liệu xuất của đơn vị. Chúng tự xóa sau 6 tháng, và xóa ngay khi đơn vị gửi bị xóa. Đừng đính kèm hình có tên, mặt trẻ em nếu không cần.',
       "Dữ liệu có thể được giữ lâu hơn nếu pháp luật hoặc cơ quan có thẩm quyền yêu cầu.",
     ],
   },
