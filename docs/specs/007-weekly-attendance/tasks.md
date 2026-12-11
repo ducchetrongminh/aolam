@@ -16,16 +16,16 @@ Part 1 — sĩ số gia đình
   covers history, delete, export, layout
 
 Part 2 — điểm danh Đoàn
-- [ ] T4 Roll call data, list and save (mock first): migration `roll_call` (ADR 0017);
+- [x] T4 Roll call data, list and save (mock first): migration `roll_call` (ADR 0017);
   `rollCallPeople` with unit tests; `/diem-danh` overview; `/diem-danh/doan/:id` view and save
   without script; all-marked rule, eligibility check on POST, one record per week,
   permissions (manager or in charge), read-only view; home row; isolation tests — covers
   overview, list, hidden count, save, reopen, refusals, A/B
-- [ ] T5 Roll call script and links: live counts, "Tất cả có mặt", "Chưa có trong tuần này" on
+- [x] T5 Roll call script and links: live counts, "Tất cả có mặt", "Mới thêm, chưa điểm danh" on
   reopen; headcount prefill from roll call — covers live counts, all present, reopen, prefill
-- [ ] T6 History, profile, deletes, export: `/diem-danh/doan/:id/lich-su`; "Điểm danh" on the
+- [x] T6 History, profile, deletes, export: `/diem-danh/doan/:id/lich-su`; "Điểm danh" on the
   Đoàn sinh profile; cascades on member and Đoàn delete, transfer; "Điểm danh" sheet in export and
   spec 006 Sửa đổi line — covers history, profile, spec 001/002/005/006 links
-- [ ] T7 e2e: 40-person roll call on a 360px phone, 44×44 targets, live counts, "Tất cả có
+- [x] T7 e2e: 40-person roll call on a 360px phone, 44×44 targets, live counts, "Tất cả có
   mặt", save error keeps marks, layout 360/1280 for every new page — covers Giao diện, network
   error

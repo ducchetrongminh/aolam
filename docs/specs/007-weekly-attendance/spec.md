@@ -12,6 +12,10 @@ Sửa đổi: 10/12/2026 (PO, xem mock-up phần 1) — không đổi ngày sinh
 sinh hoạt hằng tuần của đơn vị; sĩ số gia đình nhập riêng Đoàn sinh cũ, Đoàn sinh mới, Huynh
 trưởng (bỏ luật "mới không lớn hơn hiện diện"); trang xem tách khỏi trang ghi; lịch sử gọi là
 "Lịch sử sinh hoạt". Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/80.
+Sửa đổi: 11/12/2026 (PO, xem mock-up phần 2) — điểm danh dùng một nút xoay vòng mỗi người thay vì ba
+lựa chọn (không còn yêu cầu dùng được khi tắt script); chỉ hiện số "Có mặt X/Y", bỏ số người chưa
+đánh dấu; mục "Chưa có trong tuần này" đổi tên "Mới thêm, chưa điểm danh". Phê duyệt sửa đổi: khi PO
+merge PR của phần 2.
 
 Ghi chú: PO trả lời câu hỏi mở 10/12/2026 và tách tính năng thành hai phần (PO): **Sĩ số gia
 đình** (con số, Huynh trưởng trực ghi cho cả đơn vị) và **Điểm danh Đoàn** (từng người, Đoàn tự
@@ -93,7 +97,7 @@ sinh và từng Huynh trưởng của Đoàn: **Có mặt**, **Vắng có phép*
   Đoàn, nghỉ, chuyển đi sau tuần đó không ghi được nữa (PO chấp nhận). Nên ghi ngay trong tuần.
 - Bản ghi giữ danh sách người lúc lưu: người sau đó chuyển Đoàn, nghỉ, chuyển đi vẫn nằm trong
   bản ghi cũ. Mở lại để sửa thì người nay đủ điều kiện mà chưa có trong bản ghi hiện ở mục riêng
-  "Chưa có trong tuần này", đánh dấu hay không tùy người ghi.
+  "Mới thêm, chưa điểm danh", đánh dấu hay không tùy người ghi.
 - Đoàn sinh đến lần đầu mà chưa có hồ sơ: thêm hồ sơ bằng spec 001 (ngày gia nhập là ngày buổi
   đầu tiên), rồi điểm danh.
 
@@ -175,8 +179,9 @@ Sĩ số gia đình
   dấu; Thường vụ không phụ trách Đoàn không có trong danh sách.
 - [ ] KHI có Đoàn sinh, Huynh trưởng bị ẩn vì ngày gia nhập sau ngày sinh hoạt, hoặc vì đã có
   trong điểm danh của Đoàn khác cùng tuần THÌ trang ghi số người bị ẩn và lý do.
-- [ ] KHI điểm danh THÌ mỗi người có ba lựa chọn "Có mặt", "Vắng có phép", "Vắng không phép",
-  mỗi lựa chọn có vùng bấm ít nhất 44×44px; số có mặt và số người chưa đánh dấu cập nhật ngay.
+- [ ] KHI điểm danh THÌ mỗi người một dòng với một nút trạng thái, mới mở là "Chưa chọn"; chạm dòng
+  đổi vòng "Có mặt" → "Vắng có phép" → "Vắng không phép" → "Có mặt"; dòng cao ít nhất 44px; số có mặt
+  (X/Y) cập nhật ngay.
 - [ ] KHI bấm "Tất cả có mặt" THÌ mọi người chưa đánh dấu thành "Có mặt"; người đã đánh dấu giữ
   nguyên.
 - [ ] KHI lưu mà còn Đoàn sinh hoặc Huynh trưởng phụ trách chưa đánh dấu THÌ không lưu, báo còn bao nhiêu người, các lựa chọn đã

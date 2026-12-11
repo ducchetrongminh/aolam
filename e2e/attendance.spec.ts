@@ -163,3 +163,167 @@ test("sĩ số gia đình: 8 Đoàn on one page, errors, save, history, meeting 
     await db.end();
   }
 });
+
+// Spec 007 part 2 through the browser: a 40-person roll call, live counts, "Tất cả có mặt",
+// a refused save, a network error that keeps the marks, history and the profile.
+test("điểm danh Đoàn: 40 người trên một trang, đếm trực tiếp, lỗi mạng giữ lựa chọn", async ({
+  browser,
+}, testInfo) => {
+  const p = testInfo.project.name;
+  const MGR = `e2e-diemdanh-${p}@example.com`;
+  const db = new pg.Client({ connectionString: OWNER });
+  await db.connect();
+  const id = await newUnitId(db);
+  await db.query(
+    `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
+     values ($1, $2, '00004', 'Chùa Test', '1 Test', $3, 'draft', now(), $4)`,
+    [id, `GĐPT Chánh Pháp ${p}`, crypto.randomUUID().replaceAll("-", ""), MGR],
+  );
+  await seedLeaders(db, id, [{ email: MGR, name: "Nguyễn Văn An", admin: true }]);
+  const troop = Number(
+    (
+      await db.query(
+        `insert into troop (unit_id, name, branch, gender) values ($1, 'Thiếu Nam', 'thieu', 'nam') returning id`,
+        [id],
+      )
+    ).rows[0]?.id,
+  );
+  await db.query(
+    `insert into troop_assignment (unit_id, member_id, troop_id)
+     select $1, member_id, $2 from account where unit_id = $1`,
+    [id, troop],
+  );
+  const squad = Number(
+    (
+      await db.query(
+        `insert into squad (unit_id, troop_id, name, kind) values ($1, $2, 'Hùng', 'doi') returning id`,
+        [id, troop],
+      )
+    ).rows[0]?.id,
+  );
+  for (let n = 1; n <= 40; n++)
+    await db.query(
+      `insert into member (unit_id, kind, full_name, birth_date, gender, troop_id, squad_id)
+       values ($1, 'doan_sinh', $2, '2014-01-01', 'nam', $3, $4)`,
+      [id, `Đoàn Sinh ${String(n).padStart(2, "0")}`, troop, n <= 20 ? squad : null],
+    );
+  const shot = async (page: Page, name: string) => {
+    await checkPhoneLayout(page);
+    if (process.env.SHOTS)
+      await page.screenshot({
+        path: `${process.env.SHOTS}/${p}-diemdanh-${name}.png`,
+        fullPage: true,
+      });
+  };
+  try {
+    const page = await (await browser.newContext(testInfo.project.use)).newPage();
+    await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
+    await page.goto(`/don-vi/${id}/`);
+    await page.getByRole("link", { name: "Điểm danh", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Điểm danh", exact: true })).toBeVisible();
+    await expect(page.getByText("Chưa điểm danh")).toBeVisible();
+    await shot(page, "1-overview");
+
+    await page.getByRole("link", { name: /Thiếu Nam/ }).click();
+    // 40 Đoàn sinh and 1 Huynh trưởng on one page, one row each, no row too small.
+    const rows = page.locator("[data-row]");
+    await expect(rows).toHaveCount(41);
+    await expect(page.getByText("Có mặt 0/41")).toBeVisible();
+    for (const r of await rows.all()) {
+      const box = await r.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
+    await shot(page, "2-unmarked");
+
+    // A tap cycles: Có mặt, Vắng có phép, Vắng không phép, Có mặt; counts follow.
+    const first = rows.filter({ hasText: "Đoàn Sinh 01" });
+    await first.click();
+    await expect(first).toContainText("✓ Có mặt");
+    await expect(page.getByText("Có mặt 1/41")).toBeVisible();
+    await first.click();
+    await expect(first).toContainText("– Vắng có phép");
+    await expect(page.getByText("Có mặt 0/41")).toBeVisible();
+    await first.click();
+    await expect(first).toContainText("✕ Vắng không phép");
+    await first.click();
+    await expect(first).toContainText("✓ Có mặt");
+
+    // Save with people unmarked: refused, the count shown, the mark kept.
+    await page.getByRole("button", { name: "Lưu", exact: true }).click();
+    await expect(page.getByText("Chưa lưu: còn 40 người chưa chọn.")).toBeVisible();
+    await expect(rows.filter({ hasText: "Đoàn Sinh 01" })).toContainText("✓ Có mặt");
+    await shot(page, "3-refused");
+
+    // "Tất cả có mặt" marks only the unmarked.
+    await rows.filter({ hasText: "Đoàn Sinh 02" }).click();
+    await rows.filter({ hasText: "Đoàn Sinh 02" }).click();
+    await expect(rows.filter({ hasText: "Đoàn Sinh 02" })).toContainText("– Vắng có phép");
+    await page.getByRole("button", { name: "Tất cả có mặt" }).click();
+    await expect(page.getByText("Có mặt 40/41")).toBeVisible();
+    await expect(rows.filter({ hasText: "Đoàn Sinh 02" })).toContainText("– Vắng có phép");
+    await rows.filter({ hasText: "Đoàn Sinh 03" }).click();
+    await rows.filter({ hasText: "Đoàn Sinh 03" }).click();
+    await expect(page.getByText("Có mặt 39/41")).toBeVisible();
+    await shot(page, "4-marked");
+
+    // A network error: the marks stay and a retry message shows; then it saves.
+    await page.route("**/diem-danh/doan/*", (route) =>
+      route.request().method() === "POST" ? route.abort("failed") : route.continue(),
+    );
+    await page.getByRole("button", { name: "Lưu", exact: true }).click();
+    await expect(page.getByText("Không lưu được.")).toBeVisible();
+    await expect(page.getByText("Có mặt 39/41")).toBeVisible();
+    await expect(rows.filter({ hasText: "Đoàn Sinh 03" })).toContainText("✕ Vắng không phép");
+    await shot(page, "5-network-error");
+    await page.unroute("**/diem-danh/doan/*");
+    await page.getByRole("button", { name: "Lưu", exact: true }).click();
+    await expect(page.getByText("Đoàn sinh có mặt 38/40 · Huynh trưởng có mặt 1/1")).toBeVisible();
+    await shot(page, "6-overview-saved");
+
+    // Reopen: marks and who/when; history; profile.
+    await page.getByRole("link", { name: /Thiếu Nam/ }).click();
+    await expect(page.getByText(/Nguyễn Văn An lưu lúc \d{2}:\d{2} /)).toBeVisible();
+    await expect(page.locator("[data-row]").filter({ hasText: "Đoàn Sinh 03" })).toContainText(
+      "✕ Vắng không phép",
+    );
+    await expect(page.getByText("Có mặt 39/41")).toBeVisible();
+    await shot(page, "7-reopened");
+    await page.getByRole("link", { name: "Lịch sử ›" }).click();
+    await expect(page.getByText("Đoàn sinh 38/40 · Huynh trưởng 1/1")).toBeVisible();
+    await shot(page, "8-history");
+    await page.goto(`/don-vi/${id}/doan-sinh`);
+    await page
+      .getByRole("link", { name: /Đoàn Sinh 03/ })
+      .first()
+      .click();
+    await expect(
+      page.getByText("1 buổi gần nhất: 0 có mặt · 0 vắng có phép · 1 vắng không phép"),
+    ).toBeVisible();
+    await shot(page, "9-profile");
+
+    // Read-only for a Huynh trưởng who is not in charge: only looking, no controls.
+    const READER = `e2e-diemdanh-doc-${p}@example.com`;
+    await seedLeaders(db, id, [{ email: READER, name: "Trần Văn Xem" }]);
+    const reader = await (await browser.newContext(testInfo.project.use)).newPage();
+    await reader.goto(`/dang-nhap-thu-nghiem?email=${READER}`);
+    await reader.goto(`/don-vi/${id}/diem-danh/doan/${troop}`);
+    await expect(
+      reader.getByText("Chỉ Đoàn trưởng, Đoàn phó hoặc người quản lý sửa được."),
+    ).toBeVisible();
+    await expect(reader.locator("[data-row]")).toHaveCount(0);
+    await expect(reader.getByRole("button", { name: "Lưu", exact: true })).toHaveCount(0);
+    await shot(reader, "10-read-only");
+
+    // No Đoàn: the overview says so.
+    await db.query(`delete from member where unit_id = $1 and kind = 'doan_sinh'`, [id]);
+    await db.query(`delete from troop where unit_id = $1`, [id]);
+    await page.goto(`/don-vi/${id}/diem-danh`);
+    await expect(page.getByText("Đơn vị chưa có Đoàn.")).toBeVisible();
+    await shot(page, "11-no-troop");
+  } finally {
+    await db.query(`delete from member where unit_id = $1 and kind = 'doan_sinh'`, [id]);
+    await db.query(`delete from unit where id = $1`, [id]);
+    await db.end();
+  }
+});
