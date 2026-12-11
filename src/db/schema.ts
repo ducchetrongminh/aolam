@@ -3,10 +3,12 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  customType,
   date,
   foreignKey,
   index,
   integer,
+  jsonb,
   pgPolicy,
   pgTable,
   smallint,
@@ -492,4 +494,45 @@ export const rollCall = pgTable(
     ),
     isolation(t.unitId),
   ],
+);
+
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+});
+
+/**
+ * Feedback and bug reports (spec 008, ADR 0018). No row-level security and no rights for the app
+ * role: it writes through `feedback_submit()` and never reads (nobody sees others' submissions).
+ * Personal data: `body` and the images are whatever the person typed or photographed; `debug`
+ * holds no names. Kept 6 months (`purge_expired`), deleted with the unit.
+ */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id").references(() => unit.id, { onDelete: "cascade" }),
+    leaderId: integer("leader_id").references(() => member.id, { onDelete: "set null" }),
+    kind: text("kind").notNull(),
+    body: text("body").notNull(),
+    debug: jsonb("debug"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("feedback_kind", sql`${t.kind} in ('gop_y', 'bao_loi')`),
+    check("feedback_body_len", sql`char_length(${t.body}) <= 4000`),
+    index("feedback_created_at").on(t.createdAt),
+  ],
+);
+
+export const feedbackImage = pgTable(
+  "feedback_image",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    feedbackId: integer("feedback_id")
+      .notNull()
+      .references(() => feedback.id, { onDelete: "cascade" }),
+    position: smallint("position").notNull(),
+    bytes: bytea("bytes").notNull(),
+  },
+  (t) => [check("feedback_image_size", sql`octet_length(${t.bytes}) <= 400000`)],
 );
