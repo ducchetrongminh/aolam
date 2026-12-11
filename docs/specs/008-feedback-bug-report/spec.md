@@ -13,9 +13,10 @@ Mọi Huynh trưởng đã đăng nhập thấy nút "Góp ý / Báo lỗi" ở 
 - **Báo lỗi**: như Góp ý, và ứng dụng tự gửi kèm thông tin để tìm lỗi (xem dưới).
 
 Chung:
-- Hình được **nén trước khi lưu** để giảm dung lượng; tối đa 3 hình mỗi lần gửi.
+- Hình được **nén trước khi lưu** để giảm dung lượng; tối đa 3 hình mỗi lần gửi. Giới hạn (đề xuất, đủ đọc chữ trên ảnh chụp màn hình): chọn tối đa 10 MB mỗi hình; sau nén cạnh dài nhất 1280 px, tối đa khoảng 300 KB mỗi hình, nên mỗi lần gửi không quá khoảng 1 MB.
 - Gửi xong có thông báo "Đã gửi, cảm ơn".
-- Người vận hành xem được danh sách các lần gửi (loại, nội dung, hình, đơn vị, người gửi, ngày).
+- Các lần gửi lưu trong một **bảng dữ liệu** (PO); người vận hành đọc bằng công cụ cơ sở dữ liệu, chưa có trang xem trong ứng dụng.
+- Giữ **6 tháng** rồi xóa; xóa ngay khi đơn vị bị xóa (PO, spec 005).
 
 Thông tin kèm theo khi Báo lỗi (tự động, người gửi xem được trước khi gửi):
 - Trình duyệt và hệ điều hành, cỡ màn hình.
@@ -32,23 +33,24 @@ Thông tin kèm theo khi Báo lỗi (tự động, người gửi xem được t
 ## Tiêu chí chấp nhận
 - [ ] KHI Huynh trưởng đã đăng nhập mở bất kỳ màn hình nào THÌ thấy nút "Góp ý / Báo lỗi".
 - [ ] KHI chọn Góp ý, nhập chữ rồi gửi THÌ lần gửi được lưu với loại, nội dung, đơn vị, người gửi, ngày.
-- [ ] KHI đính kèm hình THÌ hình được nén và lưu nhỏ hơn bản gốc; hình lớn hơn giới hạn vẫn nhận được sau khi nén.
+- [ ] KHI đính kèm hình THÌ hình được nén (cạnh dài nhất ≤ 1280 px, ≤ khoảng 300 KB) và lưu nhỏ hơn bản gốc.
+- [ ] KHI hình lớn hơn 10 MB THÌ bị từ chối kèm thông báo tiếng Việt.
 - [ ] KHI đính kèm hơn 3 hình, hoặc tệp không phải hình THÌ bị từ chối kèm thông báo tiếng Việt.
 - [ ] KHI chọn Báo lỗi THÌ thấy trước thông tin kỹ thuật sẽ gửi; gửi xong thông tin được lưu cùng lần gửi.
 - [ ] KHI nội dung trống (và không có hình) THÌ không gửi được.
 - [ ] Thông tin kỹ thuật không chứa nội dung ô nhập, nội dung trả về của máy chủ, họ tên hay dữ liệu Đoàn sinh.
 - [ ] KHI chưa đăng nhập THÌ không gửi được, gọi trực tiếp bị từ chối.
-- [ ] Chỉ người vận hành xem được danh sách các lần gửi; Huynh trưởng không xem được lần gửi của người khác.
+- [ ] Ứng dụng không có màn hình nào cho Huynh trưởng xem lần gửi của người khác.
+- [ ] KHI lần gửi quá 6 tháng, hoặc đơn vị bị xóa THÌ lần gửi và hình bị xóa.
 - [ ] Biểu mẫu dùng được trên điện thoại và máy tính; chụp hình từ máy ảnh điện thoại được.
 
 ## Ngoài phạm vi
+- Trang xem các lần gửi trong ứng dụng.
 - Trả lời người gửi, theo dõi trạng thái xử lý (đã xem, đã sửa).
 - Tự tạo issue GitHub từ lần gửi.
 - Gửi khi chưa đăng nhập; gửi từ Đoàn sinh, phụ huynh.
 - Quay video, ghi lại thao tác (session replay).
 - Email báo cho người vận hành.
 
-## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. Người vận hành xem các lần gửi ở đâu: một trang trong ứng dụng, hay chỉ cần bảng dữ liệu (đọc bằng công cụ)? Đề xuất: bảng dữ liệu trước, trang xem sau.
-2. Lưu hình trong cơ sở dữ liệu hay nơi lưu tệp riêng? (kỹ thuật, Claude đề xuất trong plan; PO chỉ cần cho biết có giới hạn dung lượng nào không.)
-3. Giữ các lần gửi bao lâu? Đề xuất: xóa sau 12 tháng, và xóa khi đơn vị bị xóa (spec 005).
+## Câu hỏi mở
+Không còn. PO đã trả lời 11/12/2026: xem bằng bảng dữ liệu; có giới hạn kích thước và nén hình (số liệu ở trên là đề xuất, PO xem lại khi duyệt); giữ 6 tháng, xóa khi đơn vị bị xóa.
