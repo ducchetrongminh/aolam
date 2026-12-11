@@ -74,7 +74,7 @@ Migration `0028_feedback.sql` (Drizzle schema in `src/db/schema.ts` first).
 | Not logged in refused | `test/feedback.test.ts` |
 | No app read right; no screen | `test/isolation.test.ts`: `aolam_app` cannot `select` `feedback`; `test/feedback.test.ts` no GET list route |
 | 6 months and unit delete remove rows and images | `test/feedback.test.ts` (purge with an old row; delete unit) |
-| Phone and desktop layout, camera input | `e2e/layout.spec.ts` entries 360 and 1280 for `/gop-y`; `accept` and `multiple` asserted |
+| Phone and desktop layout, camera input | `e2e/feedback.spec.ts` (logged-in page, needs a seeded unit, so not in `layout.spec.ts`): `checkPhoneLayout` at 360 on every state, both projects run (360 and 1280); `accept` and `multiple` asserted |
 
 ## Decisions
 - ADR 0018: where feedback images are stored (Postgres) and where they are compressed (the
