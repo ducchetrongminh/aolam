@@ -1,7 +1,7 @@
 # Spec 008: Feedback and bug report (Góp ý và báo lỗi)
 
-Trạng thái: Draft
-Phê duyệt: khi PO merge PR chứa spec này
+Trạng thái: Approved
+Phê duyệt: 11/12/2026, PO duyệt trong PR https://github.com/ducchetrongminh/aolam/pull/82
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/14; hiến pháp VI (bảo vệ dữ liệu), IX (điện thoại và máy tính); ADR 0006 (cách ly dữ liệu giữa các đơn vị)
 
 ## Tại sao
