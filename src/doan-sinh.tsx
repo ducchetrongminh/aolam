@@ -1,10 +1,10 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { raw } from "hono/html";
 import { BRANCH_LABEL } from "./create-unit";
-import { member, squad, troop } from "./db/schema";
+import { member, rollCall, squad, troop } from "./db/schema";
 import { parseId } from "./ids";
 import {
   btnOutline,
@@ -41,6 +41,7 @@ import {
 } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
+import { dayLabel } from "./week";
 
 type Ctx = Context<UnitEnv>;
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
@@ -600,6 +601,8 @@ const Row = (p: { label: string; children: unknown }) => (
   </div>
 );
 
+const ROLL_WORD = { present: "Có mặt", excused: "Vắng có phép", unexcused: "Vắng không phép" };
+
 doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
   const m = await findDoanSinh(c);
   if (!m) return notFound(c);
@@ -632,6 +635,15 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
   const back = `${base(c)}/doan-sinh${m.status === "active" ? "" : "?trang-thai=da-nghi"}`;
   const self = `${base(c)}/doan-sinh/${m.id}`;
   const canEdit = canEditMember(c.var.unit.roles, m.troopId);
+  // The last 12 roll calls, about 3 months (spec 007, `NQ IV.20.3`).
+  const marks = await tx
+    .select({ on: rollCall.meetingOn, status: rollCall.status, troop: troop.name })
+    .from(rollCall)
+    .innerJoin(troop, and(eq(troop.unitId, rollCall.unitId), eq(troop.id, rollCall.troopId)))
+    .where(eq(rollCall.memberId, m.id))
+    .orderBy(desc(rollCall.weekStart))
+    .limit(12);
+  const tally = (st: string) => marks.filter((r) => r.status === st).length;
   return c.html(
     <Layout title={m.fullName} loggedIn>
       <PageTitle eyebrow={c.var.unit.unitName}>{m.fullName}</PageTitle>
@@ -720,6 +732,29 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           )}
         </section>
       )}
+      <section class="mt-8">
+        <h2 class="text-xl font-bold">Điểm danh</h2>
+        {marks.length === 0 ? (
+          <p class="mt-2 text-stone-600">Chưa có điểm danh.</p>
+        ) : (
+          <>
+            <p class="mt-2 text-stone-700">
+              {marks.length} buổi gần nhất: {tally("present")} có mặt · {tally("excused")} vắng có
+              phép · {tally("unexcused")} vắng không phép
+            </p>
+            <ul class="mt-2">
+              {marks.map((r) => (
+                <li class="flex min-h-12 items-center justify-between gap-3 border-b border-stone-200 py-2">
+                  <span>
+                    {dayLabel(r.on)} · {r.troop}
+                  </span>
+                  <span class="shrink-0 font-semibold">{ROLL_WORD[r.status]}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
       <div class="mt-8 flex flex-col gap-3 md:flex-row md:flex-wrap">
         {canEdit && (
           <a href={`${self}/sua`} class={`${btnPrimary} w-full md:w-auto`}>

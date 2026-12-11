@@ -5,6 +5,7 @@ import {
   check,
   date,
   foreignKey,
+  index,
   integer,
   pgPolicy,
   pgTable,
@@ -443,6 +444,51 @@ export const headcount = pgTable(
     check(
       "headcount_row_kind",
       sql`(${t.troopId} is null) = (${t.returningPresent} is null) and (${t.troopId} is null) = (${t.newPresent} is null)`,
+    ),
+    isolation(t.unitId),
+  ],
+);
+
+export const ROLL_STATUSES = ["present", "excused", "unexcused"] as const;
+
+// Điểm danh Đoàn (spec 007 part 2, ADR 0017): one row per person per week, in the Đoàn the
+// person was marked in. A Đoàn's roll call is its rows of the week; counts are counted. Personal
+// data (children's attendance); no reason for absence. Saving a week writes `meeting_on`,
+// `saved_by` and `saved_at` equal on every row (`roll-call.tsx`).
+export const rollCall = pgTable(
+  "roll_call",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    troopId: integer("troop_id").notNull(),
+    meetingOn: date("meeting_on", { mode: "string" }).notNull(),
+    memberId: integer("member_id").notNull(),
+    status: text("status").$type<(typeof ROLL_STATUSES)[number]>().notNull(),
+    // Set to null when that Huynh trưởng is deleted (`set null (saved_by)`).
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // One Đoàn per person per week.
+    unique("roll_call_week_member").on(t.unitId, t.weekStart, t.memberId),
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.unitId, t.memberId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("cascade"),
+    index("roll_call_member").on(t.unitId, t.memberId),
+    index("roll_call_troop_week").on(t.unitId, t.troopId, t.weekStart),
+    check("roll_call_status", sql`${t.status} in ('present', 'excused', 'unexcused')`),
+    check("roll_call_week_monday", sql`extract(isodow from ${t.weekStart}) = 1`),
+    check(
+      "roll_call_meeting_in_week",
+      sql`${t.meetingOn} between ${t.weekStart} and ${t.weekStart} + 6`,
     ),
     isolation(t.unitId),
   ],

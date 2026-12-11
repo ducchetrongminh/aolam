@@ -39,7 +39,7 @@ and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new
   for N + 1).
 - **Điểm danh Đoàn (`src/roll-call.tsx`).** `GET /diem-danh?tuan=` lists Đoàn with "Đoàn sinh có
   mặt X/Y, Huynh trưởng có mặt A/B" or "Chưa điểm danh". `GET /diem-danh/doan/:id?tuan=` shows
-  the record: editable (radio groups, three labelled options ≥ 44×44px) for
+  the record: editable (one cycling button per person, whole row ≥ 44px: Chưa chọn → Có mặt → Vắng có phép → Vắng không phép → Có mặt) for
   `canEditMember(roles, troopId)` (manager — Thường vụ, Quản trị viên — or in charge of the Đoàn,
   `member-access.ts`), read-only otherwise. `POST` the same path saves.
   - **Who is listed (`rollCallPeople`, pure, unit-tested):** Đoàn sinh active in the Đoàn with
@@ -47,12 +47,15 @@ and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new
     Đội/Chúng/Đàn then "Chưa xếp" (reuse the list order of `doan-sinh.tsx`); Huynh trưởng active
     and in charge (position Đoàn trưởng/phó or `troop_assignment`), not marked elsewhere that
     week. Thường vụ not in charge are not listed (PO). Hidden counts with reasons. On reopen:
-    saved people with their marks first, then "Chưa có trong tuần này" (eligible now, not in the
+    saved people with their marks first, then "Mới thêm, chưa điểm danh" (eligible now, not in the
     record; optional).
-  - **Save:** every listed person outside "Chưa có trong tuần này" needs a mark; every posted id
+  - **Save:** every listed person outside "Mới thêm, chưa điểm danh" needs a mark; every posted id
     must be eligible or already in the record (else 400); replace marks in one transaction.
-  - **Script** (inline, like `DATE_SCRIPT`): live "có mặt X/Y" and "còn N người chưa đánh dấu",
-    "Tất cả có mặt" (unmarked only). The page works without it (counts after save).
+  - **Script** (inline, like `DATE_SCRIPT`; PO 11/12/2026: marking needs it, no no-script path): the
+    row button cycles the mark and updates the hidden `m_<id>` field and the live "Có mặt X/Y";
+    "Tất cả có mặt" marks the unmarked only; "Lưu" posts with `fetch`, so a network or server
+    error shows "Không lưu được" with the marks kept, a 400/409 page replaces the document, and a
+    303 follows to the overview.
   - `GET /diem-danh/doan/:id/lich-su?trang=`: 12 weeks per page. Profile (`/doan-sinh/:id`):
     section "Điểm danh" with the last 12 marks and the three counts.
 - **One record per week, two phones (both parts, ADR 0017):** never two versions of a week. If
@@ -132,7 +135,7 @@ Playwright at 360 and 1280 (`e2e/layout.spec.ts` plus `e2e/attendance.spec.ts`).
 | No eligible person: says so, no save button | Integration | T4 |
 | Network or server error keeps marks, retry message | e2e with route abort (form stays, script-held state) | T7 |
 | Reopen shows marks, who/when; replace; never two per week | Integration + unique key | T4 |
-| Reopen keeps moved/inactive people; "Chưa có trong tuần này" optional | Integration | T5 |
+| Reopen keeps moved/inactive people; "Mới thêm, chưa điểm danh" optional | Integration | T5 |
 | Second save after first: not overwritten, told, input kept (both parts) | Integration with stale `base` and with two first saves | T2, T4 |
 | Edit any old week | Integration | T4 |
 | Đoàn history, 12 per page; empty state | Integration | T6 |

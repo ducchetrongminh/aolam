@@ -2,7 +2,17 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { account, commune, headcount, member, province, squad, troop, unit } from "./db/schema";
+import {
+  account,
+  commune,
+  headcount,
+  member,
+  province,
+  rollCall,
+  squad,
+  troop,
+  unit,
+} from "./db/schema";
 import { managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, Layout, notice, PageTitle } from "./layout";
 import { leaderRoles, roleData } from "./leaders";
@@ -250,13 +260,56 @@ async function headcountSheet(tx: Tx): Promise<Sheet> {
   };
 }
 
-/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số. */
+const ROLL_LABEL = { present: "Có mặt", excused: "Vắng có phép", unexcused: "Vắng không phép" };
+
+// Spec 007 part 2: điểm danh, one row per person in each Đoàn's record; oldest first. "Mã" is the
+// person's Mã in the Đoàn sinh and Huynh trưởng sheets.
+async function rollCallSheet(tx: Tx): Promise<Sheet> {
+  const rows = await tx
+    .select({
+      on: rollCall.meetingOn,
+      troop: troop.name,
+      id: member.id,
+      name: member.fullName,
+      kind: member.kind,
+      status: rollCall.status,
+    })
+    .from(rollCall)
+    .innerJoin(troop, eq(troop.id, rollCall.troopId))
+    .innerJoin(member, eq(member.id, rollCall.memberId));
+  rows.sort(
+    (a, b) =>
+      a.on.localeCompare(b.on) ||
+      collator.compare(a.troop, b.troop) ||
+      Number(a.kind === "doan_sinh") - Number(b.kind === "doan_sinh") ||
+      collator.compare(a.name, b.name),
+  );
+  return {
+    name: "Điểm danh",
+    rows: [
+      textRow(["Ngày sinh hoạt", "Đoàn", "Mã", "Họ tên", "Vai trò", "Trạng thái"]),
+      ...rows.map(
+        (r): Row => [
+          day(r.on),
+          text(r.troop),
+          num(r.id),
+          text(r.name),
+          text(r.kind === "doan_sinh" ? "Đoàn sinh" : "Huynh trưởng"),
+          text(ROLL_LABEL[r.status]),
+        ],
+      ),
+    ],
+  };
+}
+
+/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh. */
 export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
   return writeWorkbook([
     await unitSheet(tx),
     await doanSinhSheet(tx),
     await leaderSheet(tx),
     await headcountSheet(tx),
+    await rollCallSheet(tx),
   ]);
 }
 

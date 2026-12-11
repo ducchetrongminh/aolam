@@ -124,7 +124,7 @@ function records(rows: Row[]): Record<string, Cell["v"] | undefined>[] {
 const cellsOf = (rows: Row[]) => rows.flatMap((r) => r.cells.filter((c): c is Cell => !!c));
 
 describe("export file (spec 006)", () => {
-  it("is an .xlsx attachment, not cached, with exactly sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số", async () => {
+  it("is an .xlsx attachment, not cached, with exactly sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh", async () => {
     const { res, file } = await download(await login(MGR));
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe(
@@ -134,7 +134,7 @@ describe("export file (spec 006)", () => {
     expect(res.headers.get("content-disposition")).toMatch(
       /^attachment; filename="GDPT-Thu-A-\d{2}-\d{2}-\d{4}\.xlsx"$/,
     );
-    expect(sheetNames(file)).toEqual(["Đơn vị", "Đoàn sinh", "Huynh trưởng", "Sĩ số"]);
+    expect(sheetNames(file)).toEqual(["Đơn vị", "Đoàn sinh", "Huynh trưởng", "Sĩ số", "Điểm danh"]);
   });
 
   it("Đơn vị sheet: Mã, names of the commune and province, temple, date created", async () => {
@@ -260,6 +260,32 @@ describe("export file (spec 006)", () => {
     expect(String(rows[2]?.["Ngày lưu"])).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it("Điểm danh sheet (spec 007): one row per person per record, oldest first, Mã like the other sheets", async () => {
+    await owner.query(
+      `insert into roll_call (unit_id, week_start, troop_id, meeting_on, member_id, status, saved_by)
+       values ($1, '2026-11-30', $2, '2026-12-06', $3, 'unexcused', $4),
+              ($1, '2026-11-30', $2, '2026-12-06', $4, 'present', $4),
+              ($1, '2026-11-23', $2, '2026-11-29', $3, 'excused', null)`,
+      [A, troopA, an, mgr],
+    );
+    const { file } = await download(await login(MGR));
+    const rows = records(await readSheet(file, 4));
+    expect(rows.map((r) => [r["Ngày sinh hoạt"], r.Mã, r["Vai trò"], r["Trạng thái"]])).toEqual([
+      ["2026-11-29", an, "Đoàn sinh", "Vắng có phép"],
+      ["2026-12-06", mgr, "Huynh trưởng", "Có mặt"],
+      ["2026-12-06", an, "Đoàn sinh", "Vắng không phép"],
+    ]);
+    expect(rows[2]).toMatchObject({ Đoàn: "Oanh Vũ Nam", "Họ tên": "Nguyễn Văn An" });
+    expect(Object.keys(rows[0] ?? {})).toEqual([
+      "Ngày sinh hoạt",
+      "Đoàn",
+      "Mã",
+      "Họ tên",
+      "Vai trò",
+      "Trạng thái",
+    ]);
+  });
+
   it("Mã are integer number cells, no UUID anywhere, the same in two downloads", async () => {
     const cookie = await login(MGR);
     const one = (await download(cookie)).file;
@@ -360,7 +386,7 @@ describe("export screens and access (spec 006 T4)", () => {
     expect(await page.text()).toContain(`href="/don-vi/${A}/xoa"`); // back to the delete page
     const { res, file } = await download(cookie);
     expect(res.status).toBe(200);
-    expect(sheetNames(file)).toEqual(["Đơn vị", "Đoàn sinh", "Huynh trưởng", "Sĩ số"]);
+    expect(sheetNames(file)).toEqual(["Đơn vị", "Đoàn sinh", "Huynh trưởng", "Sĩ số", "Điểm danh"]);
     // Other pages still go to the delete page.
     expect((await get(`/don-vi/${A}/huynh-truong`, cookie)).headers.get("location")).toBe(
       `/don-vi/${A}/xoa`,

@@ -41,7 +41,7 @@ type Week = {
   savedAt: Date | undefined;
 };
 
-const weekday = async (tx: Tx) =>
+export const weekday = async (tx: Tx) =>
   ((await tx.select({ d: unit.meetingWeekday }).from(unit))[0]?.d ?? 7) as Weekday;
 
 async function loadWeek(tx: Tx, param: unknown): Promise<Week> {
@@ -89,7 +89,7 @@ async function thuongVuCount(tx: Tx): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
-const timeVN = (d: Date) =>
+export const timeVN = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Ho_Chi_Minh",
     hour: "2-digit",
@@ -104,7 +104,7 @@ const savedLine = (w: Week) =>
 const doanSinhOf = (r: Saved) => (r.returningPresent ?? 0) + (r.newPresent ?? 0);
 const presentOf = (r: Saved) => doanSinhOf(r) + r.huynhTruongPresent;
 
-const WeekNav = (p: { c: Ctx; w: Week; path: string }) => (
+export const WeekNav = (p: { c: Ctx; w: { week: string; last: string }; path: string }) => (
   <div class="mt-4 flex items-center justify-between">
     <a
       href={`${base(p.c)}${p.path}?tuan=${addDays(p.w.week, -7)}`}
@@ -292,11 +292,28 @@ async function initial(tx: Tx, w: Week): Promise<Fields> {
   const active = await activeCounts(tx);
   const f: Fields = {};
   const s = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n));
+  // A Đoàn with a roll call that week (part 2) and no saved numbers: Đoàn sinh "Có mặt" and
+  // Huynh trưởng "Có mặt" prefill the cũ and Huynh trưởng fields; the person editing may change them.
+  const called = (
+    await tx.execute(
+      sql`select r.troop_id, m.kind, count(*)::int as n
+          from roll_call r join member m on m.unit_id = r.unit_id and m.id = r.member_id
+          where r.week_start = ${w.week} and r.status = 'present' group by r.troop_id, m.kind`,
+    )
+  ).rows as { troop_id: number; kind: string; n: number }[];
+  const rolled = (id: number) => (kind: string) =>
+    called.find((x) => x.troop_id === id && x.kind === kind)?.n;
+  const hasCall = new Set(
+    (
+      await tx.execute(sql`select distinct troop_id from roll_call where week_start = ${w.week}`)
+    ).rows.map((x) => x.troop_id as number),
+  );
   for (const t of w.troops) {
     const r = w.rows.get(t.id);
-    f[`cu_${t.id}`] = s(r?.returningPresent);
+    const prefill = !r && hasCall.has(t.id) ? rolled(t.id) : undefined;
+    f[`cu_${t.id}`] = r ? s(r.returningPresent) : String(prefill?.("doan_sinh") ?? "");
     f[`moi_${t.id}`] = s(r?.newPresent);
-    f[`ht_${t.id}`] = s(r?.huynhTruongPresent);
+    f[`ht_${t.id}`] = r ? s(r.huynhTruongPresent) : String(prefill?.("huynh_truong") ?? "");
     f[`ss_${t.id}`] = String(r ? r.enrolled : (active.get(t.id) ?? 0));
   }
   const b = w.rows.get(null);

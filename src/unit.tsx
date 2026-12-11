@@ -19,6 +19,7 @@ import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } 
 import { leaders, managerCount } from "./leaders";
 import { positions } from "./positions";
 import { pendingCount, requests } from "./requests";
+import { rollCallRoutes } from "./roll-call";
 import { troops } from "./troops";
 import { unitInfo } from "./unit-info";
 
@@ -288,6 +289,7 @@ units.route("/", unitInfo);
 units.route("/", deleteUnit);
 units.route("/", exportRoutes);
 units.route("/", headcountRoutes);
+units.route("/", rollCallRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
@@ -309,6 +311,7 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
           </NavRow>
         )}
         <NavRow href={`/don-vi/${u.unitId}/si-so`}>Sĩ số</NavRow>
+        <NavRow href={`/don-vi/${u.unitId}/diem-danh`}>Điểm danh</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
         {u.roles.isManager && (
