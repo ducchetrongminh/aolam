@@ -32,6 +32,12 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Phụ huynh / người đỡ đầu | `Member.guardianName`, `Member.guardianPhone` | Ký đơn gia nhập cho Đoàn sinh dưới 18 tuổi (`NQ IV.20.1`); được liên hệ khi kỷ luật Đoàn sinh (`NQ VIII.43.1`). |
 | Ban Huynh trưởng (Gia đình) | `LeadersCouncil` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ, các Đoàn trưởng, Đoàn phó; nhiệm kỳ 5 năm (`NQ III.15.4.b`). Cách nói thường ngày (PO, 06/12/2026): "BHT" là mọi Huynh trưởng của đơn vị; tài liệu này viết "Huynh trưởng có chức vụ" khi muốn nói thành phần theo Nội quy. |
 | Pháp danh | `Member.dharmaName` | Tên đạo của Phật tử; lưu trong hồ sơ Đoàn sinh (PO, 06/12/2026). |
+| Đoàn phả | `MemberRecord` | Sổ in sẵn của đơn vị, mỗi người một trang: số danh bộ, lý lịch, tu học trường kỳ, trại huấn luyện (PO, 11/12/2026; spec 009). Ứng dụng xuất trang này ra PDF, Word. |
+| Số danh bộ Gia đình, số danh bộ BHD | `Member.registerNoFamily`, `Member.registerNoBhd` | Số thứ tự của người trong danh bộ của Gia đình, và của Ban Hướng Dẫn (BHD) cấp trên; nhập tay (spec 009). |
+| Ngày Quy y | `Member.refugeOn` | Ngày lễ Quy y Tam bảo; khác ngày phát nguyện (`vowOn`) (spec 009). |
+| Bổn sư truyền giới | `Member.ordinationMaster` | Vị thầy truyền giới Quy y cho người đó (spec 009). |
+| Quyết định số | `lv_<bậc>_no`, `camp_<trại>_no` | Số quyết định công nhận vượt bậc hoặc trúng cách trại; chữ, đi kèm ngày (spec 009). |
+| Bậc Huynh trưởng (Kiên, Trì, Định, Lực), trại Huynh trưởng | `ll_<bậc>_*`, `lc_<trại>_*` | Chương trình tu học 10 năm của Huynh trưởng (`NQ V.26.2`) và các trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh (`NQ V.27`) (spec 009). |
 | Phụ trách Đoàn | `troops_in_charge` (`Roles.troopsInCharge`) | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
 | Giao tạm (phụ trách Đoàn) | `troop_assignment` (`TroopAssignment`) | Người quản lý cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó phụ trách một Đoàn (spec 001). Không có ngày hết hạn (PO, 06/12/2026; spec 002). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
