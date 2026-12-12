@@ -1,7 +1,10 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
+import { withDb, withUnit } from "../src/db/client";
+import { type HomeData, loadHome } from "../src/unit-home";
 import { DEFAULT_INTRO } from "../src/unit-home-rules";
+import { addDays, weekStart } from "../src/week";
 import {
   APP_URL,
   connect,
@@ -9,7 +12,9 @@ import {
   formBody,
   OWNER_URL,
   resetUnits,
+  seedDoanSinh,
   seedLeader,
+  seedTroop,
   seedUnit,
 } from "./helpers";
 
@@ -169,5 +174,152 @@ describe("T1: Giới thiệu đơn vị on Thông tin đơn vị", () => {
     });
     expect(res.status).not.toBe(200);
     expect(await introOnDb()).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------- T2: the numbers
+
+const TODAY = "2026-12-10"; // a Thursday; its week starts Monday 2026-12-07
+const MON = weekStart(TODAY);
+const homeOf = (unitId: number, today = TODAY): Promise<HomeData> =>
+  withDb(APP_URL, (db) => withUnit(db, unitId, (tx) => loadHome(tx, today)));
+
+async function seedWeek(
+  unitId: number,
+  week: string,
+  rows: { troop: number | null; enrolled: number; cu?: number; moi?: number; ht: number }[],
+) {
+  for (const r of rows)
+    await owner.query(
+      `insert into headcount (unit_id, week_start, troop_id, meeting_on, enrolled, returning_present, new_present, huynh_truong_present)
+       values ($1, $2, $3, $2::date + 6, $4, $5, $6, $7)`,
+      [
+        unitId,
+        week,
+        r.troop,
+        r.enrolled,
+        r.troop === null ? null : (r.cu ?? 0),
+        r.troop === null ? null : (r.moi ?? 0),
+        r.ht,
+      ],
+    );
+}
+async function seedActivity(
+  unitId: number,
+  name: string,
+  startsOn: string,
+  endsOn: string | null = null,
+) {
+  await owner.query(
+    `insert into activity (unit_id, name, kind, starts_on, ends_on) values ($1, $2, 'ceremony', $3, $4)`,
+    [unitId, name, startsOn, endsOn],
+  );
+}
+
+describe("T2: home numbers", () => {
+  it("tile 1 counts active Đoàn sinh and active Huynh trưởng; Đã nghỉ and transferred do not count", async () => {
+    const t = await seedTroop(owner, A);
+    for (const n of ["Một", "Hai", "Ba"]) await seedDoanSinh(owner, A, t, { name: `Em ${n}` });
+    await seedDoanSinh(owner, A, t, { name: "Em Nghỉ", status: "inactive" });
+    await seedDoanSinh(owner, A, t, { name: "Em Chuyển", status: "transferred" });
+    await seedLeader(owner, A, "nghi@example.com", { status: "inactive" });
+    const h = await homeOf(A);
+    expect(h).toMatchObject({ doanSinh: 3, huynhTruong: 2, total: 5 }); // MGR and PLAIN
+  });
+
+  it("worked example: sĩ số 86 + 12 Huynh trưởng, hiện diện 74 → 98 / 74 / 76%", async () => {
+    const t1 = await seedTroop(owner, A, { name: "Đoàn 1" });
+    const t2 = await seedTroop(owner, A, { name: "Đoàn 2" });
+    for (let i = 0; i < 10; i++) await seedLeader(owner, A, `ht${i}@example.com`); // 2 + 10 = 12
+    await seedWeek(A, MON, [
+      { troop: t1, enrolled: 50, cu: 35, moi: 3, ht: 3 },
+      { troop: t2, enrolled: 36, cu: 25, moi: 3, ht: 2 },
+      { troop: null, enrolled: 4, ht: 3 }, // Ban Thường vụ: enrolled is not added again
+    ]);
+    const h = await homeOf(A);
+    expect(h.huynhTruong).toBe(12);
+    expect(h.latest).toMatchObject({ week: MON, enrolled: 98, present: 74 });
+    expect(Math.round((h.latest?.rate ?? 0) * 100)).toBe(76);
+    expect(h.averageRate).toBe(76);
+    expect(h.newCount).toBe(6);
+  });
+
+  it("only the 13 weeks of the window count; an older week is left out", async () => {
+    const t = await seedTroop(owner, A);
+    await seedWeek(A, addDays(MON, -7 * 13), [{ troop: t, enrolled: 10, cu: 1, moi: 5, ht: 0 }]); // 14 weeks back
+    await seedWeek(A, addDays(MON, -7 * 12), [{ troop: t, enrolled: 10, cu: 6, moi: 1, ht: 1 }]); // the first slot
+    const h = await homeOf(A);
+    expect(h.series).toHaveLength(13);
+    expect(h.series[0]?.recorded).toBe(true);
+    expect(h.newCount).toBe(1);
+  });
+
+  it("the latest recorded week is last week when this week is not recorded yet", async () => {
+    const t = await seedTroop(owner, A);
+    await seedWeek(A, addDays(MON, -7), [{ troop: t, enrolled: 10, cu: 5, moi: 0, ht: 1 }]);
+    const h = await homeOf(A);
+    expect(h.latest?.week).toBe(addDays(MON, -7));
+    expect(h.series.at(-1)?.recorded).toBe(false);
+  });
+
+  it("no recorded week: no latest, no average, no new", async () => {
+    const h = await homeOf(A);
+    expect(h).toMatchObject({ latest: undefined, averageRate: null, newCount: 0 });
+  });
+
+  it("adding or retiring a Huynh trưởng moves every week's sĩ số", async () => {
+    const t = await seedTroop(owner, A);
+    await seedWeek(A, MON, [{ troop: t, enrolled: 10, cu: 5, moi: 0, ht: 1 }]);
+    await seedWeek(A, addDays(MON, -7), [{ troop: t, enrolled: 10, cu: 5, moi: 0, ht: 1 }]);
+    const before = await homeOf(A);
+    await seedLeader(owner, A, "moi@example.com");
+    const after = await homeOf(A);
+    expect(after.series.at(-1)?.enrolled).toBe((before.series.at(-1)?.enrolled ?? 0) + 1);
+    expect(after.series.at(-2)?.enrolled).toBe((before.series.at(-2)?.enrolled ?? 0) + 1);
+    await owner.query(
+      `update member set status = 'inactive' where unit_id = $1 and id = (select max(id) from member where unit_id = $1)`,
+      [A],
+    );
+    expect((await homeOf(A)).series.at(-1)?.enrolled).toBe(before.series.at(-1)?.enrolled);
+  });
+
+  it("tile 4 counts activities that start in this year only", async () => {
+    for (const d of ["2026-01-01", "2026-06-15", "2026-12-31", "2026-03-03", "2026-05-05"])
+      await seedActivity(A, "Lễ", d);
+    for (const d of ["2025-12-31", "2027-01-01", "2024-05-05"]) await seedActivity(A, "Lễ", d);
+    expect((await homeOf(A)).activitiesThisYear).toBe(5);
+    expect((await homeOf(A, "2025-12-31")).activitiesThisYear).toBe(1); // the year follows "today"
+  });
+
+  it("Sắp tới: two nearest from today on; a camp still running shows; finished ones do not", async () => {
+    await seedActivity(A, "Đã qua", "2026-12-01", "2026-12-09");
+    await seedActivity(A, "Trại đang diễn ra", "2026-12-08", "2026-12-12");
+    await seedActivity(A, "Hôm nay", TODAY);
+    await seedActivity(A, "Tuần sau", "2026-12-17");
+    await seedActivity(A, "Năm sau", "2027-01-04");
+    const h = await homeOf(A);
+    expect(h.upcoming.map((u) => u.name)).toEqual(["Trại đang diễn ra", "Hôm nay"]);
+    expect((await homeOf(A, "2026-12-13")).upcoming.map((u) => u.name)).toEqual([
+      "Tuần sau",
+      "Năm sau",
+    ]);
+    expect((await homeOf(A, "2027-02-01")).upcoming).toEqual([]);
+  });
+
+  it("each unit sees only its own numbers", async () => {
+    const tb = await seedTroop(owner, B);
+    await seedDoanSinh(owner, B, tb, { name: "Em Của B" });
+    await seedWeek(B, MON, [{ troop: tb, enrolled: 40, cu: 30, moi: 5, ht: 2 }]);
+    await seedActivity(B, "Lễ của B", "2026-12-20");
+    const a = await homeOf(A);
+    expect(a).toMatchObject({
+      doanSinh: 0,
+      latest: undefined,
+      activitiesThisYear: 0,
+      upcoming: [],
+    });
+    const b = await homeOf(B);
+    expect(b).toMatchObject({ doanSinh: 1, newCount: 5, activitiesThisYear: 1 });
+    expect(b.upcoming.map((u) => u.name)).toEqual(["Lễ của B"]);
   });
 });
