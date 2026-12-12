@@ -7,7 +7,7 @@ import { assetRoutes } from "./assets";
 import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
-import { account, member, position, THUONG_VU, troopAssignment } from "./db/schema";
+import { account, member, position, THUONG_VU, troopAssignment, unit } from "./db/schema";
 import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
@@ -17,14 +17,17 @@ import { headcountRoutes } from "./headcount";
 import { parseId } from "./ids";
 import { importRoutes, readUploadFirst } from "./import";
 import { invite } from "./invite";
-import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, Layout, NavRow, notice, PageTitle } from "./layout";
 import { leaderRecord } from "./leader-record";
 import { leaders, managerCount } from "./leaders";
+import { manageRoutes } from "./manage";
 import { positions } from "./positions";
 import { recordExport } from "./record-export";
 import { pendingCount, requests } from "./requests";
 import { rollCallRoutes } from "./roll-call";
 import { troops } from "./troops";
+import { loadHome } from "./unit-home";
+import { HomePage } from "./unit-home-view";
 import { unitInfo } from "./unit-info";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: number[] };
@@ -298,46 +301,25 @@ units.route("/", assetRoutes);
 units.route("/", headcountRoutes);
 units.route("/", rollCallRoutes);
 units.route("/", activityRoutes);
+units.route("/", manageRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
   const pending = u.roles.isManager ? await pendingCount(u.tx) : 0;
   const alone = u.roles.isManager && (await managerCount(u.tx)) === 1;
+  const h = await loadHome(u.tx);
+  const intro = (await u.tx.select({ intro: unit.intro }).from(unit))[0]?.intro ?? null;
   return c.html(
     <Layout title={u.unitName} loggedIn>
-      <PageTitle>{u.unitName}</PageTitle>
-      {alone && (
-        <p class={`${notice} mt-4`}>
-          Đơn vị chỉ có một người quản lý. Nếu bạn mất tài khoản Google, đơn vị sẽ không ai quản lý
-          được. Hãy gán thêm một người.
-        </p>
-      )}
-      <nav class="mt-4">
-        {pending > 0 && (
-          <NavRow href={`/don-vi/${u.unitId}/yeu-cau`} count={pending}>
-            Yêu cầu tham gia
-          </NavRow>
-        )}
-        <NavRow href={`/don-vi/${u.unitId}/si-so`}>Sĩ số</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/diem-danh`}>Điểm danh</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/khi-manh`}>Khí mãnh</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/hoat-dong`}>Hoạt động</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
-        {u.roles.isManager && (
-          <NavRow href={`/don-vi/${u.unitId}/nhap-doan-sinh`}>Nhập Đoàn sinh từ file</NavRow>
-        )}
-        <NavRow href={`/don-vi/${u.unitId}/doan`}>Đoàn</NavRow>
-        {u.roles.isManager && (
-          <>
-            <NavRow href={`/don-vi/${u.unitId}/moi`}>Mời Huynh trưởng</NavRow>
-            <NavRow href={`/don-vi/${u.unitId}/thong-tin`}>Thông tin đơn vị</NavRow>
-          </>
-        )}
-      </nav>
-      <a href={`/don-vi/${u.unitId}/roi`} class={`${linkBtn} mt-4 -ml-3`}>
-        Rời đơn vị
-      </a>
+      <HomePage
+        h={h}
+        base={`/don-vi/${u.unitId}`}
+        name={u.unitName}
+        intro={intro}
+        manager={u.roles.isManager}
+        pending={pending}
+        alone={alone}
+      />
     </Layout>,
   );
 };

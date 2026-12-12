@@ -45,8 +45,14 @@ rule is unclear.
 | Message for a section (restricted, warning) | `section-message.md` |
 | Confirm or short task over the page | `modal-dialog.md` |
 | Row actions, "more" menu | `dropdown-menu.md` |
+| Icon in a square next to a noun (lối vào, thẻ) | `tile.md` |
+| Count next to a label (chờ duyệt, số mới) | `badge.md` |
+| A date set apart in a list or card | `date-label.md` |
+| Title block at the top of a full page | `page-header.md` |
+| Chart, key number (metric), stat block, dashboard colour | `data-visualization.md` |
+| Progress of a system process (not data) | `progress-bar.md` |
 
-Files are in `references/atlassian/`. Ours, not Atlassian's:
+Files are in `references/atlassian/`. Atlassian has no component for a dashboard, stat card, chart or card grid: assemble from tile, badge, date label and the chart rules in `data-visualization.md`; hubs and settings lists use the app's `NavRow`. Ours, not Atlassian's:
 
 - Empty-state CTA starts with a verb ("Thêm chức vụ"); few CTAs per page.
 - No mobile-specific rules were found; the app's own rules apply (large tap targets).

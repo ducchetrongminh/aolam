@@ -57,7 +57,7 @@ export const GUIDE: readonly GuideArticle[] = [
     summary: "Mời, duyệt người xin vào, gán chức vụ, phụ trách Đoàn.",
     who: MANAGERS,
     steps: [
-      "Vào đơn vị, bấm **Mời Huynh trưởng**. Bấm **Sao chép** hoặc **Chia sẻ** để gửi link đơn vị cho anh chị em.",
+      "Vào đơn vị, bấm **Quản lý đơn vị**, rồi **Mời Huynh trưởng**. Bấm **Sao chép** hoặc **Chia sẻ** để gửi link đơn vị cho anh chị em.",
       "Muốn ai đó vào thẳng, không chờ duyệt: ở mục **Cho vào thẳng**, nhập email Google của người đó rồi bấm **Thêm**.",
       "Người xin vào bằng link sẽ hiện ở **Đang chờ duyệt**. Bấm **Duyệt** hoặc **Từ chối**.",
       "Bấm **Huynh trưởng**, chọn một người, bấm **Thêm chức vụ** để gán chức vụ (Gia trưởng, Thư ký, Đoàn trưởng...).",
@@ -126,8 +126,8 @@ export const GUIDE: readonly GuideArticle[] = [
     summary: "Đưa danh sách có sẵn vào, khỏi gõ từng em.",
     who: MANAGERS,
     steps: [
-      "Tạo trước các Đoàn của đơn vị (bấm **Đoàn**). File nhập chỉ ghi tên Đoàn đã có.",
-      "Vào đơn vị, bấm **Nhập Đoàn sinh từ file**, rồi bấm **Tải file mẫu**.",
+      "Tạo trước các Đoàn của đơn vị (bấm **Quản lý đơn vị**, rồi **Đoàn / Đội / Chúng / Đàn**). File nhập chỉ ghi tên Đoàn đã có.",
+      "Vào đơn vị, bấm **Quản lý đơn vị**, rồi **Nhập Đoàn sinh từ file**, rồi bấm **Tải file mẫu**.",
       'Mở file mẫu bằng Excel hoặc Google Sheets, chép danh sách vào đúng các cột. Không đổi tên cột. Cột có chữ "Có" là bắt buộc.',
       "Dùng Google Sheets: chọn **Tệp**, **Tải xuống**, dạng .xlsx hoặc .csv.",
       "Bấm **Chọn file**, chọn file vừa điền, bấm **Xem trước**.",
@@ -151,8 +151,8 @@ export const GUIDE: readonly GuideArticle[] = [
     summary: "Đặt ngày sinh hoạt, ghi sĩ số, điểm danh.",
     who: "all",
     steps: [
-      "Người quản lý đặt ngày sinh hoạt: vào đơn vị, bấm **Thông tin đơn vị**, chọn **Ngày sinh hoạt hằng tuần** (mặc định Chủ nhật).",
-      "Ghi sĩ số gia đình (Huynh trưởng trực): bấm **Sĩ số**, bấm **Ghi sĩ số tuần này**, nhập số của từng Đoàn và của Ban Thường vụ, bấm **Lưu**.",
+      "Người quản lý đặt ngày sinh hoạt: vào đơn vị, bấm **Quản lý đơn vị**, rồi **Thông tin đơn vị**, chọn **Ngày sinh hoạt hằng tuần** (mặc định Chủ nhật).",
+      "Ghi sĩ số gia đình (Huynh trưởng trực): bấm **Sĩ số đơn vị**, bấm **Ghi sĩ số tuần này**, nhập số của từng Đoàn và của Ban Thường vụ, bấm **Lưu**.",
       "Điểm danh: bấm **Điểm danh**, chọn Đoàn mình phụ trách.",
       "Chạm vào ô cạnh tên từng em để chọn Có mặt, Vắng có phép, Vắng không phép. Em có mặt cả thì bấm **Tất cả có mặt** cho nhanh.",
       "Bấm **Lưu**. Muốn xem các tuần trước, bấm **Lịch sử điểm danh**.",
@@ -176,9 +176,9 @@ export const GUIDE: readonly GuideArticle[] = [
     summary: "Tải dữ liệu đơn vị về máy; xóa đơn vị.",
     who: MANAGERS,
     steps: [
-      "Tải dữ liệu: vào **Thông tin đơn vị**, bấm **Xuất dữ liệu đơn vị**, rồi bấm **Tải tệp Excel**. Tệp có ba trang: Đơn vị, Đoàn sinh, Huynh trưởng.",
+      "Tải dữ liệu: vào **Quản lý đơn vị**, bấm **Xuất dữ liệu đơn vị**, rồi bấm **Tải tệp Excel**. Tệp có ba trang: Đơn vị, Đoàn sinh, Huynh trưởng.",
       "Giữ tệp cẩn thận. Tệp có thông tin cá nhân của các em, đừng đăng lên Zalo chung.",
-      "Xóa đơn vị: vào **Thông tin đơn vị**, bấm **Xóa đơn vị**, đọc kỹ rồi bấm **Tiếp tục xóa**, gõ lại đúng tên đơn vị để xác nhận.",
+      "Xóa đơn vị: vào **Quản lý đơn vị**, bấm **Xóa đơn vị**, đọc kỹ rồi bấm **Tiếp tục xóa**, gõ lại đúng tên đơn vị để xác nhận.",
       "Đơn vị chờ 7 ngày rồi mới bị xóa thật. Trong 7 ngày đó, người quản lý bấm **Hủy xóa** thì đơn vị dùng lại như cũ.",
     ],
     notes: ["Xóa thật là vĩnh viễn. Hãy tải dữ liệu về trước khi xóa."],

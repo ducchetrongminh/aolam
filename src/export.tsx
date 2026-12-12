@@ -40,6 +40,7 @@ import {
 import { compareNames, STATUS_LABEL, todayVN } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
+import { introOf } from "./unit-home-rules";
 import type { Cell } from "./xlsx";
 import { type Sheet, textRow, writeWorkbook } from "./xlsx-write";
 
@@ -115,6 +116,7 @@ async function unitSheet(tx: Tx): Promise<Sheet> {
       province: province.name,
       templeName: unit.templeName,
       templeAddress: unit.templeAddress,
+      intro: unit.intro,
       createdAt: unit.createdAt,
     })
     .from(unit)
@@ -130,6 +132,7 @@ async function unitSheet(tx: Tx): Promise<Sheet> {
         "Tỉnh/thành",
         "Tên chùa",
         "Địa chỉ chùa",
+        "Giới thiệu đơn vị",
         "Ngày tạo",
       ]),
       ...rows.map((u) => [
@@ -139,6 +142,7 @@ async function unitSheet(tx: Tx): Promise<Sheet> {
         text(u.province),
         text(u.templeName),
         text(u.templeAddress),
+        text(introOf(u.intro)),
         dayOf(u.createdAt),
       ]),
     ],

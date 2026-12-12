@@ -67,7 +67,7 @@ test("sĩ số gia đình: 8 Đoàn on one page, errors, save, history, meeting 
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
     await page.goto(`/don-vi/${id}/`);
     await shot(page, "0-home");
-    await page.getByRole("link", { name: "Sĩ số", exact: true }).click();
+    await page.getByRole("link", { name: /^Sĩ số đơn vị/ }).click();
     await expect(page.getByText("Tuần này chưa ghi sĩ số.")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /^Sĩ số Chủ nhật \d{2}\/\d{2}\/\d{4}$/ }),
@@ -222,8 +222,8 @@ test("điểm danh Đoàn: 40 người trên một trang, đếm trực tiếp, 
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
     await page.goto(`/don-vi/${id}/`);
-    await page.getByRole("link", { name: "Điểm danh", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Điểm danh", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: /^Điểm danh/ }).click();
+    await expect(page.getByRole("heading", { name: /^Điểm danh/ })).toBeVisible();
     await expect(page.getByText("Chưa điểm danh")).toBeVisible();
     await shot(page, "1-overview");
 

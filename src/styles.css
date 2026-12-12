@@ -1,14 +1,16 @@
 @import "tailwindcss";
 @source "../src";
 
-/* Brand green: one accent on white, same hue as the GĐPT lotus emblem (#005800), brightened; the emblem itself is not used (PO: bright, clean,
-   minimal; Airbnb/Cloudflare feel). Change the green here only. */
+/* Brand green: one accent on white, same hue as the GĐPT lotus emblem (#005800), brightened. The emblem appears only as the faint watermark of the unit home (PO, 12/12/2026, spec 015); elsewhere the look stays bright, clean,
+   minimal (PO; Airbnb/Cloudflare feel). Change the green here only. */
 @theme {
   --color-brand-50: #f1faf3;
   --color-brand-100: #dcf3e2;
   --color-brand-600: #16943f;
   --color-brand-700: #0c7a2f;
   --color-brand-800: #086424;
+  /* Second series of the unit-home chart (spec 015, ADR 0028): at least 4.5:1 on white, checked by test/line-chart.test.ts. */
+  --color-chart-2: #8a5d0a;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 

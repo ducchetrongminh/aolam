@@ -112,7 +112,7 @@ test("báo lỗi: data shown before sending equals what is stored; no typed text
       }, 0);
     });
     await page.waitForTimeout(300);
-    await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
+    await page.getByRole("link", { name: /^Huynh trưởng/ }).click();
     await page.waitForLoadState("load");
     await page.waitForTimeout(300); // the collector saves the page's requests after load
     await page.getByText("Khác").click();

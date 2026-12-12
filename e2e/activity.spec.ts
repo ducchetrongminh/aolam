@@ -73,7 +73,7 @@ test("hoạt động: create, attend 150 people, errors, detail, profile", async
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
     await page.goto(`/don-vi/${id}/`);
-    await page.getByRole("link", { name: "Hoạt động", exact: true }).click();
+    await page.getByRole("link", { name: /^Hoạt động/ }).click();
     await expect(page.getByText("Chưa có hoạt động nào")).toBeVisible();
     await shot(page, "0-empty");
 
@@ -93,7 +93,7 @@ test("hoạt động: create, attend 150 people, errors, detail, profile", async
     await expect(page.getByText("Chưa điểm danh")).toBeVisible();
     await shot(page, "2-detail-new");
 
-    await page.getByRole("link", { name: "Điểm danh", exact: true }).click();
+    await page.getByRole("link", { name: /^Điểm danh/ }).click();
     await expect(page.getByText("Tham dự 0 người")).toBeVisible();
     await shot(page, "3-attendance");
     // A row is at least 44px tall (checkpoint of the layout check, here on a person row).
