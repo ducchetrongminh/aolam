@@ -12,6 +12,7 @@ import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
 import { doanSinhForm } from "./doan-sinh-form";
+import { driveConnect } from "./drive-connect";
 import { exportRoutes } from "./export";
 import { headcountRoutes } from "./headcount";
 import { parseId } from "./ids";
@@ -293,6 +294,7 @@ units.route("/", doanSinhActions);
 units.route("/", doanSinh);
 units.route("/", unitInfo);
 units.route("/", deleteUnit);
+units.route("/", driveConnect);
 units.route("/", exportRoutes);
 units.route("/", assetRoutes);
 units.route("/", headcountRoutes);
@@ -328,6 +330,7 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
           <NavRow href={`/don-vi/${u.unitId}/nhap-doan-sinh`}>Nhập Đoàn sinh từ file</NavRow>
         )}
         <NavRow href={`/don-vi/${u.unitId}/doan`}>Đoàn</NavRow>
+        <NavRow href={`/don-vi/${u.unitId}/drive`}>Google Drive</NavRow>
         {u.roles.isManager && (
           <>
             <NavRow href={`/don-vi/${u.unitId}/moi`}>Mời Huynh trưởng</NavRow>

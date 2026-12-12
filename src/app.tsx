@@ -2,6 +2,7 @@ import { type ErrorHandler, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
 import { createUnitRoutes } from "./create-unit";
+import { driveCallback } from "./drive-connect";
 import { parseEnv } from "./env";
 import { feedback, sentBanner } from "./feedback";
 import { guide } from "./guide";
@@ -63,6 +64,7 @@ app.use(sentBanner);
 app.use(recentUnits);
 
 app.route("/", auth);
+app.route("/", driveCallback);
 
 app.route("/", home);
 app.route("/", guide);

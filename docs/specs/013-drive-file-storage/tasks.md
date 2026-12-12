@@ -17,7 +17,7 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   `drive_folder`, `drive_file`; RLS; grants), `schema.ts`, `src/drive-tree.ts` (`SYSTEM_TREE`,
   `folderPlan`, `canManageFolder`, `canView`, `canCreateChild`) with unit tests, isolation test
   updated — covers AC 8 (plan part), 11, 19 (rules part)
-- [ ] T3 Connect and disconnect (mock first): `driveAuthorizationUrl` in `google.ts`,
+- [x] T3 Connect and disconnect (mock first): `driveAuthorizationUrl` in `google.ts`,
   `src/drive-connect.tsx` (status page, connect, callback, disconnect with confirm and revoke),
   manager-only checks, "mất kết nối" state, home row; integration tests with a fake Google token
   endpoint — covers AC 1, 2, 3, 4, 25, 26 (disconnect part)
