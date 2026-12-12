@@ -253,6 +253,33 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
       return url;
     },
 
+    /**
+     * Sends a small file in one request (multipart). Only for the AI upload tools (spec 017, ADR 0035):
+     * the web sends big files from the browser, resumable (above). Returns the new file's id.
+     */
+    async uploadBytes(o: {
+      name: string;
+      mime: string;
+      parent: string;
+      bytes: Uint8Array<ArrayBuffer>;
+    }): Promise<string> {
+      const b = `aolam${crypto.randomUUID().replace(/-/g, "")}`;
+      const head =
+        `--${b}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify({ name: o.name, mimeType: o.mime, parents: [o.parent] })}\r\n` +
+        `--${b}\r\ncontent-type: ${o.mime}\r\n\r\n`;
+      const res = await ok(
+        await call(`${u.upload}?uploadType=multipart&fields=id`, {
+          method: "POST",
+          headers: { "content-type": `multipart/related; boundary=${b}` },
+          body: new Blob([head, o.bytes, `\r\n--${b}--`]),
+        }),
+      );
+      const id = ((await res.json()) as { id?: string }).id;
+      if (!id) throw new DriveError("other", res.status);
+      return id;
+    },
+
     async getFile(id: string): Promise<FileMeta> {
       const fields = "id,name,mimeType,size,parents,trashed,thumbnailLink";
       const f = (await (

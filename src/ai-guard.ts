@@ -67,6 +67,7 @@ export async function aiGuard(
       unitId: conn.unit_id,
       connection: { id: conn.connection_id, clientName: conn.client_name },
       scope: parseScope(conn.scope),
+      env: c.var.env,
     };
     try {
       return await withUnit(db, conn.unit_id, async (tx) => {

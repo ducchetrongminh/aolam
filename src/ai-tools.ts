@@ -3,12 +3,14 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { confirmMemberEdit, previewMemberEdit } from "./ai-edit";
+import { fileWrites, listFiles } from "./ai-files";
 import { allows, type Scope } from "./ai-groups";
 import { confirmImport, IMPORT_HELP, previewImport } from "./ai-import";
 import { needsWrite } from "./ai-level";
 import { getMember, listSquads, memberWrites, structureWrites } from "./ai-members";
 import { AI_MEMBER_FIELDS, columnsOf, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
 import { done, type Tool } from "./ai-types";
+import { confirmUpload, previewUpload } from "./ai-upload";
 import { member, squad, troop } from "./db/schema";
 import { nameKey } from "./import-rows";
 import { compareNames, matchesQuery } from "./member-rules";
@@ -155,6 +157,10 @@ export const TOOLS: Tool[] = [
   confirmMemberEdit,
   ...memberWrites,
   ...structureWrites,
+  listFiles,
+  ...fileWrites,
+  previewUpload,
+  confirmUpload,
 ] as unknown as Tool[];
 
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);
