@@ -184,6 +184,9 @@ describe("who sees the buttons (AC 19)", () => {
     expect(h).toContain(`href="${tep(`/${mine}/xoa`)}"`);
     const o = await (await get(tep(`/${mine}`), sess.lead2)).text();
     expect(o).not.toContain("/doi-ten");
+    await owner.query(`update drive_connection set status = 'lost'`);
+    expect(await (await get(tep(`/${mine}`), sess.lead1)).text()).not.toContain("/doi-ten");
+    await owner.query(`update drive_connection set status = 'ok'`);
     const sys = await (await get(tep(`/${khac}`), sess.mgr)).text();
     expect(sys).not.toContain(`/${khac}/doi-ten`);
     expect(sys).not.toContain(`/${khac}/xoa`);

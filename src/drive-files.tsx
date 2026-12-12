@@ -417,7 +417,8 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
   const notice = stateNotice(c, conn?.status ?? null, configured(c));
   const empty = items.length === 0 && files.length === 0;
   const canAdd = conn?.status === "ok" && canCreateChild(infoOf(f, null));
-  const canChange = canChangeFolder(u.roles, infoOf(f, await scopeTroop(c, f)));
+  const canChange =
+    conn?.status === "ok" && canChangeFolder(u.roles, infoOf(f, await scopeTroop(c, f)));
   return c.html(
     <Layout title={f.name} loggedIn>
       <PageTitle eyebrow={u.unitName}>{f.name}</PageTitle>
