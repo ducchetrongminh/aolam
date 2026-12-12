@@ -792,10 +792,13 @@ function PickPlace(p: {
             </select>
           </label>
         )}
+        {/* Choosing moves on by itself; the button is only for browsers without scripts. */}
         {!p.commune && (
-          <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-            Tiếp tục
-          </button>
+          <noscript>
+            <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
+              Tiếp tục
+            </button>
+          </noscript>
         )}
       </form>
       {p.commune && (
