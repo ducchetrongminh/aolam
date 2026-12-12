@@ -52,14 +52,14 @@ module (A3: token refresh, `ensureFolder`, `startUpload`, `verifyFile`, `downloa
   folder, not trashed, size > 0) then inserts the row; duplicate `driveId` is idempotent. `Sao lưu`
   accepts only `purpose: "backup"` from a manager. Neither route receives file bytes.
 - **Browser (`public/drive-upload.js`, `image-compress.js`, `pdf-assemble.js`, `pdf-scan.js`):**
-  pick or capture files (multi-page capture with reorder/remove), level choice (Gốc / Vừa / Nhỏ), PDF
-  "Nén", chunked `PUT` (multiple of 256 KiB) with progress and resume from the session's status;
+  pick files, level choice for images (Gốc / Vừa / Nhỏ), a PDF with images (`looksLikeScan`) is
+  compressed automatically with "Giữ bản gốc", chunked `PUT` (multiple of 256 KiB) with progress and resume from the session's status;
   compressed result used only when smaller. Pure parts are plain ES functions imported by Vitest.
 - **View:** `GET /tep/file/<id>/noi-dung`, `…/thu-nho` (row via RLS, folder visibility, `Range`
   forwarded, `viewHeaders` allow-list; Drive 404 → "File không còn trên Drive" with manager-only
   "Gỡ khỏi danh sách"; `DriveLost` → reconnect message).
 - **Manage:** `POST /tep/file/<id>/doi-ten`, `GET|POST …/xoa`; `POST /tep/<folderId>/doi-ten`,
-  `GET|POST …/xoa` for user folders (empty only; system folders refused). `canManage*` checked before
+  `GET|POST …/xoa` for user folders (the confirm page counts files and sub-folders below it, the POST deletes the Drive folder and the rows; system folders refused). `canManage*` checked before
   the body is read; Drive first, then the row.
 - **Backup:** button "Lưu bản sao lưu lên Drive" on `/xuat-du-lieu` (managers; same page and guard
   as export). A small script fetches `/xuat-du-lieu/tep`, calls `bat-dau` with `purpose: "backup"`
@@ -114,23 +114,22 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
 | 9 Đoàn sinh moves Đoàn → folder follows; Drive failure tolerated | Integration: transfer, open both Đoàn folders (member listed only under the new one at once; fake Drive saw one move after open); fake Drive fails → still listed right, moved on next open; no file deleted or duplicated | T10 |
 | 10 New folder on Drive under parent, same subject | Integration with fake Drive (parent id, copied subject columns); name sanitised | T5 |
 | 11 System folder cannot be renamed or deleted | Unit `canManageFolder`; integration (no button; direct POST refused) | T2, T8 |
-| 12 Delete user folder: refused if not empty | Integration | T8 |
+| 12 Delete user folder: confirm page counts files and sub-folders; confirm deletes all on Drive and in the app; cancel loses nothing | Integration (counts include nested levels; fake Drive saw one folder delete; rows gone; GET deletes nothing) | T8 |
 | 13 Vừa: ≤ 2000 px and smaller | Unit `image-compress`; e2e (real canvas, 4000×3000 photo) | done (A2), T12 |
 | 14 Gốc: identical | Unit; e2e (bytes equal) | done (A2), T12 |
-| 15 Scan + Nén smaller; no Nén unchanged | e2e with fixture scan PDF; unit "use only if smaller" | done (A2), T12 |
-| 16 Several photos → one PDF in order | Unit `pdf-assemble`; e2e | done (A2), T12 |
-| 17 Bytes browser → Google, request to server without content | Integration (`bat-dau`/`xong` bodies are small JSON; no route accepts multipart); e2e (fake Drive receives the PUT) | T6, T12 |
-| 18 Any type/size accepted; Drive errors in Vietnamese | Integration (100 MB size, `.exe`, quota 403 → message) | T6 |
-| 19 Video / other unchanged | Unit (no compress path for non-image, non-PDF) | done (A2) |
-| 20 Manage permissions (file and user folder) | Unit `canManageFolder`; integration (manager any; Đoàn trưởng own Đoàn only incl. Đoàn sinh in it; uploader and other leaders refused; `Hành chính`, `Huynh trưởng`, `Khác`: managers only; direct POST) | T2, T8 |
-| 21 View: unit member yes; other unit, anonymous refused | Integration + `isolation.test.ts` catalog check covers the new tables | T7 |
-| 22 Safe headers; HTML/SVG not run | Unit `viewHeaders`; integration (`.html` → `attachment`, `nosniff`, CSP) | T7 |
-| 23 Backup file in `Hành chính/Sao lưu`, managers only, hidden from others | Integration: manager backup → new file, same bytes as export; other leader: no button, list and URL 404, `bat-dau` refused; second backup → second file | T11 |
-| 24 Refresh on open: deleted, renamed, Drive silent | Integration with fake Drive (missing → `gone_at`; new name; list fails → stored list and note; second open within 60 s → no call) | T9 |
-| 25 Hand-made Drive items not shown | Integration (fake Drive returns an unknown id → not listed, not stored) | T9 |
-| 26 Lost → message; reconnect; old files viewable | Integration (fake `invalid_grant` → `lost`; message on browse, upload, view; reconnect same account → files open) | done (A3), T3, T7 |
-| 27 Disconnect / unit delete: Drive files kept, rows and token gone | Integration (fake Drive saw no delete; rows gone; token revoke attempted) | T3, T11 |
-| 28 Phone and desktop, camera capture | e2e layout 360 and 1280 (box sizes, no horizontal scroll, ≥ 44×44) | T12 |
+| 15 PDF with images: compressed and smaller; "Giữ bản gốc" keeps the original; text PDF unchanged | e2e with fixture scan PDF and a text PDF; unit "use only if smaller", `looksLikeScan` | done (A2), T12 |
+| 16 Bytes browser → Google, request to server without content | Integration (`bat-dau`/`xong` bodies are small JSON; no route accepts multipart); e2e (fake Drive receives the PUT) | T6, T12 |
+| 17 Any type/size accepted; Drive errors in Vietnamese | Integration (100 MB size, `.exe`, quota 403 → message) | T6 |
+| 18 Video / other unchanged | Unit (no compress path for non-image, non-PDF) | done (A2) |
+| 19 Manage permissions (file and user folder) | Unit `canManageFolder`; integration (manager any; Đoàn trưởng own Đoàn only incl. Đoàn sinh in it; uploader and other leaders refused; `Hành chính`, `Huynh trưởng`, `Khác`: managers only; direct POST) | T2, T8 |
+| 20 View: unit member yes; other unit, anonymous refused | Integration + `isolation.test.ts` catalog check covers the new tables | T7 |
+| 21 Safe headers; HTML/SVG not run | Unit `viewHeaders`; integration (`.html` → `attachment`, `nosniff`, CSP) | T7 |
+| 22 Backup file in `Hành chính/Sao lưu`, managers only, hidden from others | Integration: manager backup → new file, same bytes as export; other leader: no button, list and URL 404, `bat-dau` refused; second backup → second file | T11 |
+| 23 Refresh on open: deleted, renamed, Drive silent | Integration with fake Drive (missing → `gone_at`; new name; list fails → stored list and note; second open within 60 s → no call) | T9 |
+| 24 Hand-made Drive items not shown | Integration (fake Drive returns an unknown id → not listed, not stored) | T9 |
+| 25 Lost → message; reconnect; old files viewable | Integration (fake `invalid_grant` → `lost`; message on browse, upload, view; reconnect same account → files open) | done (A3), T3, T7 |
+| 26 Disconnect / unit delete: Drive files kept, rows and token gone | Integration (fake Drive saw no delete; rows gone; token revoke attempted) | T3, T11 |
+| 27 Phone and desktop | e2e layout 360 and 1280 (box sizes, no horizontal scroll, ≥ 44×44) | T12 |
 
 ## Decisions
 - [ADR 0023](../../decisions/0023-drive-connection-and-token-storage.md): one connection per unit,
@@ -155,6 +154,8 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
   export.
 - **`Sao lưu` visibility is an app rule** (RLS does not know roles): list, view and by-id tests; one
   helper `visibleFolders(roles)` used by every query.
+- **Deleting a user folder deletes everything in it on Drive**, including files someone added by hand
+  (the confirm page says so, with the count of what the app knows).
 - **Big PDFs on cheap phones** can run out of memory (ADR 0025): page-by-page, progress, "Gốc" escape.
 - **Streaming large videos through the Worker** counts requests (one per `Range`), not bytes; watch
   the free plan's request limit (runbook).

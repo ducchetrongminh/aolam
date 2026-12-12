@@ -60,17 +60,17 @@ Aolam/<Đơn vị>/
 - Mọi Huynh trưởng đang sinh hoạt của đơn vị đều tải lên được (PO), vào bất kỳ thư mục nào mình xem được, trừ `Sao lưu` (chỉ ứng dụng ghi, qua nút sao lưu).
 - Tải lên bắt đầu từ thư mục đang mở (đích đã chọn sẵn); từ trang Đoàn sinh có lối tắt vào thư mục `Giấy tờ` hoặc `Ảnh` của em đó.
 - Trình duyệt gửi file thẳng lên Google; file không đi qua máy chủ ứng dụng. Riêng bản sao lưu: trình duyệt lấy tệp Excel từ ứng dụng rồi gửi lên Drive bằng cùng đường đó.
-- **Nén trước khi lưu**, chạy ở điện thoại/máy người dùng, bật sẵn (không đổi):
+- **Nén trước khi lưu**, chạy ở điện thoại/máy người dùng, bật sẵn:
   - Ảnh: thu nhỏ còn cạnh dài khoảng 2000 px, JPEG hoặc WebP chất lượng khoảng 0.8. Người dùng chọn "Gốc", "Vừa (khuyên dùng)", "Nhỏ".
-  - PDF scan hoặc chụp: nút "Nén"; mỗi trang vẽ thành ảnh, nén, ghép lại thành PDF. Chấp nhận mất khả năng bôi đen, sao chép chữ.
+  - PDF có hình (scan, ảnh chụp: gần như không có chữ): nén tự động; mỗi trang vẽ thành ảnh, nén, ghép lại thành PDF, hiện dung lượng trước và sau; chỉ dùng bản nén khi nhỏ hơn bản gốc; người dùng có thể chọn "Giữ bản gốc". Chấp nhận mất khả năng bôi đen, sao chép chữ (PO, 12/12/2026: bỏ chụp nhiều trang ghép PDF; chỉ tải PDF lên, có hình thì nén).
   - PDF chữ (xuất từ Word) và loại file khác: giữ nguyên.
-- Chụp nhiều trang giấy tờ bằng điện thoại, ứng dụng nén và ghép thành một PDF ngay trên máy.
 
 **Xóa và đổi tên** (file và thư mục tự tạo)
 - Ban Thường vụ quản lý mọi file và thư mục của đơn vị.
 - Đoàn trưởng, Đoàn phó quản lý file và thư mục thuộc Đoàn mình phụ trách (thư mục `Đoàn/<Đoàn>` và mọi thứ bên trong, kể cả của Đoàn sinh trong Đoàn).
 - Thư mục `Hành chính`, `Huynh trưởng`, `Hoạt động`, `Khác`: chỉ Ban Thường vụ.
-- Người tải lên không có quyền gì thêm chỉ vì đã tải. Xóa trong ứng dụng là xóa trên Drive (chỉ thứ do ứng dụng tạo). Xóa thư mục tự tạo: chỉ được khi thư mục rỗng.
+- Người tải lên không có quyền gì thêm chỉ vì đã tải. Xóa trong ứng dụng là xóa trên Drive (chỉ thứ do ứng dụng tạo).
+- **Xóa thư mục tự tạo** (PO, 12/12/2026): trang xác nhận nói rõ thư mục có bao nhiêu file (và thư mục con) sẽ bị xóa luôn, trên cả Drive, kể cả file người dùng tự thêm vào thư mục đó trực tiếp trên Drive. Xác nhận thì xóa hết; muốn giữ file thì người dùng đã chuyển đi trước đó.
 
 **Xem**
 - Mọi Huynh trưởng đã đăng nhập của đơn vị xem được mọi file của đơn vị mình (PO), **trừ `Sao lưu`** (chỉ người quản lý).
@@ -82,7 +82,7 @@ Aolam/<Đơn vị>/
 ## User stories
 - Là người quản lý, tôi muốn kết nối Drive chung của đơn vị để file không còn nằm trên máy cá nhân.
 - Là Huynh trưởng, tôi muốn mở "Tệp" và đi từ thư mục tới file như Google Drive, biết ngay biên bản, giấy tờ, ảnh nằm ở đâu.
-- Là Huynh trưởng, tôi muốn chụp giấy tờ bằng điện thoại và tải lên, ứng dụng tự nén và ghép PDF, để không cần ứng dụng scan riêng.
+- Là Huynh trưởng, tôi muốn tải PDF scan hoặc ảnh lên và ứng dụng tự nén cho nhẹ, để không tốn dung lượng Drive.
 - Là Huynh trưởng, tôi muốn tạo thư mục riêng khi cây có sẵn chưa đủ.
 - Là người quản lý, tôi muốn bấm một nút để lưu bản sao lưu Excel của đơn vị lên Drive.
 - Là người quản lý, tôi muốn thấy khi Drive mất kết nối để kết nối lại kịp thời.
@@ -99,11 +99,10 @@ Aolam/<Đơn vị>/
 - [ ] KHI Đoàn sinh chuyển sang Đoàn khác THÌ thư mục của em đó (cùng file bên trong) nằm dưới thư mục Đoàn mới trên Drive; Drive lỗi lúc chuyển thì Đoàn sinh vẫn chuyển được và thư mục được chuyển ở lần mở kế tiếp; file không bị xóa hay nhân đôi.
 - [ ] KHI tạo thư mục mới trong ứng dụng THÌ thư mục có trên Drive, nằm trong thư mục cha, và cùng chủ thể với cha.
 - [ ] KHI người dùng đổi tên hoặc xóa thư mục hệ thống THÌ không có nút và yêu cầu trực tiếp bị từ chối.
-- [ ] KHI xóa thư mục tự tạo còn file hoặc thư mục con THÌ bị từ chối với lời nhắc; rỗng thì xóa được cả trên Drive.
+- [ ] KHI xóa thư mục tự tạo THÌ trang xác nhận ghi số file và số thư mục con bên trong; xác nhận thì thư mục và mọi thứ trong đó bị xóa khỏi ứng dụng và khỏi Drive; không xác nhận thì không mất gì.
 - [ ] KHI tải ảnh lên với mức "Vừa" THÌ ảnh lưu có cạnh dài ≤ 2000 px và nhỏ hơn bản gốc.
 - [ ] KHI chọn mức "Gốc" THÌ file lưu giống bản gốc.
-- [ ] KHI tải PDF scan lên VÀ bấm "Nén" THÌ PDF lưu nhỏ hơn bản gốc; không bấm thì giữ nguyên.
-- [ ] KHI chụp nhiều trang THÌ ghép thành một PDF đúng thứ tự chụp.
+- [ ] KHI tải PDF có hình (scan, ảnh chụp) lên THÌ PDF lưu nhỏ hơn bản gốc; chọn "Giữ bản gốc" thì lưu đúng bản gốc; PDF chữ giữ nguyên.
 - [ ] KHI tải lên THÌ file đi từ trình duyệt thẳng tới Google, yêu cầu tới máy chủ ứng dụng không chứa nội dung file.
 - [ ] KHI tải file loại bất kỳ, kích thước bất kỳ THÌ ứng dụng không từ chối vì loại hay dung lượng; lỗi do Drive (hết dung lượng) thì báo tiếng Việt.
 - [ ] KHI tải video hoặc loại khác ảnh/PDF THÌ giữ nguyên, không nén.
@@ -115,13 +114,14 @@ Aolam/<Đơn vị>/
 - [ ] KHI file hoặc thư mục do người dùng tự tạo trực tiếp trên Drive THÌ ứng dụng không hiện và không quản lý.
 - [ ] KHI quyền Drive bị thu hồi THÌ tải lên và xem báo "Mất kết nối Drive, kết nối lại"; người quản lý kết nối lại được và file cũ xem lại được.
 - [ ] KHI ngắt kết nối hoặc xóa đơn vị THÌ file trên Drive không bị xóa; thông tin kết nối và token bị xóa khỏi cơ sở dữ liệu.
-- [ ] Màn hình tệp, tải lên và xem dùng được trên điện thoại và máy tính; chụp từ máy ảnh điện thoại được.
+- [ ] Màn hình tệp, tải lên và xem dùng được trên điện thoại và máy tính.
 
 ## Ngoài phạm vi
 - Tải lên từ trang hoạt động và hiện ảnh hoạt động như bài đăng: spec 015.
 - Khí mãnh: bỏ (PO, 12/12/2026).
 - Quyền riêng theo chức vụ (vd. chỉ Thư ký xóa biên bản): chưa tính ở hiện tại (PO).
 - Giới hạn loại file, trần dung lượng (PO).
+- Chụp nhiều trang bằng điện thoại rồi ghép thành PDF (PO bỏ, 12/12/2026); app scan riêng.
 - Quản lý file không do ứng dụng tạo, đồng bộ nền, quyền Drive đầy đủ, Google Picker (PO, 12/12/2026).
 - Dọn Drive khi ngắt kết nối hoặc xóa đơn vị.
 - Mỗi Huynh trưởng dùng Drive cá nhân; nhiều Drive cho một đơn vị.
