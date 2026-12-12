@@ -177,6 +177,58 @@ login (step 5).
    chunk; this also proves Google's CORS for resumed uploads), open it, press "Lưu bản sao lưu lên
    Drive" on the export page.
 
+## AI connection (spec 016)
+
+An AI app (Claude, ChatGPT, Gemini) works in one unit for a manager. The app is its own OAuth
+server; the address to paste is `https://<site>/mcp`. Nothing to set up at Google or the AI
+providers: AI apps register themselves (`POST /oauth/register`). No new secret.
+
+- **Connect.** Manager → Quản lý đơn vị → **Kết nối AI** → follow the guide for the AI → consent
+  page → **Đồng ý**. The consent page names the AI, the unit and the person.
+- **Revoke.** Same page → **Thu hồi** next to the connection; takes effect on the next call
+  (access and refresh token both stop). Leaving the unit, being demoted or the unit being
+  suspended also revokes. If a manager cannot reach the page (account lost): delete the unit's
+  connection in SQL as `aolam_owner`:
+  `update ai_connection set revoked_at = now(), revoked_reason = 'owner' where unit_id = <id> and revoked_at is null;`
+- **Lifetime.** 90 days from grant (cap), 30 days without use. After that the AI app asks to
+  connect again. `purge_expired()` (daily) removes old clients, codes and revoked rows.
+- **Rotate / suspected leak.** No signing key exists: tokens are random and stored as hashes. Revoke
+  all connections of the unit with the SQL above (drop `unit_id` for every unit). Managers
+  connect again.
+- **Rate limit or abuse.** The audit list on the page shows who, which tool and how many rows,
+  never personal content. Unused clients are capped and purged after 24 hours.
+- **A provider changes its flow** (new redirect address, new connector screen, different
+  scopes): the server side is standard OAuth 2.1 + PKCE S256 + MCP over HTTP, so first read the
+  provider's current custom-connector help page, then try the PO checklist below. Update the
+  guide text in `src/ai-page.tsx` (`GUIDES`) and the "Dùng trợ lý AI" article in
+  `src/guide-content.ts`. If a provider needs something we do not do (e.g. a pre-registered
+  client id), write an ADR before changing `src/ai-oauth.ts`. Remove the AI from the page's
+  list while it is broken.
+- **Before real data:** PO accepts the new terms (Điều 8a, version 2026-12-12c) and units tell
+  their parents about AI use (Điều 12).
+
+### PO checklist: real AI apps (T8, not automated)
+
+Use a test unit with fake Đoàn sinh only. Put a cross (✓ / ✗ + date + note) in the table.
+Fixture file: `test/fixtures` (a list of fake Đoàn sinh).
+
+For each AI: (1) paste the address and connect, consent page shows right AI, unit, person;
+(2) ask "liệt kê các Đoàn" and "liệt kê Đoàn sinh": names show, no phone, no address;
+(3) give the fixture file, ask to import: AI shows a preview, nothing is in the app yet;
+(4) approve: the Đoàn sinh appear in the app, the audit list on **Kết nối AI** shows one row;
+(5) ask to change one Đoàn sinh's name: preview shows old → new, then approve;
+(6) ask to delete someone: AI says it cannot; (7) **Thu hồi** in the app, ask the AI again:
+it is refused.
+
+| AI | Passed | Date | Notes |
+|---|---|---|---|
+| Claude (claude.ai) | | | |
+| ChatGPT | | | |
+| Gemini (custom app; English only, not for Workspace accounts at planning time) | | | |
+
+Only the AIs with all seven steps passed stay in the guide; mark the others "đang thử" as the
+page does now.
+
 ## Checks after the first deploy
 
 - **Unit isolation (do this first).** Cloudflare → Hyperdrive → `aolam`: the database user must be
