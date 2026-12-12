@@ -32,7 +32,7 @@ const collator = new Intl.Collator("vi");
 export const tep = (c: Ctx) => `/don-vi/${c.var.unit.unitId}/tep`;
 export const warn = "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
 export const asLink =
-  "inline-flex min-h-12 items-center rounded-xl font-semibold text-brand-700 underline";
+  "inline-flex min-h-12 min-w-12 items-center rounded-xl font-semibold text-brand-700 underline";
 
 export const driveFiles = new Hono<UnitEnv>();
 
@@ -137,7 +137,10 @@ export async function systemChildren(
 
 const Crumbs = (p: { c: Ctx; chain: FolderRow[] }) => (
   <nav aria-label="Đường dẫn" class="mt-2 flex flex-wrap items-center gap-x-1 text-base">
-    <a href={tep(p.c)} class="font-semibold text-brand-700 underline">
+    <a
+      href={tep(p.c)}
+      class="inline-flex min-h-12 min-w-12 items-center font-semibold text-brand-700 underline"
+    >
       Tệp
     </a>
     {p.chain.map((f, i) => (
@@ -148,7 +151,10 @@ const Crumbs = (p: { c: Ctx; chain: FolderRow[] }) => (
         {i === p.chain.length - 1 ? (
           <span class="font-semibold">{f.name}</span>
         ) : (
-          <a href={`${tep(p.c)}/${f.id}`} class="font-semibold text-brand-700 underline">
+          <a
+            href={`${tep(p.c)}/${f.id}`}
+            class="inline-flex min-h-12 min-w-12 items-center font-semibold text-brand-700 underline"
+          >
             {f.name}
           </a>
         )}
@@ -199,7 +205,7 @@ const FileList = (p: { files: FileRow[]; href: (id: number) => string }) => (
             )}
             <a
               href={p.href(f.id)}
-              class="min-w-0 break-words text-lg font-semibold text-brand-700 underline"
+              class="inline-flex min-h-12 min-w-12 items-center break-words text-lg font-semibold text-brand-700 underline"
             >
               {f.name}
             </a>
@@ -225,7 +231,10 @@ const FileList = (p: { files: FileRow[]; href: (id: number) => string }) => (
         {p.files.map((f) => (
           <tr class={`border-b border-stone-200 ${f.goneAt ? "opacity-60" : ""}`}>
             <td class="break-words py-3 pr-4 text-lg font-semibold">
-              <a href={p.href(f.id)} class="text-brand-700 underline">
+              <a
+                href={p.href(f.id)}
+                class="inline-flex min-h-12 items-center text-brand-700 underline"
+              >
                 {f.name}
               </a>
               {f.goneAt && (

@@ -116,7 +116,7 @@ export function BackupArea(p: {
               <button
                 type="button"
                 data-act="save"
-                class="inline-flex min-h-12 items-center rounded-xl font-semibold text-brand-700 underline"
+                class="inline-flex min-h-12 min-w-12 items-center rounded-xl font-semibold text-brand-700 underline"
               >
                 Thử lại
               </button>
@@ -139,7 +139,7 @@ export function BackupArea(p: {
             <p class="mt-2">
               <a
                 href={`${p.home}/drive`}
-                class="inline-flex min-h-12 items-center rounded-xl font-semibold text-brand-700 underline"
+                class="inline-flex min-h-12 min-w-12 items-center rounded-xl font-semibold text-brand-700 underline"
               >
                 {lost ? "Kết nối lại" : "Kết nối Drive"}
               </a>

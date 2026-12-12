@@ -3,10 +3,24 @@
 import { decryptToken } from "./drive-crypto";
 import type { Env } from "./env";
 
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
-const API = "https://www.googleapis.com/drive/v3/files";
-const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
+/** Google's addresses; an E2E run points them at its fake (never in production). */
+function urls(env: Env) {
+  const fake =
+    env.TEST_LOGIN === "1" && env.APP_ENV !== "production" ? env.DRIVE_FAKE_BASE : undefined;
+  if (fake)
+    return {
+      token: `${fake}/token`,
+      revoke: `${fake}/revoke`,
+      api: `${fake}/drive/v3/files`,
+      upload: `${fake}/upload/drive/v3/files`,
+    };
+  return {
+    token: "https://oauth2.googleapis.com/token",
+    revoke: "https://oauth2.googleapis.com/revoke",
+    api: "https://www.googleapis.com/drive/v3/files",
+    upload: "https://www.googleapis.com/upload/drive/v3/files",
+  };
+}
 const FOLDER = "application/vnd.google-apps.folder";
 
 /** What the module needs of a `drive_connection` row. */
@@ -78,6 +92,7 @@ export type FileMeta = {
 };
 
 export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fetch) {
+  const u = urls(env);
   const refreshToken = () =>
     decryptToken(env.DRIVE_TOKEN_KEY, conn.unitId, conn.keyVersion, conn.tokenEnc);
 
@@ -91,7 +106,7 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
     } catch {
       throw new DriveLost(); // wrong or missing key, or a damaged row: same as a lost grant
     }
-    const res = await fetchImpl(TOKEN_URL, {
+    const res = await fetchImpl(u.token, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
@@ -142,14 +157,14 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
       const found = (await (
         await ok(
           await call(
-            `${API}?${new URLSearchParams({ q: where, fields: "files(id)", pageSize: "1" })}`,
+            `${u.api}?${new URLSearchParams({ q: where, fields: "files(id)", pageSize: "1" })}`,
           ),
         )
       ).json()) as { files: { id: string }[] };
       if (found.files[0]) return found.files[0].id;
       const made = (await (
         await ok(
-          await call(`${API}?fields=id`, {
+          await call(`${u.api}?fields=id`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({
@@ -174,7 +189,7 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
       for (let page = 0; page < 5; page++) {
         const res = await ok(
           await call(
-            `${API}?${new URLSearchParams({
+            `${u.api}?${new URLSearchParams({
               q: `'${q(parent)}' in parents and trashed = false`,
               fields: "nextPageToken,files(id,name,mimeType,size)",
               pageSize: "1000",
@@ -203,7 +218,7 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
     async moveFolder(id: string, newParent: string, oldParent: string): Promise<void> {
       await ok(
         await call(
-          `${API}/${encodeURIComponent(id)}?${new URLSearchParams({
+          `${u.api}/${encodeURIComponent(id)}?${new URLSearchParams({
             addParents: newParent,
             removeParents: oldParent,
             fields: "id",
@@ -222,7 +237,7 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
       origin: string;
     }) {
       const res = await ok(
-        await call(`${UPLOAD}?uploadType=resumable&fields=id`, {
+        await call(`${u.upload}?uploadType=resumable&fields=id`, {
           method: "POST",
           headers: {
             "content-type": "application/json; charset=UTF-8",
@@ -241,7 +256,7 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
     async getFile(id: string): Promise<FileMeta> {
       const fields = "id,name,mimeType,size,parents,trashed,thumbnailLink";
       const f = (await (
-        await ok(await call(`${API}/${encodeURIComponent(id)}?fields=${fields}`))
+        await ok(await call(`${u.api}/${encodeURIComponent(id)}?fields=${fields}`))
       ).json()) as Omit<FileMeta, "size"> & { size?: string };
       return { ...f, parents: f.parents ?? [], size: Number(f.size ?? 0) };
     },
@@ -261,7 +276,7 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
     /** The Drive response, body not read; `range` is the browser's Range header. */
     async download(id: string, range?: string | null): Promise<Response> {
       return ok(
-        await call(`${API}/${encodeURIComponent(id)}?alt=media`, {
+        await call(`${u.api}/${encodeURIComponent(id)}?alt=media`, {
           headers: range ? { range } : {},
         }),
       );
@@ -277,7 +292,7 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
 
     async rename(id: string, name: string): Promise<void> {
       await ok(
-        await call(`${API}/${encodeURIComponent(id)}?fields=id`, {
+        await call(`${u.api}/${encodeURIComponent(id)}?fields=id`, {
           method: "PATCH",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ name }),
@@ -287,14 +302,14 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
 
     /** Deletes the file; already gone counts as deleted (ADR 0024). */
     async remove(id: string): Promise<void> {
-      const res = await call(`${API}/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const res = await call(`${u.api}/${encodeURIComponent(id)}`, { method: "DELETE" });
       if (res.status !== 404) await ok(res);
     },
 
     /** Best effort: never throws. */
     async revoke(): Promise<void> {
       try {
-        await fetchImpl(REVOKE_URL, {
+        await fetchImpl(u.revoke, {
           method: "POST",
           headers: { "content-type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ token: await refreshToken() }),

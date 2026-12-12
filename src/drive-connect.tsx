@@ -49,7 +49,7 @@ const when = (d: Date) =>
 
 const warn = "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
 const asLink =
-  "inline-flex min-h-12 items-center rounded-xl font-semibold text-brand-700 underline";
+  "inline-flex min-h-12 min-w-12 items-center rounded-xl font-semibold text-brand-700 underline";
 
 export const driveConnect = new Hono<UnitEnv>();
 export const driveCallback = new Hono<AppEnv>();

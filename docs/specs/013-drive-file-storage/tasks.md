@@ -44,6 +44,6 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   cascade tests, export and feedback-debug token-leak tests, data terms text + `TERMS_VERSION` bump,
   dated notes in ADR 0009/0010 and spec 006, runbook (Google Cloud OAuth in production, redirect
   URI, `DRIVE_TOKEN_KEY`, rotation, request-count watch) — covers AC 5 (leak tests), 22, 26
-- [ ] T12 e2e: `e2e/drive.spec.ts` against a fake Drive server (connect, browse, new folder, upload
+- [x] T12 e2e: `e2e/drive.spec.ts` against a fake Drive server (connect, browse, new folder, upload
   photo with compression, scan PDF compressed and "Giữ bản gốc", view, rename, delete, backup) and
   layout at 360 / 1280 for every new page — covers AC 7, 13–16, 27

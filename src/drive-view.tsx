@@ -135,7 +135,10 @@ driveView.get("/don-vi/:unit/tep/file/:id", async (c) => {
                 ›
               </span>
             )}
-            <a href={`${tep(c)}/${f.id}`} class="font-semibold text-brand-700 underline">
+            <a
+              href={`${tep(c)}/${f.id}`}
+              class="inline-flex min-h-12 min-w-12 items-center font-semibold text-brand-700 underline"
+            >
               {f.name}
             </a>
           </>
