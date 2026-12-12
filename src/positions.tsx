@@ -2,11 +2,13 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { activityLimit, ProfileActivities, profileActivities } from "./activity-profile";
+import { aiTouched } from "./ai-touch";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { account, member, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
+  AiMark,
   Avatar,
   btnOutline,
   btnPrimary,
@@ -227,7 +229,10 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
         <Avatar name={l.fullName} size="lg" />
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-2">
-            <h1 class="text-2xl font-extrabold tracking-tight">{l.fullName}</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight">
+              {l.fullName}
+              {(await aiTouched(u.tx, "member", l.id)) && <AiMark />}
+            </h1>
             <a href={`${here}?sua=ten`} class={`${linkBtn} -mt-2 -mr-3 flex-none`}>
               Sửa tên
             </a>

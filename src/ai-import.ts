@@ -152,8 +152,8 @@ export const confirmImport: Tool<typeof confirmIn> = {
     if (!stored) return refuse(REVIEW_AGAIN);
     const { preview, fp } = await classifyRows(ctx, args.rows);
     if (fp !== stored) return refuse(REVIEW_AGAIN);
-    const { added } = await commitImport(ctx.tx, ctx.unitId, preview);
-    return done(
+    const { added, ids } = await commitImport(ctx.tx, ctx.unitId, preview);
+    const result = done(
       {
         added,
         existing_skipped: preview.rows.filter((r) => r.status === "existing").length,
@@ -162,6 +162,11 @@ export const confirmImport: Tool<typeof confirmIn> = {
       },
       added,
     );
+    return {
+      ...result,
+      action: "import",
+      touched: ids.map((id) => ({ entity: "member" as const, id })),
+    };
   },
 };
 

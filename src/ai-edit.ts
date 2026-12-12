@@ -241,6 +241,10 @@ export const confirmMemberEdit: Tool<typeof confirmIn> = {
     const p = await plan(ctx, a.member_id, a.changes);
     if (p?.kind !== "ready" || p.state !== stored) return refuse(REVIEW_AGAIN);
     await p.apply();
-    return done({ updated: 1, fields: p.diff.map((d) => d.field) }, 1);
+    return {
+      ...done({ updated: 1, fields: p.diff.map((d) => d.field) }, 1),
+      action: "update_member",
+      touched: [{ entity: "member" as const, id: a.member_id }],
+    };
   },
 };

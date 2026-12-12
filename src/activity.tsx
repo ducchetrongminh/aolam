@@ -16,6 +16,7 @@ import {
   parseGuests,
   validateActivity,
 } from "./activity-rules";
+import { aiTouched } from "./ai-touch";
 import type { Tx } from "./db/client";
 import { activity, activityAttendee, member, squad, troop } from "./db/schema";
 import { timeVN } from "./headcount";
@@ -584,7 +585,9 @@ activityRoutes.get("/don-vi/:unit/hoat-dong/:id", async (c) => {
   return c.html(
     <Layout title={a.name} loggedIn>
       <Back href={base(c)}>Hoạt động</Back>
-      <PageTitle eyebrow={u.unitName}>{a.name}</PageTitle>
+      <PageTitle eyebrow={u.unitName} ai={await aiTouched(u.tx, "activity", a.id)}>
+        {a.name}
+      </PageTitle>
       <p class="mt-2 flex flex-wrap items-center gap-2 text-stone-600">
         <span class={tag}>{KIND_LABEL[a.kind]}</span>
         <span>

@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { raw } from "hono/html";
+import { aiTouched } from "./ai-touch";
 import { BRANCH_LABEL } from "./create-unit";
 import { member } from "./db/schema";
 import { DATE_SCRIPT, DateField } from "./doan-sinh-form";
@@ -54,9 +55,12 @@ const ProfilePage = (p: {
   d: Dates;
   v: Profile;
   e: Record<string, string>;
+  ai?: boolean;
 }) => (
   <Layout title="Sửa lý lịch" loggedIn>
-    <PageTitle eyebrow={p.name}>Lý lịch</PageTitle>
+    <PageTitle eyebrow={p.name} ai={p.ai}>
+      Lý lịch
+    </PageTitle>
     {Object.keys(p.e).length > 0 && (
       <p role="alert" class={`${notice} mt-4 md:max-w-xl`}>
         Chưa lưu được. Hãy sửa các ô báo đỏ.
@@ -94,6 +98,7 @@ leaderRecord.get("/don-vi/:unit/huynh-truong/:id/ly-lich", async (c) => {
       d={{ birth: d(m.birthDate), joined: d(m.joinedOn), vow: d(m.vowOn) }}
       v={profileFromRow(m)}
       e={{}}
+      ai={await aiTouched(c.var.unit.tx, "member", l.id)}
     />,
   );
 });

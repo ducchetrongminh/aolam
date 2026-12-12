@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { aiTouched } from "./ai-touch";
 import {
   ASSET_KINDS,
   type AssetErrors,
@@ -81,9 +82,11 @@ const writable = (c: Ctx, troops: Troop[]) => [
   ...troops.filter((t) => canEditAsset(c.var.unit.roles, t.id)),
 ];
 
-const Page = (p: { c: Ctx; title: string; wide?: boolean; children?: unknown }) => (
+const Page = (p: { c: Ctx; title: string; wide?: boolean; ai?: boolean; children?: unknown }) => (
   <Layout title={p.title} loggedIn wide={p.wide}>
-    <PageTitle eyebrow={p.c.var.unit.unitName}>{p.title}</PageTitle>
+    <PageTitle eyebrow={p.c.var.unit.unitName} ai={p.ai}>
+      {p.title}
+    </PageTitle>
     {p.children as never}
   </Layout>
 );
@@ -553,8 +556,9 @@ const FormPage = (p: {
   e: AssetErrors;
   back: string;
   extra?: unknown;
+  ai?: boolean;
 }) => (
-  <Page c={p.c} title={p.title}>
+  <Page c={p.c} title={p.title} ai={p.ai}>
     <form method="post" action={p.action} novalidate>
       <Field id="ten" label="Tên" error={p.e.name}>
         <input
@@ -716,6 +720,7 @@ assetRoutes.get("/don-vi/:unit/khi-manh/:id", async (c) => {
     <FormPage
       c={c}
       title="Sửa khí mãnh"
+      ai={await aiTouched(c.var.unit.tx, "asset", r.id)}
       action={`${list(c)}/${r.id}`}
       options={writable(c, troops)}
       f={{
