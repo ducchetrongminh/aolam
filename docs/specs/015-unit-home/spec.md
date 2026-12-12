@@ -1,7 +1,7 @@
 # Spec 015: Unit home (Trang chủ đơn vị)
 
 Trạng thái: Draft
-Phê duyệt: khi PO merge PR của spec này (sau khi PO trả lời các câu hỏi mở)
+Phê duyệt: khi PO merge PR của spec này (PO trả lời mọi câu hỏi mở 12/12/2026)
 Liên quan: spec 002 (đơn vị, người quản lý, điểm đến sau đăng nhập); spec 004 (trang giới thiệu dự án
 ở `/`, không đổi); spec 007 (sĩ số, điểm danh hằng tuần); spec 011 (Khí mãnh); spec 012 (hoạt động);
 spec 005, 006 (xóa, xuất dữ liệu đơn vị); spec 014 (lịch âm, chưa làm); ADR 0006;
@@ -31,8 +31,8 @@ Thứ tự từ trên xuống:
    | Thứ tự | Số | Nhãn | Dòng phụ |
    |---|---|---|---|
    | 1 | Số Đoàn sinh + Huynh trưởng đang sinh hoạt | "Sĩ số tổng" | "▲ N mới · 3 tháng" (N = tổng Đoàn sinh mới ghi ở sĩ số các tuần trong 3 tháng gần nhất; ẩn khi N = 0) |
-   | 2 | Hiện diện của tuần gần nhất có sĩ số | "Hiện diện" + ngày, vd. "Hiện diện 7/12" | không |
-   | 3 | Tỉ lệ hiện diện trung bình các tuần có sĩ số trong 3 tháng gần nhất, làm tròn %, vd. "78%" | "Hiện diện 3 tháng" | "trung bình" |
+   | 2 | Hiện diện toàn gia đình (Đoàn sinh và Huynh trưởng, spec 007) của tuần gần nhất có sĩ số | "Hiện diện" + ngày, vd. "Hiện diện 7/12" | không |
+   | 3 | Tỉ lệ hiện diện (hiện diện toàn gia đình chia sĩ số toàn gia đình) trung bình các tuần có sĩ số trong 3 tháng gần nhất, làm tròn %, vd. "78%" | "Hiện diện 3 tháng" | "trung bình" |
    | 4 | Số hoạt động có ngày bắt đầu trong năm dương lịch hiện tại | "Hoạt động" + năm, vd. "Hoạt động 2026" | không |
    Không hiện số Đoàn, không hiện tỉ lệ phần trăm của tuần gần nhất (ô 3 đã có tỉ lệ).
 3. **Biểu đồ đường "Sĩ số và hiện diện"**, 3 tháng gần nhất (13 tuần tính từ tuần hiện tại): đường
@@ -51,6 +51,16 @@ Thứ tự từ trên xuống:
    dưới dạng thông báo có chữ "Cảnh báo" và liên kết "Gán thêm người quản lý".
 
 "Rời đơn vị" **không còn ở trang chủ đơn vị**; chuyển vào trang Quản lý đơn vị.
+
+### Cách tính sĩ số và hiện diện (PO, 12/12/2026: mọi số đều gồm Huynh trưởng)
+- **Hiện diện toàn gia đình của một tuần** = như spec 007: Đoàn sinh cũ + Đoàn sinh mới + Huynh trưởng hiện diện của các
+  Đoàn, cộng Ban Thường vụ hiện diện. Đoàn để trống "Chưa ghi" thì không cộng.
+- **Sĩ số toàn gia đình của một tuần** = sĩ số Đoàn sinh các Đoàn đã lưu tuần đó (spec 007) + số Huynh trưởng
+  đang sinh hoạt (gồm Ban Thường vụ) **lúc xem trang**. Ứng dụng chưa lưu sĩ số Huynh trưởng theo tuần,
+  nên số Huynh trưởng của mọi tuần trong biểu đồ là số hiện tại; thay đổi Huynh trưởng trong 3 tháng chưa thể hiện.
+- Ô 1 = Đoàn sinh + Huynh trưởng đang sinh hoạt từ danh sách, lúc xem trang. Điểm cuối đường Sĩ số có thể khác ô 1 nếu
+  sĩ số Đoàn sinh đã lưu khác số trong danh sách.
+- Tỉ lệ một tuần không có sĩ số toàn gia đình (bằng 0) thì bỏ qua tuần đó khi lấy trung bình.
 
 ### Trạng thái rỗng
 - Chưa có tuần nào ghi sĩ số: khối biểu đồ hiện "Chưa có sĩ số tuần nào" + một câu nói biểu đồ sẽ
@@ -107,6 +117,9 @@ Số liệu và biểu đồ
 - [ ] KHI 3 tháng gần nhất ghi tổng 6 Đoàn sinh mới THÌ ô 1 có dòng "▲ 6 mới · 3 tháng"; bằng 0 THÌ không có dòng.
 - [ ] KHI tuần gần nhất có sĩ số là Chủ nhật 07/12 và hiện diện 74 THÌ ô 2 hiện 74 và "Hiện diện 7/12".
 - [ ] KHI các tuần có sĩ số trong 3 tháng có tỉ lệ hiện diện khác nhau THÌ ô 3 hiện trung bình các tỉ lệ đó, làm tròn %.
+- [ ] KHI tuần có sĩ số Đoàn sinh 86, đơn vị có 12 Huynh trưởng đang sinh hoạt, hiện diện toàn gia đình 74 THÌ điểm tuần đó
+  trên đường Sĩ số là 98, trên đường Hiện diện là 74, tỉ lệ tuần đó là 76% (74/98).
+- [ ] KHI thêm hoặc cho nghỉ một Huynh trưởng THÌ điểm Sĩ số của mọi tuần trong biểu đồ đổi theo số Huynh trưởng mới.
 - [ ] KHI có 5 hoạt động bắt đầu trong năm nay và 3 hoạt động năm khác THÌ ô 4 hiện 5.
 - [ ] KHI xem THÌ không có tỉ lệ phần trăm trong ô 2 và không có số lượng Đoàn.
 - [ ] KHI biểu đồ vẽ THÌ có 13 tuần; tuần chưa ghi bỏ trống; hai đường liền, hai màu đạt 3:1 trên nền trắng,
@@ -142,12 +155,12 @@ Hiển thị
 - Đổi quyền sửa các mục trong Quản lý đơn vị so với hiện nay.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. **Mẫu số của hiện diện.** Sĩ số tuần (spec 007) chỉ đếm Đoàn sinh (cộng một dòng Ban Thường vụ), không có sĩ số của mọi Huynh trưởng,
-   còn hiện diện toàn gia đình gồm cả Huynh trưởng; chia thẳng ra dễ vượt 100%. Đề xuất: biểu đồ, ô 2 và ô 3 tính trên **Đoàn sinh**
-   (sĩ số Đoàn sinh các Đoàn; Đoàn sinh hiện diện), ô 1 vẫn là Đoàn sinh + Huynh trưởng từ danh sách. Khi đó số trên biểu đồ nhỏ hơn
-   ô 1 (86 so với 98 trong mock). Chấp nhận, hay muốn tính cả Huynh trưởng (cần thêm cách đếm sĩ số Huynh trưởng)?
-2. **Huy hiệu hoa sen.** Constitution IV: ứng dụng không chính thức và không được tỏ ra chính thức. Dùng huy hiệu GĐPT làm hình chìm có
-   thể bị hiểu là chính thức; dòng "không chính thức" (spec 004) vẫn cần có trên trang. PO xác nhận được dùng huy hiệu, và cung cấp
-   tệp SVG hoặc ảnh lớn rõ nét (hiện chỉ có ảnh 1280 px).
-3. **"Mới 3 tháng"** lấy từ số Đoàn sinh mới ghi ở sĩ số các tuần (spec 007), không từ ngày vào Gia đình trên hồ sơ. Đúng ý PO?
-4. **Hoạt động 2026** tính theo năm dương lịch, theo ngày bắt đầu. Đúng ý PO?
+Đã trả lời (PO, 12/12/2026):
+1. Mọi số (ô số liệu và biểu đồ) gồm cả Huynh trưởng; cách tính ghi ở mục "Cách tính sĩ số và hiện diện". Số Huynh trưởng
+   theo tuần chưa lưu: dùng số hiện tại cho mọi tuần.
+2. Dùng huy hiệu hoa sen làm hình chìm; gỡ nếu cần thì tính sau (PO). Dòng "không chính thức" (spec 004, constitution IV) vẫn giữ trên trang.
+   Cần tệp SVG hoặc ảnh lớn rõ nét thay ảnh 1280 px hiện có.
+3. "Mới 3 tháng" lấy từ số Đoàn sinh mới ghi ở sĩ số các tuần (spec 007), không từ ngày vào Gia đình trên hồ sơ. Đúng.
+4. "Hoạt động" tính theo năm dương lịch, theo ngày bắt đầu. Đúng.
+
+Còn mở: không.
