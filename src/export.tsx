@@ -18,9 +18,17 @@ import { btnPrimary, btnSecondary, Layout, notice, PageTitle } from "./layout";
 import { leaderRoles, roleData } from "./leaders";
 import {
   CAMPS,
+  campDecisionCol,
+  campOnCol,
   campPassedCol,
-  campYearCol,
+  LEADER_CAMPS,
+  LEADER_LEVELS,
   LEVELS,
+  leaderCampDecisionCol,
+  leaderCampOnCol,
+  leaderLevelDecisionCol,
+  leaderLevelOnCol,
+  levelDecisionCol,
   levelExamCol,
   levelLabel,
   levelOnCol,
@@ -52,6 +60,58 @@ const dayOf = (d: Date) => day(todayVN(d));
 const list = (v: string[]) => text(v.join(", "));
 
 const collator = new Intl.Collator("vi");
+
+type Person = typeof member.$inferSelect;
+
+// Spec 009: personal data of the đoàn phả page, the same columns for both kinds of member.
+const PERSONAL_HEADER = [
+  "Ngày phát nguyện",
+  "Ngày Quy y",
+  "Số danh bộ Gia đình",
+  "Số danh bộ BHD",
+  "Nơi sinh",
+  "Địa chỉ",
+  "Bổn sư truyền giới",
+];
+const personalCells = (m: Person): Row => [
+  day(m.vowOn),
+  day(m.refugeOn),
+  text(m.familyRegisterNo),
+  text(m.bhdRegisterNo),
+  text(m.birthPlace),
+  text(m.address),
+  text(m.ordinationMaster),
+];
+
+// Bậc and trại of the Đoàn sinh years (a Huynh trưởng fills the same columns): date, exam date or
+// result, decision number.
+const HISTORY_HEADER = [
+  ...LEVELS.flatMap((l) => [
+    `Ngày lên ${l.label}`,
+    `Ngày thi ${l.label}`,
+    `Số quyết định ${l.label}`,
+  ]),
+  ...CAMPS.flatMap((k) => [
+    `Ngày dự trại ${k.label}`,
+    `Đạt trại ${k.label}`,
+    `Số quyết định trại ${k.label}`,
+  ]),
+];
+const historyCells = (m: Person): Row => [
+  ...LEVELS.flatMap((l) => [
+    day(m[levelOnCol(l.code)]),
+    day(m[levelExamCol(l.code)]),
+    text(m[levelDecisionCol(l.code)]),
+  ]),
+  ...CAMPS.flatMap((k) => {
+    const on = m[campOnCol(k.code)];
+    return [
+      day(on),
+      on === null ? undefined : yesNo(m[campPassedCol(k.code)]),
+      text(m[campDecisionCol(k.code)]),
+    ];
+  }),
+];
 
 async function unitSheet(tx: Tx): Promise<Sheet> {
   const rows = await tx
@@ -111,13 +171,14 @@ async function doanSinhSheet(tx: Tx): Promise<Sheet> {
     "Giới tính",
     "Tình trạng",
     "Ngày vào GĐPT",
-    "Ngày Quy y",
+    ...PERSONAL_HEADER,
+    "Tên cha",
+    "Tên mẹ",
     "Đoàn",
     "Đội/Chúng/Đàn",
     "Vai trò trong Đội",
     "Bậc hiện tại",
-    ...LEVELS.flatMap((l) => [`Ngày lên ${l.label}`, `Ngày thi ${l.label}`]),
-    ...CAMPS.flatMap((k) => [`Năm dự trại ${k.label}`, `Đạt trại ${k.label}`]),
+    ...HISTORY_HEADER,
     "Tên phụ huynh",
     "Số điện thoại phụ huynh",
     "Ngày thêm",
@@ -136,16 +197,14 @@ async function doanSinhSheet(tx: Tx): Promise<Sheet> {
       text(m.gender ? GENDER_LABEL[m.gender] : undefined),
       text(STATUS_LABEL[m.status]),
       day(m.joinedOn),
-      day(m.vowOn),
+      ...personalCells(m),
+      text(m.fatherName),
+      text(m.motherName),
       text(m.troopId ? troopName.get(m.troopId) : undefined),
       text(g ? `${SQUAD_LABEL[g.kind]} ${g.name}` : undefined),
       text(role),
       text(m.currentLevel ? levelLabel(m.currentLevel) : undefined),
-      ...LEVELS.flatMap((l) => [day(m[levelOnCol(l.code)]), day(m[levelExamCol(l.code)])]),
-      ...CAMPS.flatMap((k) => {
-        const year = m[campYearCol(k.code)];
-        return [num(year), year === null ? undefined : yesNo(m[campPassedCol(k.code)])];
-      }),
+      ...historyCells(m),
       text(m.guardianName),
       text(m.guardianPhone), // text: keeps the leading 0
       dayOf(m.createdAt),
@@ -155,19 +214,13 @@ async function doanSinhSheet(tx: Tx): Promise<Sheet> {
 }
 
 async function leaderSheet(tx: Tx): Promise<Sheet> {
-  const people = await tx
-    .select({
-      id: member.id,
-      fullName: member.fullName,
-      dharmaName: member.dharmaName,
-      status: member.status,
-      createdAt: member.createdAt,
-      email: account.email,
-      isAdmin: account.isAdmin,
-    })
-    .from(member)
-    .leftJoin(account, eq(account.memberId, member.id))
-    .where(eq(member.kind, "huynh_truong"));
+  const people = (
+    await tx
+      .select({ m: member, email: account.email, isAdmin: account.isAdmin })
+      .from(member)
+      .leftJoin(account, eq(account.memberId, member.id))
+      .where(eq(member.kind, "huynh_truong"))
+  ).map(({ m, email, isAdmin }) => ({ ...m, email, isAdmin }));
   people.sort((a, b) => compareNames(a.fullName, b.fullName));
   const roles = await roleData(tx);
   return {
@@ -177,11 +230,17 @@ async function leaderSheet(tx: Tx): Promise<Sheet> {
         "Mã",
         "Họ tên",
         "Pháp danh",
+        "Ngày sinh",
+        "Ngày vào GĐPT",
+        ...PERSONAL_HEADER,
         "Tình trạng",
         "Email đăng nhập",
         "Quản trị viên",
         "Chức vụ",
         "Phụ trách Đoàn",
+        ...LEADER_LEVELS.flatMap((l) => [`Ngày ${l.label}`, `Số quyết định ${l.label}`]),
+        ...LEADER_CAMPS.flatMap((k) => [`Ngày trại ${k.label}`, `Số quyết định trại ${k.label}`]),
+        ...HISTORY_HEADER.map((h) => `Đoàn sinh: ${h}`),
         "Ngày thêm",
       ]),
       ...people.map((l): Row => {
@@ -190,11 +249,23 @@ async function leaderSheet(tx: Tx): Promise<Sheet> {
           num(l.id),
           text(l.fullName),
           text(l.dharmaName),
+          day(l.birthDate),
+          day(l.joinedOn),
+          ...personalCells(l),
           text(STATUS_LABEL[l.status]),
           text(l.email),
           yesNo(!!l.isAdmin),
           list(r.positions),
           list(r.inCharge),
+          ...LEADER_LEVELS.flatMap((v) => [
+            day(l[leaderLevelOnCol(v.code)]),
+            text(l[leaderLevelDecisionCol(v.code)]),
+          ]),
+          ...LEADER_CAMPS.flatMap((k) => [
+            day(l[leaderCampOnCol(k.code)]),
+            text(l[leaderCampDecisionCol(k.code)]),
+          ]),
+          ...historyCells(l),
           dayOf(l.createdAt),
         ];
       }),

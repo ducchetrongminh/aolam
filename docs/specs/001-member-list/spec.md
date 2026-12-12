@@ -1,6 +1,7 @@
 # Spec 001: Member list (Danh sách Đoàn sinh)
 
 Trạng thái: Implemented
+Sửa đổi 12/12/2026 (spec 009, PO): ngày của trại huấn luyện lưu đủ ngày/tháng/năm thay vì năm; dữ liệu cũ đổi thành 01/01 của năm đó. Phê duyệt: khi PO merge PR của spec 009.
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quyền Thường vụ, kể cả chuyển Đoàn;
 một Huynh trưởng thuộc được nhiều đơn vị, nên tiêu chí cách ly tính theo đơn vị đang mở;
@@ -63,9 +64,8 @@ PO (06/12/2026): làm các trường này trước; trường khác (ngày quy y
 **Ngày** (PO, 08/12/2026, thay "ngày chỉ biết năm" của 06/12/2026): mọi ngày (sinh, gia nhập,
 phát nguyện, lên bậc, trúng cách) nhập bằng một ô chọn ngày và hiện đủ ngày/tháng/năm. Danh sách
 cũ chỉ ghi năm thì người dùng tự chọn ngày 01/01 của năm đó (hoặc ngày khác); ứng dụng không có
-dấu hay chế độ riêng cho ngày chỉ biết năm. Chỉ **năm của trại huấn luyện** là năm.
-- So thứ tự hai ngày là so ngày đủ; so một ngày với năm của trại thì **so theo năm**, cùng năm
-  coi như cùng ngày.
+dấu hay chế độ riêng cho ngày chỉ biết năm. Ngày dự trại huấn luyện cũng là ngày đủ (spec 009).
+- So thứ tự hai ngày là so ngày đủ.
 - Tuổi là năm hiện tại trừ năm sinh.
 - Nhắc "Đủ 3 tháng, chưa phát nguyện" tính từ ngày gia nhập.
 
@@ -76,12 +76,12 @@ danh sách theo yêu cầu PO (06/12/2026).
 | Danh sách | Mỗi dòng gồm | Theo |
 |---|---|---|
 | Bậc học | Bậc, ngày lên bậc (bắt buộc); ngày trúng cách thi khảo sát (không bắt buộc) | `NQ V.24` |
-| Trại / khóa huấn luyện | Tên trại, năm, trúng cách hay không | `NQ V.25` |
+| Trại / khóa huấn luyện | Tên trại, ngày, trúng cách hay không | `NQ V.25` |
 
 Các bậc theo ngành (`NQ V.24`): ngành Đồng — Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành
 Thiếu — Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện; ngành Thanh — Hòa, Minh, Kiến,
 Trực. Trại theo ngành (`NQ V.25`): ngành Đồng — Tuyết Sơn; ngành Thiếu — Anoma – Ni Liên;
-ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; mỗi trại chỉ có một dòng, ghi lại thì thay năm và kết quả (PO, 08/12/2026). **Bậc đang học** là một thông tin lưu riêng trên hồ sơ, không tính từ các ngày (PO,
+ngành Thanh — Tu Đạt Đa – Tỳ Xá Khư. Mỗi bậc chỉ ghi một lần cho một Đoàn sinh; mỗi trại chỉ có một dòng, ghi lại thì thay ngày và kết quả (PO, 08/12/2026). **Bậc đang học** là một thông tin lưu riêng trên hồ sơ, không tính từ các ngày (PO,
 08/12/2026):
 - Đoàn sinh mới thêm có bậc đang học là bậc nhỏ nhất của ngành của Đoàn (Đồng: Mở Mắt; Thiếu:
   Hướng Thiện; Thanh: Hòa); sửa tay được.
@@ -170,11 +170,9 @@ Thêm, sửa
 - [ ] KHI thêm Đoàn sinh thiếu một thông tin bắt buộc THÌ không lưu được và thấy rõ ô nào
   thiếu.
 - [ ] KHI nhập ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc hoặc ngày trúng cách
-  ở tương lai, hoặc năm của trại huấn luyện sau năm hiện tại, THÌ không lưu được.
+  ở tương lai, hoặc ngày dự trại huấn luyện ở tương lai, THÌ không lưu được.
 - [ ] KHI một ngày trong hồ sơ hoặc quá trình tu học trước ngày sinh, ngày phát nguyện trước
   ngày gia nhập, hoặc ngày trúng cách trước ngày lên bậc của chính dòng đó THÌ không lưu được.
-  KHI so một ngày với năm của trại huấn luyện THÌ so theo năm: chỉ không lưu được khi năm nhỏ
-  hơn (vd. trại năm 2012, ngày sinh 15/08/2012: lưu được).
 - [ ] KHI thêm hoặc sửa ngày sinh, ngày gia nhập, ngày phát nguyện, ngày lên bậc, ngày trúng cách
   THÌ vừa gõ được dạng dd/mm/yyyy vừa chọn được từ lịch (từ 01/01/1900 đến hôm nay); mọi nơi hiện đủ ngày/tháng/năm theo dạng dd/mm/yyyy.
 - [ ] KHI hai bậc học có cùng ngày lên bậc (vd. Hướng Thiện và Sơ Thiện cùng 15/08/2019) THÌ bậc

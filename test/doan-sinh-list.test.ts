@@ -191,7 +191,7 @@ describe("detail (V4, V5, V6, E4)", () => {
     await owner.query(
       `update member set birth_date = '2012-05-01', joined_on = '2019-03-04', vow_on = '2019-07-01',
          squad_id = $2, squad_role = 'leader', lv_so_thien_on = '2020-08-15', lv_huong_thien_on = '2019-08-15',
-         lv_huong_thien_exam_on = '2019-08-01', camp_anoma_ni_lien_year = 2023, camp_anoma_ni_lien_passed = true
+         lv_huong_thien_exam_on = '2019-08-01', camp_anoma_ni_lien_on = '2023-01-01', camp_anoma_ni_lien_passed = true
        where id = $1`,
       [ids.an, s1],
     );

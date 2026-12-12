@@ -29,8 +29,8 @@ yes. One helper per rule, tested per position (AC A3–A8).
 **Pure rules in one module.** `src/member-rules.ts` (no database, no Hono) holds everything
 the spec defines as a rule, so it is unit-tested without a server and 003 (import) reuses it:
 - Dates are plain `YYYY-MM-DD` strings (no year-only mode, PO 08/12/2026): show as `dd/mm/yyyy`,
-  parse from the date field, `compare`, range checks (1900-01-01 … today). Only the camp year is
-  a year; `compareToYear` compares a date with it by year.
+  parse from the date field, `compare`, range checks (1900-01-01 … today). Camp dates are dates too (spec 009).
+  (`compareToYear` removed).
 - Age (current year − birth year), branch age bands (6–12, 13–18, 19–50), gender-vs-Đoàn
   warning, the "3 months, no vow" reminder (from the join date, active members only), level suggestion (`suggestLevel`: latest `reached_on`, ties → later in the `NQ V.24` order; next bậc after a new exam date; `proposeLevel` takes the later of the two when one save has both, PO 08/12/2026).
 - `fold(text)`: lower case, Unicode NFD, strip combining marks, `đ → d`; search matches when
@@ -89,7 +89,7 @@ table with `unit_id`); there are no new `SECURITY DEFINER` functions.
 bậc and three camps for Đoàn sinh (`NQ V.24`, `NQ V.25`), so each gets its own columns. This makes
 "a bậc once, a camp one row" true by construction (no unique index to forget) and maps 1:1 onto
 spec 003's template columns. For each of the 12 bậc `<code>`: `lv_<code>_on` (date, null = not
-recorded) + `lv_<code>_exam_on` (date, null = no exam date); check: `exam_on` needs `_on`. For each of the 3 camps: `camp_<code>_year`
+recorded) + `lv_<code>_exam_on` (date, null = no exam date); check: `exam_on` needs `_on`. For each of the 3 camps: `camp_<code>_on` (date, spec 009; was `_year`)
 (null = did not attend) + `camp_<code>_passed` (boolean, default false; checks: passed needs a
 year; `year` between 1900 and the current year is checked in code, the database cannot know
 "now"). 12 × 2 + 3 × 2 = 30 columns, declared in `schema.ts` by looping over `LEVELS` and `CAMPS`
@@ -161,8 +161,8 @@ new screens as a first-time user (UI checklist in `CLAUDE.md`).
 | V5 | "Đủ 3 tháng, chưa phát nguyện" on detail and list | Unit (clock injected), Int | T3 |
 | V6 | Parent's phone is a `tel:` link | Int | T3 |
 | E1 | Missing required field: not saved, the field named | Int | T4 |
-| E2 | Future date, camp year after this year: not saved | Unit, Int | T4, T6 |
-| E3 | Date order (birth ≤ others, vow ≥ join, pass ≥ reach), a date against a camp year by year | Unit (the examples in the spec), Int | T4, T6 |
+| E2 | Future date, camp date after today: not saved | Unit, Int | T4, T6 |
+| E3 | Date order (birth ≤ others, vow ≥ join, pass ≥ reach), camp date like any date | Unit (the examples in the spec), Int | T4, T6 |
 | E4 | Each date is one `dd/mm/yyyy` field (1900-01-01 … today), shown `dd/mm/yyyy` everywhere, editable | Unit, Int, E2E | T3, T4, T5, T6 |
 | E5 | Same-date (or same-year) bậc → the later one in the order is current | Unit | T3, T6 |
 | E7 | Age outside the ngành's band: warning, still saved; shown on the detail page after saving (PO to confirm: no extra confirm step) | Unit, Int | T4, T5, T8 |
@@ -239,8 +239,7 @@ will be written first.
   or server-side search is needed (the rules module keeps the logic independent of where it runs).
 - **Workers CPU (10 ms free plan).** One query for the list, folding and sorting in memory; T3
   measures a 150-member list locally and records it in the PR.
-- **Dates and camp years are compared in one place.** All comparison goes through `compare` and
-  `compareToYear` with the spec's examples as tests; no screen or query compares dates itself.
+- **Dates are compared in one place.** All comparison goes through `compare` with the spec's examples as tests (camp dates too, spec 009); no screen or query compares dates itself.
 - **Spec 003 coupling.** 003 inserts `Member` (tu học columns included) and `Squad` and calls
   `member-rules.ts` (date parsing, group rules, warnings); changes to those here must keep it
   usable. 003's own plan will take them as they are.

@@ -297,7 +297,7 @@ describe("values: R1, R2, R4, R5, R6, R7, Y1, Y2", () => {
 });
 
 describe("quá trình tu học: L1, L2, L3", () => {
-  it("bậc dates and camp years are read; Có is passed, empty or Không is not (L1, L2)", () => {
+  it("bậc and camp dates are read; a bare year is 1 January; Có is passed, empty or Không is not (L1, L2)", () => {
     const p = parse({
       "Mở Mắt": date("2019-09-01"),
       "Cánh Mềm": "2020",
@@ -309,11 +309,19 @@ describe("quá trình tu học: L1, L2, L3", () => {
     });
     expect(p.levels).toEqual({ mo_mat: "2019-09-01", canh_mem: "2020-01-01" });
     expect(p.camps).toEqual({
-      tuyet_son: { year: 2021, passed: true },
-      anoma_ni_lien: { year: 2022, passed: false },
-      tu_dat_da_ty_xa_khu: { year: 2023, passed: false },
+      tuyet_son: { on: "2021-01-01", passed: true },
+      anoma_ni_lien: { on: "2022-01-01", passed: false },
+      tu_dat_da_ty_xa_khu: { on: "2023-01-01", passed: false },
     });
-    expect(p.warnings).toEqual(["Cánh Mềm: chỉ ghi năm, lấy ngày 1/1."]);
+    expect(p.warnings).toEqual([
+      "Cánh Mềm: chỉ ghi năm, lấy ngày 1/1.",
+      "Tuyết Sơn: chỉ ghi năm, lấy ngày 1/1.",
+      "Anoma – Ni Liên: chỉ ghi năm, lấy ngày 1/1.",
+      "Tu Đạt Đa – Tỳ Xá Khư: chỉ ghi năm, lấy ngày 1/1.",
+    ]);
+    expect(parse({ "Tuyết Sơn": "10/07/2021" }).camps).toEqual({
+      tuyet_son: { on: "2021-07-10", passed: false },
+    });
   });
 
   it("unreadable or rule-breaking entries are dropped with a warning naming the cell (L3)", () => {
@@ -333,12 +341,12 @@ describe("quá trình tu học: L1, L2, L3", () => {
       "Mở Mắt: ngày lên bậc không thể trước ngày sinh, đã bỏ.",
       "Cánh Mềm: ngày lên bậc không thể ở tương lai, đã bỏ.",
       "Chân Cứng: không đọc được, đã bỏ.",
-      "Tuyết Sơn: năm không đọc được hoặc ngoài 1900–2026, đã bỏ trại này.",
-      "Anoma – Ni Liên trúng cách: ghi Có nhưng không có năm dự trại, đã bỏ.",
+      "Tuyết Sơn: không đọc được, đã bỏ trại này.",
+      "Anoma – Ni Liên trúng cách: ghi Có nhưng không có ngày dự trại, đã bỏ.",
       "Tu Đạt Đa – Tỳ Xá Khư trúng cách: “Có lẽ” không phải Có hoặc Không, đã bỏ trại này.",
     ]);
-    expect(parse({ "Tuyết Sơn": "2013" }).warnings).toEqual([
-      "Tuyết Sơn: năm dự trại không thể trước năm sinh, đã bỏ trại này.",
+    expect(parse({ "Tuyết Sơn": "01/01/2012" }).warnings).toEqual([
+      "Tuyết Sơn: ngày dự trại không thể trước ngày sinh, đã bỏ trại này.",
     ]);
   });
 
@@ -681,7 +689,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
         guardian: "Trần Văn Bố",
         phone: "0912345678",
         levels: { mo_mat: "2019-09-01", canh_mem: "2020-01-01" },
-        camps: { tuyet_son: { year: 2021, passed: true } },
+        camps: { tuyet_son: { on: "2021-01-01", passed: true } },
         currentLevel: "canh_mem",
       });
       expect(ok.place).toEqual({
@@ -728,10 +736,12 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       );
       has("ngày gia nhập ở tương lai", "Ngày gia nhập: không thể ở tương lai, đã bỏ.");
       has("ngày lên bậc trước ngày sinh", "Mở Mắt: ngày lên bậc không thể trước ngày sinh, đã bỏ.");
-      has("năm trại ở tương lai", "Tuyết Sơn: năm không đọc được");
-      has("trúng cách Có mà không có năm", "ghi Có nhưng không có năm dự trại");
+      has("năm trại ở tương lai", "Tuyết Sơn: không đọc được");
+      has("trúng cách Có mà không có năm", "ghi Có nhưng không có ngày dự trại");
       has("trúng cách lạ", "“Có lẽ” không phải Có hoặc Không");
-      expect(r("trúng cách không dấu").camps).toEqual({ tuyet_son: { year: 2022, passed: true } });
+      expect(r("trúng cách không dấu").camps).toEqual({
+        tuyet_son: { on: "2022-01-01", passed: true },
+      });
       has("tuổi ngoài ngành", "26 tuổi, ngoài độ tuổi của ngành (6–12 tuổi).");
       expect(r("hai bậc cùng ngày").currentLevel).toBe("canh_mem");
       expect(r("Unicode tổ hợp, khoảng trắng giữa")).toMatchObject({

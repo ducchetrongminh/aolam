@@ -153,7 +153,7 @@ test("Đoàn sinh: list, detail, add, edit, tu học, transfer, status, delete",
     await shot("12-tu-hoc-errors");
     await page.locator("#huong_thien_on").fill("15/08/2022");
     await page.locator("#huong_thien_exam").fill("01/06/2023");
-    await page.locator("#anoma_ni_lien_year").fill("2023");
+    await page.locator("#anoma_ni_lien_on").fill("10/07/2023");
     await page.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByText("Đổi bậc đang học thành Sơ Thiện?")).toBeVisible();
     await shot("13-propose-level");

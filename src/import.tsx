@@ -30,7 +30,7 @@ import {
   noticeOk,
   PageTitle,
 } from "./layout";
-import { CAMPS, campPassedCol, campYearCol, LEVELS, type LevelCode, levelOnCol } from "./levels";
+import { CAMPS, campOnCol, campPassedCol, LEVELS, type LevelCode, levelOnCol } from "./levels";
 import { todayVN } from "./member-rules";
 import type { UnitEnv } from "./unit";
 import { type Cell, MAX_FILE_BYTES, type Row } from "./xlsx";
@@ -638,10 +638,10 @@ const memberValues = (
 ) => {
   const levels: Record<string, string | null> = {};
   for (const l of LEVELS) levels[levelOnCol(l.code)] = r.levels[l.code] ?? null;
-  const camps: Record<string, number | boolean | null> = {};
+  const camps: Record<string, string | boolean | null> = {};
   for (const k of CAMPS) {
     const v = r.camps[k.code];
-    camps[campYearCol(k.code)] = v?.year ?? null;
+    camps[campOnCol(k.code)] = v?.on ?? null;
     camps[campPassedCol(k.code)] = v?.passed ?? false;
   }
   return {

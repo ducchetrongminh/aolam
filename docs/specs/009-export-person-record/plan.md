@@ -21,7 +21,7 @@ Three layers, bottom up.
    `writeZip`) and `src/record-pdf.ts` (own PDF writer, embedded Tinos subset; ADR 0020). A
    route per person returns the file.
 
-**Layout (designed here, PO reviews a sample from T8 on):** A4 portrait, 20 mm margins, Tinos or
+**Layout (designed here, PO reviews a sample from T8 on):** A4 portrait, 20 mm left and right, 12 mm top and bottom, Tinos or
 Times New Roman 11 pt, headings 12 pt bold capitals. Top: unit name centred; below, "Số danh bộ
 Gia đình: …… Số danh bộ BHD: ……" on one line. Section A: one field per line, label left,
 value over a dotted leader to the right edge; a 30×40 mm photo box at the top right of the
