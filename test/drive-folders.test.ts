@@ -11,6 +11,7 @@ vi.mock("../src/google", () => ({
 }));
 
 import { app } from "../src/app";
+import { forgetAccessToken } from "../src/drive";
 import { encryptToken } from "../src/drive-crypto";
 import { FakeDrive } from "./fake-drive";
 import {
@@ -290,5 +291,120 @@ describe("isolation", () => {
   it("Đoàn sinh page links to the folder", async () => {
     const html = await (await call(`/don-vi/${A}/doan-sinh/${S}`, sess.plain)).text();
     expect(html).toContain(tep(`/di/member/${S}`));
+  });
+});
+
+describe("new folder (AC 10)", () => {
+  const form = (name: string) => ({
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ ten: name }).toString(),
+  });
+  const send = (path: string, cookie: string, name: string) =>
+    app.request(
+      `http://localhost${path}`,
+      { ...form(name), headers: { ...form(name).headers, cookie } },
+      env,
+    );
+  let khac: number;
+  beforeEach(async () => {
+    await connected(A);
+    const { to } = await open("/di/unit/khac", sess.plain);
+    khac = Number(to.split("/").pop());
+  });
+
+  it("the open folder shows the button; the form page asks for a name", async () => {
+    const html = await (await call(tep(`/${khac}`), sess.plain)).text();
+    expect(html).toContain(`href="${tep(`/${khac}/thu-muc`)}"`);
+    const f = await (await call(tep(`/${khac}/thu-muc`), sess.plain)).text();
+    expect(f).toContain("Tên thư mục");
+    expect(f).toContain("Trường có dấu * là bắt buộc");
+    expect(f).toContain('maxlength="200"');
+  });
+
+  it("any Huynh trưởng makes a folder: on Drive under the parent and in the list", async () => {
+    const r = await send(tep(`/${khac}/thu-muc`), sess.plain, "  Họp   năm 2026 ");
+    expect(r.status).toBe(303);
+    const row = (await folderRows()).find((x) => x.name === "Họp năm 2026");
+    expect(row.slot).toBeNull();
+    expect(row.subject).toBe("unit");
+    expect(row.parent_id).toBe(khac);
+    expect(row.manager_only).toBe(false);
+    const made = drive.items.get(row.drive_id);
+    expect(made?.name).toBe("Họp năm 2026");
+    expect(made?.parents).toEqual([row.drive_parent_id]);
+    expect(r.headers.get("location")).toBe(tep(`/${khac}`));
+    expect(await (await call(tep(`/${khac}`), sess.mgr)).text()).toContain("Họp năm 2026");
+    expect(row.created_by).not.toBeNull();
+  });
+
+  it("inside a Đoàn sinh folder it copies the subject", async () => {
+    const { to } = await open(`/di/member/${S}/giay_to`, sess.plain);
+    await send(`${to}/thu-muc`, sess.plain, "Năm 2026");
+    const row = (await folderRows()).find((x) => x.name === "Năm 2026");
+    expect(row.subject).toBe("member");
+    expect(row.member_id).toBe(S);
+    expect(row.troop_id).toBeNull();
+  });
+
+  it("empty, too long and duplicate names are refused with the form again", async () => {
+    for (const n of ["", "   ", "x".repeat(201)]) {
+      const r = await send(tep(`/${khac}/thu-muc`), sess.plain, n);
+      expect(r.status, n).toBe(400);
+    }
+    expect(await (await send(tep(`/${khac}/thu-muc`), sess.plain, "")).text()).toContain(
+      "Nhập tên thư mục",
+    );
+    await send(tep(`/${khac}/thu-muc`), sess.plain, "Trùng");
+    const dup = await send(tep(`/${khac}/thu-muc`), sess.mgr, " trùng ");
+    expect(dup.status).toBe(400);
+    expect(await dup.text()).toContain("Đã có thư mục tên này");
+    expect((await folderRows()).filter((x) => x.name === "Trùng")).toHaveLength(1);
+  });
+
+  it("a name equal to a fixed sub-folder is refused", async () => {
+    const { to } = await open(`/di/member/${S}`, sess.plain);
+    const r = await send(`${to}/thu-muc`, sess.plain, "giấy tờ");
+    expect(r.status).toBe(400);
+  });
+
+  it("not in the lists the app fills, not in Sao lưu, not in another unit", async () => {
+    const doan = (await open("/di/unit/doan", sess.plain)).to;
+    expect((await send(`${doan}/thu-muc`, sess.plain, "X")).status).toBe(403);
+    expect((await call(`${doan}/thu-muc`, sess.plain)).status).toBe(403);
+    const sl = (await open("/di/unit/sao_luu", sess.mgr)).to;
+    expect((await send(`${sl}/thu-muc`, sess.mgr, "X")).status).toBe(403);
+    expect((await send(`${sl}/thu-muc`, sess.plain, "X")).status).toBe(404);
+    const html = await (await call(doan, sess.plain)).text();
+    expect(html).not.toContain("/thu-muc");
+    expect((await send(tep(`/${MISSING_ID}/thu-muc`), sess.plain, "X")).status).toBe(404);
+  });
+
+  it("Drive down: 502 and no row; lost: connection marked", async () => {
+    drive.fail = [{ status: 503 }];
+    expect((await send(tep(`/${khac}/thu-muc`), sess.plain, "Mới")).status).toBe(502);
+    expect((await folderRows()).some((x) => x.name === "Mới")).toBe(false);
+    drive.refreshTokens = new Set();
+    forgetAccessToken(A);
+    await send(tep(`/${khac}/thu-muc`), sess.mgr, "Mới");
+    const { rows } = await owner.query(`select status from drive_connection where unit_id = $1`, [
+      A,
+    ]);
+    expect(rows[0].status).toBe("lost");
+  });
+
+  it("two at once with the same name make one", async () => {
+    await Promise.all([
+      send(tep(`/${khac}/thu-muc`), sess.mgr, "Một"),
+      send(tep(`/${khac}/thu-muc`), sess.plain, "Một"),
+    ]);
+    expect((await folderRows()).filter((x) => x.name === "Một")).toHaveLength(1);
+  });
+
+  it("Drive not connected: refused", async () => {
+    await owner.query(`update drive_connection set status = 'lost' where unit_id = $1`, [A]);
+    expect((await send(tep(`/${khac}/thu-muc`), sess.plain, "Mới")).status).toBe(409);
+    const html = await (await call(tep(`/${khac}`), sess.plain)).text();
+    expect(html).not.toContain("/thu-muc");
   });
 });

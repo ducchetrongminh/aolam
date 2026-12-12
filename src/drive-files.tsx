@@ -1,11 +1,13 @@
 import { and, asc, desc, eq, ne } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
-import { driveConnection, driveFile, member, troop } from "./db/schema";
+import { driveConnection, driveFile, driveFolder, member, troop } from "./db/schema";
 import { DriveError, DriveLost, driveFor } from "./drive";
 import { allFolders, ensurePath, type FolderRow, fileCounts } from "./drive-folders";
 import {
+  canCreateChild,
   canView,
+  cleanFolderName,
   type FolderInfo,
   folderPlan,
   type Slot,
@@ -15,7 +17,7 @@ import {
   type UnitSlot,
 } from "./drive-tree";
 import { parseId } from "./ids";
-import { btnSecondary, card, Layout, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, card, Field, input, Layout, PageTitle } from "./layout";
 import type { UnitEnv } from "./unit";
 
 // Browsing the unit's files as folders (spec 013, ADR 0027). Every Huynh trưởng may look; what the
@@ -377,10 +379,18 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
   ).map((r) => ({ ...r.f, by: r.by }));
   const notice = stateNotice(c, conn?.status ?? null, configured(c));
   const empty = items.length === 0 && files.length === 0;
+  const canAdd = conn?.status === "ok" && canCreateChild(infoOf(f, null));
   return c.html(
     <Layout title={f.name} loggedIn>
       <PageTitle eyebrow={u.unitName}>{f.name}</PageTitle>
       <Crumbs c={c} chain={chain} />
+      {canAdd && (
+        <p class="mt-4">
+          <a href={`${tep(c)}/${f.id}/thu-muc`} class={`${btnSecondary} w-full md:w-auto`}>
+            Tạo thư mục
+          </a>
+        </p>
+      )}
       {notice && <div class="mt-4 md:max-w-xl">{notice}</div>}
       {items.length > 0 && <FolderList items={items} />}
       {files.length > 0 && <FileList files={files} />}
@@ -392,4 +402,172 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
       )}
     </Layout>,
   );
+});
+
+const NAME_MAX = 200;
+
+async function folderForNew(c: Ctx) {
+  const id = parseId(c.req.param("folderId"));
+  const u = c.var.unit;
+  const f = id ? (await allFolders(u.tx)).find((r) => r.id === id) : undefined;
+  if (!f || !canView(u.roles, infoOf(f, null))) return { err: notFound(c) } as const;
+  if (!canCreateChild(infoOf(f, null)))
+    return {
+      err: c.html(
+        <Layout title="Không tạo được" loggedIn>
+          <PageTitle eyebrow={u.unitName}>Không tạo được thư mục</PageTitle>
+          <p class="mt-3 mb-6 text-stone-700">
+            Thư mục này do ứng dụng tự lập, không thêm thư mục con được.
+          </p>
+          <a href={`${tep(c)}/${f.id}`} class={`${btnSecondary} w-full md:w-auto`}>
+            Về thư mục
+          </a>
+        </Layout>,
+        403,
+      ),
+    } as const;
+  return { f } as const;
+}
+
+const NewFolderForm = (p: {
+  c: Ctx;
+  f: FolderRow;
+  chain: FolderRow[];
+  value: string;
+  error?: string;
+}) => (
+  <Layout title="Tạo thư mục" loggedIn>
+    <PageTitle eyebrow={p.c.var.unit.unitName}>Tạo thư mục</PageTitle>
+    <p class="mt-2 text-base text-stone-600">Trong: {p.chain.map((x) => x.name).join(" › ")}</p>
+    <form method="post" action={`${tep(p.c)}/${p.f.id}/thu-muc`} class="md:max-w-xl" novalidate>
+      <p class="mt-4 text-sm text-stone-600">Trường có dấu * là bắt buộc.</p>
+      <Field
+        id="ten"
+        label={
+          <>
+            Tên thư mục <span class="text-red-700">*</span>
+          </>
+        }
+        hint={`Tối đa ${NAME_MAX} ký tự`}
+        error={p.error ? `✕ ${p.error}` : undefined}
+      >
+        <input
+          id="ten"
+          name="ten"
+          type="text"
+          maxlength={NAME_MAX}
+          value={p.value}
+          autofocus
+          aria-required="true"
+          aria-invalid={p.error ? "true" : undefined}
+          class={`${input} ${p.error ? "border-2 border-red-600" : ""}`}
+        />
+      </Field>
+      <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+        <a href={`${tep(p.c)}/${p.f.id}`} class={asLink}>
+          Hủy
+        </a>
+        <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
+          Tạo thư mục
+        </button>
+      </div>
+    </form>
+  </Layout>
+);
+
+function chainOf(rows: FolderRow[], f: FolderRow): FolderRow[] {
+  const chain: FolderRow[] = [];
+  for (
+    let x: FolderRow | undefined = f;
+    x && chain.length < 20;
+    x = rows.find((r) => r.id === x?.parentId)
+  )
+    chain.unshift(x);
+  return chain;
+}
+
+driveFiles.get("/don-vi/:unit/tep/:folderId/thu-muc", async (c) => {
+  const r = await folderForNew(c);
+  if ("err" in r) return r.err;
+  const rows = await allFolders(c.var.unit.tx);
+  return c.html(<NewFolderForm c={c} f={r.f} chain={chainOf(rows, r.f)} value="" />);
+});
+
+driveFiles.post("/don-vi/:unit/tep/:folderId/thu-muc", async (c) => {
+  const u = c.var.unit;
+  const r = await folderForNew(c);
+  if ("err" in r) return r.err;
+  const parent = r.f;
+  const conn = await connectionOf(c);
+  if (conn?.status !== "ok")
+    return c.html(
+      <Layout title="Tạo thư mục" loggedIn>
+        <PageTitle eyebrow={u.unitName}>Chưa tạo được thư mục</PageTitle>
+        <p class="mt-3 mb-6 text-stone-700">Drive chưa kết nối. Xem trang Tệp để biết thêm.</p>
+        <a href={`${tep(c)}/${parent.id}`} class={`${btnSecondary} w-full md:w-auto`}>
+          Về thư mục
+        </a>
+      </Layout>,
+      409,
+    );
+  const body = await c.req.parseBody();
+  const raw = typeof body.ten === "string" ? body.ten : "";
+  const again = async (error: string) =>
+    c.html(
+      <NewFolderForm
+        c={c}
+        f={parent}
+        chain={chainOf(await allFolders(u.tx), parent)}
+        value={raw.slice(0, NAME_MAX)}
+        error={error}
+      />,
+      400,
+    );
+  const name = cleanFolderName(raw);
+  if (!raw.trim()) return again("Nhập tên thư mục.");
+  if (raw.trim().length > NAME_MAX) return again(`Tên dài tối đa ${NAME_MAX} ký tự.`);
+  const key = (x: string) => x.normalize("NFC").toLocaleLowerCase("vi");
+  const drive = driveOf(c, conn);
+  try {
+    // One at a time per unit: the check for a twin and the insert must not interleave.
+    await u.tx.select().from(driveConnection).for("update");
+    const rows = await allFolders(u.tx);
+    const taken = [
+      ...rows.filter((x) => x.parentId === parent.id).map((x) => x.name),
+      ...(await systemChildren(c, parent.slot as Slot | null, parent)).map((x) => x.name),
+    ];
+    if (taken.some((t) => key(t) === key(name))) return again("Đã có thư mục tên này.");
+    const driveId = await drive.ensureFolder(name, parent.driveId);
+    await u.tx.insert(driveFolder).values({
+      unitId: u.unitId,
+      parentId: parent.id,
+      subject: parent.subject,
+      troopId: parent.troopId,
+      memberId: parent.memberId,
+      slot: null,
+      name,
+      driveId,
+      driveParentId: parent.driveId,
+      managerOnly: parent.managerOnly,
+      createdBy: u.leader.id,
+    });
+    return c.redirect(`${tep(c)}/${parent.id}`, 303);
+  } catch (e) {
+    if (e instanceof DriveLost) {
+      await markLost(c);
+      return c.redirect(`${tep(c)}/${parent.id}`, 303);
+    }
+    if (e instanceof DriveError)
+      return c.html(
+        <Layout title="Tạo thư mục" loggedIn>
+          <PageTitle eyebrow={u.unitName}>Chưa tạo được thư mục</PageTitle>
+          <p class="mt-3 mb-6 text-stone-700">Drive chưa trả lời. Thử lại sau ít phút.</p>
+          <a href={`${tep(c)}/${parent.id}`} class={`${btnSecondary} w-full md:w-auto`}>
+            Về thư mục
+          </a>
+        </Layout>,
+        502,
+      );
+    throw e;
+  }
 });
