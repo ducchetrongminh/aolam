@@ -48,6 +48,7 @@ Thường vụ và Quản trị viên (người quản lý) tải về **một t
 - Định dạng khác (CSV, PDF), báo cáo theo Nội quy, in danh bộ.
 - Khôi phục: nhập lại tệp này vào ứng dụng.
 - Sao lưu tự động theo lịch.
+  *(12/12/2026, spec 013: thêm nút "Lưu bản sao lưu lên Drive" trên trang này, gửi đúng tệp Excel này lên Tệp › Hành chính › Sao lưu. Vẫn không tự động theo lịch.)*
 - Lịch sử thay đổi (ứng dụng không lưu).
 
 ## Câu hỏi mở

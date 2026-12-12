@@ -39,7 +39,7 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   note), hand-made items ignored — covers AC 23, 24
 - [x] T10 Đoàn sinh follows Đoàn: member folders listed by `member.troop_id`, moved on Drive on open
   (≤ 5 per open), failure tolerated; no change in spec 001's handler — covers AC 9
-- [ ] T11 Backup and links to other work: backup button on `/xuat-du-lieu` and script (mock first);
+- [x] T11 Backup and links to other work: backup button on `/xuat-du-lieu` and script (mock first);
   unit delete revokes the token best effort (spec 005), Đoàn / Đoàn sinh / Huynh trưởng delete
   cascade tests, export and feedback-debug token-leak tests, data terms text + `TERMS_VERSION` bump,
   dated notes in ADR 0009/0010 and spec 006, runbook (Google Cloud OAuth in production, redirect

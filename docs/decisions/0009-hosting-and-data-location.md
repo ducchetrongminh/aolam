@@ -72,3 +72,8 @@ Option 1 (PO, 2026-12-07).
   too.
 - Someone besides Claude must hold the Cloudflare, Neon, GitHub and backup-key
   credentials.
+
+## Note, 12/12/2026 (spec 013)
+Files (photos, papers, backups) are not stored on this stack: they live in each unit's own Google
+Drive (`drive.file` scope; the browser uploads straight to Google). Google therefore also holds
+unit data, with the unit's own account. See ADR 0024 and 0027, and the data terms (Điều 5, 7, 8).

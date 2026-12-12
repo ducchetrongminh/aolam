@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { unit } from "./db/schema";
+import { driveConnection, unit } from "./db/schema";
+import { revokeDrive } from "./drive-connect";
 import { managersOnly } from "./invite";
 import {
   btnDanger,
@@ -169,6 +170,9 @@ deleteUnit.post("/don-vi/:unit/xoa/xac-nhan", async (c) => {
   if (u.deleteRequestedAt) return c.redirect(`${here(c)}/xoa`, 303);
   const typed = same((await c.req.parseBody()).ten);
   if (!typed || typed !== same(u.unitName)) return confirmPage(c, true);
+  // The files stay on the unit's Drive; only our access to it ends (spec 013 AC 26). A unit that
+  // waits can still cancel: it then finds Drive "lost" and connects again.
+  if (await revokeDrive(c)) await u.tx.update(driveConnection).set({ status: "lost" });
   if ((await countDoanSinh(u.tx)) > 0) {
     await u.tx.execute(sql`select request_unit_delete(${u.unitId}::integer)`);
     return c.redirect(`${here(c)}/xoa`, 303);

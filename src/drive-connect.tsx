@@ -410,18 +410,25 @@ driveConnect.get("/don-vi/:unit/drive/ngat", managersOnly, async (c) => {
   );
 });
 
+/** Best effort: a Google that cannot be reached must not keep the unit connected. */
+export async function revokeDrive(c: Context<UnitEnv>): Promise<boolean> {
+  const conn = await connectionOf(c);
+  if (!conn) return false;
+  try {
+    await driveFor(c.var.env, {
+      unitId: c.var.unit.unitId,
+      keyVersion: conn.keyVersion,
+      tokenEnc: conn.tokenEnc,
+    }).revoke();
+  } catch {}
+  return true;
+}
+
 driveConnect.post("/don-vi/:unit/drive/ngat", managersOnly, async (c) => {
   const u = c.var.unit;
   const conn = await connectionOf(c);
   if (conn) {
-    // Best effort: a Google that cannot be reached must not keep the unit connected.
-    try {
-      await driveFor(c.var.env, {
-        unitId: u.unitId,
-        keyVersion: conn.keyVersion,
-        tokenEnc: conn.tokenEnc,
-      }).revoke();
-    } catch {}
+    await revokeDrive(c);
     await u.tx.delete(driveFolder); // its files go with it; Drive is untouched
     await u.tx.delete(driveConnection);
   }
