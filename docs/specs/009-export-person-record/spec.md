@@ -2,8 +2,8 @@
 
 Trạng thái: Approved
 Phê duyệt: PO duyệt nội dung ngày 11/12/2026 (yêu cầu lập kế hoạch); chính thức khi PO merge PR này
-Sửa đổi 12/12/2026 (PO): Huynh trưởng nhập được quá trình tu học lúc còn là Đoàn sinh; trại Đoàn sinh lưu ngày thay năm; số danh bộ Gia đình tự điền, đơn vị chỉnh định dạng; số quyết định không bắt buộc.
-Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu cho chủ thể dữ liệu); issue https://github.com/ducchetrongminh/aolam/issues/48 (xuất để in đoàn phả); spec 001 (Đoàn sinh); spec 002 (Huynh trưởng); spec 003 (nhập Excel: cột trại đổi từ năm sang ngày); spec 006 (xuất cả đơn vị ra Excel); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0015 (mã số nguyên)
+Sửa đổi 12/12/2026 (PO, lần 2): giữ 4 bậc ngành Thanh; số danh bộ một dãy chung, không trùng, không đặt lại theo năm, chỉ Đoàn sinh đã phát nguyện được tự điền. Sửa đổi 12/12/2026 (PO): Huynh trưởng nhập được quá trình tu học lúc còn là Đoàn sinh; trại Đoàn sinh lưu ngày thay năm; số danh bộ Gia đình tự điền, đơn vị chỉnh định dạng; số quyết định không bắt buộc.
+Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/86 (hỏi lại khi điều khoản đổi, làm riêng); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu cho chủ thể dữ liệu); issue https://github.com/ducchetrongminh/aolam/issues/48 (xuất để in đoàn phả); spec 001 (Đoàn sinh); spec 002 (Huynh trưởng); spec 003 (nhập Excel: cột trại đổi từ năm sang ngày); spec 006 (xuất cả đơn vị ra Excel); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0015 (mã số nguyên)
 
 ## Tại sao
 Hai nhu cầu, cùng một việc: lấy hồ sơ của **một người** ra tệp.
@@ -45,12 +45,14 @@ Thêm vào hồ sơ (nhập ở form sửa Đoàn sinh và form sửa Huynh trư
 - Các trường mới có trong tệp Excel (spec 006) và nhập từ Excel (spec 003) chỉ đổi cột trại từ năm sang ngày; các trường khác chưa nhập từ Excel.
 - Điều khoản sử dụng (danh mục dữ liệu thu thập) thêm: nơi sinh, địa chỉ, tên cha mẹ, Bổn sư, số danh bộ, số quyết định.
 
-### 3b. Số danh bộ Gia đình: tự điền, đơn vị chỉnh định dạng, sửa tay được (PO)
+### 3b. Số danh bộ Gia đình: tự điền khi phát nguyện, không trùng, sửa tay được (PO)
+- **Một dãy số chung** cho cả đơn vị (Đoàn sinh và Huynh trưởng), **không đặt lại theo năm**.
 - Đơn vị đặt **định dạng** một lần trong cài đặt đơn vị (Thường vụ, Quản trị viên): tiền tố, số chữ số của phần số, và số bắt đầu. Ví dụ tiền tố "ĐS-", 3 chữ số, bắt đầu 1 cho "ĐS-001, ĐS-002, …". Có xem trước 3 số đầu.
-- Mỗi **loại** (Đoàn sinh, Huynh trưởng) một dãy số riêng, có định dạng riêng (xem câu hỏi mở 4).
-- KHI thêm người mới (thêm tay hoặc nhập Excel) mà để trống số danh bộ THÌ ứng dụng **tự điền** số kế tiếp của dãy; người thêm sửa tay được ngay trên form.
-- Số đã điền **sửa tay được** bất kỳ lúc nào, và xóa trống được. Sửa tay không làm đổi dãy tự động. Nếu số sửa tay trùng số của người khác trong cùng loại, form báo trùng và hỏi "Vẫn lưu" (không chặn, vì đơn vị có thể đang dùng số cũ).
-- Nút **"Điền số danh bộ cho người chưa có"** (người quản lý): điền cho mọi người của loại đó còn trống, theo thứ tự ngày vào đơn vị rồi mã; có hỏi xác nhận kèm số người sẽ được điền.
+- **Chỉ Đoàn sinh đã phát nguyện mới có số** (PO): KHI lưu một Đoàn sinh có ngày phát nguyện mà chưa có số THÌ ứng dụng **tự điền** số kế tiếp của dãy (thêm mới, sửa, hay nhập Excel). Đoàn sinh chưa phát nguyện không có số tự điền. Người sửa vẫn thấy và sửa tay được số vừa điền ngay trên form.
+- **Huynh trưởng không tự điền số**; nhập tay được (Huynh trưởng vốn từng là Đoàn sinh giữ số đã có; Huynh trưởng từ nơi khác nhập số cũ của mình), cùng dãy chung nên cũng không được trùng. (Câu hỏi mở 4 xác nhận.)
+- **Không được trùng** (PO): trong một đơn vị mỗi số chỉ có một người, cả Đoàn sinh lẫn Huynh trưởng. Sửa tay thành số của người khác thì từ chối, báo tên người đang giữ số đó. So sánh bỏ qua chữ hoa, chữ thường và khoảng trắng đầu cuối. Số tự điền bỏ qua số đã có người giữ.
+- Số đã điền **sửa tay được** bất kỳ lúc nào, và xóa trống được. Sửa tay không làm đổi dãy tự động. Xóa ngày phát nguyện không xóa số đã có.
+- Nút **"Điền số danh bộ cho người chưa có"** (người quản lý): điền cho mọi Đoàn sinh đã phát nguyện còn trống, theo thứ tự ngày phát nguyện rồi mã; có hỏi xác nhận kèm số người sẽ được điền.
 - **Số danh bộ BHD** do Ban Hướng Dẫn cấp trên cấp, nhập tay, không tự điền.
 - Đổi định dạng không đổi số đã điền.
 
@@ -86,10 +88,12 @@ Lưu thêm
 - [ ] KHI nhập trại THÌ nhập là ngày, không phải năm; dữ liệu cũ có năm 2020 hiển thị 01/01/2020 sau khi chuyển.
 - [ ] KHI nhập ngày vào tương lai, hoặc ngày phát nguyện trước ngày vào, THÌ báo lỗi như Đoàn sinh (spec 001).
 - [ ] KHI số quyết định có mà bậc hoặc trại chưa có ngày THÌ báo lỗi (như ngày thi cần ngày lên bậc); số quyết định để trống vẫn lưu được.
-- [ ] KHI đơn vị đặt định dạng "ĐS-" + 3 chữ số, bắt đầu 1, rồi thêm Đoàn sinh mới để trống số THÌ người đó có "ĐS-001"; người kế tiếp "ĐS-002".
+- [ ] KHI đơn vị đặt định dạng "ĐS-" + 3 chữ số, bắt đầu 1, rồi lưu Đoàn sinh có ngày phát nguyện mà chưa có số THÌ người đó có "ĐS-001"; người kế tiếp "ĐS-002".
+- [ ] KHI lưu Đoàn sinh chưa có ngày phát nguyện THÌ không có số tự điền; thêm ngày phát nguyện rồi lưu THÌ có số.
+- [ ] KHI lưu Huynh trưởng THÌ không có số tự điền; nhập tay được.
 - [ ] KHI sửa tay số danh bộ thành giá trị khác THÌ lưu giá trị đó; dãy tự động không đổi; thêm người kế tiếp vẫn nhận số kế tiếp của dãy.
-- [ ] KHI sửa tay số trùng số của người khác cùng loại THÌ form báo trùng, chỉ lưu khi bấm "Vẫn lưu".
-- [ ] KHI bấm "Điền số danh bộ cho người chưa có" rồi xác nhận THÌ mọi người còn trống của loại đó có số, theo ngày vào đơn vị rồi mã; người đã có số không bị đổi.
+- [ ] KHI sửa tay số trùng số của người khác (Đoàn sinh hoặc Huynh trưởng, hoa thường khác nhau, thừa khoảng trắng) THÌ từ chối, báo tên người đang giữ; không lưu.
+- [ ] KHI bấm "Điền số danh bộ cho người chưa có" rồi xác nhận THÌ mọi Đoàn sinh đã phát nguyện còn trống có số, theo ngày phát nguyện rồi mã; Đoàn sinh chưa phát nguyện, Huynh trưởng và người đã có số không bị đổi; số đã có người giữ (nhập tay) được bỏ qua.
 - [ ] KHI đổi định dạng THÌ số của người đã có không đổi; người thêm sau theo định dạng mới.
 - [ ] KHI Huynh trưởng thường (không quản lý) THÌ không đổi được định dạng; đơn vị B không đổi được định dạng của đơn vị A.
 - [ ] Người quản lý đơn vị A không đọc, không sửa được các trường mới của đơn vị B.
@@ -101,15 +105,13 @@ Lưu thêm
 - Ảnh chân dung (ô ảnh để trống, dán tay).
 - Cấp Huynh trưởng Tập, Tín, Tấn, Dũng; sách tịch; quyết định thuyên chuyển, khen thưởng, kỷ luật.
 - Nhập các trường mới từ tệp Excel (spec 003), trừ cột trại đổi sang ngày; làm sau.
-- Bắt đồng ý lại điều khoản khi điều khoản đổi: ứng dụng chỉ ghi phiên bản điều khoản lúc tạo đơn vị, chưa có luồng hỏi lại; nếu PO muốn thì làm spec riêng.
+- Bắt đồng ý lại điều khoản khi điều khoản đổi: ứng dụng chỉ ghi phiên bản điều khoản lúc tạo đơn vị, chưa có luồng hỏi lại; tách ra issue https://github.com/ducchetrongminh/aolam/issues/86 (PO, 12/12/2026). Spec này chỉ đổi chữ và tăng `TERMS_VERSION`.
 - Điểm danh trong hồ sơ; ghi lại việc đã xuất (PO, 11/12/2026).
 - Xử lý yêu cầu xóa dữ liệu, đăng xuất khỏi mọi thiết bị: tách spec riêng.
 - Chủ thể dữ liệu tự tải: họ không đăng nhập; Huynh trưởng tải và gửi.
 - Cập nhật hồ sơ đánh giá tác động xử lý dữ liệu (PO, 11/12/2026: khỏi).
 
 ## Câu hỏi mở (PO trả lời trước khi `/build`)
-Đã trả lời 12/12/2026: (0) hồ sơ Huynh trưởng giữ như trang chi tiết, quản lý hoặc chính người đó; (1) trại lưu ngày; số quyết định không bắt buộc.
+Đã trả lời 12/12/2026: hồ sơ Huynh trưởng giữ như trang chi tiết; trại lưu ngày; số quyết định không bắt buộc; **giữ 4 bậc ngành Thanh (Hòa, Minh, Kiến, Trực)**, mẫu in đủ 12 bậc; điều khoản: chỉ đổi chữ ở spec này, việc hỏi lại làm ở issue #86; số danh bộ một dãy chung, không trùng, chỉ Đoàn sinh đã phát nguyện được tự điền.
 
-2. **Ngành Thanh có mấy bậc?** Bản Nội quy trong repo (`NQ V.24.3`, bản 2020 lấy từ trang GĐPT An Giang) ghi 4 bậc Hòa, Minh, Kiến, Trực, mỗi bậc 3 năm. Sổ in sẵn của PO chỉ có Hòa và Trực. Me không tìm được văn bản sửa đổi chính thức trên mạng (chỉ thấy một đề xuất năm 2012 của tiểu ban tu chỉnh chương trình, gộp thành hai bậc Hòa, Trực mỗi bậc 2 năm; chưa phải Nội quy). PO xác nhận: ngành Thanh hiện có những bậc nào, và nếu chỉ còn Hòa, Trực thì Minh, Kiến đã lưu cho Đoàn sinh cũ xử lý ra sao (giữ để xem, ẩn khỏi form và mẫu)? Cần cả số năm mỗi bậc nếu ứng dụng dùng để nhắc. Nếu đúng là sửa đổi thì cần bản Nội quy mới để thay `docs/domain/noi-quy-gdpt.md`.
-3. **Điều khoản sử dụng**: nội dung phải đổi (thêm loại dữ liệu mới) nên đổi `TERMS_VERSION`. Ứng dụng hiện chưa có luồng bắt đơn vị đồng ý lại. Làm spec riêng cho việc đó, hay chỉ đổi chữ trước mắt?
-4. **Số danh bộ**: mỗi loại (Đoàn sinh, Huynh trưởng) một dãy riêng, hay một dãy chung cho cả Gia đình? Kế hoạch giả định mỗi loại một dãy. Thêm: dãy có cần đặt lại theo năm (vd. "2026-001") không?
+4. **Huynh trưởng và số danh bộ**: me hiểu "chỉ Đoàn sinh đã phát nguyện mới có số" là: tự điền chỉ cho Đoàn sinh đã phát nguyện; Huynh trưởng không tự điền, nhập tay được và vẫn không trùng. Huynh trưởng vốn là Đoàn sinh của đơn vị thì giữ số cũ. Đúng không, hay Huynh trưởng không có số danh bộ Gia đình (bỏ trường này khỏi mẫu Huynh trưởng)?

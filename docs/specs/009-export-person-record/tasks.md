@@ -1,17 +1,17 @@
 # Tasks 009: Export a person's record
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. T1 to T7 do not need ADR 0020; T8
-onward need it Accepted. ADR 0019 before T1. Spec 009 open questions: 2 (số bậc ngành Thanh)
-before T2 and T7; 4 (dãy số danh bộ) before T3; 3 (điều khoản) before T6.
+onward need it Accepted. ADR 0019 before T1. Spec 009 open questions: 4 (Huynh trưởng và số danh bộ)
+before T3. Answered: ngành Thanh keeps 4 bậc; terms re-consent is issue #86.
 
 - [ ] T1 Camp year → date: migration (1 January of the year), schema, forms, rules, spec 003
   import columns, spec 006 export columns; amend specs 001, 003, 006 headers — covers S2b
 - [ ] T2 Migration and schema: personal columns, decision numbers, Huynh trưởng bậc and camp
   columns, `LEADER_LEVELS`, `LEADER_CAMPS`, checks "number needs date", catalog and isolation
   tests — covers S4, S5
-- [ ] T3 Số danh bộ: `register_sequence` table, `create_unit` and migration rows, format and
-  duplicate rules, auto number on add (form and import), unit settings card, "fill the empty
-  ones" — covers N1–N6
+- [ ] T3 Số danh bộ: `register_sequence` table (one per unit), unique index, `create_unit` and
+  migration rows, format and duplicate rules, auto number when a Đoàn sinh has a vow date
+  (form and import), unit settings card, "fill the empty ones" — covers N1–N6
 - [ ] T4 Đoàn sinh form and detail page: new fields, decision number beside each bậc and camp,
   validation — covers S1, S3
 - [ ] T5 Huynh trưởng edit form and detail page: personal fields, dates, bậc and camps from

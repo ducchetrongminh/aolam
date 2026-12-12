@@ -67,16 +67,21 @@ with the bậc and camps of their Đoàn sinh years (no new column for that). Mi
 year: `camp_<code>_on = make_date(camp_<code>_year, 1, 1)`, then drop the year column; the
 `camp_*_passed` check becomes "passed needs a date".
 
-**Số danh bộ sequence** — new table `register_sequence` (`unit_id`, `member_kind`, `prefix`,
-`digits`, `next_no`; primary key `(unit_id, member_kind)`; row-level security and policy as
-every table; composite foreign key to `unit`). Rows for existing units come from the
-migration and for new units from `create_unit` (defaults: prefix empty, 3 digits, next 1).
-"Next number" is `UPDATE register_sequence SET next_no = next_no + 1 … RETURNING`, inside the
-request's transaction, so two people adding at once never get the same number. Formatting
-(`formatRegisterNo(prefix, digits, n)`) and the duplicate check live in `member-rules.ts`.
-A hand-edited number never touches the sequence. "Fill the empty ones" runs in one
-transaction: members of the kind with a null number, ordered by `joined_on` (nulls last) then
-id; each takes the next number. Only the family number is generated; the BHD number is typed.
+**Số danh bộ sequence** — new table `register_sequence` (`unit_id` primary key, `prefix`,
+`digits`, `next_no`; row-level security and policy as every table; foreign key to `unit`): one
+sequence per unit, shared by Đoàn sinh and Huynh trưởng, never reset. Rows for existing units
+come from the migration and for new units from `create_unit` (defaults: prefix empty, 3
+digits, next 1). **Uniqueness is a database rule**: unique index on
+`(unit_id, lower(trim(family_register_no)))` where not null, so a race or a bug cannot create a
+duplicate; the form checks first to name the holder (`member-rules.ts`: `formatRegisterNo`,
+`normaliseRegisterNo`). Taking the next number is a loop inside the request's transaction:
+`UPDATE register_sequence SET next_no = next_no + 1 … RETURNING` (the row lock serialises two
+saves), format it, skip it if the unique index already has it (a hand-typed number), repeat.
+A hand-edited number never touches the sequence. **When it is assigned**: on saving a Đoàn sinh
+(form, import) whose `vow_on` is set and `family_register_no` is empty; never for Huynh trưởng
+and never from removing a vow date. "Fill the empty ones": Đoàn sinh with `vow_on` and a null
+number, ordered by `vow_on` then id, in one transaction. Only the family number is generated;
+the BHD number is typed.
 
 Existing constraint `member_kind_fields` (a Đoàn sinh has Đoàn, birth date, gender) stays; no
 constraint demands the new fields. New checks: a decision number needs its date (per column,
@@ -84,12 +89,11 @@ generated like the exam-date checks). Row-level security: unchanged, same table.
 tests extend to the new columns.
 
 ## Screens / routes
-- Đoàn sinh edit form: new section "Lý lịch thêm", the số danh bộ field prefilled with the
-  next number on the add form, a number field next to each bậc, trại; trại fields become dates.
+- Đoàn sinh edit form: new section "Lý lịch thêm", the số danh bộ field (shown after the vow date is set; filled when saved), a number field next to each bậc, trại; trại fields become dates.
 - Huynh trưởng page (`?sua=ten` edit today edits name only): becomes an edit form with the
   personal fields, "Tu học lúc còn là Đoàn sinh" (the same bậc and camp rows as the Đoàn sinh
   form) and "Tu học Huynh trưởng" (Kiên … Lực, Lộc Uyển … Vạn Hạnh).
-- Unit settings (`unit-info.tsx`): "Số danh bộ" card per kind with prefix, digits, next number,
+- Unit settings (`unit-info.tsx`): one "Số danh bộ" card with prefix, digits, next number,
   a 3-number preview and the "Điền số cho người chưa có" button (confirmation page shows the
   count).
 - Detail pages of both: "Xuất hồ sơ" button, shows the new fields.
@@ -120,10 +124,10 @@ Test files: `test/member-data.test.ts` (columns, checks, isolation), `test/doan-
 | S1 save new Đoàn sinh fields | doan-sinh-form: round trip all fields, then all empty |
 | S2 save Huynh trưởng fields, incl. Đoàn sinh-era bậc and camps | leaders: round trip; record-page prints them |
 | S2b camp as date, old year migrated | member-data: migration test seeds a year, expects 1 January; form takes a date |
-| N1 auto number on add | doan-sinh-actions: add with blank number → `ĐS-001`, next `ĐS-002`; concurrent adds (two transactions) get different numbers |
+| N1 auto number on vow | doan-sinh-actions: save with vow date and blank number → `ĐS-001`, next `ĐS-002`; two concurrent saves get different numbers; no vow date → no number; Huynh trưởng → none; removing the vow date keeps the number |
 | N2 hand edit leaves sequence | doan-sinh-actions: edit to `X-9`, add another → still next of sequence |
-| N3 duplicate warning | doan-sinh-form: same number twice → warning, saved only with `xac-nhan=1` |
-| N4 fill empty | unit-info test: order by joined date then id; existing numbers untouched |
+| N3 no duplicates | doan-sinh-form and leaders: same number as another member (different case, extra spaces; Đoàn sinh vs Huynh trưởng) → refused with the holder's name; member-data: the unique index rejects a direct insert; the auto loop skips a taken number |
+| N4 fill empty | unit-info test: only Đoàn sinh with a vow date, order by vow date then id; existing numbers, Huynh trưởng and not-yet-vowed untouched; taken numbers skipped |
 | N5 format change | unit-info test: old numbers unchanged, new follow new format |
 | N6 who may change format | unit-info test per role; isolation test for unit B |
 | S3 date rules | member-rules / leaders: future join, vow before join |
@@ -144,6 +148,6 @@ Test files: `test/member-data.test.ts` (columns, checks, isolation), `test/doan-
   and Google Docs once (the PO's phone); dotted leaders use tab stops, which both support.
 - **Template differs from what the PO prints in the book**: the first sample (T8) goes to the PO
   before the PDF is built.
-- **More personal data** (addresses, parents' names): terms updated (T6); open question 3 of
-  the spec on re-consent.
+- **More personal data** (addresses, parents' names): terms updated (T6); the re-consent flow is issue #86 (out of scope);
+  this spec only changes the wording and `TERMS_VERSION`.
 - **Wide `member` table**: accepted in ADR 0019.
