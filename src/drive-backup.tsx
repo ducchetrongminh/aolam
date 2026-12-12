@@ -70,7 +70,7 @@ export function BackupArea(p: {
       data-start={`${p.home}/xuat-du-lieu/sao-luu/bat-dau`}
       data-done={`${p.home}/xuat-du-lieu/sao-luu/xong`}
       data-file={`${p.home}/xuat-du-lieu/tep`}
-      data-open={`${p.home}/tep/di/unit/sao_luu`}
+      data-open={`${p.home}/tep/file/`}
     >
       <div class="mt-6 flex flex-col gap-3 md:flex-row" data-s="idle">
         {p.download as never}
@@ -99,9 +99,10 @@ export function BackupArea(p: {
             </p>
             <a
               href={`${p.home}/tep/di/unit/sao_luu`}
+              data-f="open"
               class={`${btnSecondary} mt-4 w-full md:w-auto`}
             >
-              Mở thư mục Sao lưu
+              Mở tệp
             </a>
           </div>
           <div

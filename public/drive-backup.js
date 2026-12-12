@@ -37,6 +37,7 @@ if (root) {
       });
       const done = await postJson(root.dataset.done, { driveId: id });
       field("done-name").textContent = done.name || "";
+      if (done.id) field("open").href = root.dataset.open + done.id;
       show("done");
     } catch (e) {
       if (e instanceof UploadError && e.code === "lost") fail("⚠ Mất kết nối Drive", "Người quản lý cần kết nối lại Drive.");

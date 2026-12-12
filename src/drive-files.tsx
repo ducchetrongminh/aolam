@@ -976,7 +976,10 @@ export async function finishUploadIn(c: Ctx, f: FolderRow): Promise<Response> {
         uploadedBy: u.leader.id,
       })
       .onConflictDoNothing();
-    return c.json({ ok: true, name: cleanFileName(meta.name) });
+    const row = (
+      await u.tx.select({ id: driveFile.id }).from(driveFile).where(eq(driveFile.driveId, meta.id))
+    )[0];
+    return c.json({ ok: true, name: cleanFileName(meta.name), id: row?.id ?? null });
   } catch (e) {
     return driveFailure(c, e);
   }
