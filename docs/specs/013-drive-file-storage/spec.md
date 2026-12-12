@@ -20,18 +20,23 @@ Giấy tờ Đoàn sinh, ảnh sinh hoạt, biên bản (PDF, ảnh) đang nằm
 
 **Loại file**
 - Giấy tờ Đoàn sinh, ảnh sinh hoạt, biên bản (PO). Mỗi file gắn một trong ba loại này và gắn với đơn vị, Đoàn hoặc Đoàn sinh tương ứng.
-- Không giới hạn loại file (PO): file đi thẳng lên Drive của đơn vị. Dung lượng do Drive của đơn vị chịu; chỉ đặt trần mỗi file (số cụ thể: xem Câu hỏi mở).
+- Không giới hạn loại file (PO): file đi thẳng lên Drive của đơn vị. Không đặt trần dung lượng (PO, 12/12/2026): đơn vị tự chịu trách nhiệm về dung lượng Drive của mình; video và file lớn vẫn tải lên được.
 
 **Thư mục trên Drive** (tự tạo): `Aolam/<Đơn vị>/<Đoàn>/<Đoàn sinh>/`; file của cả đơn vị hoặc cả Đoàn nằm ở thư mục cấp tương ứng.
 
 **Tải lên**
-- Mọi Huynh trưởng đang sinh hoạt của đơn vị đều tải lên được (đề xuất, PO xác nhận khi duyệt).
+- Mọi Huynh trưởng đang sinh hoạt của đơn vị đều tải lên được (PO).
 - Trình duyệt gửi file thẳng lên Google; file không đi qua máy chủ ứng dụng.
 - **Nén trước khi lưu**, chạy ở điện thoại/máy người dùng, bật sẵn:
   - Ảnh: thu nhỏ còn cạnh dài khoảng 2000 px, JPEG hoặc WebP chất lượng khoảng 0.8. Người dùng chọn mức "Gốc", "Vừa (khuyên dùng)", "Nhỏ".
   - PDF scan hoặc chụp: có nút "Nén"; mỗi trang vẽ thành ảnh, nén, ghép lại thành PDF. Chấp nhận mất khả năng bôi đen, sao chép chữ.
   - PDF chữ (xuất từ Word) và loại file khác: giữ nguyên.
 - Chụp nhiều trang giấy tờ bằng điện thoại, ứng dụng nén và ghép thành một PDF ngay trên máy.
+
+**Xóa và đổi tên** (PO, 12/12/2026)
+- Ban Thường vụ quản lý mọi file của đơn vị.
+- Đoàn trưởng, Đoàn phó quản lý file của Đoàn mình phụ trách (kể cả file của Đoàn sinh trong Đoàn).
+- Người tải lên không có quyền gì thêm chỉ vì đã tải. Xóa trong ứng dụng là xóa file trên Drive (chỉ file do ứng dụng tạo).
 
 **Xem**
 - Mọi người trong đơn vị (Huynh trưởng đã đăng nhập) xem được mọi file của đơn vị mình (PO).
@@ -59,7 +64,9 @@ Giấy tờ Đoàn sinh, ảnh sinh hoạt, biên bản (PDF, ảnh) đang nằm
 - [ ] KHI chụp nhiều trang THÌ ghép thành một PDF đúng thứ tự chụp.
 - [ ] KHI tải lên THÌ file đi từ trình duyệt thẳng tới Google, yêu cầu tới máy chủ ứng dụng không chứa nội dung file.
 - [ ] KHI tải lên THÌ file nằm đúng thư mục `Aolam/<Đơn vị>/<Đoàn>/<Đoàn sinh>/` trên Drive; thư mục thiếu được tự tạo.
-- [ ] KHI tải loại file bất kỳ nhỏ hơn trần THÌ được nhận; lớn hơn trần THÌ bị từ chối kèm thông báo tiếng Việt.
+- [ ] KHI tải file loại bất kỳ, kích thước bất kỳ THÌ ứng dụng không từ chối vì loại hay dung lượng; lỗi do Drive (hết dung lượng) thì báo tiếng Việt.
+- [ ] KHI tải video hoặc loại khác ảnh/PDF THÌ giữ nguyên, không nén.
+- [ ] KHI Thường vụ xóa hoặc đổi tên file bất kỳ của đơn vị THÌ được; Đoàn trưởng/Đoàn phó chỉ với file thuộc Đoàn mình phụ trách; Huynh trưởng khác, kể cả người tải lên, THÌ bị từ chối.
 - [ ] KHI Huynh trưởng đã đăng nhập của đơn vị mở file của đơn vị THÌ xem được; Huynh trưởng đơn vị khác hoặc người chưa đăng nhập THÌ bị từ chối (ADR 0006).
 - [ ] KHI xem file THÌ phản hồi có kiểu nội dung an toàn và không cho đoán kiểu; file HTML/SVG không chạy script trong ứng dụng.
 - [ ] KHI quyền Drive bị thu hồi THÌ tải lên và xem báo "Mất kết nối Drive, kết nối lại"; người quản lý kết nối lại được và file cũ xem lại được.
@@ -68,14 +75,12 @@ Giấy tờ Đoàn sinh, ảnh sinh hoạt, biên bản (PDF, ảnh) đang nằm
 
 ## Ngoài phạm vi
 - Quyền riêng theo chức vụ (vd. chỉ Thư ký xóa biên bản): chưa tính ở hiện tại (PO, 12/12/2026).
-- Giới hạn loại file (PO).
-- Xóa file trên Drive từ ứng dụng; dọn Drive khi ngắt kết nối hoặc xóa đơn vị.
+- Giới hạn loại file, trần dung lượng (PO).
+- Dọn Drive khi ngắt kết nối hoặc xóa đơn vị.
 - Mỗi Huynh trưởng dùng Drive cá nhân; nhiều Drive cho một đơn vị.
 - Xem trước nội dung bằng OCR, tìm trong nội dung file.
 - Cloudflare R2 hoặc nơi lưu khác (đã cân nhắc, bỏ vì đơn vị không tự mở file được).
 - Ghostscript chạy trong trình duyệt để nén PDF.
 
-## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-- Trần dung lượng mỗi file (đề xuất 25 MB sau nén)?
-- Ai được tải lên: mọi Huynh trưởng (đề xuất) hay chỉ Huynh trưởng phụ trách Đoàn đó và Thường vụ?
-- Ai được xóa hoặc đổi tên file trong ứng dụng, hay chỉ làm trên Drive?
+## Câu hỏi mở
+Không còn. PO đã trả lời 12/12/2026: không giới hạn loại và dung lượng; mọi Huynh trưởng tải lên; Thường vụ quản lý hết, Huynh trưởng phụ trách Đoàn quản lý file của Đoàn.
