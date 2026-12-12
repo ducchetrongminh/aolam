@@ -12,6 +12,7 @@ import {
   registerFormat,
 } from "./register-no";
 import type { UnitEnv } from "./unit";
+import { cleanIntro, INTRO_MAX, introLength, introOf } from "./unit-home-rules";
 import { isWeekday, WEEKDAY_LABEL, type Weekday } from "./week";
 
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
@@ -20,7 +21,13 @@ export const unitInfo = new Hono<UnitEnv>();
 unitInfo.use("/don-vi/:unit/thong-tin", managersOnly);
 unitInfo.use("/don-vi/:unit/thong-tin/*", managersOnly);
 
-type Vals = { name: string; templeName: string; address: string; weekday: string };
+type Vals = {
+  name: string;
+  templeName: string;
+  address: string;
+  weekday: string;
+  intro: string;
+};
 type Errors = Partial<Record<keyof Vals, string>>;
 
 async function form(
@@ -46,6 +53,7 @@ async function form(
     templeName: row?.templeName ?? "",
     address: row?.templeAddress ?? "",
     weekday: String(row?.meetingWeekday ?? 7),
+    intro: introOf(row?.intro ?? null),
   };
   const base = `/don-vi/${u.unitId}`;
   const fmt = await registerFormat(u.tx, u.unitId);
@@ -116,6 +124,32 @@ async function form(
             ))}
           </select>
         </Field>
+        <Field
+          id="intro"
+          label="Giới thiệu đơn vị"
+          hint="Hiện ở đầu trang chủ đơn vị."
+          error={errors.intro}
+        >
+          <textarea
+            class={`${cls(errors.intro)} min-h-28 py-3`}
+            name="intro"
+            id="intro"
+            rows={3}
+            aria-invalid={errors.intro ? "true" : undefined}
+            aria-describedby="intro-count"
+          >
+            {v.intro}
+          </textarea>
+          <span id="intro-count" class="mt-1 block text-right text-base text-stone-600">
+            <span data-intro-count>{introLength(v.intro)}</span>/{INTRO_MAX}
+          </span>
+        </Field>
+        <script
+          // Live character counter; the form works without it (the server counts again).
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var t=document.getElementById("intro"),c=document.querySelector("[data-intro-count]");if(t&&c)t.addEventListener("input",function(){c.textContent=Array.from(t.value.normalize("NFC")).length;});})();`,
+          }}
+        />
         <div class="mt-5">
           <p class="font-semibold">Phường / xã</p>
           <div class="mt-1 flex min-h-12 items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 pl-4 pr-1">
@@ -222,6 +256,7 @@ unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
     templeName: clean(body.templeName).slice(0, 200),
     address: clean(body.address).slice(0, 300),
     weekday: clean(body.meetingWeekday),
+    intro: cleanIntro(body.intro),
   };
   const errors: Errors = {};
   if (!v.name) errors.name = "Hãy nhập tên đơn vị.";
@@ -230,6 +265,8 @@ unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
   const weekday = Number(v.weekday);
   if (!/^[1-7]$/.test(v.weekday) || !isWeekday(weekday))
     errors.weekday = "Hãy chọn ngày sinh hoạt hằng tuần.";
+  if (introLength(v.intro) > INTRO_MAX)
+    errors.intro = `Giới thiệu dài quá ${INTRO_MAX} ký tự. Hãy rút ngắn.`;
   if (Object.keys(errors).length > 0) return form(c, v, errors, 400);
   await c.var.unit.tx
     .update(unit)
@@ -238,6 +275,7 @@ unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
       templeName: v.templeName,
       templeAddress: v.address,
       meetingWeekday: weekday,
+      intro: v.intro, // '' when emptied: shows nothing, never the default again (ADR 0027)
     })
     .where(eq(unit.id, c.var.unit.unitId));
   return c.redirect(`/don-vi/${c.var.unit.unitId}/thong-tin?da-luu=1`, 303);

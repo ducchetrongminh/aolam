@@ -18,7 +18,30 @@ export class FakeDrive {
   /** Next Drive API answers (status + Google `reason`), consumed in order. */
   fail: { status: number; reason?: string }[] = [];
   expiresIn = 3600;
+  /** Items per list page (for paging tests); unset = everything. */
+  pageLimit: number | undefined;
   private n = 0;
+
+  /** A file made straight in the fake (as if the browser had uploaded it). */
+  addFile(name: string, mimeType: string, parent: string, size = 100, thumb = false): string {
+    const id = `f${++this.n}`;
+    this.items.set(id, { id, name, mimeType, parents: [parent], size, trashed: false, thumb });
+    return id;
+  }
+
+  /** A folder made straight in the fake (a connection's root folder). */
+  ensureFolderRaw(name: string): string {
+    const id = `f${++this.n}`;
+    this.items.set(id, {
+      id,
+      name,
+      mimeType: "application/vnd.google-apps.folder",
+      parents: [],
+      size: 0,
+      trashed: false,
+    });
+    return id;
+  }
 
   fetch = async (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const url = new URL(
@@ -66,6 +89,24 @@ export class FakeDrive {
       const qs = url.searchParams.get("q") ?? "";
       const name = /name = '((?:[^'\\]|\\.)*)'/.exec(qs)?.[1]?.replace(/\\(.)/g, "$1");
       const parent = /'([^']+)' in parents/.exec(qs)?.[1];
+      if (name === undefined) {
+        // listChildren: everything the app made in `parent`
+        const kids = [...this.items.values()].filter(
+          (i) => !i.trashed && i.parents.includes(parent ?? ""),
+        );
+        const from = Number(url.searchParams.get("pageToken") ?? 0);
+        const page = this.pageLimit ? kids.slice(from, from + this.pageLimit) : kids;
+        const more = this.pageLimit && from + this.pageLimit < kids.length;
+        return json({
+          ...(more ? { nextPageToken: String(from + (this.pageLimit ?? 0)) } : {}),
+          files: page.map((i) => ({
+            id: i.id,
+            name: i.name,
+            mimeType: i.mimeType,
+            ...(i.mimeType.endsWith("folder") ? {} : { size: String(i.size) }),
+          })),
+        });
+      }
       const files = [...this.items.values()].filter(
         (i) =>
           i.name === name &&
@@ -96,14 +137,24 @@ export class FakeDrive {
       return new Response(null, { status: 204 });
     }
     if (init.method === "PATCH") {
-      item.name = (JSON.parse(body) as { name: string }).name;
+      const add = url.searchParams.get("addParents");
+      const remove = url.searchParams.get("removeParents");
+      if (add || remove) {
+        item.parents = [...item.parents.filter((p) => p !== remove), ...(add ? [add] : [])];
+      } else item.name = (JSON.parse(body) as { name: string }).name;
       return json({ id });
     }
     if (url.searchParams.get("alt") === "media") {
       const r = headers.get("range");
       return new Response(`bytes-of-${id}`, {
         status: r ? 206 : 200,
-        headers: { "content-type": item.mimeType },
+        headers: {
+          "content-type": item.mimeType,
+          "accept-ranges": "bytes",
+          "set-cookie": "leak=1",
+          "x-goog-secret": "leak",
+          ...(r ? { "content-range": "bytes 0-3/100" } : {}),
+        },
       });
     }
     return json({

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
 import { newUnitId, OWNER, seedLeaders } from "./env";
-import { checkPhoneLayout } from "./layout";
+import { checkPhoneLayout, openManage } from "./layout";
 
 // T7 through the browser: the leaders list, editing a name, Đã nghỉ and back, leaving, unit info.
 test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, testInfo) => {
@@ -23,7 +23,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
   try {
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
-    await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
+    await page.getByRole("link", { name: /^Huynh trưởng/ }).click();
     await expect(page.getByText("Trần Văn An")).toBeVisible();
     await checkPhoneLayout(page);
 
@@ -59,7 +59,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await checkPhoneLayout(page);
     await page.goto(`/don-vi/${id}/`);
     await expect(page.getByText("Đơn vị chỉ có một người quản lý")).toHaveCount(0);
-    await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
+    await page.getByRole("link", { name: /^Huynh trưởng/ }).click();
     await page.getByRole("link", { name: /Trần Văn/ }).click();
     await page.getByRole("link", { name: "Sửa chức vụ" }).click();
     await remove("Thủ quỹ").click();
@@ -87,6 +87,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await page.getByRole("link", { name: "Quay lại" }).click();
 
     // The last manager cannot leave.
+    await openManage(page);
     await page.getByRole("link", { name: "Rời đơn vị" }).click();
     await checkPhoneLayout(page);
     await expect(page.getByRole("heading", { name: "Chưa rời được" })).toBeVisible();

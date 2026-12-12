@@ -5,7 +5,7 @@ import { getCookie, setCookie } from "hono/cookie";
 import { raw } from "hono/html";
 import { activityLimit, ProfileActivities, profileActivities } from "./activity-profile";
 import { BRANCH_LABEL } from "./create-unit";
-import { member, rollCall, squad, troop } from "./db/schema";
+import { driveConnection, member, rollCall, squad, troop } from "./db/schema";
 import { parseId } from "./ids";
 import {
   btnOutline,
@@ -627,6 +627,8 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
     .limit(12);
   const tally = (st: string) => marks.filter((r) => r.status === st).length;
   const activities = await profileActivities(tx, m.id, activityLimit(c));
+  const driveOk =
+    (await tx.select({ s: driveConnection.status }).from(driveConnection))[0]?.s === "ok";
   return c.html(
     <Layout title={m.fullName} loggedIn>
       <PageTitle eyebrow={c.var.unit.unitName}>{m.fullName}</PageTitle>
@@ -697,6 +699,14 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           ) : (
             <EntryList entries={entries} />
           )}
+        </section>
+      )}
+      {m.troopId && driveOk && (
+        <section class="mt-8">
+          <h2 class="text-xl font-bold">Tệp</h2>
+          <a href={`${base(c)}/tep/di/member/${m.id}`} class={`${linkBtn} mt-1`}>
+            Giấy tờ và ảnh
+          </a>
         </section>
       )}
       <section class="mt-8">

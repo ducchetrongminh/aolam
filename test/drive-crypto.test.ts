@@ -53,59 +53,38 @@ describe("drive tables", () => {
       `insert into drive_connection (unit_id, email, token_enc, root_folder_id) values ($1, 'x@example.com', $2, 'root')`,
       [a, enc],
     );
+    const folder = (
+      await owner.query(
+        `insert into drive_folder (unit_id, subject, slot, name, drive_id, drive_parent_id)
+         values ($1, 'unit', 'khac', 'Khác', 'f1', 'root') returning id`,
+        [a],
+      )
+    ).rows[0].id;
     await owner.query(
-      `insert into drive_file (unit_id, kind, drive_id, name, mime, size) values ($1, 'anh', 'd1', 'a.jpg', 'image/jpeg', 5)`,
-      [a],
+      `insert into drive_file (unit_id, folder_id, drive_id, name, mime, size) values ($1, $2, 'd1', 'a.jpg', 'image/jpeg', 5)`,
+      [a, folder],
     );
     const raw = (
       await owner.query(`select token_enc from drive_connection where unit_id = $1`, [a])
     ).rows[0].token_enc as Buffer;
     expect(raw.includes(Buffer.from(TOKEN))).toBe(false);
     await withDb(APP_URL, async (db) => {
-      const mine = await withUnit(db, a, (tx) => tx.execute(`select 1 from drive_file`));
-      const other = await withUnit(db, b, (tx) => tx.execute(`select 1 from drive_file`));
+      for (const table of ["drive_file", "drive_folder"]) {
+        const mine = await withUnit(db, a, (tx) => tx.execute(`select 1 from ${table}`));
+        const other = await withUnit(db, b, (tx) => tx.execute(`select 1 from ${table}`));
+        expect(mine.rows).toHaveLength(1);
+        expect(other.rows).toHaveLength(0);
+      }
       const otherConn = await withUnit(db, b, (tx) => tx.execute(`select 1 from drive_connection`));
-      expect(mine.rows).toHaveLength(1);
-      expect(other.rows).toHaveLength(0);
       expect(otherConn.rows).toHaveLength(0);
     });
   });
 
-  it("refuses giay_to without a Đoàn sinh and a second file with the same Drive id", async () => {
-    await expect(
-      owner.query(
-        `insert into drive_file (unit_id, kind, drive_id, name, mime, size) values ($1, 'giay_to', 'd2', 'a.pdf', 'application/pdf', 5)`,
-        [a],
-      ),
-    ).rejects.toThrow(/drive_file_giay_to_member/);
-    await expect(
-      owner.query(
-        `insert into drive_file (unit_id, kind, drive_id, name, mime, size) values ($1, 'anh', 'd1', 'b.jpg', 'image/jpeg', 5)`,
-        [a],
-      ),
-    ).rejects.toThrow(/drive_file_drive_id/);
-  });
-
-  it("deleting a Đoàn keeps its files at unit level; deleting the unit removes everything", async () => {
-    const t = (
-      await owner.query(
-        `insert into troop (unit_id, name, branch, gender) values ($1, 'Đoàn Drive', 'dong', 'chung') returning id`,
-        [a],
-      )
-    ).rows[0].id;
-    await owner.query(
-      `insert into drive_file (unit_id, troop_id, kind, drive_id, name, mime, size) values ($1, $2, 'bien_ban', 'd3', 'bb.pdf', 'application/pdf', 5)`,
-      [a, t],
-    );
-    await owner.query(`delete from troop where id = $1`, [t]);
-    const f = await owner.query(`select unit_id, troop_id from drive_file where drive_id = 'd3'`);
-    expect(f.rows[0]).toEqual({ unit_id: a, troop_id: null });
+  it("deleting the unit removes the connection, folders and files", async () => {
     await owner.query(`delete from unit where id = $1`, [a]);
-    expect((await owner.query(`select 1 from drive_file where unit_id = $1`, [a])).rowCount).toBe(
-      0,
-    );
-    expect(
-      (await owner.query(`select 1 from drive_connection where unit_id = $1`, [a])).rowCount,
-    ).toBe(0);
+    for (const table of ["drive_file", "drive_folder", "drive_connection"])
+      expect((await owner.query(`select 1 from ${table} where unit_id = $1`, [a])).rowCount).toBe(
+        0,
+      );
   });
 });
