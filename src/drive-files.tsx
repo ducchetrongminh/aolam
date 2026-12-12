@@ -27,9 +27,9 @@ import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
 const collator = new Intl.Collator("vi");
-const tep = (c: Ctx) => `/don-vi/${c.var.unit.unitId}/tep`;
-const warn = "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
-const asLink =
+export const tep = (c: Ctx) => `/don-vi/${c.var.unit.unitId}/tep`;
+export const warn = "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
+export const asLink =
   "inline-flex min-h-12 items-center rounded-xl font-semibold text-brand-700 underline";
 
 export const driveFiles = new Hono<UnitEnv>();
@@ -37,18 +37,18 @@ export const driveFiles = new Hono<UnitEnv>();
 /** One line of a folder list: where it goes and what it is called. */
 type Entry = { href: string; name: string; count?: number };
 
-const infoOf = (f: FolderRow, scopeTroopId: number | null): FolderInfo => ({
+export const infoOf = (f: FolderRow, scopeTroopId: number | null): FolderInfo => ({
   slot: f.slot as Slot | null,
   subject: f.subject,
   scopeTroopId,
   managerOnly: f.managerOnly,
 });
 
-const kb = (n: number) =>
+export const kb = (n: number) =>
   n >= 1_048_576
     ? `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`
     : `${Math.max(1, Math.round(n / 1024))} KB`;
-const day = (d: Date) =>
+export const day = (d: Date) =>
   new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
@@ -155,13 +155,29 @@ const FolderList = (p: { items: Entry[] }) => (
 );
 
 type FileRow = typeof driveFile.$inferSelect & { by: string | null };
+const isImage = (f: FileRow) => /^image\/(jpeg|png|webp|gif|avif)$/i.test(f.mime);
 
-const FileList = (p: { files: FileRow[] }) => (
+const FileList = (p: { files: FileRow[]; href: (id: number) => string }) => (
   <>
     <ul class="mt-5 space-y-3 md:hidden">
       {p.files.map((f) => (
         <li class={`${card} ${f.goneAt ? "opacity-60" : ""}`}>
-          <p class="break-words text-lg font-semibold">{f.name}</p>
+          <div class="flex items-start gap-3">
+            {isImage(f) && !f.goneAt && (
+              <img
+                src={`${p.href(f.id)}/thu-nho`}
+                alt=""
+                loading="lazy"
+                class="size-12 shrink-0 rounded-lg bg-stone-100 object-cover"
+              />
+            )}
+            <a
+              href={p.href(f.id)}
+              class="min-w-0 break-words text-lg font-semibold text-brand-700 underline"
+            >
+              {f.name}
+            </a>
+          </div>
           <p class="mt-1 text-base text-stone-600">
             {kb(f.size)} · {day(f.uploadedAt)}
             {f.by ? ` · ${f.by}` : ""}
@@ -183,7 +199,9 @@ const FileList = (p: { files: FileRow[] }) => (
         {p.files.map((f) => (
           <tr class={`border-b border-stone-200 ${f.goneAt ? "opacity-60" : ""}`}>
             <td class="break-words py-3 pr-4 text-lg font-semibold">
-              {f.name}
+              <a href={p.href(f.id)} class="text-brand-700 underline">
+                {f.name}
+              </a>
               {f.goneAt && (
                 <span class="ml-2 text-base font-normal text-stone-700">Không còn trên Drive</span>
               )}
@@ -199,7 +217,7 @@ const FileList = (p: { files: FileRow[] }) => (
 );
 
 /** Why there is no tree to show, or null when Drive is connected and working. */
-function stateNotice(c: Ctx, status: "ok" | "lost" | null, configured: boolean) {
+export function stateNotice(c: Ctx, status: "ok" | "lost" | null, configured: boolean) {
   const u = c.var.unit;
   const link = `/don-vi/${u.unitId}/drive`;
   if (!configured)
@@ -244,21 +262,21 @@ function stateNotice(c: Ctx, status: "ok" | "lost" | null, configured: boolean) 
   return null;
 }
 
-async function connectionOf(c: Ctx) {
+export async function connectionOf(c: Ctx) {
   return (await c.var.unit.tx.select().from(driveConnection))[0];
 }
-const driveOf = (c: Ctx, conn: NonNullable<Awaited<ReturnType<typeof connectionOf>>>) =>
+export const driveOf = (c: Ctx, conn: NonNullable<Awaited<ReturnType<typeof connectionOf>>>) =>
   driveFor(c.var.env, {
     unitId: conn.unitId,
     keyVersion: conn.keyVersion,
     tokenEnc: conn.tokenEnc,
   });
-const configured = (c: Ctx) => {
+export const configured = (c: Ctx) => {
   const e = c.var.env;
   return !!(e.DRIVE_TOKEN_KEY && e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET);
 };
 
-const notFound = (c: Ctx) =>
+export const notFound = (c: Ctx) =>
   c.html(
     <Layout title="Không tìm thấy" loggedIn>
       <PageTitle eyebrow={c.var.unit.unitName}>Không tìm thấy</PageTitle>
@@ -270,7 +288,7 @@ const notFound = (c: Ctx) =>
     404,
   );
 
-async function markLost(c: Ctx) {
+export async function markLost(c: Ctx) {
   await c.var.unit.tx.update(driveConnection).set({ status: "lost" });
 }
 
@@ -400,7 +418,7 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
       )}
       {notice && <div class="mt-4 md:max-w-xl">{notice}</div>}
       {items.length > 0 && <FolderList items={items} />}
-      {files.length > 0 && <FileList files={files} />}
+      {files.length > 0 && <FileList files={files} href={(id) => `${tep(c)}/file/${id}`} />}
       {empty && (
         <div class={`${card} mt-5 md:max-w-xl`}>
           <p class="text-lg font-bold">Thư mục trống</p>
@@ -477,7 +495,7 @@ const NewFolderForm = (p: {
   </Layout>
 );
 
-function chainOf(rows: FolderRow[], f: FolderRow): FolderRow[] {
+export function chainOf(rows: FolderRow[], f: FolderRow): FolderRow[] {
   const chain: FolderRow[] = [];
   for (
     let x: FolderRow | undefined = f;

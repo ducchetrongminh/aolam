@@ -31,7 +31,7 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   `public/drive-upload.js` (screen) and `public/drive-transfer.js` (chunks, resume; Node-tested) (target is the open folder, level for images, PDF with images compressed
   automatically with "Giữ bản gốc", chunked resumable `PUT` with progress and retry), Vietnamese errors — covers AC 8,
   16, 17
-- [ ] T7 View: `GET /tep/file/<id>/noi-dung` and `/thu-nho` with `Range`, `viewHeaders`, "không còn
+- [x] T7 View: `GET /tep/file/<id>/noi-dung` and `/thu-nho` with `Range`, `viewHeaders`, "không còn
   trên Drive" and "mất kết nối" states, `Sao lưu` 404 for non-managers — covers AC 20, 21, 25
 - [ ] T8 Manage (mock first): rename and delete of files and user folders (the confirm page counts what goes with it), system
   folders refused, buttons only when allowed, manager-only "Gỡ khỏi danh sách" — covers AC 11, 12, 19

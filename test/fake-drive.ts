@@ -20,6 +20,13 @@ export class FakeDrive {
   expiresIn = 3600;
   private n = 0;
 
+  /** A file made straight in the fake (as if the browser had uploaded it). */
+  addFile(name: string, mimeType: string, parent: string, size = 100, thumb = false): string {
+    const id = `f${++this.n}`;
+    this.items.set(id, { id, name, mimeType, parents: [parent], size, trashed: false, thumb });
+    return id;
+  }
+
   /** A folder made straight in the fake (a connection's root folder). */
   ensureFolderRaw(name: string): string {
     const id = `f${++this.n}`;
@@ -135,7 +142,13 @@ export class FakeDrive {
       const r = headers.get("range");
       return new Response(`bytes-of-${id}`, {
         status: r ? 206 : 200,
-        headers: { "content-type": item.mimeType },
+        headers: {
+          "content-type": item.mimeType,
+          "accept-ranges": "bytes",
+          "set-cookie": "leak=1",
+          "x-goog-secret": "leak",
+          ...(r ? { "content-range": "bytes 0-3/100" } : {}),
+        },
       });
     }
     return json({
