@@ -1,5 +1,5 @@
 # Form
-Source: atlassian.design/components/form/usage · read 2026-12-12
+Source: atlassian.design/components/form/usage · read 2026-12-12 · pictures: img/form-*, character-counter-*
 
 - Collect and submit info (settings, create an item). Short title; optional short description.
 - One column. Group related fields in sections with a short heading. Few fields; drop optional ones; smart defaults (from known data), not random ones.

@@ -1,5 +1,5 @@
 # Inline message
-Source: atlassian.design/components/inline-message/usage · read 2026-12-12
+Source: atlassian.design/components/inline-message/usage · read 2026-12-12 · pictures: img/inline-message-*
 
 - In-context note: info, warning, error, confirmation. Icon (+ optional bold title) + message; clicking opens a popup with detail and links.
 - Message max 5 lines, then truncated with … (not accessible). Keep shorter.

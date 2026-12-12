@@ -1,5 +1,5 @@
 # Modal dialog
-Source: atlassian.design/components/modal-dialog/usage · read 2026-12-12
+Source: atlassian.design/components/modal-dialog/usage · read 2026-12-12 · pictures: img/modal-dialog-anatomy, Do-*, Dont-*
 
 - One immediate task or a decision needing a response; blocks the page. Invasive: use sparingly. Small info + controls: popup.
 - Parts: title (h1, required), ✕ close in header (always), body, footer with buttons.

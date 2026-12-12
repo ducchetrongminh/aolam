@@ -1,5 +1,5 @@
 # Text field
-Source: atlassian.design/components/textfield/usage · read 2026-12-12
+Source: atlassian.design/components/textfield/usage · read 2026-12-12 · pictures: img/form-*, character-counter-*
 
 - Enter or edit text (name, URL, email, search) in a form, modal, search or card.
 - Parts: label above, left-aligned; input; helper text (optional) below.

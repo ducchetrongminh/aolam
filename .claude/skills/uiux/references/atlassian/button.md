@@ -1,5 +1,5 @@
 # Button
-Source: atlassian.design/components/button/usage · read 2026-12-12
+Source: atlassian.design/components/button/usage · read 2026-12-12 · pictures: img/button-*
 
 - One primary button per page or area. Others: secondary or link. Don't: two blue buttons side by side.
 - Button = action on this page (submit, close). Link = go to another page. Don't swap `<button>` and `<a>`.

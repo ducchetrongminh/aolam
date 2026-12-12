@@ -1,5 +1,5 @@
 # Inline edit
-Source: atlassian.design/components/inline-edit/usage · read 2026-12-12
+Source: atlassian.design/components/inline-edit/usage · read 2026-12-12 · pictures: img/inline-edit-*
 
 - Use for info updated often, on a record page; toggles read view ⇄ edit view in place. Use instead of a form when data may already exist.
 - Not inside a form. Simple text: use inline editable text field.

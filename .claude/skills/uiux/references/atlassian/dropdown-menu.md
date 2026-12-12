@@ -1,5 +1,5 @@
 # Dropdown menu
-Source: atlassian.design/components/dropdown-menu/usage · read 2026-12-12
+Source: atlassian.design/components/dropdown-menu/usage · read 2026-12-12 · pictures: img/dropdown-menu-*
 
 - List of 5–15 actions or links (navigation, commands). A choice that is a form value: select.
 - Trigger: text button, "more" (⋯) icon button, or avatar (profile menu).
