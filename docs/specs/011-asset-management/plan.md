@@ -16,15 +16,16 @@ new dependency. One table (ADR 0021, Accepted).
   not null and in `roles.troopsInCharge` (same shape as `canEditMember`). Creating or moving needs
   it on the target Thuộc về and, for a move, on the old one. "Cả đơn vị" is manager-only. Every POST
   checks before reading the body; buttons are drawn only when the same helper says yes.
-- **List (`GET /khi-manh?doan=&loai=&q=`):** every Huynh trưởng. Filters are a GET form (works
-  without script). One query loads the unit's assets (dozens to a few hundred rows), the filter runs
-  in code with `fold`. Phone: cards; desktop (`md:`): table (constitution IX). Per row: name,
-  Thuộc về, Loại, Vị trí, Số lượng with "−" / "+" when editable, "Sửa" link. Footer line "Sửa lần
-  cuối: tên, giờ". Empty unit: message and "Thêm khí mãnh" for those who may.
-- **Quantity in place:** `POST /khi-manh/:id/so-luong` with `so_luong` = the absolute value; "−"
-  and "+" are submit buttons whose value is current ∓ 1 (floor 0), and a number input with a "Lưu"
-  button for typing. No script needed; 303 back to the list keeping the filters. Writes `saved_by`
-  and `saved_at`.
+- **List (`GET /khi-manh?doan=&q=`):** every Huynh trưởng. Tabs "Cả đơn vị" and one per Đoàn
+  (`doan` empty = Cả đơn vị; an unknown id falls back to it), search is a GET form. One query loads
+  the unit's assets, filter and grouping run in code (`filterAssets`, `groupAssets`: Loại in fixed
+  order, name order `vi`). Phone: cards with "−" / "+" / typed quantity; desktop (`md:`): a gridded
+  table whose cells (Tên, Loại, Số lượng, Vị trí, Ghi chú) are inputs in one form
+  (`POST /khi-manh/luu`): changed rows only are written, any wrong cell saves nothing and re-shows
+  the typed values; no JavaScript. Read-only viewers get plain text and a line saying why.
+- **Quantity in place (phone):** `POST /khi-manh/:id/so-luong`; "−" / "+" are submit buttons with
+  `?buoc=±1` (floor 0), typing sets the number (a hidden default button keeps Enter = save). Writes
+  `saved_by` and `saved_at`.
 - **Add / edit / delete:** `GET|POST /khi-manh/them`, `GET|POST /khi-manh/:id`,
   `GET|POST /khi-manh/:id/xoa` (confirm page, like `DeleteTroop`). Errors re-render with the input.
   Id not found or of another unit → the existing `missing` page (404), via RLS.
@@ -41,16 +42,17 @@ new dependency. One table (ADR 0021, Accepted).
 - **Screens first:** each screen task starts with a mock-up for the PO (`/uiux` skill).
 
 ## Data
-Migration `0031_asset.sql` (drizzle generate), ADR 0021: table `asset`, row-level security policy
+Migration `0032_asset.sql` (drizzle generate), ADR 0021: table `asset`, row-level security policy
 `unit_isolation`, grants to the app role, integer identity id, foreign keys as in the ADR.
 Not personal data (constitution VI): names of things; the note field says "không ghi thông tin cá
 nhân" on the form.
 
 ## Screens / routes
-- `GET /don-vi/<unit>/khi-manh?doan=&loai=&q=` — list (every Huynh trưởng).
+- `GET /don-vi/<unit>/khi-manh?doan=&q=` — list (every Huynh trưởng).
 - `GET|POST /don-vi/<unit>/khi-manh/them` — add.
 - `GET|POST /don-vi/<unit>/khi-manh/<id>` — edit.
-- `POST /don-vi/<unit>/khi-manh/<id>/so-luong` — change quantity.
+- `POST /don-vi/<unit>/khi-manh/<id>/so-luong` — change quantity (phone cards).
+- `POST /don-vi/<unit>/khi-manh/luu` — save the table (desktop).
 - `GET|POST /don-vi/<unit>/khi-manh/<id>/xoa` — delete.
 - `GET|POST /don-vi/<unit>/doan/<id>/xoa` — gains the "chuyển khí mãnh sang" choice.
 - Unit home: "Khí mãnh".
@@ -79,7 +81,7 @@ Playwright at 360 and 1280 (`e2e/assets.spec.ts`, plus `e2e/layout.spec.ts`).
 
 ## Decisions
 - [ADR 0021](../../decisions/0021-asset-data-model.md): one table, nullable Đoàn, `set null` on
-  Đoàn delete (Proposed; the PO must accept it before `/build`).
+  Đoàn delete (Accepted, PO 12/12/2026).
 
 ## Risks
 - Two phones change the same quantity: last save wins (ADR 0021); the row shows who saved last.

@@ -65,6 +65,12 @@ async function seedFull(unitId: number, email: string) {
      values ($1, '2026-11-30', $2, '2026-12-06', 10, 8, 1, 2, $3), ($1, '2026-11-30', null, '2026-12-06', 3, null, null, 3, $3)`,
     [unitId, troop, mgr],
   );
+  // Spec 011: an asset of the Đoàn and one of Cả đơn vị, saved by the manager.
+  await owner.query(
+    `insert into asset (unit_id, troop_id, name, kind, saved_by)
+     values ($1, $2, 'Lều', 'camp', $3), ($1, null, 'Trống', 'ritual', $3)`,
+    [unitId, troop, mgr],
+  );
   await owner.query(`insert into allowed_email (unit_id, email) values ($1, 'x@example.com')`, [
     unitId,
   ]);

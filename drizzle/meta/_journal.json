@@ -225,6 +225,13 @@
       "when": 1797050088490,
       "tag": "0031_register_sequence_drop_camp_passed",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797053955154,
+      "tag": "0032_asset",
+      "breakpoints": true
     }
   ]
 }
