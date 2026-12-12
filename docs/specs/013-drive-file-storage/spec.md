@@ -1,7 +1,7 @@
 # Spec 013: Drive file storage (Lưu file lên Google Drive chung của đơn vị)
 
-Trạng thái: Draft
-Phê duyệt: chưa
+Trạng thái: Approved
+Phê duyệt: 12/12/2026, PO duyệt spec trong phiên làm việc với Claude
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/79; spec 001 (Đoàn, Đoàn sinh), spec 002 (người quản lý), spec 005 (xóa đơn vị); ADR 0006 (cách ly dữ liệu), ADR 0008 (đăng nhập Google), ADR 0009, 0010 (nơi đặt dữ liệu), ADR 0018 (nén hình ở điện thoại); hiến pháp VI (bảo vệ dữ liệu), IX (điện thoại và máy tính). ADR mới cần viết ở bước plan: lưu refresh token mã hóa (ADR 0008 chỉ cho lưu email).
 
 ## Tại sao
