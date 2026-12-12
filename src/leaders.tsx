@@ -247,14 +247,22 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
   const justRetired = u.roles.isManager ? await flashed(c, "da-nghi", "inactive") : undefined;
   return c.html(
     <Layout title="Huynh trưởng" loggedIn>
-      <div class="flex items-baseline justify-between gap-3">
+      <div class="flex items-end justify-between gap-4">
         <PageTitle eyebrow={u.unitName}>Huynh trưởng</PageTitle>
-        {u.roles.isManager && retired > 0 && (
-          <a href={`${list(c)}/da-nghi`} class="py-2 font-semibold text-brand-700 underline">
-            Đã nghỉ · {retired}
+        {u.roles.isManager && (
+          <a href={`${base(c)}/moi`} class={`${btnPrimary} flex-none`}>
+            Mời
           </a>
         )}
       </div>
+      {u.roles.isManager && retired > 0 && (
+        <a
+          href={`${list(c)}/da-nghi`}
+          class="mt-1 inline-block py-2 font-semibold text-brand-700 underline"
+        >
+          Đã nghỉ · {retired}
+        </a>
+      )}
       {justRetired && (
         <div role="status" class={banner}>
           Đã cho {justRetired.fullName} nghỉ.
@@ -311,6 +319,9 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
           );
         })}
       </ul>
+      <a href={`${base(c)}/`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+        Quay lại
+      </a>
     </Layout>,
   );
 });
