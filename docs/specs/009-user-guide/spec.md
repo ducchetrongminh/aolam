@@ -1,7 +1,7 @@
 # Spec 009: User guide (Tài liệu hướng dẫn sử dụng)
 
-Trạng thái: Draft
-Phê duyệt: chưa
+Trạng thái: Approved
+Phê duyệt: 12/12/2026, PO duyệt trong PR https://github.com/ducchetrongminh/aolam/pull/85
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/55; hiến pháp IV (không phải sản phẩm chính thức), V (giao diện tiếng Việt), VI (bảo vệ dữ liệu), IX (điện thoại và máy tính); spec 004 (trang giới thiệu)
 
 ## Tại sao
