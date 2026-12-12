@@ -77,7 +77,7 @@ test("Đoàn sinh: list, detail, add, edit, tu học, transfer, status, delete",
     };
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
     await shot("1-home");
-    await page.getByRole("link", { name: "Đoàn sinh", exact: true }).click();
+    await page.getByRole("link", { name: /^Đoàn sinh/ }).click();
     await expect(page.getByText("Sen Hồng · 2")).toBeVisible();
     await expect(page.getByText("Đủ 3 tháng, chưa phát nguyện")).toBeVisible();
     await shot("2-list");

@@ -58,7 +58,7 @@ export const LineChart = (p: { weeks: string[]; series: ChartSeries[]; ariaLabel
   const y = (v: number) => 100 - ((v - lo) / (hi - lo)) * 100;
   const months = monthLabels(p.weeks);
   return (
-    <figure class="mt-2">
+    <figure class="relative mt-2 overflow-hidden">
       <ul class="flex flex-wrap gap-x-5 gap-y-1 text-base" aria-hidden="true">
         {p.series.map((s) => (
           <li class={`flex items-center gap-2 ${s.text}`}>

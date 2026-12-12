@@ -25,7 +25,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0027 and 0028 a
   (`public/img/hoa-sen-chim.png`, `styles.css` comment), manager warning, four tiles, chart card,
   "Sắp tới", empty states, "Việc hằng tuần" grid and badge on "Quản lý đơn vị" — covers Hero,
   Số liệu display, empty states, Sắp tới, Lối vào display
-- [ ] T6 e2e and layout: `e2e/unit-home.spec.ts` at 360, 320 and 1280 (no horizontal scroll, labels
+- [x] T6 e2e and layout: `e2e/unit-home.spec.ts` at 360, 320 and 1280 (no horizontal scroll, labels
   not cut, text ≥ 16 px, targets ≥ 44 px), same-origin requests only, no new cookie, every tile and
   Quản lý row works, non-manager view of Quản lý; guide screenshots retaken if they show the home —
   covers Hiển thị ACs

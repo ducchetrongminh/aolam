@@ -27,7 +27,7 @@ test("assign Đoàn trưởng, Đoàn phó and giao tạm", async ({ browser }, 
   try {
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
-    await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
+    await page.getByRole("link", { name: /^Huynh trưởng/ }).click();
     await page.getByRole("link", { name: /Trần Văn An/ }).click();
     await expect(page.getByText("Chưa có chức vụ")).toBeVisible();
     await checkPhoneLayout(page);

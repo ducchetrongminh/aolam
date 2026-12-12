@@ -292,7 +292,7 @@ describe("Mời Huynh trưởng (J1, J12, J13, P11)", () => {
     expect(html).toContain("Chưa có email nào.");
     expect(html).not.toContain("Đã đổi link");
     expect(await (await get(`/don-vi/${A}/quan-ly`, cookie)).text()).toContain("Mời Huynh trưởng");
-    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain("Mời Huynh trưởng");
+    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain(`/don-vi/${A}/moi"`);
   });
 
   it("P11: a leader with no manager right is denied every page and post, and sees no button", async () => {
