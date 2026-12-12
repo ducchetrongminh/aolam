@@ -100,17 +100,59 @@ const mark = { live: "✓ ", soon: "⚠ ", dead: "" };
 
 const COPY = `<script>(function(){var b=document.getElementById("sao-chep");if(!b||!navigator.clipboard)return;b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Đã sao chép"})})})();</script>`;
 
-const STEPS: { ai: string; steps: string[] }[] = [
+const STEPS: { ai: string; need: string[]; steps: string[] }[] = [
   {
     ai: "Claude",
+    need: [
+      "Tài khoản Claude (gói miễn phí cũng được, nhưng gói miễn phí chỉ thêm được 1 kết nối tùy chỉnh).",
+      "Làm trên máy tính, ở claude.ai.",
+    ],
     steps: [
-      "Mở Claude, vào Cài đặt › Kết nối.",
-      "Chọn Thêm kết nối tùy chỉnh, dán địa chỉ ở trên.",
-      "Đăng nhập, chọn đơn vị, bấm Đồng ý.",
+      "Sao chép địa chỉ ở trên.",
+      "Mở claude.ai/customize/connectors (hoặc bấm tên bạn › Customize › Connectors).",
+      "Bấm + Add, rồi Add custom connector.",
+      "Dán địa chỉ vừa sao chép, bấm Continue. Tên kết nối cứ để Claude tự điền.",
+      "Ở mục Sign-in method chọn OAuth. Nếu hỏi cách đăng ký, chọn Automatic registration (DCR). Không cần nhập mã nào khác. Bấm Add.",
+      "Bấm Connect. Cửa sổ Áo Lam mở ra: đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
+      "Mở cuộc trò chuyện mới, bấm dấu + ở góc dưới bên trái › Connectors, bật kết nối vừa thêm.",
+      'Thử: gõ "liệt kê các Đoàn trong đơn vị". Thấy danh sách là kết nối xong.',
     ],
   },
-  { ai: "ChatGPT", steps: [] },
-  { ai: "Gemini", steps: [] },
+  {
+    ai: "ChatGPT",
+    need: [
+      "Tính năng này của OpenAI hiện ghi cho gói Business, Enterprise hoặc Edu; gói cá nhân có thể chưa có. Không thấy mục thêm máy chủ MCP thì tài khoản của bạn chưa dùng được.",
+      "Trong gói Business, chỉ quản trị viên (admin) của ChatGPT mới thêm và đưa ra cho cả nhóm được.",
+      "Làm trên máy tính, ở chatgpt.com.",
+    ],
+    steps: [
+      "Sao chép địa chỉ ở trên.",
+      "Vào chatgpt.com, mở Plugins, bấm dấu +, chọn Add custom MCP server.",
+      "Đặt tên (vd. Áo Lam). Ô Connection: dán địa chỉ.",
+      "Phần xác thực (Authentication) chọn OAuth.",
+      "Đọc cảnh báo, tích I understand and want to continue, bấm Create as a plugin. ChatGPT liệt kê các công cụ tìm thấy.",
+      "Bấm kết nối, cửa sổ Áo Lam mở ra: đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
+      "Mở cuộc trò chuyện mới, gõ @ rồi chọn plugin vừa tạo. Mỗi tin nhắn cần dùng Áo Lam đều phải @ lại.",
+      'Thử: gõ "@Áo Lam liệt kê các Đoàn trong đơn vị". Khi AI muốn ghi dữ liệu, ChatGPT có thể hỏi xác nhận; đọc bản xem trước rồi mới đồng ý.',
+    ],
+  },
+  {
+    ai: "Gemini",
+    need: [
+      "Từ 18 tuổi, ở Hoa Kỳ, dùng tài khoản Google cá nhân (tài khoản công việc hoặc trường học chưa dùng được).",
+      "Bật Hoạt động (History) trong Gemini; tắt thì không thêm được.",
+      "Chỉ có tiếng Anh. Chỉ thêm được trên máy tính, ở gemini.google.com; sau đó dùng được cả trên điện thoại.",
+    ],
+    steps: [
+      "Sao chép địa chỉ ở trên.",
+      "Vào gemini.google.com, bấm Settings ở dưới cùng, rồi Connected Apps. Không thấy thì bấm Personal Intelligence rồi Connected Apps.",
+      "Ở mục Custom apps, bấm Add a custom app.",
+      "Dán địa chỉ vào ô, bấm Next. Không cần nhập thêm mã nào.",
+      "Làm theo màn hình: cửa sổ Áo Lam mở ra, đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
+      "Mở cuộc trò chuyện mới, gõ @ rồi chọn ứng dụng vừa thêm.",
+      'Thử: gõ "@... list the troops in my unit". Muốn ngắt: Settings › Connected Apps › More details › Disconnect.',
+    ],
+  },
 ];
 
 aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
@@ -171,19 +213,28 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
           </div>
           <div class="mt-5 grid gap-2">
             {STEPS.map((s, i) => (
-              <details open={i === 0} class="rounded-xl border border-stone-200">
+              <details open={i === 0} class="min-w-0 rounded-xl border border-stone-200">
                 <summary class="min-h-12 cursor-pointer px-4 py-3 font-semibold">{s.ai}</summary>
-                {s.steps.length > 0 ? (
-                  <ol class="list-decimal space-y-1 pb-4 pl-9 pr-4 text-stone-700">
+                <div class="space-y-3 break-words px-4 pb-4 text-stone-700">
+                  <div>
+                    <p class="font-semibold">Cần có</p>
+                    <ul class="list-disc space-y-1 pl-5">
+                      {s.need.map((t) => (
+                        <li>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <ol class="list-decimal space-y-1 pl-5">
                     {s.steps.map((t) => (
                       <li>{t}</li>
                     ))}
                   </ol>
-                ) : (
-                  <p class="px-4 pb-4 text-stone-700">
-                    Hướng dẫn đang được thử với {s.ai}. Cách dán địa chỉ giống Claude.
+                  <p class="text-sm">
+                    Tên nút có thể đổi theo từng thời điểm. Không thấy đúng tên thì tìm mục gần
+                    giống. Kết nối xong, nhớ vào lại trang này để xem nhật ký và Thu hồi khi không
+                    dùng nữa.
                   </p>
-                )}
+                </div>
               </details>
             ))}
           </div>
