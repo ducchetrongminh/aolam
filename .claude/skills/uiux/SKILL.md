@@ -8,6 +8,18 @@ Design from proven patterns, not from scratch. Sources were read on 2026-12-07 (
 only; re-read a page before leaning on a detail). Priority: **Atlassian (D) first**, the
 others only when the PO asks or Atlassian has no answer. PO decision, 07/12/2026: "làm theo D".
 
+## Sources: snapshot first, fetch optional
+
+The rules below are the snapshot. Work from them offline; do not fetch to start.
+
+- Fetch (WebFetch) only when a detail is missing from the snapshot or the PO asks to verify.
+  Try the exact component page once (e.g. `https://atlassian.design/components/inline-edit`).
+- Fetch fails (error, timeout, 403, empty/JS-only page): do not retry in a loop. Use the
+  snapshot, and say in the PR "Atlassian page not re-read, snapshot of 2026-12-07 used".
+- Fetch works and differs from the snapshot: follow the live page, then update the rule
+  below and the "read on" date in the same PR.
+- Never block a design on a failed fetch.
+
 ## How to use
 
 1. Name the job of the screen in one line (one purpose per screen).
