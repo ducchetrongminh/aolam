@@ -184,6 +184,28 @@ export const GUIDE: readonly GuideArticle[] = [
     notes: ["Xóa thật là vĩnh viễn. Hãy tải dữ liệu về trước khi xóa."],
   },
   {
+    slug: "tro-ly-ai",
+    title: "Dùng trợ lý AI",
+    summary: "Cho trợ lý AI của mình nhập và sửa danh sách giúp.",
+    who: MANAGERS,
+    steps: [
+      "Trước hết, đơn vị đã xin đồng ý của phụ huynh có nói rõ việc dùng trợ lý AI. Chưa có thì chưa dùng với dữ liệu thật.",
+      "Vào **Quản lý đơn vị**, bấm **Kết nối AI**, chọn Claude, ChatGPT hoặc Gemini và làm theo hướng dẫn: dán địa chỉ vào AI, đăng nhập, chọn đơn vị rồi bấm đồng ý.",
+      'Trong AI, nói việc cần làm, vd. "nhập danh sách Đoàn sinh trong file này". AI cho xem trước. Đọc kỹ rồi mới bảo AI xác nhận; không đúng thì bảo AI sửa lại.',
+      "Xong việc, vào lại **Kết nối AI** xem nhật ký, và bấm **Thu hồi** nếu không dùng nữa.",
+    ],
+    faq: [
+      {
+        q: "AI thấy những gì?",
+        a: "Chỉ các thông tin cơ bản của Đoàn sinh. Số điện thoại phụ huynh và địa chỉ AI không đọc được, chỉ ghi được. Dữ liệu anh chị đưa cho AI (file, tin nhắn) nằm ở nhà cung cấp AI, có thể ở nước ngoài. Nên tắt tùy chọn dùng cuộc trò chuyện để huấn luyện AI. Đọc [điều khoản](/dieu-khoan), Điều 8a.",
+      },
+      {
+        q: "AI có xóa được dữ liệu không?",
+        a: "Không. AI chỉ nhập thêm và sửa, và chỉ sau khi anh chị đồng ý bản xem trước.",
+      },
+    ],
+  },
+  {
     slug: "gop-y-bao-loi",
     title: "Góp ý, báo lỗi",
     summary: "Gửi ý kiến hoặc báo chỗ bị lỗi cho người vận hành.",

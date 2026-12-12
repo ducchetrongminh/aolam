@@ -61,8 +61,8 @@ trị, sẽ thay" hoặc "chưa có". AI vẫn đọc các trường còn lại 
 ### Dữ liệu cá nhân và điều khoản
 - Dữ liệu Đoàn sinh (có trẻ em) đi qua nhà cung cấp AI mà Huynh trưởng chọn. Màn hình đồng ý nói rõ điều
   này và trách nhiệm của Huynh trưởng.
-- Điều khoản dữ liệu (`/dieu-khoan`) và mẫu đồng ý của phụ huynh được cập nhật cho việc này trước khi mở
-  tính năng cho dữ liệu thật.
+- Điều khoản dữ liệu (`/dieu-khoan`) được cập nhật cho việc này trước khi mở tính năng cho dữ liệu thật.
+  Đơn vị tự xin đồng ý của phụ huynh và tự giữ mẫu (điều khoản Điều 12); dự án không làm mẫu.
 
 ## User stories
 - Là người quản lý, tôi muốn kết nối trợ lý AI của mình với đơn vị, để nhờ nó làm việc nhập liệu.
@@ -133,7 +133,7 @@ Giao diện
 - Ai cấp kết nối ở giai đoạn 1: người quản lý.
 - AI không đọc được SĐT, địa chỉ; được ghi (PO sửa lại 12/12/2026, sau khi duyệt ADR).
 - Cho AI sửa Đoàn sinh có sẵn ở giai đoạn 1 (qua xem trước); không xóa.
-- Điều khoản dữ liệu và mẫu đồng ý phụ huynh: agent đề xuất chữ, PO duyệt (làm ở task riêng trước khi mở cho
+- Điều khoản dữ liệu (đơn vị tự lo mẫu đồng ý phụ huynh, PO 12/12/2026): agent đề xuất chữ, PO duyệt (làm ở task riêng trước khi mở cho
   dữ liệu thật).
 - Nhật ký: người quản lý xem cả đơn vị, người khác xem của mình.
 

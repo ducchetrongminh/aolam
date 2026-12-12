@@ -120,7 +120,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Phiên đăng nhập | `session` | Một lần đăng nhập trên một điện thoại: chỉ giữ email, hết hạn sau 30 ngày không dùng, xóa khi đăng xuất (ADR 0008). |
 | Đơn vị mở gần đây | `recent_units` | Cookie trên máy ghi các đơn vị đã mở gần nhất, để chọn đơn vị sau khi đăng nhập; không cấp quyền gì (spec 002). |
 | Tỉnh/thành phố, Phường/xã | `Province`, `Commune` | Danh sách hành chính 2 cấp hiện hành (34 tỉnh/thành, 3.321 xã/phường/đặc khu); đơn vị chọn khi tạo, chỉ để phân biệt (PO, spec 002). |
-| Điều khoản dữ liệu | `Unit.termsVersion` | Người tạo đơn vị đồng ý khi tạo; ứng dụng ghi ai, bản nào, lúc nào. Nội dung do spec riêng; tạm là bản nháp (spec 002). |
+| Điều khoản dữ liệu | `Unit.termsVersion` | Người tạo đơn vị đồng ý khi tạo; ứng dụng ghi ai, bản nào, lúc nào. Nội dung do spec riêng; tạm là bản nháp (spec 002). Bản 2026-12-12c thêm Điều 8a "Trợ lý AI" (spec 016). |
 | Rời đơn vị | `retire()` | Huynh trưởng tự chuyển mình sang Đã nghỉ; giống người quản lý đổi trạng thái: mất chức vụ, quyền Quản trị viên, phụ trách Đoàn; hồ sơ còn; đơn vị luôn còn ít nhất một người quản lý đang sinh hoạt (PO, spec 002). |
 | Chức vụ then chốt | `canGrantKeyRoles` | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên: chỉ những người này gán, gỡ chức vụ Gia trưởng, Liên Đoàn trưởng, Thư ký và quyền Quản trị viên, và tự gán chức vụ cho mình được; người khác không (PO, spec 002). |
 | File mẫu nhập danh sách | `importTemplate()`, `IMPORT_COLUMNS` | File Excel có sẵn các cột để điền danh sách Đoàn sinh, tất cả cột dạng Văn bản, kèm trang "Hướng dẫn" (spec 003). |

@@ -54,6 +54,18 @@ describe("K1: who sees the page", () => {
     ])
       expect(html).toContain(s);
   });
+  it("each AI has its own needs and numbered steps naming the real menu labels", async () => {
+    const html = await (await get(page(), await loginAs(MANAGER))).text();
+    for (const s of [
+      "Add custom connector",
+      "Automatic registration (DCR)",
+      "Add custom MCP server",
+      "Connected Apps",
+      "Cần có",
+    ])
+      expect(html).toContain(s);
+    expect(html).not.toContain("Hướng dẫn đang được thử");
+  });
   it("non-manager: 403 and no hint of the connections", async () => {
     const res = await get(page(), await loginAs(PLAIN));
     expect(res.status).toBe(403);
