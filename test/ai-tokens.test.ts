@@ -234,6 +234,10 @@ describe("purge_expired", () => {
       `insert into ai_preview (id, unit_id, connection_id, kind, rows_hash, result_hash, created_at) values ('old', $1, $2, 'import', 'x', 'y', now() - interval '2 hours'), ('new', $1, $2, 'import', 'x', 'y', now())`,
       [unitId, id],
     );
+    await owner.query(
+      `insert into ai_touch (unit_id, entity, entity_id, at) values ($1, 'member', 1, now() - interval '31 days'), ($1, 'member', 2, now())`,
+      [unitId],
+    );
     await owner.query(`update ai_client set created_at = now() - interval '2 days'`);
     await owner.query(
       `insert into ai_client (client_id, name, redirect_uris, created_at) values ('unused', 'x', array['https://x/cb'], now() - interval '2 days')`,
@@ -244,6 +248,7 @@ describe("purge_expired", () => {
     expect(await ids("ai_connection", "access_hash")).toEqual(["a2"]);
     expect(await ids("ai_preview", "id")).toEqual(["new"]);
     expect(await ids("ai_audit", "outcome")).toEqual(["ok"]);
+    expect(await ids("ai_touch", "entity_id")).toEqual([2]); // the "Do AI" mark lasts 30 days
     expect(await ids("ai_client", "client_id")).toEqual([clientId]);
   });
 });

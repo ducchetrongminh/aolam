@@ -171,6 +171,41 @@ export const GUIDE: readonly GuideArticle[] = [
     ],
   },
   {
+    slug: "tro-ly-ai",
+    title: "Dùng trợ lý AI",
+    summary:
+      "Cho Claude, ChatGPT hoặc Gemini làm việc giúp anh chị: xem danh sách, điểm danh, hoạt động, khí mãnh.",
+    who: "all",
+    steps: [
+      "Vào đơn vị, bấm **Quản lý đơn vị**, rồi **Kết nối AI**. Chép địa chỉ ở bước 1.",
+      "Trong ứng dụng AI, thêm kết nối tùy chỉnh và dán địa chỉ đó. Đăng nhập Google, chọn đơn vị.",
+      "Ở màn hình đồng ý, chọn cho từng nhóm việc: **Tắt**, **Chỉ đọc** hoặc **Đọc và ghi**. Mặc định tắt hết; phải bật ít nhất một nhóm mới bấm được **Đồng ý kết nối**.",
+      'Nhờ AI làm việc, ví dụ: "ghi sĩ số tuần này", "tạo hoạt động cắm trại, điểm danh 12 em này". Việc ghi luôn có bản xem trước; anh chị xác nhận trong chat thì AI mới ghi.',
+      "Muốn dừng: vào **Kết nối AI**, bấm **Thu hồi**. Có hiệu lực ngay.",
+    ],
+    faq: [
+      {
+        q: "AI làm được nhiều hơn tôi không?",
+        a: "Không. AI chỉ làm được việc mà chính anh chị làm được trên Áo Lam. Đoàn trưởng chỉ sửa được Đoàn mình phụ trách.",
+      },
+      {
+        q: "AI đọc được số điện thoại, địa chỉ của em không?",
+        a: "Không. Số điện thoại, địa chỉ, tên phụ huynh, nơi sinh chỉ ghi được, không đọc lại được. AI thấy tên, ngày sinh, bậc, điểm danh, hoạt động.",
+      },
+      {
+        q: "AI có xóa được không?",
+        a: "Không. AI không xóa, không đổi chức vụ, không duyệt người vào, không xuất dữ liệu, không đổi kết nối.",
+      },
+      {
+        q: "Dòng có chữ Do AI là gì?",
+        a: "Là dòng AI vừa tạo hoặc sửa trong 30 ngày qua (sau khi một Huynh trưởng xác nhận). Mục **Kết nối AI** có nhật ký AI đã làm gì.",
+      },
+    ],
+    notes: [
+      "Dữ liệu AI đọc sẽ đến công ty cung cấp AI đó, có thể ở nước ngoài. Chỉ bật nhóm việc anh chị cần, và nhớ có sự đồng ý của phụ huynh theo mẫu của đơn vị.",
+    ],
+  },
+  {
     slug: "xuat-va-xoa-du-lieu",
     title: "Xuất và xóa dữ liệu",
     summary: "Tải dữ liệu đơn vị về máy; xóa đơn vị.",

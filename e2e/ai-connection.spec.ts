@@ -4,7 +4,8 @@ import pg from "pg";
 import { newUnitId, OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
-// Spec 016 G1: the "Kết nối AI" page and the consent screen at 360 / 320 / 1280, then revoke.
+// Spec 016 G1, spec 017 G1: the "Kết nối AI" page and the consent screen with group toggles at
+// 360 / 320 / 1280, then revoke. Targets are 44 px (checkPhoneLayout).
 async function seed(tag: string) {
   const MGR = `e2e-ai-mgr-${tag}@example.com`;
   const PLAIN = `e2e-ai-plain-${tag}@example.com`;
@@ -38,6 +39,7 @@ async function seed(tag: string) {
       [id, mid, client, h(), h(), days, revoked ? new Date() : null, revoked ? "user" : null],
     );
   await conn(60);
+  await db.query(`update ai_connection set scope = '{"members":"write","attendance":"read"}'`);
   await conn(3);
   await conn(60, true);
   await db.query(
@@ -63,7 +65,9 @@ for (const s of sizes) {
       await page.getByRole("link", { name: /Kết nối AI/ }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Kết nối AI" })).toBeVisible();
       await expect(page.getByText("Nhập 42 Đoàn sinh")).toBeVisible();
-      await expect(page.getByText("Đang dùng")).toBeVisible();
+      await expect(page.getByText("Đang dùng").first()).toBeVisible();
+      await expect(page.getByText("Đoàn sinh: đọc và ghi").first()).toBeVisible();
+      await expect(page.getByLabel("Lọc theo nhóm")).toBeVisible();
       await checkPhoneLayout(page);
     } finally {
       await db.end();
@@ -88,15 +92,26 @@ test("consent screen at 360 and 1280", async ({ page }, testInfo) => {
     for (const w of [360, 1280]) {
       await page.setViewportSize({ width: w, height: 800 });
       await page.goto(`/oauth/authorize?${q}`);
-      await expect(page.getByRole("button", { name: /Đồng ý/ })).toBeVisible();
+      const allow = page.getByRole("button", { name: /Đồng ý/ });
+      await expect(allow).toBeVisible();
+      // Every group is off at first, so the button is blocked and the page says why.
+      await expect(allow).toBeDisabled();
+      await expect(page.getByText(/Bật ít nhất một nhóm/)).toBeVisible();
+      await expect(page.getByText("Đoàn sinh", { exact: true }).first()).toBeVisible();
       await checkPhoneLayout(page);
     }
+    // Turning one group on frees the button; turning it off blocks it again.
+    const box = page.getByRole("radiogroup", { name: "Đoàn sinh" });
+    await box.getByText("Chỉ đọc").click();
+    await expect(page.getByRole("button", { name: /Đồng ý/ })).toBeEnabled();
+    await box.getByText("Tắt").click();
+    await expect(page.getByRole("button", { name: /Đồng ý/ })).toBeDisabled();
   } finally {
     await db.end();
   }
 });
 
-test("revoke: confirm page, then the connection shows Đã thu hồi; non-manager gets 403", async ({
+test("revoke: confirm page, then the connection shows Đã thu hồi; a plain Huynh trưởng sees only their own", async ({
   page,
 }, testInfo) => {
   const { db, id, MGR, PLAIN } = await seed(`${testInfo.project.name}-revoke`);
@@ -106,10 +121,13 @@ test("revoke: confirm page, then the connection shows Đã thu hồi; non-manage
     await page.getByRole("link", { name: "Thu hồi" }).first().click();
     await page.getByRole("button", { name: "Thu hồi kết nối" }).click();
     await expect(page.getByText("Đã thu hồi kết nối")).toBeVisible();
+    // Any Huynh trưởng may open the page (ADR 0033); they see only their own connections.
     await page.context().clearCookies();
     await page.goto(`/dang-nhap-thu-nghiem?email=${PLAIN}`);
     const res = await page.goto(`/don-vi/${id}/ket-noi-ai`);
-    expect(res?.status()).toBe(403);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByText("Kết nối của bạn")).toBeVisible();
+    await expect(page.getByText("Nguyễn Văn Thử")).toHaveCount(0);
   } finally {
     await db.end();
   }
