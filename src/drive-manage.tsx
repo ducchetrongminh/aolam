@@ -62,7 +62,14 @@ const back = (href: string, label = "Quay lại") => (
 );
 
 /** No button is shown to people who may not; a direct request just gets 403. */
-const denied = (c: Ctx) => c.text("Không có quyền.", 403);
+const denied = (c: Ctx) =>
+  c.html(
+    <Page c={c} title="Không có quyền">
+      <p class="mt-3 text-lg text-stone-700 md:max-w-xl">Bạn không có quyền làm việc này.</p>
+      {back(`/don-vi/${c.var.unit.unitId}/tep`, "Về trang Tệp")}
+    </Page>,
+    403,
+  );
 
 /** A Drive failure on a write: nothing was changed; the person is told, or the link is marked lost. */
 async function driveFailed(c: Ctx, e: unknown, href: string, onGone?: () => Promise<void>) {

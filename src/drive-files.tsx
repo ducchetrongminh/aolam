@@ -338,6 +338,9 @@ driveFiles.get("/don-vi/:unit/tep", async (c) => {
       <PageTitle eyebrow={u.unitName}>Tệp</PageTitle>
       <div class="mt-4 md:max-w-xl">{notice}</div>
       {items.length > 0 && <FolderList items={items} />}
+      <a href={`/don-vi/${u.unitId}`} class={`${btnSecondary} mt-8 w-full md:w-auto`}>
+        Về trang đơn vị
+      </a>
     </Layout>,
   );
 });

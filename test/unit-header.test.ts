@@ -49,4 +49,15 @@ describe("unit header (gh #112)", () => {
     expect(h).toContain("Áo Lam");
     expect(h).not.toContain("Về dự án");
   });
+
+  it("no dead ends: 404, bad invite link, Tệp page all lead somewhere", async () => {
+    const nf = await call("/khong-co-trang-nay", cookie);
+    expect(nf.status).toBe(404);
+    expect(await nf.text()).toContain("Về trang chính");
+    const bad = await call("/tham-gia/khong-co", cookie);
+    expect(bad.status).toBe(404);
+    expect(await bad.text()).toContain("Về trang chính");
+    const tep = await (await call(`/don-vi/${unitId}/tep`, cookie)).text();
+    expect(tep).toContain("Về trang đơn vị");
+  });
 });
