@@ -1,7 +1,7 @@
 # Spec 017: AI full access (AI làm được mọi việc web làm được)
 
-Trạng thái: Draft
-Phê duyệt: (PO đã trả lời mọi câu hỏi mở 12/12/2026; chờ PO duyệt bản cuối)
+Trạng thái: Approved
+Phê duyệt: PO, 12/12/2026, trong phiên làm việc với Claude (trả lời mọi câu hỏi mở; duyệt spec và cho lập kế hoạch cùng PR)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/104; spec 016 (nền kết nối AI, giai đoạn 1:
 nhập và sửa Đoàn sinh); ADR 0030 (giao thức), 0031 (dữ liệu và token), 0032 (danh sách trường được phép,
 xem trước rồi xác nhận, nhật ký); ADR 0006 (cách ly đơn vị); các spec 001, 002, 007, 011, 012, 013, 014, 009, 006.
