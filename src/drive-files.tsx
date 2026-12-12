@@ -5,6 +5,7 @@ import { driveConnection, driveFile, driveFolder, member, troop } from "./db/sch
 import { DriveError, DriveLost, driveFor } from "./drive";
 import { allFolders, ensurePath, type FolderRow, fileCounts } from "./drive-folders";
 import {
+  canChangeFolder,
   canCreateChild,
   canView,
   cleanFileName,
@@ -44,6 +45,16 @@ export const infoOf = (f: FolderRow, scopeTroopId: number | null): FolderInfo =>
   managerOnly: f.managerOnly,
 });
 
+/** The Đoàn a folder belongs to now: a Đoàn's own, or a Đoàn sinh's current Đoàn. */
+export async function scopeTroop(c: Ctx, f: FolderRow): Promise<number | null> {
+  if (f.subject === "troop") return f.troopId;
+  if (f.subject !== "member" || f.memberId === null) return null;
+  const m = (
+    await c.var.unit.tx.select({ t: member.troopId }).from(member).where(eq(member.id, f.memberId))
+  )[0];
+  return m?.t ?? null;
+}
+
 export const kb = (n: number) =>
   n >= 1_048_576
     ? `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`
@@ -57,7 +68,11 @@ export const day = (d: Date) =>
   }).format(d);
 
 /** Folders the app derives from the unit's own lists (Đoàn, Đoàn sinh, Huynh trưởng) or fixes by name. */
-async function systemChildren(c: Ctx, slot: Slot | null, f: FolderRow | null): Promise<Entry[]> {
+export async function systemChildren(
+  c: Ctx,
+  slot: Slot | null,
+  f: FolderRow | null,
+): Promise<Entry[]> {
   const u = c.var.unit;
   const di = `${tep(c)}/di`;
   const out: Entry[] = [];
@@ -402,6 +417,7 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
   const notice = stateNotice(c, conn?.status ?? null, configured(c));
   const empty = items.length === 0 && files.length === 0;
   const canAdd = conn?.status === "ok" && canCreateChild(infoOf(f, null));
+  const canChange = canChangeFolder(u.roles, infoOf(f, await scopeTroop(c, f)));
   return c.html(
     <Layout title={f.name} loggedIn>
       <PageTitle eyebrow={u.unitName}>{f.name}</PageTitle>
@@ -413,6 +429,16 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
           </a>
           <a href={`${tep(c)}/${f.id}/thu-muc`} class={`${btnSecondary} w-full md:w-auto`}>
             Tạo thư mục
+          </a>
+        </p>
+      )}
+      {canChange && (
+        <p class="mt-3 flex flex-wrap items-center gap-x-5">
+          <a href={`${tep(c)}/${f.id}/doi-ten`} class={asLink}>
+            Đổi tên
+          </a>
+          <a href={`${tep(c)}/${f.id}/xoa`} class={asLink}>
+            Xóa thư mục
           </a>
         </p>
       )}

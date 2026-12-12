@@ -520,6 +520,13 @@ describe("every POST route as a view-only leader (A3)", () => {
       "/don-vi/:unit/tep/:folderId/thu-muc",
       "/don-vi/:unit/tep/:folderId/bat-dau",
       "/don-vi/:unit/tep/:folderId/xong",
+      // Rename and delete are refused per folder or file (spec 013, AC 19: test/drive-manage.test.ts);
+      // this loop sends no real id, so they answer 404 here.
+      "/don-vi/:unit/tep/:folderId/doi-ten",
+      "/don-vi/:unit/tep/:folderId/xoa",
+      "/don-vi/:unit/tep/file/:id/doi-ten",
+      "/don-vi/:unit/tep/file/:id/xoa",
+      "/don-vi/:unit/tep/file/:id/go",
     ]);
     for (const route of routes) {
       if (allowed.has(route)) continue;

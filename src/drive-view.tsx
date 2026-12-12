@@ -14,12 +14,13 @@ import {
   kb,
   markLost,
   notFound,
+  scopeTroop,
   stateNotice,
   tep,
   warn,
 } from "./drive-files";
 import { allFolders } from "./drive-folders";
-import { canView } from "./drive-tree";
+import { canManageInFolder, canView } from "./drive-tree";
 import { parseId } from "./ids";
 import { btnPrimary, btnSecondary, card, Layout, PageTitle } from "./layout";
 import type { UnitEnv } from "./unit";
@@ -88,7 +89,7 @@ type Row = {
 };
 
 /** The file if this person may see it, else null (the caller answers 404 either way). */
-async function load(c: Ctx): Promise<Row | null> {
+export async function load(c: Ctx): Promise<Row | null> {
   const id = parseId(c.req.param("id"));
   if (!id) return null;
   const u = c.var.unit;
@@ -121,6 +122,7 @@ driveView.get("/don-vi/:unit/tep/file/:id", async (c) => {
   const kind = viewKind(file.mime);
   const src = `${tep(c)}/file/${file.id}/noi-dung`;
   const gone = file.goneAt !== null;
+  const canManage = canManageInFolder(u.roles, infoOf(folder, await scopeTroop(c, folder)));
   const notice = !ok ? stateNotice(c, conn?.status ?? null, configured(c)) : null;
   return c.html(
     <Layout title={file.name} loggedIn>
@@ -151,6 +153,13 @@ driveView.get("/don-vi/:unit/tep/file/:id", async (c) => {
               ? "Ai đó đã xóa file này trên Drive."
               : "Nhờ Ban Thường vụ gỡ khỏi danh sách."}
           </p>
+          {u.roles.isManager && (
+            <form method="post" action={`${tep(c)}/file/${file.id}/go`} class="mt-3">
+              <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
+                Gỡ khỏi danh sách
+              </button>
+            </form>
+          )}
         </div>
       ) : notice ? (
         <div class="mt-5 md:max-w-xl">{notice}</div>
@@ -160,6 +169,22 @@ driveView.get("/don-vi/:unit/tep/file/:id", async (c) => {
             <a href={`${src}?tai=1`} class={`${btnPrimary} w-full md:w-auto`}>
               Tải về
             </a>
+            {canManage && (
+              <>
+                <a
+                  href={`${tep(c)}/file/${file.id}/doi-ten`}
+                  class={`${btnSecondary} w-full md:w-auto`}
+                >
+                  Đổi tên
+                </a>
+                <a
+                  href={`${tep(c)}/file/${file.id}/xoa`}
+                  class={`${btnSecondary} w-full md:w-auto`}
+                >
+                  Xóa
+                </a>
+              </>
+            )}
           </p>
           <div class="mt-5">
             {kind === "image" && (
@@ -182,6 +207,7 @@ driveView.get("/don-vi/:unit/tep/file/:id", async (c) => {
                 <iframe
                   src={src}
                   title={file.name}
+                  loading="lazy"
                   class="hidden h-[80vh] w-full rounded-xl border border-stone-200 md:block"
                 />
               </>

@@ -33,7 +33,7 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   16, 17
 - [x] T7 View: `GET /tep/file/<id>/noi-dung` and `/thu-nho` with `Range`, `viewHeaders`, "không còn
   trên Drive" and "mất kết nối" states, `Sao lưu` 404 for non-managers — covers AC 20, 21, 25
-- [ ] T8 Manage (mock first): rename and delete of files and user folders (the confirm page counts what goes with it), system
+- [x] T8 Manage (mock first): rename and delete of files and user folders (the confirm page counts what goes with it), system
   folders refused, buttons only when allowed, manager-only "Gỡ khỏi danh sách" — covers AC 11, 12, 19
 - [ ] T9 Refresh on open: `src/drive-refresh.ts` (list, `gone_at`, rename, 60 s limit, Drive-error
   note), hand-made items ignored — covers AC 23, 24
