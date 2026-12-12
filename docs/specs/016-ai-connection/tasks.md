@@ -19,7 +19,7 @@ approved by the PO and the phone/laptop screenshot review (shown in the session,
 - [ ] T4 "Kết nối AI" page: guide per AI (Claude, ChatGPT, Gemini), address to paste, connection list with
   state and "Thu hồi", audit log view, unit menu entry, 403 for non-managers; `/uiux` — covers K1, J4, G1
 - [ ] T5 Import tools: `commitImport` extracted from `import.tsx`; JSON rows → `Row[]` adapter that drops
-  phone and address; `preview_import`, `confirm_import`, `ai_preview`; CPU time of a 100-row preview
+  phone and address as write-only fields; `preview_import`, `confirm_import`, `ai_preview`; CPU time of a 100-row preview
   recorded — covers N1, N2, N3, N4, N5, Q5
 - [ ] T6 Edit tools: `validateMemberChange` extracted from `doan-sinh-form.tsx`; `preview_member_edit`,
   `confirm_member_edit` with old → new diff and optimistic check — covers S1, S2

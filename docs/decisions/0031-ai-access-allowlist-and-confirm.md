@@ -1,12 +1,13 @@
 # 0031. What the AI sees and writes: allowlist, preview and confirm, audit
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #106)
 
 ## Context
-Spec 016: the AI has the rights of the manager who connected it, in one unit; phone and address never go
-to the AI (PO, 2026-12-12); every write goes through a preview the person confirms; edits to existing Đoàn
+Spec 016: the AI has the rights of the manager who connected it, in one unit; phone and address are never
+read by the AI but may be written (PO, 2026-12-12, amended the same day: users hand the AI raw data and want
+it saved); every write goes through a preview the person confirms; edits to existing Đoàn
 sinh are allowed, deletes are not; every write is logged without personal content. Children's data is
 involved (ADR 0010, constitution VI). ADR 0012 already chose, for imports, that rows wait only in the
 browser and the server keeps ids and hashes. Here the "browser" is the AI conversation.
@@ -32,11 +33,16 @@ X. **One preview/confirm pair per kind** (`preview_member_edit`/`confirm_member_
 ## Decision
 1, A, X (proposed).
 - **Allowlist (phase 1)**: full name, pháp danh, birth date, gender, Đoàn, Đội/Chúng/Đàn, squad role,
-  joined, vow, bậc and trại dates, current bậc, guardian name, status. Not returned, not accepted: guardian
+  joined, vow, bậc and trại dates, current bậc, guardian name, status. Not returned: guardian
   phone, address, birthplace, parents' names, register numbers, refuge, ordination, decision numbers, ids of
-  other tables. Columns for the import template come from `IMPORT_COLUMNS` minus `phone`, so the AI's
-  format description and the web template stay one list. Uploaded data with those columns: the cell data is
-  dropped on parse and the preview says so ("đã bỏ: Số điện thoại phụ huynh").
+  other tables.
+- **Write-only fields**: guardian phone and address. The write tools accept them (import template column
+  `phone` stays in `IMPORT_COLUMNS`; edit accepts both), validated by the web rules (`parsePhone`, address
+  length). No read tool returns them, `describe_schema` lists them as "chỉ ghi". The preview shows the new
+  value as the AI sent it (the AI already holds it) and, for the old one, only "đã có giá trị, sẽ thay" or
+  "chưa có"; a test seeds an old value and scans every response for it. The audit stores which fields
+  changed (names of fields), never values. Duplicate detection (name + birth date) needs no write-only field.
+  Birthplace, parents' names and the other spec 009 fields stay neither readable nor writable in phase 1.
 - **Tools, phase 1**: `describe_schema`, `list_troops`, `list_members`, `preview_import`, `confirm_import`,
   `preview_member_edit`, `confirm_member_edit`. No delete, no role or position change, no join approval,
   no connection management, no export.
@@ -54,7 +60,7 @@ X. **One preview/confirm pair per kind** (`preview_member_edit`/`confirm_member_
 ## Consequences
 - Easier: a new column cannot leak by accident; no personal data waits on the server; one rule set for web
   and AI.
-- Harder: the AI resends rows at confirm; a phase-1 AI cannot read fields humans can (address, parents),
+- Harder: the AI resends rows at confirm; a phase-1 AI cannot read fields humans can (address, parents), and cannot check what it wrote to the phone and address fields (it knows only what it sent);
   which the PO can widen later with a spec per field group; refactoring `import.tsx` and `doan-sinh-form.tsx`
   to share their write and validate parts is part of T5 and T6.
 - The server cannot see the person's "yes" in the chat. The two-call shape, the AI apps' approval prompt, hash

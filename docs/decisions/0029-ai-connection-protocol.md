@@ -1,8 +1,8 @@
 # 0029. How an AI connects: stateless MCP endpoint and our own OAuth
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #106)
 
 ## Context
 Spec 016: a manager lets their own AI assistant (Claude, ChatGPT, Gemini) work in the unit, on the

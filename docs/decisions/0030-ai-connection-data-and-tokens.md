@@ -1,8 +1,8 @@
 # 0030. AI connection data, tokens and expiry
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #106)
 
 ## Context
 ADR 0029 chooses our own OAuth in Postgres. Spec 016 requires: a connection per unit tied to the manager

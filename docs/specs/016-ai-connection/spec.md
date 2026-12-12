@@ -1,7 +1,7 @@
 # Spec 016: AI connection (Kết nối AI)
 
 Trạng thái: Approved
-Phê duyệt: PO, 12/12/2026 (chốt thời hạn kết nối 90 ngày; PR https://github.com/ducchetrongminh/aolam/pull/106)
+Phê duyệt: PO, 12/12/2026 (SĐT, địa chỉ chỉ ghi, không đọc: sửa cùng ngày; chốt thời hạn kết nối 90 ngày; PR https://github.com/ducchetrongminh/aolam/pull/106)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/104; spec 003 (nhập danh sách Đoàn sinh,
 bước xem trước rồi xác nhận, ADR 0012); spec 002 (đơn vị, tài khoản, quyền); spec 013 (kết nối Google Drive,
 mẫu "cấp quyền cho bên ngoài"); ADR 0006 (cách ly đơn vị); ADR 0010 (dữ liệu thật, điều khoản dữ liệu).
@@ -45,15 +45,11 @@ Giai đoạn 1 (nền, nhập liệu; chỉ người quản lý cấp kết nố
 - Sửa Đoàn sinh có sẵn (PO, 12/12/2026: cho sửa luôn): AI đề xuất thay đổi, ứng dụng cho xem trước
   từng trường cũ → mới, người dùng xác nhận thì mới ghi. Không xóa Đoàn sinh.
 
-### Dữ liệu AI không thấy
-SĐT và địa chỉ (của Đoàn sinh và phụ huynh) không bao giờ gửi cho AI, kể cả khi người cấp thấy trên web
-(PO, 12/12/2026). AI vẫn nhận các trường còn lại người cấp được xem. Khi nhập, cột SĐT và địa chỉ trong
-dữ liệu thô bị bỏ qua và xem trước nói rõ đã bỏ; người dùng điền hai trường này trên web.
-
-Giai đoạn sau (mỗi nhóm việc là một spec con, cùng quy tắc quyền và xác nhận ở trên):
-- Huynh trưởng, hoạt động, điểm danh, tài sản, xuất báo cáo, hồ sơ cá nhân; sửa từng bản ghi.
-- Nguyên tắc chung: việc nào web làm được thì AI làm được với cùng quyền; việc ghi nào cũng qua xem trước
-  hoặc xác nhận.
+### Dữ liệu AI không đọc được, chỉ ghi được
+SĐT và địa chỉ (của Đoàn sinh và phụ huynh) là **chỉ ghi** (PO, 12/12/2026, sửa lại): AI không bao giờ đọc
+được giá trị đang lưu, kể cả khi người cấp thấy trên web, nhưng được nhập mới hoặc cập nhật khi người dùng
+đưa dữ liệu. Trong xem trước, giá trị mới hiện đúng như AI gửi; giá trị cũ không hiện, chỉ ghi "đã có giá
+trị, sẽ thay" hoặc "chưa có". AI vẫn đọc các trường còn lại người cấp được xem.
 
 ### An toàn và minh bạch
 - Mọi thay đổi do AI ghi vào nhật ký: ai (người cấp), qua AI nào, lúc nào, thay đổi gì.
@@ -94,7 +90,9 @@ Quyền và cách ly
 - [ ] KHI AI gọi việc nguy hiểm (xóa đơn vị, xóa Đoàn sinh, đổi quyền, duyệt người vào, quản lý kết nối)
   THÌ bị từ chối.
 - [ ] KHI AI đọc Đoàn sinh THÌ kết quả không có SĐT và địa chỉ, dù người cấp thấy chúng trên web.
-- [ ] KHI dữ liệu AI gửi có cột SĐT hoặc địa chỉ THÌ các cột đó không được ghi, xem trước nói rõ đã bỏ.
+- [ ] KHI dữ liệu AI gửi có SĐT hoặc địa chỉ hợp lệ THÌ xem trước hiện giá trị mới, và khi xác nhận thì được
+  ghi (nhập mới hoặc cập nhật); xem trước không hiện giá trị cũ, chỉ ghi "đã có giá trị, sẽ thay".
+- [ ] KHI SĐT hoặc địa chỉ sai định dạng THÌ báo lỗi từng dòng như trên web, không ghi dòng đó.
 
 Nhập danh sách Đoàn sinh
 - [ ] KHI AI gửi dữ liệu Đoàn sinh THÌ chỉ ra kết quả xem trước, chưa ghi gì vào cơ sở dữ liệu.
@@ -133,7 +131,7 @@ Giao diện
 Đã trả lời (PO, 12/12/2026), đã đưa vào các mục trên:
 - AI hỗ trợ: tùy AI nào cho kết nối ngoài; kiểm tra khi lập kế hoạch, hỗ trợ cái nào dùng được.
 - Ai cấp kết nối ở giai đoạn 1: người quản lý.
-- AI không thấy: SĐT, địa chỉ.
+- AI không đọc được SĐT, địa chỉ; được ghi (PO sửa lại 12/12/2026, sau khi duyệt ADR).
 - Cho AI sửa Đoàn sinh có sẵn ở giai đoạn 1 (qua xem trước); không xóa.
 - Điều khoản dữ liệu và mẫu đồng ý phụ huynh: agent đề xuất chữ, PO duyệt (làm ở task riêng trước khi mở cho
   dữ liệu thật).

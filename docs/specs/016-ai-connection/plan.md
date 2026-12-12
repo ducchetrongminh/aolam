@@ -29,8 +29,8 @@ rules the web pages use.
    JSON-RPC (`initialize`, `tools/list`, `tools/call`, `ping`) is a small switch in `src/mcp.ts`; stateless,
    one JSON response per POST, no SSE, no sessions. Arguments are validated by zod before anything runs;
    errors are tool results with Vietnamese text, never stack traces or row contents.
-4. *Rules reused, not copied.* Import: JSON rows → `Row[]` (header row from `IMPORT_COLUMNS`, minus the
-   phone column) → existing `parseRows` / `classify` / `fingerprint` / `memberValues`; the write part of
+4. *Rules reused, not copied.* Import: JSON rows → `Row[]` (header row from `IMPORT_COLUMNS`, the phone
+   column included: write-only) → existing `parseRows` / `classify` / `fingerprint` / `memberValues`; the write part of
    `import.tsx`'s confirm moves to `commitImport(tx, unitId, preview)` shared by the page and the tool.
    Edit: the pure part of `doan-sinh-form.tsx`'s `validate` moves to `member-rules.ts`-side
    `validateMemberChange`. Roles: `canEditMember`, `canManageStructure`. No tool has its own copy of a rule.
@@ -47,7 +47,7 @@ The server cannot see what the person said in the chat; the two-call shape plus 
 prompt are the controls (spec risk, see Risks).
 
 **What the AI sees (ADR 0031).** An allowlist, not a deny list: tools return only the fields of the import
-template minus the parent's phone (name, pháp danh, birth date, gender, Đoàn, Đội/Chúng/Đàn, joined, vow,
+template minus the parent's phone, which is write-only (name, pháp danh, birth date, gender, Đoàn, Đội/Chúng/Đàn, joined, vow,
 bậc and trại dates, guardian name, current bậc, status). Address, birthplace, parents' names, register
 numbers and every other column are not returned in phase 1; each later spec adds its fields on purpose.
 This is narrower than the spec's "the other fields the grantor can see" and is deliberate: new columns
@@ -73,6 +73,9 @@ address. Children's personal data is never stored by this feature.
   No names, dates or phones; ids and counts only. Kept 12 months (purge job).
 - `purge_expired()` is extended: codes, previews, unused clients, dead connections 30 days after they ended,
   audit older than 12 months.
+- Write-only fields (parent's phone, address): accepted by the write tools, validated by the web rules, never
+  returned by any tool; a preview shows the new value and only "đã có giá trị, sẽ thay" / "chưa có" for the
+  old one. Audit stores field names changed, never values.
 - Tokens, hashes and `ai_*` rows are never in the unit export (spec 006) or the feedback debug payload
   (spec 008); a test greps both for a known token hash.
 - No new secret or key (tokens are random, only hashes are kept).
@@ -106,7 +109,7 @@ driven from CI; the PO runs the checklist in the runbook (T8) once per provider 
 | Q2 | Same rights as the grantor | `ai-guard.test.ts`: table of roles × tools against `member-access.ts` (a Đoàn trưởng cannot connect in phase 1; manager can) |
 | Q3 | Dangerous actions refused | `ai-tools.test.ts`: tool list has no delete/role/approve/connection tool (snapshot of names) and `tools/call` with such a name is an error |
 | Q4 | No phone, no address in reads | `ai-tools.test.ts`: seeded member with phone and address; every read tool's JSON is scanned for both values and for field names outside the allowlist |
-| Q5 | Phone and address columns in uploaded data dropped | `ai-import.test.ts`: rows with those keys → not stored, preview says "đã bỏ" |
+| Q5 | Phone and address are write-only | `ai-import.test.ts`, `ai-edit.test.ts`: valid values are written on confirm; preview shows the new value and only "đã có giá trị, sẽ thay" for the old one (seeded old value never appears in any response); invalid format refused per row like the web |
 | N1 | Preview writes nothing | `ai-import.test.ts`: row counts unchanged after `preview_import` |
 | N2 | Errors and duplicates listed per row | `ai-import.test.ts` over `test/fixtures` edge cases, same expectations as `import-rows.test.ts` |
 | N3 | Stale or expired preview refused | changed unit data, 1 h clock, altered rows → refusal text "xem trước lại" |
