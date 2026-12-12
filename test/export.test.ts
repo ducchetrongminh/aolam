@@ -136,7 +136,7 @@ function records(rows: Row[]): Record<string, Cell["v"] | undefined>[] {
 const cellsOf = (rows: Row[]) => rows.flatMap((r) => r.cells.filter((c): c is Cell => !!c));
 
 describe("export file (spec 006)", () => {
-  it("is an .xlsx attachment, not cached, with exactly sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh, Khí mãnh", async () => {
+  it("is an .xlsx attachment, not cached, with exactly sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh, Hoạt động, Tham dự hoạt động, Khí mãnh", async () => {
     const { res, file } = await download(await login(MGR));
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe(
@@ -152,6 +152,8 @@ describe("export file (spec 006)", () => {
       "Huynh trưởng",
       "Sĩ số",
       "Điểm danh",
+      "Hoạt động",
+      "Tham dự hoạt động",
       "Khí mãnh",
     ]);
   });
@@ -299,7 +301,7 @@ describe("export file (spec 006)", () => {
               ($1, null, 'Chuông', 'ritual', 2, null, null)`,
       [A, troopA],
     );
-    const rows = records(await readSheet((await download(await login(MGR))).file, 5));
+    const rows = records(await readSheet((await download(await login(MGR))).file, 7));
     expect(Object.keys(rows[0] ?? {})).toEqual([
       "Tên",
       "Thuộc về",
@@ -443,7 +445,16 @@ describe("export screens and access (spec 006 T4)", () => {
     expect(await page.text()).toContain(`href="/don-vi/${A}/xoa"`); // back to the delete page
     const { res, file } = await download(cookie);
     expect(res.status).toBe(200);
-    expect(sheetNames(file)).toHaveLength(6);
+    expect(sheetNames(file)).toEqual([
+      "Đơn vị",
+      "Đoàn sinh",
+      "Huynh trưởng",
+      "Sĩ số",
+      "Điểm danh",
+      "Hoạt động",
+      "Tham dự hoạt động",
+      "Khí mãnh",
+    ]);
     // Other pages still go to the delete page.
     expect((await get(`/don-vi/${A}/huynh-truong`, cookie)).headers.get("location")).toBe(
       `/don-vi/${A}/xoa`,

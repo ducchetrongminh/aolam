@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { activityLimit, ProfileActivities, profileActivities } from "./activity-profile";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { account, member, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { parseId } from "./ids";
@@ -381,6 +382,11 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
           )}
         </section>
       )}
+      <ProfileActivities
+        data={await profileActivities(u.tx, l.id, activityLimit(c))}
+        unitId={u.unitId}
+        here={`${list(c)}/${l.id}`}
+      />
       {isManager && !own && (
         <div class="mt-8 flex flex-col gap-2 md:flex-row md:items-center">
           {l.status === "active" && (

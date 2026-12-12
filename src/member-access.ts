@@ -18,3 +18,5 @@ export const canTransfer = (roles: Roles) => roles.canGrantKeyRoles;
  * null = Cả đơn vị: managers only. Huynh trưởng in charge of a Đoàn: that Đoàn's assets.
  */
 export const canEditAsset = (roles: Roles, troopId: number | null) => canEditMember(roles, troopId);
+/** Delete a hoạt động with its attendance (spec 012): Thường vụ, Quản trị viên. Everything else is open to every Huynh trưởng. */
+export const canDeleteActivity = (roles: Roles) => roles.isManager;

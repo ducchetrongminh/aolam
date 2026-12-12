@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv } from "./auth";
-import { btnPrimary, card, Layout, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, card, Layout, PageTitle } from "./layout";
 
 export const REPO_URL = "https://github.com/ducchetrongminh/aolam";
 
@@ -26,15 +26,20 @@ home.get("/", (c) => {
           Áo Lam là ứng dụng do cộng đồng làm ra, không phải sản phẩm chính thức của Gia Đình Phật
           Tử.
         </p>
-        {loggedIn ? (
-          <a href="/vao-don-vi" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-            Đơn vị của tôi
+        <div class="mt-6 flex flex-col gap-3 md:flex-row">
+          {loggedIn ? (
+            <a href="/vao-don-vi" class={`${btnPrimary} w-full md:w-auto`}>
+              Đơn vị của tôi
+            </a>
+          ) : (
+            <a href="/dang-nhap/google" class={`${btnPrimary} w-full md:w-auto`}>
+              Đăng nhập bằng Google
+            </a>
+          )}
+          <a href="/huong-dan" class={`${btnSecondary} w-full md:w-auto`}>
+            Hướng dẫn sử dụng
           </a>
-        ) : (
-          <a href="/dang-nhap/google" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-            Đăng nhập bằng Google
-          </a>
-        )}
+        </div>
 
         <section class="mt-12 md:grid md:grid-cols-[2fr_3fr] md:items-start md:gap-10">
           <div>

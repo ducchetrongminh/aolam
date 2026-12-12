@@ -42,7 +42,7 @@ new dependency. One table (ADR 0021, Accepted).
 - **Screens first:** each screen task starts with a mock-up for the PO (`/uiux` skill).
 
 ## Data
-Migration `0032_asset.sql` (drizzle generate), ADR 0021: table `asset`, row-level security policy
+Migration `0033_asset.sql` (drizzle generate), ADR 0021: table `asset`, row-level security policy
 `unit_isolation`, grants to the app role, integer identity id, foreign keys as in the ADR.
 Not personal data (constitution VI): names of things; the note field says "không ghi thông tin cá
 nhân" on the form.

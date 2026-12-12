@@ -86,6 +86,11 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Đoàn sinh mới | `newMemberCount` | Người lần đầu đến sinh hoạt tuần đó; Nội quy không có từ riêng, chỉ có "Đoàn sinh chính thức" sau phát nguyện (`NQ IV.20.3`) (spec 007). |
 | Điểm danh (Đoàn) | `AttendanceRecord` | Bản ghi một tuần (Thứ Hai–Chủ nhật) của một Đoàn: từng Đoàn sinh và Huynh trưởng phụ trách Đoàn được đánh dấu (không gồm Ban Thường vụ). Không bắt buộc. Mỗi Đoàn nhiều nhất một bản mỗi tuần (PO, spec 007). |
 | Có mặt, Vắng có phép, Vắng không phép | `AttendanceMark.status` (`present`, `excused`, `unexcused`) | Trạng thái của một người trong bản điểm danh; "không phép" theo "nghỉ không có lý do" (`NQ VIII.43.1.a`). Không lưu lý do vắng (spec 007). |
+| Hoạt động | `Activity` | Trại, lễ, khóa tu hay đợt khác của đơn vị ngoài sinh hoạt hằng tuần: tên, loại (Trại, Lễ, Khóa tu, Khác), ngày bắt đầu, ngày kết thúc, địa điểm, ghi chú. Ngày dương lịch. Trên giao diện và trong tài liệu gọi là "hoạt động", không phải "sự kiện" (PO, spec 012). |
+| Điểm danh hoạt động | `ActivityAttendee` | Ai có tham dự một hoạt động (Đoàn sinh, Huynh trưởng) và số khách ngoài đơn vị; chỉ có/không, cả hoạt động (không từng ngày), mỗi hoạt động một bản ghi. Khác "điểm danh Đoàn" hằng tuần (PO, spec 012). |
+| Lịch âm | `lunar` | Lịch âm Việt Nam theo múi giờ UTC+7 (khác lịch Trung Quốc ở một số năm); ngày, tháng (có tháng nhuận), năm âm. Khoảng 1900–2100 (PO, spec 014, ADR 0023). |
+| Sóc, Vọng | `soc`, `vong` | Sóc là mùng 1 âm, Vọng là ngày 15 âm; ngày sinh hoạt, tu học (`NQ III.17.4.b`) (spec 014). |
+| Phật lịch | `phatLich` | Năm Phật lịch, hiện thay can chi; theo chuẩn thế giới (WFB 1950): đổi năm vào Phật đản (rằm tháng Tư âm), năm dương cộng 544 từ ngày đó, cộng 543 trước (PO, spec 014). |
 
 ## Tài sản
 
@@ -106,6 +111,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Người quản lý | `isManager` | Thường vụ hoặc Quản trị viên: duyệt người vào, gán chức vụ, phụ trách Đoàn (PO, spec 002). |
 | Trạng thái Huynh trưởng | `Member.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (PO, spec 002). |
 | Đơn vị của tôi | `MyUnits` | Trang liệt kê các đơn vị mình đang sinh hoạt và yêu cầu đang chờ; chuyển đơn vị như Slack (PO, spec 002). |
+| Hướng dẫn sử dụng | `GUIDE` (`src/guide-content.ts`), trang `/huong-dan` | Các bài hướng dẫn từng bước bằng tiếng Việt, đọc được khi chưa đăng nhập, có ô tìm và hình chụp dữ liệu giả (spec 010). Spec đổi hành vi của màn hình nào thì sửa bài tương ứng trong `src/guide-content.ts` cùng lúc. |
 | Đơn vị đang mở | `currentUnit` | Đơn vị mà trang đang hiện; mỗi trang ghi rõ đơn vị của nó, không lấy từ trang khác (spec 002). |
 | Phiên đăng nhập | `session` | Một lần đăng nhập trên một điện thoại: chỉ giữ email, hết hạn sau 30 ngày không dùng, xóa khi đăng xuất (ADR 0008). |
 | Đơn vị mở gần đây | `recent_units` | Cookie trên máy ghi các đơn vị đã mở gần nhất, để chọn đơn vị sau khi đăng nhập; không cấp quyền gì (spec 002). |

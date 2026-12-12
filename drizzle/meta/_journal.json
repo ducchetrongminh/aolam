@@ -229,8 +229,15 @@
     {
       "idx": 32,
       "version": "7",
-      "when": 1797053955154,
-      "tag": "0032_asset",
+      "when": 1797055288704,
+      "tag": "0032_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797057741814,
+      "tag": "0033_asset",
       "breakpoints": true
     }
   ]

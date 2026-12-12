@@ -23,8 +23,8 @@ terms re-consent (#86), Đoàn sinh → Huynh trưởng conversion (#87).
 - [x] T8 (Word only; the PDF button comes with T9) Word renderer `src/record-docx.ts`, route and download page with warning, "Xuất hồ sơ"
   button on both detail pages, role checks, isolation; sample file attached to the PR for the PO
   to review the layout — covers X2, X5, X6, X6b, X7, X11
-- [ ] T9 PDF renderer `src/record-pdf.ts` with embedded Tinos subset (font asset, OFL notice);
+- [x] T9 PDF renderer `src/record-pdf.ts` with embedded Tinos subset (font asset, OFL notice);
   measure CPU first, stop if over the limit; PDF choice on the download page — covers X1, X2,
   X10
-- [ ] T10 e2e `e2e/record.spec.ts`, phone and desktop layout check, screenshots of both mẫu —
+- [x] T10 e2e `e2e/record.spec.ts`, phone and desktop layout check, screenshots of both mẫu —
   covers X12

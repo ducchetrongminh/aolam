@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
+import { activityRoutes } from "./activity";
 import { assetRoutes } from "./assets";
 import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
@@ -296,6 +297,7 @@ units.route("/", exportRoutes);
 units.route("/", assetRoutes);
 units.route("/", headcountRoutes);
 units.route("/", rollCallRoutes);
+units.route("/", activityRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
@@ -319,6 +321,7 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
         <NavRow href={`/don-vi/${u.unitId}/si-so`}>Sĩ số</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/diem-danh`}>Điểm danh</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/khi-manh`}>Khí mãnh</NavRow>
+        <NavRow href={`/don-vi/${u.unitId}/hoat-dong`}>Hoạt động</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
         {u.roles.isManager && (
