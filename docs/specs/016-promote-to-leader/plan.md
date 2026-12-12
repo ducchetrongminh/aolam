@@ -1,7 +1,7 @@
 # Plan 016: Promote a Đoàn sinh to Huynh trưởng
 
-Spec: `./spec.md`. Builds on plans 001, 002, 007, 009 and ADRs 0006, 0011, 0015. **ADR 0029 and
-ADR 0030 are Proposed: the PO must accept them before `/build`.**
+Spec: `./spec.md`. Builds on plans 001, 002, 007, 009 and ADRs 0006, 0011, 0015. ADR 0029 and
+ADR 0030 are **Accepted** (PO, 2026-12-12).
 
 ## Approach
 Promotion is **one UPDATE of the same `member` row** inside one transaction (`kind` changes,
@@ -9,9 +9,9 @@ Promotion is **one UPDATE of the same `member` row** inside one transaction (`ki
 `member.id`) follow with no copy. Four layers.
 
 1. **Rules** (pure, `src/promote-rules.ts`, no database): `promotePatch(member)` returns the
-   column changes (`kind` Huynh trưởng; `troopId`, `squadId`, `squadRole`, `currentLevel` null;
-   `leaderCurrentLevel` the chosen one); `demotePatch(member, troop, squad)` the reverse
-   (`leaderCurrentLevel` null; `currentLevel` from `suggestLevel`, else `smallestLevel` of the
+   column changes (`kind` Huynh trưởng; `troopId`, `squadId`, `squadRole` null; `currentLevel` the
+   chosen Huynh trưởng value, replacing the Đoàn sinh bậc); `demotePatch(member, troop, squad)` the reverse
+   (`currentLevel` from `suggestLevel`, else `smallestLevel` of the
    Đoàn's ngành, as import does). Both can be tested as plain objects. Guardian and father/mother
    columns and the `leader_*` columns are **never written**: they stay stored and are only not
    shown for the other kind (spec: "giữ nhưng ẩn").
@@ -63,11 +63,11 @@ data terms, `TERMS_VERSION` unchanged (the guardian names and phone were already
 
 | Change | Column | Note |
 |---|---|---|
-| Huynh trưởng's current bậc | `member.leader_current_level` text null, check in (`kien`, `tri`, `dinh`, `luc`), check null unless `kind = 'huynh_truong'` | ADR 0029 |
+| Huynh trưởng's current bậc | `member.current_level` check widened to the `LEVELS` codes plus `kien_huynh_truong`, `tri`, `dinh`, `luc`; new check: a `doan_sinh` row holds a `LEVELS` code or null, a `huynh_truong` row a Huynh trưởng value or null | ADR 0029 |
 | Pre-made record to link | `allowed_email.member_id` integer null, foreign key `(unit_id, member_id)` → `member` on delete cascade | ADR 0030 |
 | SQL functions | `join_unit`, `unit_by_token` replaced | ADR 0030 |
 
-Nothing else changes: `kind`, the guardian*, `father_name`*, `mother_name`* and `leader_*`
+Nothing else changes: `kind`, `current_level`, the guardian*, `father_name`*, `mother_name`* and `leader_*`
 columns already exist. Row-level security: unchanged (same tables, `unit_id` on every row). The
 catalog and isolation tests (`test/catalog.ts`) cover the new columns.
 
@@ -89,7 +89,7 @@ AC numbers are the order in the spec: **A1–A9** Chuyển, **A10–A12** bậc,
 | A4 | same file: GET lists lost data; no write on GET; cancel link |
 | A5, A6, A7 | `test/promote-rules.test.ts` (patch is exactly the listed columns; guardian and `leader_*` untouched) and `test/promote.test.ts` (row in `huynh_truong` list, not in Đoàn sinh list, same id; squad leader slot freed; no position, no assignment, no admin) |
 | A8, A9 | `test/promote.test.ts`: two POSTs, second refused; POST after "Đã nghỉ" refused; row consistent (the guarded `where`) |
-| A10, A11 | `test/promote.test.ts`: default Trì, empty allowed, `leader_current_level` saved; Tập sự default, unticked, Thường vụ cap refused, a non-key-role granter refused, nothing changes on refusal (one transaction) |
+| A10, A11 | `test/promote.test.ts`: default Trì, empty allowed, `current_level` saved (Kiên stored as `kien_huynh_truong`); the kind check refuses a Đoàn sinh bậc on a Huynh trưởng and the reverse; Tập sự default, unticked, Thường vụ cap refused, a non-key-role granter refused, nothing changes on refusal (one transaction) |
 | A12 | `test/record-routes.test.ts` + `test/export.test.ts`: no guardian names or phone in page, Excel, record file after promotion; present again after reverse |
 | N1, N2 | `test/promote.test.ts`: number kept; no auto-fill beyond spec 009 rules; the old number cannot be given to another person |
 | L1, L2, L3 | `test/promote-login.test.ts`: allow-list entry with `member_id` + `join_unit` → one `account` on the same member, no new member; refused duplicate email (3 kinds); promotion without email works, no access |
@@ -104,8 +104,8 @@ AC numbers are the order in the spec: **A1–A9** Chuyển, **A10–A12** bậc,
 data gets `/security-review` (ADR 0011: children's and Huynh trưởng data share a table).
 
 ## Decisions
-- [ADR 0029](../../decisions/0029-leader-current-level-column.md): Huynh trưởng's current bậc in its own column (Proposed).
-- [ADR 0030](../../decisions/0030-link-login-to-existing-member.md): link a login to an existing record (Proposed).
+- [ADR 0029](../../decisions/0029-leader-current-level-column.md): Huynh trưởng's current bậc in `current_level` with the value `kien_huynh_truong` for Kiên (Accepted).
+- [ADR 0030](../../decisions/0030-link-login-to-existing-member.md): link a login to an existing record (Accepted).
 
 ## Risks
 - A Huynh trưởng without `account` vanishes from lists that inner-join `account`. T3 fixes the
@@ -116,5 +116,7 @@ data gets `/security-review` (ADR 0011: children's and Huynh trưởng data shar
   protection rule later says delete, a follow-up migration clears it for `huynh_truong` rows.
 - `join_unit` is security-definer and runs before a unit is open: the new branch is tested for
   "entry of another unit", "member of another unit" and "member that now has an account".
-- Reverse of an old promotion: `current_level` was cleared; `suggestLevel` may differ from what
+- Reverse of an old promotion: the Đoàn sinh bậc was replaced on promotion; `suggestLevel` may differ from what
   it was. Accepted: the manager can edit it afterwards.
+- Code that reads `current_level` as a Đoàn sinh bậc (`doan-sinh.tsx`, `export.tsx`, filters) must
+  not meet a Huynh trưởng value: those read only `doan_sinh` rows, and `isLevel` guards the rest (T3 test).

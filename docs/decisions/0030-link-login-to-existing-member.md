@@ -1,8 +1,8 @@
 # 0030. Linking a login to an existing Huynh trưởng record
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #109)
 
 ## Context
 ADR 0011 left open "linking an email to an existing Huynh trưởng record". Spec 016 needs it: a
@@ -29,7 +29,7 @@ function reached before any unit is open.
    riskier than choosing the record at the start.
 
 ## Decision
-Option 2 (proposed). Rules: the target must be an active `huynh_truong` of the same unit with no
+Option 2 (PO). Rules: the target must be an active `huynh_truong` of the same unit with no
 account (the foreign key `(unit_id, member_id)` and a check in the function); one entry per
 email as now; an email that is already an account, an entry or a request is refused as today.
 

@@ -1,13 +1,13 @@
 # Tasks 016: Promote a Đoàn sinh to Huynh trưởng
 
-Plan: `./plan.md`. Tick a task in the PR that completes it. Needs ADR 0029 and ADR 0030 Accepted before T1.
+Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0029 and ADR 0030 are Accepted.
 
-- [ ] T1 Migration and schema: `leader_current_level` with checks, `allowed_email.member_id`,
+- [ ] T1 Migration and schema: widen the `current_level` check (Huynh trưởng values, `kien_huynh_truong`, kind check), `allowed_email.member_id`,
   catalog and isolation tests — covers D3 (columns)
 - [ ] T2 SQL: `join_unit` links to `member_id` when set, `unit_by_token` returns `linked_name`,
   join page shows the record's name; tests for cross-unit and already-linked cases — covers L1
 - [ ] T3 Leader lists and pages accept a Huynh trưởng without account (left join in
-  `leaders.tsx`, `positions.tsx`, "chưa có tài khoản" lozenge), `leader_current_level` shown
+  `leaders.tsx`, `positions.tsx`, "chưa có tài khoản" lozenge), `current_level` shown by kind
   and editable on the Huynh trưởng page; hidden guardian fields in page, Excel and record —
   covers A12
 - [ ] T4 `promote-rules.ts` plus promote routes and pages (confirmation, one transaction,
