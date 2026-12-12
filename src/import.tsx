@@ -663,6 +663,51 @@ const memberValues = (
   };
 };
 
+/**
+ * Writes a confirmed preview: the new Đội/Chúng/Đàn, then the Đoàn sinh, then số danh bộ for those
+ * with a vow date. The caller has locked the unit and checked the fingerprint. Shared by the page
+ * and the AI tool `confirm_import` (spec 016), so both write exactly the same way.
+ */
+export async function commitImport(
+  tx: Tx,
+  unitId: number,
+  preview: Preview,
+): Promise<{ added: number }> {
+  const ids = new Map<string, number>();
+  if (preview.newSquads.length) {
+    const made = await tx
+      .insert(squad)
+      .values(
+        preview.newSquads.map((s) => ({ unitId, troopId: s.troopId, name: s.name, kind: s.kind })),
+      )
+      .returning({ id: squad.id, name: squad.name, troopId: squad.troopId });
+    preview.newSquads.forEach((s) => {
+      const m = made.find((x) => x.troopId === s.troopId && x.name === s.name);
+      if (m) ids.set(s.key, m.id);
+    });
+  }
+  const adds = preview.rows.filter((r) => r.status === "add");
+  if (adds.length) {
+    const made = await tx
+      .insert(member)
+      .values(
+        adds.map((r) => {
+          const pl = r.place;
+          const squadId = !pl
+            ? null
+            : "squadId" in pl
+              ? pl.squadId
+              : (ids.get(pl.newSquad) ?? null);
+          return memberValues(unitId, r, squadId);
+        }),
+      )
+      .returning({ id: member.id });
+    // A new person with a vow date takes the next số danh bộ (spec 009, N1).
+    for (const m of made.sort((a, b) => a.id - b.id)) await fillRegisterNo(tx, unitId, m.id);
+  }
+  return { added: adds.length };
+}
+
 const ResultPage = (p: { c: Ctx; unit: UnitData; preview: Preview; added: number }) => {
   const all = p.preview.rows.map((r) => ({ status: r.status, s: shown(r, p.unit, p.preview) }));
   const of = (f: (x: (typeof all)[number]) => boolean) => all.filter(f).map((x) => x.s);
@@ -723,40 +768,8 @@ importRoutes.post("/don-vi/:unit/nhap-doan-sinh/xac-nhan", async (c) => {
       />,
     );
 
-  const unitId = c.var.unit.unitId;
-  const ids = new Map<string, number>();
-  if (preview.newSquads.length) {
-    const made = await tx
-      .insert(squad)
-      .values(
-        preview.newSquads.map((s) => ({ unitId, troopId: s.troopId, name: s.name, kind: s.kind })),
-      )
-      .returning({ id: squad.id, name: squad.name, troopId: squad.troopId });
-    preview.newSquads.forEach((s) => {
-      const m = made.find((x) => x.troopId === s.troopId && x.name === s.name);
-      if (m) ids.set(s.key, m.id);
-    });
-  }
-  const adds = preview.rows.filter((r) => r.status === "add");
-  if (adds.length) {
-    const made = await tx
-      .insert(member)
-      .values(
-        adds.map((r) => {
-          const pl = r.place;
-          const squadId = !pl
-            ? null
-            : "squadId" in pl
-              ? pl.squadId
-              : (ids.get(pl.newSquad) ?? null);
-          return memberValues(unitId, r, squadId);
-        }),
-      )
-      .returning({ id: member.id });
-    // A new person with a vow date takes the next số danh bộ (spec 009, N1).
-    for (const m of made.sort((a, b) => a.id - b.id)) await fillRegisterNo(tx, unitId, m.id);
-  }
+  const { added } = await commitImport(tx, c.var.unit.unitId, preview);
   // The result lists exist only in this response (AC C3); the unit now includes the new people.
   const after = await unitData(tx);
-  return c.html(<ResultPage c={c} unit={after} preview={preview} added={adds.length} />);
+  return c.html(<ResultPage c={c} unit={after} preview={preview} added={added} />);
 });

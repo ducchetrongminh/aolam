@@ -92,3 +92,38 @@ export class FakeAi {
     return (await (await this.token(code)).json()) as Tokens;
   }
 }
+
+// biome-ignore lint/suspicious/noExplicitAny: test helper, the shape is checked by each test
+export type RpcResult = { status: number; headers: Headers; json: any };
+
+/** One MCP JSON-RPC call with a bearer token. */
+export async function mcpCall(
+  token: string | undefined,
+  method: string,
+  params?: unknown,
+  id: number | string = 1,
+): Promise<RpcResult> {
+  const res = await call("/mcp", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+  });
+  const text = await res.text();
+  return { status: res.status, headers: res.headers, json: text ? JSON.parse(text) : null };
+}
+
+/** `tools/call`: the tool's text content parsed, and whether it was an error. */
+export async function tool(token: string, name: string, args: unknown = {}) {
+  const r = await mcpCall(token, "tools/call", { name, arguments: args });
+  const content = r.json?.result?.content?.[0]?.text;
+  return {
+    status: r.status,
+    rpc: r.json,
+    isError: r.json?.result?.isError === true,
+    body: content ? JSON.parse(content) : undefined,
+    raw: content as string | undefined,
+  };
+}

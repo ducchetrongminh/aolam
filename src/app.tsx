@@ -11,6 +11,7 @@ import { guide } from "./guide";
 import { home } from "./home";
 import { join } from "./join";
 import { btnPrimary, Layout, PageTitle } from "./layout";
+import { mcp } from "./mcp";
 import { termsRoutes } from "./terms";
 import { units } from "./unit";
 
@@ -69,6 +70,7 @@ app.route("/", auth);
 app.route("/", driveCallback);
 app.route("/", aiOauth);
 app.route("/", aiConsent);
+app.route("/", mcp);
 
 app.route("/", home);
 app.route("/", guide);

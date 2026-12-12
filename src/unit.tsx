@@ -55,6 +55,44 @@ export function rolesOf(
   };
 }
 
+/**
+ * The signed-in person's place in the open unit (the transaction must be inside `withUnit`): the
+ * active Huynh trưởng with this email, the unit row and the roles, all read fresh. Shared by the
+ * web guard and the AI guard so both apply the same rule. Undefined = no access.
+ */
+export async function loadUnitContext(tx: Tx, email: string) {
+  const me = (
+    await tx
+      .select({ id: member.id, fullName: member.fullName, isAdmin: account.isAdmin })
+      .from(account)
+      .innerJoin(member, and(eq(member.unitId, account.unitId), eq(member.id, account.memberId)))
+      .where(
+        and(eq(account.email, email), eq(member.status, "active"), eq(member.kind, "huynh_truong")),
+      )
+  )[0];
+  const row = (await tx.execute(sql`select name, delete_requested_at from unit`)).rows[0];
+  if (!me || !row) return undefined;
+  const held = await tx
+    .select({ kind: position.kind, troopId: position.troopId })
+    .from(position)
+    .where(eq(position.memberId, me.id));
+  const given = await tx
+    .select({ troopId: troopAssignment.troopId })
+    .from(troopAssignment)
+    .where(eq(troopAssignment.memberId, me.id));
+  const roles = rolesOf(
+    me.isAdmin,
+    held.map((h) => h.kind),
+    [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
+  );
+  return {
+    me: { id: me.id, fullName: me.fullName },
+    unit: { name: String(row.name) },
+    waiting: row.delete_requested_at ? new Date(String(row.delete_requested_at)) : null,
+    roles,
+  };
+}
+
 export type UnitContext = {
   tx: Tx;
   unitId: number;
@@ -103,43 +141,12 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
   try {
     await withDb(c.var.env.DATABASE_URL, (db) =>
       withUnit(db, unitId, async (tx) => {
-        const me = (
-          await tx
-            .select({ id: member.id, fullName: member.fullName, isAdmin: account.isAdmin })
-            .from(account)
-            .innerJoin(
-              member,
-              and(eq(member.unitId, account.unitId), eq(member.id, account.memberId)),
-            )
-            .where(
-              and(
-                eq(account.email, email),
-                eq(member.status, "active"),
-                eq(member.kind, "huynh_truong"),
-              ),
-            )
-        )[0];
-        const unit = (await tx.execute(sql`select name, delete_requested_at from unit`)).rows[0];
-        if (!me || !unit) {
+        const ctx = await loadUnitContext(tx, email);
+        if (!ctx) {
           denied = true;
           throw new Rollback();
         }
-        const held = await tx
-          .select({ kind: position.kind, troopId: position.troopId })
-          .from(position)
-          .where(eq(position.memberId, me.id));
-        const given = await tx
-          .select({ troopId: troopAssignment.troopId })
-          .from(troopAssignment)
-          .where(eq(troopAssignment.memberId, me.id));
-        const waiting = unit.delete_requested_at
-          ? new Date(String(unit.delete_requested_at))
-          : null;
-        const roles = rolesOf(
-          me.isAdmin,
-          held.map((h) => h.kind),
-          [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
-        );
+        const { me, unit, waiting, roles } = ctx;
         // Spec 005: a unit waiting to be deleted is closed. Managers reach only the delete pages
         // (to cancel) and the export pages; everyone else, and every other page, gets the "tạm ngưng" answer.
         if (waiting) {
@@ -152,14 +159,14 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           if (!(roles.isManager && open)) {
             early = roles.isManager
               ? c.redirect(`${home}/xoa`, 303)
-              : await c.html(<Suspended name={String(unit.name)} />, 423);
+              : await c.html(<Suspended name={unit.name} />, 423);
             throw new Rollback();
           }
         }
         c.set("unit", {
           tx,
           unitId,
-          unitName: String(unit.name),
+          unitName: unit.name,
           deleteRequestedAt: waiting,
           leader: { id: me.id, fullName: me.fullName },
           roles,
