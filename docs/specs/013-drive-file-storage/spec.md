@@ -1,7 +1,8 @@
 # Spec 013: Drive file storage (Lưu file lên Google Drive chung của đơn vị)
 
-Trạng thái: Draft
-Sửa đổi: 12/12/2026 — PO đổi hướng: từ "danh sách tệp phẳng, gắn Loại" sang **cây thư mục** như Google Drive (đi từ thư mục tới file), thư mục chia theo chủ thể; thêm sao lưu từ xuất Excel; thêm làm mới theo Drive khi mở thư mục; bỏ Khí mãnh; phần tích hợp tải lên vào từng chức năng tách sang spec 015. Chờ PO duyệt lại. Bản đã duyệt trước đó nằm trong lịch sử git (12/12/2026).
+Trạng thái: Approved
+Phê duyệt: 12/12/2026, PO duyệt bản sửa (cây thư mục, sao lưu, làm mới, Đoàn sinh chuyển Đoàn thì chuyển thư mục; `Sao lưu` chỉ người quản lý thấy)
+Sửa đổi: 12/12/2026 — PO đổi hướng: từ "danh sách tệp phẳng, gắn Loại" sang **cây thư mục** như Google Drive (đi từ thư mục tới file), thư mục chia theo chủ thể; thêm sao lưu từ xuất Excel; thêm làm mới theo Drive khi mở thư mục; bỏ Khí mãnh; phần tích hợp tải lên vào từng chức năng tách sang spec 015. Bản đã duyệt trước đó nằm trong lịch sử git (12/12/2026).
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/79; spec 001 (Đoàn, Đoàn sinh), spec 002 (người quản lý, Huynh trưởng), spec 005 (xóa đơn vị), spec 006 (xuất dữ liệu: nút sao lưu), spec 012 (hoạt động: thư mục tạo sẵn ở đây, tích hợp ở spec 015); ADR 0006 (cách ly dữ liệu), ADR 0008 (đăng nhập Google), ADR 0009, 0010 (nơi đặt dữ liệu), ADR 0018 (nén hình ở điện thoại), ADR 0023, 0024, 0025 (Accepted; ADR 0024 sẽ được sửa phần dữ liệu bằng ADR mới ở bước plan); hiến pháp VI (bảo vệ dữ liệu), IX (điện thoại và máy tính).
 
 ## Tại sao
@@ -129,4 +130,4 @@ Aolam/<Đơn vị>/
 
 ## Câu hỏi mở
 - Cây thư mục là đề xuất; PO sẽ tham khảo người dùng. Cấu trúc trong mã đặt ở một chỗ, đổi cây không cần đổi màn hình.
-- Chờ PO xác nhận: thư mục `Sao lưu` chỉ người quản lý thấy (ngoại lệ so với "mọi Huynh trưởng xem mọi file").
+- Đã chốt (PO, 12/12/2026): thư mục `Sao lưu` chỉ người quản lý thấy, ngoại lệ so với "mọi Huynh trưởng xem mọi file".
