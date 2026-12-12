@@ -360,6 +360,26 @@ describe("Xuất hồ sơ (X5–X7, X11)", () => {
     expect(other).toBeGreaterThan(0);
   });
 
+  it("X1: the PDF is an attachment of one page, with only this person's data", async () => {
+    await editDs({ birthPlace: "Huế" });
+    await seedDoanSinh(owner, A, t1, { name: "Bạn Cùng Đoàn", guardianName: "Người Khác" });
+    const res = await file(`/doan-sinh/${ids.an}/xuat-ho-so/tep?dinh-dang=pdf`, PLAIN);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/pdf");
+    expect(res.headers.get("content-disposition")).toMatch(
+      /attachment; filename="Nguyen-Van-An-\d{4}-\d{2}-\d{2}\.pdf"/,
+    );
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const text = new TextDecoder("latin1").decode(new Uint8Array(await res.arrayBuffer()));
+    expect(text.startsWith("%PDF-")).toBe(true);
+    expect(text.match(/\/Type \/Page /g)).toHaveLength(1);
+    expect(text).not.toContain("Bạn Cùng Đoàn");
+    expect((await file(`/doan-sinh/${ids.an}/xuat-ho-so`, PLAIN)).status).toBe(200);
+    expect(await (await file(`/doan-sinh/${ids.an}/xuat-ho-so`, PLAIN)).text()).toContain(
+      "Tải tệp PDF",
+    );
+  });
+
   it("X6: a leader's record is for managers and the person; Đoàn sinh for any leader", async () => {
     expect((await file(`/huynh-truong/${ids.binh}/xuat-ho-so/tep`, SECRETARY)).status).toBe(200);
     expect((await file(`/huynh-truong/${ids.binh}/xuat-ho-so/tep`, OTHER)).status).toBe(200);

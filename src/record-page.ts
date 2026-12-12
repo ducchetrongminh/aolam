@@ -232,7 +232,8 @@ const USABLE_WIDTH = PAGE.width - 2 * PAGE.marginX;
 /** Block heights in mm at 11 pt: the renderers use the same numbers, so a page never overflows. */
 export const LINE = {
   field: 5,
-  entry: 4.6,
+  entry: 4.3,
+  group: 3.8,
   heading: 6.5,
   subheading: 4.8,
   unit: 7,
@@ -275,7 +276,7 @@ export function recordHeight(blocks: Block[]): number {
           Math.max(lines(fieldText(b.left), CHARS.pair), lines(fieldText(b.right), CHARS.pair));
         break;
       case "entry":
-        h += LINE.entry;
+        h += LINE.entry + (b.group ? LINE.group : 0);
         break;
       case "date":
         h += LINE.field;
