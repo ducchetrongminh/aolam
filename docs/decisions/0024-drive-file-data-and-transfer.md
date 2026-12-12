@@ -78,3 +78,13 @@ Options 1, 3 and 6.
   API changes (CORS behaviour of resumable sessions) are outside our control, hence the spike.
 - Harder: a file uploaded but never "finished" (tab closed) exists on Drive without a row; harmless
   (not listed), but the owner sees it on Drive.
+
+## Spike result (T0, 2026-12-12)
+Confirmed with a real Google test account (`scripts/drive-spike.ts`, scope `drive.file`, offline):
+- The refresh token was issued; the Worker-side code used only it to get access tokens.
+- The server started a resumable session sending the browser's `Origin` (`http://localhost:8787`);
+  the browser then `PUT` 20 MiB straight to the session URL in 8 MiB chunks (multiple of 256 KiB):
+  `308`, `308`, `200`. No CORS failure.
+- `files.get` after upload returned the id, the exact size (20971520), `trashed: false` and a parent.
+- Not proven: resume after a dropped connection, and a production origin (https, Worker domain);
+  T6 and T10 cover them. Fallback (option 4) not needed.
