@@ -24,12 +24,12 @@ const unit = Number(
 try {
   await db.query(
     `insert into unit (id, name, commune, temple_name, temple_address, join_token, terms_version, terms_accepted_at, terms_accepted_by_email)
-     values ($1, 'GĐPT Mẫu', '00004', 'Chùa Mẫu', '1 Đường Mẫu', $2, 'draft', now(), $3)`,
+     values ($1, 'GĐPT Tinh Tấn', '00004', 'Chùa Mẫu', '1 Đường Mẫu', $2, 'draft', now(), $3)`,
     [unit, crypto.randomUUID().replaceAll("-", ""), EMAIL],
   );
   const troop = (
     await db.query(
-      `insert into troop (unit_id, name, branch, gender) values ($1, 'Đoàn Thiện Minh', 'thieu', 'nam') returning id`,
+      `insert into troop (unit_id, name, branch, gender) values ($1, 'Đoàn Thiếu Nam', 'thieu', 'nam') returning id`,
       [unit],
     )
   ).rows[0].id;
@@ -60,9 +60,9 @@ try {
   const csv = [
     IMPORT_COLUMNS.map((c) => c.header).join(","),
     ...[
-      ["Đặng Gia Huy", "", "12/03/2012", "Nam", "Đoàn Thiện Minh", "Sen Hồng"],
-      ["Hoàng Minh Khôi", "", "25/07/2011", "Nam", "Đoàn Thiện Minh", "Sen Hồng"],
-      ["Bùi Thiện Nhân", "", "03/11/2012", "Nam", "Đoàn Thiện Minh", "Sen Trắng"],
+      ["Đặng Gia Huy", "", "12/03/2012", "Nam", "Đoàn Thiếu Nam", "Sen Hồng"],
+      ["Hoàng Minh Khôi", "", "25/07/2011", "Nam", "Đoàn Thiếu Nam", "Sen Hồng"],
+      ["Bùi Thiện Nhân", "", "03/11/2012", "Nam", "Đoàn Thiếu Nam", "Sen Trắng"],
     ].map((r) =>
       IMPORT_COLUMNS.map((_, i) => r[i] ?? "")
         .map((v) => `"${v}"`)
