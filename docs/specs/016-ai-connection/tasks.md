@@ -23,7 +23,7 @@ approved by the PO and the phone/laptop screenshot review (shown in the session,
   recorded — covers N1, N2, N3, N4, N5, Q5
 - [x] T6 Edit tools: `validateMemberChange` extracted from `doan-sinh-form.tsx`; `preview_member_edit`,
   `confirm_member_edit` with old → new diff and optimistic check — covers S1, S2
-- [ ] T7 Terms and consent: agent drafts the change to `/dieu-khoan` (AI provider as a recipient, user-chosen
+- [x] T7 Terms and consent: agent drafts the change to `/dieu-khoan` (AI provider as a recipient, user-chosen
   provider, outside Vietnam) and the parental consent template; PO approves the wording; spec 010 guide
   article "Dùng trợ lý AI" — no code AC; gate for real data
 - [ ] T8 Real-client check and runbook: `docs/operations/runbook.md` section (connect, revoke, rotate,
