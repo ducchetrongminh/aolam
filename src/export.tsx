@@ -485,8 +485,8 @@ export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
     await leaderSheet(tx),
     await headcountSheet(tx),
     await rollCallSheet(tx),
-    ...(await activitySheets(tx)),
     await assetSheet(tx),
+    ...(await activitySheets(tx)),
   ]);
 }
 
