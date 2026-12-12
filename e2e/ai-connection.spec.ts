@@ -67,7 +67,7 @@ for (const s of sizes) {
       await expect(page.getByText("Nhập 42 Đoàn sinh")).toBeVisible();
       await expect(page.getByText("Đang dùng").first()).toBeVisible();
       await expect(page.getByText("Đoàn sinh: đọc và ghi").first()).toBeVisible();
-      await expect(page.getByLabel("Lọc theo nhóm")).toBeVisible();
+      await expect(page.getByLabel("Lọc theo mục")).toBeVisible();
       await checkPhoneLayout(page);
     } finally {
       await db.end();
@@ -96,7 +96,7 @@ test("consent screen at 360 and 1280", async ({ page }, testInfo) => {
       await expect(allow).toBeVisible();
       // Every group is off at first, so the button is blocked and the page says why.
       await expect(allow).toBeDisabled();
-      await expect(page.getByText(/Bật ít nhất một nhóm/)).toBeVisible();
+      await expect(page.getByText(/Bật ít nhất một mục/)).toBeVisible();
       await expect(page.getByText("Đoàn sinh", { exact: true }).first()).toBeVisible();
       await checkPhoneLayout(page);
     }

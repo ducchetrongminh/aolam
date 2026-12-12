@@ -108,7 +108,7 @@ const ScopeTags = (p: { scope: unknown }) => {
   const scope = parseScope(p.scope);
   const on = AI_GROUPS.filter((g) => scope[g.key]);
   return on.length === 0 ? (
-    <p class="mt-1 text-base text-stone-600">Chưa bật nhóm nào</p>
+    <p class="mt-1 text-base text-stone-600">Chưa bật mục nào</p>
   ) : (
     <ul class="mt-2 flex flex-wrap gap-1">
       {on.map((g) => (
@@ -170,7 +170,7 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
       <PageTitle eyebrow={u.unitName}>Kết nối AI</PageTitle>
       <p class="mt-3 text-stone-700 md:max-w-2xl">
         Cho trợ lý AI của bạn (Claude, ChatGPT, Gemini) làm việc thay bạn trong đơn vị {u.unitName}:
-        xem và ghi danh sách, điểm danh, hoạt động, khí mãnh. Bạn chọn nhóm việc khi kết nối; AI
+        xem và ghi danh sách, điểm danh, hoạt động, khí mãnh. Bạn chọn mục việc khi kết nối; AI
         không bao giờ có quyền hơn bạn, và luôn cho bạn xem trước, bạn xác nhận trong chat thì mới
         ghi.
       </p>
@@ -288,14 +288,14 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
         <form method="get" action={base} class="mt-3 flex items-end gap-2 md:max-w-md">
           <div class="flex-1">
             <label class="text-base text-stone-600" for="nhom">
-              Lọc theo nhóm
+              Lọc theo mục
             </label>
             <select
               id="nhom"
               name="nhom"
               class="block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3"
             >
-              <option value="">Tất cả nhóm</option>
+              <option value="">Tất cả mục</option>
               {AI_GROUPS.map((g) => (
                 <option value={g.key} selected={g.key === group}>
                   {g.label}
@@ -309,9 +309,7 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
         </form>
         {shown.length === 0 ? (
           <div class="mt-3 rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
-            <p class="text-stone-700">
-              {group ? "Chưa có gì ở nhóm này." : "AI chưa thay đổi gì."}
-            </p>
+            <p class="text-stone-700">{group ? "Chưa có gì ở mục này." : "AI chưa thay đổi gì."}</p>
           </div>
         ) : (
           <div class="mt-3 overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">

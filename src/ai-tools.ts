@@ -181,16 +181,67 @@ export const TOOLS: Tool[] = [
 
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);
 
+type Json = Record<string, unknown>;
+const variantsOf = (j: Json) =>
+  Array.isArray(j.oneOf)
+    ? (j.oneOf as Json[])
+    : Array.isArray(j.anyOf)
+      ? (j.anyOf as Json[])
+      : undefined;
+
+/**
+ * The write tools take a union on `action`. AI apps want a top-level `type: "object"`, so the union is
+ * flattened: every field of every action, `action` as an enum. The server still validates with the real
+ * union; `unionHelp` tells the AI which fields each action needs.
+ */
+function flattenUnion(j: Json): Json {
+  const vs = variantsOf(j);
+  if (!vs) return j;
+  const properties: Json = {};
+  const actions: string[] = [];
+  for (const v of vs) {
+    const props = (v.properties ?? {}) as Record<string, Json>;
+    for (const [k, def] of Object.entries(props)) {
+      if (k === "action") actions.push(String(def.const));
+      else if (!(k in properties)) properties[k] = def;
+    }
+  }
+  const everyone = vs.map((v) => (v.required ?? []) as string[]);
+  const common = (everyone[0] ?? []).filter((k) => everyone.every((r) => r.includes(k)));
+  return {
+    type: "object",
+    properties: { action: { type: "string", enum: actions }, ...properties },
+    required: [...new Set(["action", ...common])],
+  };
+}
+
+function unionHelp(j: Json): string {
+  const vs = variantsOf(j);
+  if (!vs) return "";
+  const lines = vs.map((v) => {
+    const props = (v.properties ?? {}) as Record<string, Json>;
+    const need = ((v.required ?? []) as string[]).filter(
+      (k) => k !== "action" && k !== "preview_id",
+    );
+    const opt = Object.keys(props).filter(
+      (k) => k !== "action" && k !== "preview_id" && !need.includes(k),
+    );
+    return `- ${String((props.action ?? {}).const)}: cần ${need.join(", ") || "(không)"}${opt.length ? `; tùy chọn ${opt.join(", ")}` : ""}`;
+  });
+  return `\nCác action:\n${lines.join("\n")}`;
+}
+
 /** What `tools/list` says: JSON Schema from the same zod schema that validates the call. */
 export function listTools(scope: Scope) {
   return TOOLS.filter((t) => allows(scope, t.group, needsWrite(t))).map((t) => {
-    const { $schema: _drop, ...inputSchema } = z.toJSONSchema(t.schema, { io: "input" }) as Record<
+    const { $schema: _drop, ...raw } = z.toJSONSchema(t.schema, { io: "input" }) as Record<
       string,
       unknown
     >;
+    const inputSchema = flattenUnion(raw);
     return {
       name: t.name,
-      description: t.description,
+      description: t.description + unionHelp(raw),
       inputSchema,
       annotations: t.write
         ? { readOnlyHint: false, destructiveHint: false, idempotentHint: false }

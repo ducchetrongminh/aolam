@@ -124,8 +124,7 @@ const Consent = (p: {
         <legend class="sr-only">Chọn việc {p.clientName} được làm</legend>
         <h2 class="font-bold">Chọn việc {p.clientName} được làm</h2>
         <p class="mt-1 text-base text-stone-600">
-          Mặc định tắt hết. Mỗi nhóm: tắt, chỉ đọc, hoặc đọc và ghi (ghi luôn xem trước rồi mới
-          lưu).
+          Mặc định tắt hết. Mỗi mục: tắt, chỉ đọc, hoặc đọc và ghi (ghi luôn xem trước rồi mới lưu).
         </p>
         {AI_GROUPS.map((g) => (
           <div class="flex flex-col gap-2 border-t border-stone-200 py-3 first-of-type:border-t-0 md:flex-row md:items-center md:justify-between md:gap-6">
@@ -180,7 +179,7 @@ const Consent = (p: {
         </div>
       </dl>
       <p id="none-hint" class="mt-4 hidden text-base font-semibold text-stone-700" role="status">
-        Bật ít nhất một nhóm để {p.clientName} làm được việc.
+        Bật ít nhất một mục để {p.clientName} làm được việc.
       </p>
       <div class="mt-6 flex flex-col gap-3 md:flex-row">
         <button
@@ -306,8 +305,8 @@ aiConsent.post("/oauth/authorize", requireLogin, async (c) => {
   if (Object.keys(scope).length === 0)
     return c.html(
       <Refused title="Chưa chọn việc nào" kind="Cảnh báo">
-        Chưa bật nhóm nào nên chưa có gì được cấp. Hãy thử thêm lại kết nối trong ứng dụng AI và bật
-        ít nhất một nhóm.
+        Chưa bật mục nào nên chưa có gì được cấp. Hãy thử thêm lại kết nối trong ứng dụng AI và bật
+        ít nhất một mục.
       </Refused>,
       400,
     );

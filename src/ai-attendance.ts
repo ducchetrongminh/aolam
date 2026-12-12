@@ -361,7 +361,7 @@ const setRollCall: Action<RcIn> = {
   action: "set_roll_call",
   description:
     "Điểm danh một Đoàn trong một tuần: marks = [{member_id, status: present|excused|unexcused}]. " +
-    "Giữ các dấu đã lưu của người không nêu; mọi người được liệt kê (trừ nhóm 'mới thêm') phải có dấu. " +
+    "Giữ các dấu đã lưu của người không nêu; mọi người được liệt kê (trừ mục 'mới thêm') phải có dấu. " +
     "Chỉ Thường vụ hoặc Huynh trưởng phụ trách Đoàn mới ghi được.",
   shape: {
     troop: troopIn,

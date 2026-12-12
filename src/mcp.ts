@@ -45,8 +45,8 @@ async function callTool(ctx: ToolCtx, params: unknown) {
       result: text(
         {
           message: needsWrite(tool)
-            ? 'Kết nối này chưa được cho phép ghi ở nhóm việc này. Người dùng có thể thêm kết nối mới và bật "Đọc và ghi".'
-            : "Kết nối này chưa được cho phép xem nhóm việc này. Người dùng có thể thêm kết nối mới và bật nhóm đó.",
+            ? 'Kết nối này chưa được cho phép ghi ở mục việc này. Người dùng có thể thêm kết nối mới và bật "Đọc và ghi".'
+            : "Kết nối này chưa được cho phép xem mục việc này. Người dùng có thể thêm kết nối mới và bật mục đó.",
         },
         true,
       ),

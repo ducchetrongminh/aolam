@@ -179,7 +179,7 @@ export const GUIDE: readonly GuideArticle[] = [
     steps: [
       "Vào đơn vị, bấm **Quản lý đơn vị**, rồi **Kết nối AI**. Chép địa chỉ ở bước 1.",
       "Trong ứng dụng AI, thêm kết nối tùy chỉnh và dán địa chỉ đó. Đăng nhập Google, chọn đơn vị.",
-      "Ở màn hình đồng ý, chọn cho từng nhóm việc: **Tắt**, **Chỉ đọc** hoặc **Đọc và ghi**. Mặc định tắt hết; phải bật ít nhất một nhóm mới bấm được **Đồng ý kết nối**.",
+      "Ở màn hình đồng ý, chọn cho từng mục việc: **Tắt**, **Chỉ đọc** hoặc **Đọc và ghi**. Mặc định tắt hết; phải bật ít nhất một mục mới bấm được **Đồng ý kết nối**.",
       'Nhờ AI làm việc, ví dụ: "ghi sĩ số tuần này", "tạo hoạt động cắm trại, điểm danh 12 em này". Việc ghi luôn có bản xem trước; anh chị xác nhận trong chat thì AI mới ghi.',
       "Muốn dừng: vào **Kết nối AI**, bấm **Thu hồi**. Có hiệu lực ngay.",
     ],
@@ -202,7 +202,7 @@ export const GUIDE: readonly GuideArticle[] = [
       },
     ],
     notes: [
-      "Dữ liệu AI đọc sẽ đến công ty cung cấp AI đó, có thể ở nước ngoài. Chỉ bật nhóm việc anh chị cần, và nhớ có sự đồng ý của phụ huynh theo mẫu của đơn vị.",
+      "Dữ liệu AI đọc sẽ đến công ty cung cấp AI đó, có thể ở nước ngoài. Chỉ bật mục việc anh chị cần, và nhớ có sự đồng ý của phụ huynh theo mẫu của đơn vị.",
     ],
   },
   {

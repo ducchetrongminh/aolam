@@ -86,17 +86,20 @@ describe("tool list (Q3)", () => {
   it("is exactly these tools; none deletes, changes a role, approves, manages connections or exports", async () => {
     const r = await mcpCall(token, "tools/list");
     const names = r.json.result.tools.map((t: { name: string }) => t.name);
-    expect(names).toEqual([
-      "describe_schema",
-      "list_troops",
-      "list_members",
-      "preview_import",
-      "confirm_import",
-      "preview_member_edit",
-      "confirm_member_edit",
-    ]);
+    // Spec 017 adds groups; the full fixed list is snapshotted in ai-all.test.ts (P5).
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "describe_schema",
+        "list_troops",
+        "list_members",
+        "preview_import",
+        "confirm_import",
+        "preview_member_edit",
+        "confirm_member_edit",
+      ]),
+    );
     for (const t of r.json.result.tools) {
-      expect(t.inputSchema.type).toBe("object");
+      expect(t.inputSchema.type, t.name).toBe("object");
       expect(t.annotations.destructiveHint).not.toBe(true);
     }
     const by = Object.fromEntries(

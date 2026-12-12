@@ -60,6 +60,13 @@ describe("P5: the tool list is fixed", () => {
       else expect(needsWrite(t), t.name).toBe(false);
     }
   });
+  it("every input schema is a flat object (AI apps reject a top-level union); write pairs list their actions", async () => {
+    const r = await mcpCall(token, "tools/list");
+    for (const t of r.json.result.tools) expect(t.inputSchema.type, t.name).toBe("object");
+    const p = r.json.result.tools.find((t: { name: string }) => t.name === "preview_members_change");
+    expect(p.inputSchema.properties.action.enum).toEqual(["set_status", "transfer", "set_study"]);
+    expect(p.description).toContain("- set_status: cần member_id, status");
+  });
   it("tools/list stays short enough for an AI app", async () => {
     const r = await mcpCall(token, "tools/list");
     expect(r.json.result.tools.length).toBeLessThan(45);

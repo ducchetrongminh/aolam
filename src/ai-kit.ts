@@ -77,7 +77,7 @@ export function defineWrites(group: Group, label: string, actions: Action[]): To
     group,
     level: "write",
     description:
-      `Xem trước một thay đổi ở nhóm "${label}" (cũ → mới). Không ghi gì. Chọn action: ${list}. ` +
+      `Xem trước một thay đổi ở mục "${label}" (cũ → mới). Không ghi gì. Chọn action: ${list}. ` +
       `Trả về preview_id: sau khi người dùng đồng ý, gọi confirm_${group}_change với đúng các tham số đó và preview_id.`,
     schema: previewIn,
     write: false,
@@ -105,7 +105,7 @@ export function defineWrites(group: Group, label: string, actions: Action[]): To
     group,
     level: "write",
     description:
-      `Ghi thay đổi đã xem trước ở nhóm "${label}". Chỉ khi người dùng đã đồng ý. Gửi lại đúng các tham số ` +
+      `Ghi thay đổi đã xem trước ở mục "${label}". Chỉ khi người dùng đã đồng ý. Gửi lại đúng các tham số ` +
       `của preview_${group}_change cùng preview_id. Dùng được một lần.`,
     schema: confirmIn,
     write: true,

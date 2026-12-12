@@ -209,7 +209,7 @@ describe("J4: the log", () => {
     const f = async (g: string) => (await get(`${page()}?nhom=${g}`, all)).text();
     expect(await f("assets")).toContain("set_quantity");
     expect(await f("assets")).not.toContain("Nhập 42");
-    expect(await f("members")).toContain("Chưa có gì ở nhóm này");
+    expect(await f("members")).toContain("Chưa có gì ở mục này");
   });
   it("shows at most 20 rows, all (100) on request", async () => {
     for (let i = 0; i < 25; i++) await row("confirm_import", "ok", i + 1, boss);

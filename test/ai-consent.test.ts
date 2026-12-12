@@ -116,7 +116,7 @@ describe("group choice (ADR 0033)", () => {
     const ai = await new FakeAi().register();
     const back = await ai.decide(await loginAs("boss@example.com"), a, "allow", {});
     expect(back.status).toBe(400);
-    expect(await back.text()).toContain("Chưa bật nhóm nào");
+    expect(await back.text()).toContain("Chưa bật mục nào");
     expect((await owner.query(`select 1 from ai_auth_code`)).rowCount).toBe(0);
     expect((await owner.query(`select 1 from ai_connection`)).rowCount).toBe(0);
   });
