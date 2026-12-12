@@ -37,7 +37,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Ngày Quy y | `Member.refugeOn` | Ngày lễ Quy y Tam bảo; khác ngày phát nguyện (`vowOn`) (spec 009). |
 | Bổn sư truyền giới | `Member.ordinationMaster` | Vị thầy truyền giới Quy y cho người đó (spec 009). |
 | Quyết định số | `lv_<bậc>_decision_no`, `camp_<trại>_decision_no` | Số quyết định công nhận vượt bậc hoặc trúng cách trại; chữ, không bắt buộc, đi kèm ngày (spec 009). |
-| Bậc Huynh trưởng (Kiên, Trì, Định, Lực), trại Huynh trưởng | `leader_lv_<bậc>_*`, `leader_camp_<trại>_*` | Chương trình tu học 10 năm của Huynh trưởng (`NQ V.26.2`) và các trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh (`NQ V.27`) (spec 009). |
+| Bậc Huynh trưởng (Kiên, Trì, Định, Lực), trại Huynh trưởng | `leader_lv_<bậc>_*`, `leader_camp_<trại>_*` | Chương trình tu học 10 năm của Huynh trưởng (`NQ V.26.2`) và các trại Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh (`NQ V.27`) (spec 009). |
 | Phụ trách Đoàn | `troops_in_charge` (`Roles.troopsInCharge`) | Huynh trưởng được quyền sửa Đoàn sinh và tạo, đổi tên Đội/Chúng/Đàn của một Đoàn (spec 001): Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được giao tạm (PO, 06/12/2026). Một người phụ trách được nhiều Đoàn. |
 | Giao tạm (phụ trách Đoàn) | `troop_assignment` (`TroopAssignment`) | Người quản lý cho một Huynh trưởng không phải Đoàn trưởng, Đoàn phó phụ trách một Đoàn (spec 001). Không có ngày hết hạn (PO, 06/12/2026; spec 002). |
 | Thường vụ | `Executive` | Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ (`NQ III.15.4.c`). |
@@ -62,7 +62,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
 |---|---|---|
 | Bậc học (Đoàn sinh), ngày lên bậc | `LEVELS` (`src/levels.ts`), `Member.lv_<bậc>_on` | Ngành Đồng: Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay; ngành Thiếu: Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện (mỗi bậc 1 năm); ngành Thanh: Hòa, Minh, Kiến, Trực (mỗi bậc 3 năm) (`NQ V.24`). |
-| Thi khảo sát / thi vượt bậc, trúng cách | `Member.lv_<bậc>_exam_on` (ngày trúng cách), `Member.camp_<trại>_passed` | Thi sau mỗi bậc học; trúng cách được cấp chứng chỉ để học bậc trên (`NQ V.24.4`). |
+| Thi khảo sát / thi vượt bậc, trúng cách | `Member.lv_<bậc>_exam_on` (ngày trúng cách), `Member.camp_<trại>_on` (ngày trúng cách) | Thi sau mỗi bậc học; trúng cách được cấp chứng chỉ để học bậc trên (`NQ V.24.4`). |
 | Bậc học (Huynh trưởng) | `LeaderLevel` | Kiên (1 năm), Trì (2), Định (3), Lực (4) (`NQ V.26.2`). |
 | Trại huấn luyện | `CAMPS` (`src/levels.ts`), `Member.camp_<trại>_year` (Đoàn sinh) | Đoàn sinh: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư (`NQ V.25`). Huynh trưởng: Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh (`NQ V.28.1`). |
 | Quá trình tu học | `TuHoc`, `tuHocErrors`, `proposeLevel` (`src/member-rules.ts`) | Các bậc, trại đã ghi của một Đoàn sinh; mỗi bậc một chỗ ghi, mỗi trại một dòng; lưu xong thì đề xuất đổi bậc đang học (spec 001). |

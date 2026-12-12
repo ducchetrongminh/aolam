@@ -54,8 +54,7 @@ TEMPLATE = ["Họ và tên", "Pháp danh", "Ngày sinh", "Giới tính", "Đoàn
             "Ngày gia nhập", "Ngày phát nguyện", "Họ tên phụ huynh", "Số điện thoại phụ huynh",
             "Mở Mắt", "Cánh Mềm", "Chân Cứng", "Tung Bay", "Hướng Thiện", "Sơ Thiện",
             "Trung Thiện", "Chánh Thiện", "Hòa", "Minh", "Kiến", "Trực",
-            "Tuyết Sơn", "Anoma – Ni Liên", "Tu Đạt Đa – Tỳ Xá Khư",
-            "Tuyết Sơn trúng cách", "Anoma – Ni Liên trúng cách", "Tu Đạt Đa – Tỳ Xá Khư trúng cách"]
+            "Tuyết Sơn", "Anoma – Ni Liên", "Tu Đạt Đa – Tỳ Xá Khư"]
 COL = {name: i for i, name in enumerate(TEMPLATE)}
 
 def row(case, name, birth, gender="Nam", troop="Oanh Vũ Nam", **extra):
@@ -72,7 +71,7 @@ def row(case, name, birth, gender="Nam", troop="Oanh Vũ Nam", **extra):
 EDGE = [
     row("hợp lệ, đủ cột, Đàn Sen mới", "Trần Văn An", D(2014, 8, 15), dharma="Minh An",
         squad="Đàn Sen", joined=2019, vow="15/08/2020", parent="Trần Văn Bố", phone=912345678,
-        Mở_Mắt=D(2019, 9, 1), Cánh_Mềm="2020", Tuyết_Sơn=2021, **{"Tuyết Sơn trúng cách": "Có"}),
+        Mở_Mắt=D(2019, 9, 1), Cánh_Mềm="2020", Tuyết_Sơn=2021),
     row("trùng Đoàn sinh đã có (hoa thường, khoảng trắng)", "  nguyễn  văn đức ", "15/08/2012"),
     row("khác dấu, không trùng", "Nguyen Van Duc", D(2012, 8, 15)),
     row("trùng người đã nghỉ, bỏ dấu kiểu mới", "Nguyễn Thị Hòa", "01/03/2011", "Nữ", "Oanh Vũ Nữ"),
@@ -113,12 +112,6 @@ EDGE = [
     row("ngày gia nhập ở tương lai", "Đỗ Văn Đạt", D(2014, 4, 4), joined="01/01/2099"),
     row("ngày lên bậc trước ngày sinh", "Đỗ Văn Giao", D(2014, 4, 4), Mở_Mắt=D(2010, 1, 1)),
     row("năm trại ở tương lai", "Đỗ Văn Hà", D(2010, 4, 4), troop="Thiếu Nam", Tuyết_Sơn=2099),
-    row("trúng cách Có mà không có năm", "Đỗ Văn Hậu", D(2010, 4, 4), troop="Thiếu Nam",
-        **{"Tuyết Sơn trúng cách": "Có"}),
-    row("trúng cách lạ", "Đỗ Văn Hiếu", D(2010, 4, 4), troop="Thiếu Nam", Tuyết_Sơn=2022,
-        **{"Tuyết Sơn trúng cách": "Có lẽ"}),
-    row("trúng cách không dấu", "Đỗ Văn Hòa", D(2010, 4, 4), troop="Thiếu Nam", Tuyết_Sơn=2022,
-        **{"Tuyết Sơn trúng cách": "co"}),
     row("tuổi ngoài ngành", "Đỗ Văn Huy", D(2000, 4, 4)),
     row("hai bậc cùng ngày", "Đỗ Văn Khang", D(2010, 4, 4), troop="Thiếu Nam",
         Mở_Mắt="01/09/2020", Cánh_Mềm="01/09/2020"),

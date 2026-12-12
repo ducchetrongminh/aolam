@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import pg from "pg";
+import { todayVN } from "../src/member-rules";
+import { defaultWeek } from "../src/week";
 import { newUnitId, OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
@@ -137,8 +139,9 @@ test("sĩ số gia đình: 8 Đoàn on one page, errors, save, history, meeting 
     await shot(page, "8-unit-info");
     await page.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByText("Đã lưu.")).toBeVisible();
-    // The saved week keeps its Chủ nhật; an unsaved week takes the new day.
-    await page.goto(`/don-vi/${id}/si-so`);
+    // The saved week keeps its Chủ nhật; an unsaved week takes the new day. Open the saved week
+    // by date: on a Saturday the default week moves on to the new meeting day's week.
+    await page.goto(`/don-vi/${id}/si-so?tuan=${defaultWeek(todayVN(), 7)}`);
     await expect(page.getByRole("heading", { name: /^Sĩ số Chủ nhật / })).toBeVisible();
 
     // A unit with no saved week yet: the history says so.

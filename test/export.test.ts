@@ -89,8 +89,20 @@ beforeEach(async () => {
   });
   await owner.query(
     `update member set lv_mo_mat_on = '2020-09-01', lv_mo_mat_exam_on = '2021-08-01',
-       camp_tuyet_son_year = 2024, camp_tuyet_son_passed = true where id = $1`,
+       lv_mo_mat_decision_no = '12/QĐ-GĐPT', camp_tuyet_son_decision_no = '5/QĐ-GĐPT',
+       camp_tuyet_son_on = '2024-03-02',
+       refuge_on = '2019-04-08', family_register_no = 'ĐS-001', bhd_register_no = '77',
+       birth_place = 'Huế', address = '1 Lê Lợi, Huế', ordination_master = 'Thầy Thích A',
+       father_name = 'Nguyễn Văn Ba', mother_name = 'Trần Thị Mẹ' where id = $1`,
     [an],
+  );
+  await owner.query(
+    `update member set birth_date = '1990-02-03', joined_on = '2005-01-01', vow_on = '2008-05-05',
+       refuge_on = '2000-04-08', family_register_no = 'HT-001', address = '2 Trần Phú',
+       leader_lv_kien_on = '2015-06-01', leader_lv_kien_decision_no = '3/QĐ',
+       leader_camp_loc_uyen_on = '2014-07-01', leader_camp_loc_uyen_decision_no = '9/QĐ',
+       lv_hoa_on = '2008-01-01' where id = $1`,
+    [mgr],
   );
   await seedDoanSinh(owner, A, thieu, {
     name: "Trần Thị Bình",
@@ -155,7 +167,7 @@ describe("export file (spec 006)", () => {
   it("Đoàn sinh row: Đoàn and Đội by name, labels as on screen, dates as dates, phone as text", async () => {
     const { file } = await download(await login(MGR));
     const rows = await readSheet(file, 1);
-    expect(rows[0]?.cells).toHaveLength(45);
+    expect(rows[0]?.cells).toHaveLength(65);
     const anRow = rows.find((r) => r.cells[0]?.v === an);
     expect(anRow?.cells[3]).toEqual({ t: "date", v: "2016-03-04" });
     expect(anRow?.cells.at(-2)).toEqual({ t: "text", v: "0901234567" });
@@ -166,7 +178,17 @@ describe("export file (spec 006)", () => {
       "Giới tính": "Nam",
       "Tình trạng": "Đang sinh hoạt",
       "Ngày vào GĐPT": "2020-09-01",
-      "Ngày Quy y": "2021-05-15",
+      "Ngày phát nguyện": "2021-05-15",
+      "Ngày Quy y": "2019-04-08",
+      "Số danh bộ Gia đình": "ĐS-001",
+      "Số danh bộ BHD": "77",
+      "Nơi sinh": "Huế",
+      "Địa chỉ": "1 Lê Lợi, Huế",
+      "Bổn sư truyền giới": "Thầy Thích A",
+      "Tên cha": "Nguyễn Văn Ba",
+      "Tên mẹ": "Trần Thị Mẹ",
+      "Số quyết định Mở Mắt": "12/QĐ-GĐPT",
+      "Số quyết định trại Tuyết Sơn": "5/QĐ-GĐPT",
       Đoàn: "Oanh Vũ Nam",
       "Đội/Chúng/Đàn": "Đàn Bạch Mai",
       "Vai trò trong Đội": "Đàn trưởng",
@@ -174,10 +196,8 @@ describe("export file (spec 006)", () => {
       "Ngày lên Mở Mắt": "2020-09-01",
       "Ngày thi Mở Mắt": "2021-08-01",
       "Ngày lên Cánh Mềm": undefined,
-      "Năm dự trại Tuyết Sơn": 2024,
-      "Đạt trại Tuyết Sơn": "Có",
-      "Năm dự trại Anoma – Ni Liên": undefined,
-      "Đạt trại Anoma – Ni Liên": undefined,
+      "Ngày trúng cách trại Tuyết Sơn": "2024-03-02",
+      "Ngày trúng cách trại Anoma – Ni Liên": undefined,
       "Tên phụ huynh": "Nguyễn Văn Ba",
       "Số điện thoại phụ huynh": "0901234567",
     });
@@ -203,23 +223,27 @@ describe("export file (spec 006)", () => {
       "Quản trị viên": "Có",
       "Chức vụ": "Liên Đoàn trưởng, Đoàn trưởng Oanh Vũ Nam",
       "Phụ trách Đoàn": "Oanh Vũ Nam, Thiếu Nam, Thiếu Nữ",
+      "Ngày sinh": "1990-02-03",
+      "Ngày vào GĐPT": "2005-01-01",
+      "Ngày phát nguyện": "2008-05-05",
+      "Ngày Quy y": "2000-04-08",
+      "Số danh bộ Gia đình": "HT-001",
+      "Địa chỉ": "2 Trần Phú",
+      "Ngày Kiên": "2015-06-01",
+      "Số quyết định Kiên": "3/QĐ",
+      "Ngày trại Lộc Uyển": "2014-07-01",
+      "Số quyết định trại Lộc Uyển": "9/QĐ",
+      "Đoàn sinh: Ngày lên Hòa": "2008-01-01",
     });
     expect(ht.find((r) => r["Họ tên"] === "Phạm Thường")).toMatchObject({
       "Quản trị viên": "Không",
       "Chức vụ": undefined,
       "Phụ trách Đoàn": undefined,
     });
-    expect(Object.keys(ht[0] ?? {})).toEqual([
-      "Mã",
-      "Họ tên",
-      "Pháp danh",
-      "Tình trạng",
-      "Email đăng nhập",
-      "Quản trị viên",
-      "Chức vụ",
-      "Phụ trách Đoàn",
-      "Ngày thêm",
-    ]);
+    const keys = Object.keys(ht[0] ?? {});
+    expect(keys.slice(0, 4)).toEqual(["Mã", "Họ tên", "Pháp danh", "Ngày sinh"]);
+    expect(keys.at(-1)).toBe("Ngày thêm");
+    expect(keys).not.toContain("Giới tính");
   });
 
   it("Sĩ số sheet (spec 007): one row per Đoàn per week plus Ban Thường vụ, oldest week first", async () => {

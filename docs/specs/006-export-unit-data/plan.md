@@ -36,7 +36,7 @@ Two parts: the integer ids of ADR 0015 (accepted, not built yet), then the expor
     (`joined_on`), Ngày Quy y (`vow_on`), Đoàn, Đội/Chúng/Đàn, Vai trò
     trong Đội ("Trưởng"/"Phó", using the group's kind: "Đội trưởng", "Chúng phó", ...), Bậc hiện
     tại, then per bậc in NQ V.24 order "Ngày lên <bậc>", "Ngày thi <bậc>", then per
-    trại in NQ V.25 order "Năm dự trại <trại>" (number) and "Đạt trại <trại>" (Có/Không), Tên phụ huynh, Số điện
+    trại in NQ V.25 order "Ngày dự trại <trại>" (date) and "Đạt trại <trại>" (Có/Không), Tên phụ huynh, Số điện
     thoại phụ huynh (text cell, keeps the leading 0), Ngày thêm.
   - **Huynh trưởng**: Mã, Họ tên, Pháp danh, Tình trạng, Email đăng nhập, Quản trị
     viên (Có/Không), Chức vụ, Phụ trách Đoàn (Đoàn trưởng/phó positions plus giao tạm, spec 002

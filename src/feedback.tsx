@@ -109,7 +109,10 @@ function FormPage(p: {
             <ul class="mt-2 list-disc pl-5">
               {p.problems.map((x) => (
                 <li>
-                  <a class="text-blue-800 underline" href={`#${x.id}`}>
+                  <a
+                    class="inline-flex min-h-12 items-center text-blue-800 underline"
+                    href={`#${x.id}`}
+                  >
                     {x.summary}
                   </a>
                 </li>

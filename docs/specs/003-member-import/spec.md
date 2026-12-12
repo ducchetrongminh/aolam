@@ -1,6 +1,7 @@
 # Spec 003: Import members from Excel/Google Sheets (Nhập danh sách Đoàn sinh từ Excel/Google Sheets)
 
 Trạng thái: Implemented
+Sửa đổi 12/12/2026 (spec 009, PO): cột trại huấn luyện nhận ngày (ô chỉ ghi năm vẫn đọc là 01/01, kèm cảnh báo). Phê duyệt: khi PO merge PR của spec 009.
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/7
 Sửa đổi: 08/12/2026 — bỏ "ngày chỉ biết năm" (spec 001): ô chỉ ghi năm được đọc là 01/01 của năm đó, kèm
 cảnh báo. Phê duyệt sửa đổi: khi PO merge https://github.com/ducchetrongminh/aolam/pull/43.
@@ -54,7 +55,7 @@ mẫu bằng Google Sheets, điền, rồi **Tệp → Tải xuống** dạng `.
 | Họ tên phụ huynh | Không | Chữ |
 | Số điện thoại phụ huynh | Không | Số điện thoại |
 | Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay, Hướng Thiện, Sơ Thiện, Trung Thiện, Chánh Thiện, Hòa, Minh, Kiến, Trực (12 cột) | Không | Ngày lên bậc đó, hoặc chỉ năm (`NQ V.24`) |
-| Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư (3 cột) | Không | Năm dự trại (`NQ V.25`) |
+| Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư (3 cột) | Không | Ngày dự trại, hoặc chỉ năm (`NQ V.25`) |
 | Tuyết Sơn trúng cách, Anoma – Ni Liên trúng cách, Tu Đạt Đa – Tỳ Xá Khư trúng cách (3 cột) | Không | Có / Không (trống = Không) |
 
 Không nhập: ngày trúng cách thi khảo sát, vai trò trưởng/phó Đội/Chúng/Đàn, trạng thái (mọi
@@ -108,8 +109,7 @@ người nhập vào đều "Đang sinh hoạt"). Các thông tin này sửa b�
 - **Cột bắt buộc** (Họ và tên, Ngày sinh, Giới tính, Đoàn) trống, đọc không được hoặc phạm
   quy tắc của spec 001 thì **dòng lỗi**.
 - **Cột không bắt buộc** (ngày gia nhập, ngày phát nguyện, số điện thoại, bậc, trại…) đọc
-  không được hoặc phạm quy tắc của spec 001 (ngày ở tương lai, trước ngày sinh, năm trại sau
-  năm hiện tại, giá trị trúng cách lạ) thì **bỏ giá trị đó** (với bậc, trại: bỏ dòng tu học
+  không được hoặc phạm quy tắc của spec 001 (ngày ở tương lai, trước ngày sinh, giá trị trúng cách lạ) thì **bỏ giá trị đó** (với bậc, trại: bỏ dòng tu học
   đó), kèm cảnh báo nêu ô nào; Đoàn sinh vẫn được thêm. Ngày phát nguyện trước ngày gia nhập
   thì bỏ cả hai ngày.
 - Dòng mà mọi cột trong file mẫu đều trống thì bỏ qua, không tính là lỗi.
@@ -243,10 +243,10 @@ Quá trình tu học
 - [ ] KHI ô bậc (vd. "Hướng Thiện") có ngày THÌ Đoàn sinh có dòng bậc học đó với ngày lên bậc
   đó; bậc đang học là bậc có ngày lên bậc gần nhất (cùng ngày: bậc đứng sau), không có ngày thì bậc nhỏ nhất của
   ngành của Đoàn (spec 001).
-- [ ] KHI ô trại (vd. "Tuyết Sơn") có năm THÌ Đoàn sinh có dòng trại đó với năm đó; trúng
+- [ ] KHI ô trại (vd. "Tuyết Sơn") có ngày THÌ Đoàn sinh có dòng trại đó với ngày đó (ô chỉ ghi năm: 01/01, kèm cảnh báo); trúng
   cách khi ô "… trúng cách" là "Có" (so lỏng), không trúng cách khi trống hoặc "Không".
 - [ ] KHI ô bậc hoặc trại đọc không được hoặc phạm quy tắc spec 001 (vd. ngày lên bậc trước
-  ngày sinh), hoặc ô "… trúng cách" là "Có" mà ô năm trống THÌ dòng tu học đó không được thêm,
+  ngày sinh), hoặc ô "… trúng cách" là "Có" mà ô ngày trống THÌ dòng tu học đó không được thêm,
   Đoàn sinh vẫn được thêm, và bản xem trước có cảnh báo nêu ô nào.
 
 Ô chỉ ghi năm (đổi spec 001)

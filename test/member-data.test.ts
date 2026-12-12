@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
+import { withDb, withUnit } from "../src/db/client";
 import {
   APP_URL,
   connect,
@@ -122,7 +124,7 @@ describe("columns and checks (DB)", () => {
       await seedDoanSinh(owner, A, troopA, { name, squadId: s, squadRole: "assistant" });
   });
 
-  it("an exam date needs a bậc date; a passed camp needs a year", async () => {
+  it("an exam date needs a bậc date", async () => {
     const id = await seedDoanSinh(owner, A, troopA);
     await rejects(
       `update member set lv_so_thien_exam_on = '2020-01-01' where id = $1`,
@@ -133,15 +135,98 @@ describe("columns and checks (DB)", () => {
       `update member set lv_so_thien_on = '2019-08-15', lv_so_thien_exam_on = '2020-01-01' where id = $1`,
       [id],
     );
-    await rejects(
-      `update member set camp_tuyet_son_passed = true where id = $1`,
-      [id],
-      /member_camp_tuyet_son_passed/,
-    );
+  });
+});
+
+describe("record columns of spec 009 (S4, S5)", () => {
+  it("personal columns, decision numbers and Huynh trưởng training round trip on both kinds", async () => {
+    const ds = await seedDoanSinh(owner, A, troopA);
+    const ht = await seedLeader(owner, A, "ht@x.vn");
+    for (const [i, id] of [ds, ht].entries()) {
+      await owner.query(
+        `update member set birth_place = 'Huế', address = '1 Lê Lợi', refuge_on = '2015-04-08',
+           ordination_master = 'Thầy A', father_name = 'Cha', mother_name = 'Mẹ',
+           family_register_no = 'ĐS-00' || $2::text, bhd_register_no = '12',
+           lv_mo_mat_on = '2019-09-01', lv_mo_mat_decision_no = '12/QĐ',
+           camp_tuyet_son_on = '2020-07-01', camp_tuyet_son_decision_no = '5/QĐ',
+           leader_lv_kien_on = '2022-01-01', leader_lv_kien_decision_no = '1/QĐ',
+           leader_camp_loc_uyen_on = '2023-01-01', leader_camp_loc_uyen_decision_no = '2/QĐ'
+         where id = $1`,
+        [id, i + 1],
+      );
+      const r = (await owner.query(`select * from member where id = $1`, [id])).rows[0];
+      expect(r.birth_place).toBe("Huế");
+      expect(r.lv_mo_mat_decision_no).toBe("12/QĐ");
+      expect(r.camp_tuyet_son_decision_no).toBe("5/QĐ");
+      expect(r.leader_lv_kien_decision_no).toBe("1/QĐ");
+      expect(r.leader_camp_loc_uyen_decision_no).toBe("2/QĐ");
+    }
+  });
+
+  it("every decision number needs its date (S4)", async () => {
+    const id = await seedDoanSinh(owner, A, troopA);
+    for (const [num, on] of [
+      ["lv_hoa_decision_no", "lv_hoa_on"],
+      ["camp_anoma_ni_lien_decision_no", "camp_anoma_ni_lien_on"],
+      ["leader_lv_luc_decision_no", "leader_lv_luc_on"],
+      ["leader_camp_van_hanh_decision_no", "leader_camp_van_hanh_on"],
+    ] as const) {
+      await rejects(
+        `update member set ${num} = '1/QĐ' where id = $1`,
+        [id],
+        new RegExp(`member_${num.replace("_no", "")}`),
+      );
+      await owner.query(`update member set ${on} = '2024-01-01', ${num} = '1/QĐ' where id = $1`, [
+        id,
+      ]);
+    }
+  });
+
+  it("the app role in unit A cannot read or change the new fields of unit B's member (S5)", async () => {
+    const own = await seedDoanSinh(owner, A, troopA);
+    const other = await seedDoanSinh(owner, B, troopB);
     await owner.query(
-      `update member set camp_tuyet_son_year = 2020, camp_tuyet_son_passed = true where id = $1`,
-      [id],
+      `update member set address = 'Bí mật', family_register_no = 'B-1' where id = $1`,
+      [other],
     );
+    await withDb(APP_URL, async (db) => {
+      const rows = await withUnit(db, A, (tx) =>
+        tx.execute(
+          `select id, address, family_register_no from member where id in (${own}, ${other})`,
+        ),
+      );
+      expect(rows.rows.map((r) => r.id)).toEqual([own]);
+      const upd = await withUnit(db, A, (tx) =>
+        tx.execute(`update member set address = 'Đã sửa' where id = ${other} returning id`),
+      );
+      expect(upd.rows).toEqual([]);
+    });
+    expect(
+      (await owner.query(`select address from member where id = $1`, [other])).rows[0].address,
+    ).toBe("Bí mật");
+  });
+});
+
+describe("camp year to date migration (S2b)", () => {
+  it("copies a camp year as 1 January of that year", async () => {
+    const id = await seedDoanSinh(owner, A, troopA);
+    const sql = readFileSync("drizzle/0029_camp_year_to_date.sql", "utf8");
+    const copy = sql
+      .split("--> statement-breakpoint")
+      .find((q) => q.includes('"camp_tuyet_son_on" = make_date'));
+    expect(copy).toBeDefined();
+    await owner.query("begin");
+    try {
+      await owner.query("alter table member add column camp_tuyet_son_year integer");
+      await owner.query("update member set camp_tuyet_son_year = 2021 where id = $1", [id]);
+      await owner.query(copy as string);
+      const r = await owner.query("select camp_tuyet_son_on::text as d from member where id = $1", [
+        id,
+      ]);
+      expect(r.rows[0].d).toBe("2021-01-01");
+    } finally {
+      await owner.query("rollback");
+    }
   });
 });
 

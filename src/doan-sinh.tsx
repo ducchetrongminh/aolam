@@ -16,16 +16,7 @@ import {
   notice,
   PageTitle,
 } from "./layout";
-import {
-  CAMPS,
-  isLevel,
-  LEVELS,
-  type LevelCode,
-  levelLabel,
-  levelOnCol,
-  levelOrder,
-  levelsOf,
-} from "./levels";
+import { isLevel, type LevelCode, levelLabel, levelOrder, levelsOf } from "./levels";
 import { canEditMember, canManageStructure, canTransfer } from "./member-access";
 import {
   ageOf,
@@ -39,6 +30,7 @@ import {
   STATUS_LABEL,
   todayVN,
 } from "./member-rules";
+import { doanSinhEntries, EntryList, ProfileRows } from "./record-view";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 import { dayLabel } from "./week";
@@ -620,18 +612,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
     t && age !== undefined ? ageWarning(t.branch, age) : undefined,
     t && m.gender ? genderWarning(t.gender, gender) : undefined,
   ].filter((w): w is string => !!w);
-  const years = (code: (typeof CAMPS)[number]["code"]) =>
-    [m[`camp_${code}_year`], m[`camp_${code}_passed`]] as const;
-  const levels = LEVELS.map((l) => ({
-    l,
-    on: m[levelOnCol(l.code)],
-    exam: m[`lv_${l.code}_exam_on`],
-  }))
-    .filter((r) => r.on)
-    .sort((a, b) => (a.on ?? "").localeCompare(b.on ?? ""));
-  const camps = CAMPS.map((k) => ({ k, year: years(k.code)[0], passed: years(k.code)[1] }))
-    .filter((r) => r.year)
-    .sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
+  const entries = doanSinhEntries(m);
   const back = `${base(c)}/doan-sinh${m.status === "active" ? "" : "?trang-thai=da-nghi"}`;
   const self = `${base(c)}/doan-sinh/${m.id}`;
   const canEdit = canEditMember(c.var.unit.roles, m.troopId);
@@ -686,6 +667,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
         {m.currentLevel && <Row label="Bậc đang học">{levelLabel(m.currentLevel)}</Row>}
         {m.joinedOn && <Row label="Ngày gia nhập">{formatDate(m.joinedOn)}</Row>}
         {m.vowOn && <Row label="Ngày phát nguyện">{formatDate(m.vowOn)}</Row>}
+        <ProfileRows m={m} parents />
         {m.guardianName && <Row label="Phụ huynh">{m.guardianName}</Row>}
         {m.guardianPhone && (
           <Row label="Điện thoại phụ huynh">
@@ -698,7 +680,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           </Row>
         )}
       </dl>
-      {(canEdit || levels.length > 0 || camps.length > 0) && (
+      {(canEdit || entries.length > 0) && (
         <section class="mt-8">
           <div class="flex items-center justify-between gap-4">
             <h2 class="text-xl font-bold">Quá trình tu học</h2>
@@ -708,27 +690,10 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
               </a>
             )}
           </div>
-          {levels.length === 0 && camps.length === 0 ? (
+          {entries.length === 0 ? (
             <p class="mt-2 text-stone-600">Chưa ghi bậc hoặc trại nào.</p>
           ) : (
-            <ul class="mt-2">
-              {levels.map((r) => (
-                <li class="border-b border-stone-200 py-3">
-                  <span class="font-semibold">{r.l.label}</span> · lên bậc{" "}
-                  {r.on ? formatDate(r.on) : ""}
-                  {r.exam && <span class="text-stone-600"> · trúng cách {formatDate(r.exam)}</span>}
-                </li>
-              ))}
-              {camps.map((r) => (
-                <li class="border-b border-stone-200 py-3">
-                  <span class="font-semibold">Trại {r.k.label}</span> · {r.year}
-                  <span class="text-stone-600">
-                    {" "}
-                    · {r.passed ? "trúng cách" : "chưa trúng cách"}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <EntryList entries={entries} />
           )}
         </section>
       )}
@@ -766,6 +731,9 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
             Chuyển Đoàn
           </a>
         )}
+        <a href={`${self}/xuat-ho-so`} class={`${btnOutline} w-full md:w-auto`}>
+          Xuất hồ sơ
+        </a>
         <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
           Quay lại
         </a>

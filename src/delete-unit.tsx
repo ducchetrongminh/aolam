@@ -55,19 +55,17 @@ deleteUnit.get("/don-vi/:unit/xoa", async (c) => {
           : "Mọi dữ liệu của đơn vị sẽ mất hẳn: Huynh trưởng, chức vụ, Đoàn, danh sách email, yêu cầu tham gia và link mời. Không khôi phục lại được."}
       </p>
       {waits && (
-        <>
-          <div class={`${notice} mt-5 md:max-w-xl`}>
-            <p class="font-semibold">Xóa sau {GRACE_DAYS} ngày</p>
-            <p class="mt-1">
-              Sau khi bạn xác nhận, đơn vị tạm ngưng {GRACE_DAYS} ngày. Trong lúc đó Thường vụ và
-              Quản trị viên bấm Hủy xóa được. Hết {GRACE_DAYS} ngày, dữ liệu mất hẳn, không khôi
-              phục lại được trong ứng dụng.
-            </p>
-            <p class="mt-2 text-base text-stone-600">
-              {`Cơ sở dữ liệu còn giữ lịch sử thêm ${NEON_HOURS} giờ sau khi xóa.`}
-            </p>
-          </div>
-        </>
+        <div class={`${notice} mt-5 md:max-w-xl`}>
+          <p class="font-semibold">Xóa sau {GRACE_DAYS} ngày</p>
+          <p class="mt-1">
+            Sau khi bạn xác nhận, đơn vị tạm ngưng {GRACE_DAYS} ngày. Trong lúc đó Thường vụ và Quản
+            trị viên bấm Hủy xóa được. Hết {GRACE_DAYS} ngày, dữ liệu mất hẳn, không khôi phục lại
+            được trong ứng dụng.
+          </p>
+          <p class="mt-2 text-base text-stone-600">
+            {`Cơ sở dữ liệu còn giữ lịch sử thêm ${NEON_HOURS} giờ sau khi xóa.`}
+          </p>
+        </div>
       )}
       <p class="mt-4 text-base text-stone-600 md:max-w-xl">Nên xuất dữ liệu trước khi xóa.</p>
       <a href={`${here(c)}/xuat-du-lieu`} class={`${linkBtn} -ml-3`}>

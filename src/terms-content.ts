@@ -39,7 +39,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
   {
     title: "Điều 3. Loại dữ liệu xử lý",
     items: [
-      "Dữ liệu về Huynh trưởng, Đoàn sinh, phụ huynh và người đỡ đầu, theo các loại: thông tin nhận dạng (họ tên, pháp danh, ngày sinh, giới tính); thông tin liên hệ (email, số điện thoại); thông tin sinh hoạt GĐPT (đơn vị, Đoàn, chức vụ, quá trình tu học, trạng thái); tài liệu của đơn vị (ảnh, giấy tờ, công văn, tệp đính kèm, khi ứng dụng có tính năng đó).",
+      "Dữ liệu về Huynh trưởng, Đoàn sinh, phụ huynh và người đỡ đầu, theo các loại: thông tin nhận dạng và lý lịch (họ tên, pháp danh, ngày sinh, nơi sinh, giới tính, địa chỉ, ngày Quy y, bổn sư truyền giới, tên cha và tên mẹ của Đoàn sinh, số danh bộ); thông tin liên hệ (email, số điện thoại); thông tin sinh hoạt GĐPT (đơn vị, Đoàn, chức vụ, quá trình tu học gồm bậc, trại huấn luyện, ngày và số quyết định, trạng thái); tài liệu của đơn vị (ảnh, giấy tờ, công văn, tệp đính kèm, khi ứng dụng có tính năng đó).",
       "Dữ liệu kỹ thuật để đăng nhập và vận hành: email đăng nhập, phiên đăng nhập, nhật ký kỹ thuật của máy chủ.",
       "Việc sinh hoạt GĐPT, pháp danh và các thông tin cho thấy niềm tin tôn giáo là dữ liệu nhạy cảm.",
       "Dự án chỉ lưu dữ liệu cần cho mục đích ở Điều 4. Các trường dữ liệu cụ thể do ứng dụng hiển thị khi nhập; thêm trường mới trong các loại trên không cần cập nhật điều khoản.",
@@ -50,7 +50,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
     title: "Điều 4. Mục đích xử lý",
     items: [
       "Để Huynh trưởng đăng nhập, vào đúng đơn vị, có quyền theo chức vụ.",
-      "Để đơn vị quản lý sinh hoạt của mình: danh sách Huynh trưởng và Đoàn sinh, quá trình tu học, liên hệ phụ huynh, giấy tờ và công văn của đơn vị, thống kê và báo cáo của chính đơn vị.",
+      "Để đơn vị quản lý sinh hoạt của mình: danh sách Huynh trưởng và Đoàn sinh, quá trình tu học, liên hệ phụ huynh, hồ sơ từng người để lưu trữ hoặc để trao cho chính người đó hay phụ huynh, giấy tờ và công văn của đơn vị, thống kê và báo cáo của chính đơn vị.",
       "Để vận hành, bảo mật, sao lưu, sửa lỗi và cải thiện ứng dụng.",
       "Dữ liệu không dùng cho quảng cáo, không bán, không dùng để huấn luyện mô hình cho mục đích ngoài đơn vị, không dùng để theo dõi hành vi cá nhân.",
       "Một mục đích mới nằm ngoài các mục trên chỉ được làm sau khi đơn vị đồng ý lại (Điều 14).",

@@ -5,7 +5,7 @@ import { raw } from "hono/html";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, squad, troop } from "./db/schema";
 import { branchWithGender, type DoanSinh } from "./doan-sinh";
-import { DATE_SCRIPT, DateField, forbidden, inputCls } from "./doan-sinh-form";
+import { DATE_SCRIPT, forbidden, inputCls } from "./doan-sinh-form";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
@@ -19,32 +19,19 @@ import {
   notice,
   PageTitle,
 } from "./layout";
-import {
-  BRANCH_CODES,
-  type BranchCode,
-  CAMPS,
-  campPassedCol,
-  campYearCol,
-  isLevel,
-  LEVELS,
-  type LevelCode,
-  levelExamCol,
-  levelLabel,
-  levelOnCol,
-  levelsOf,
-} from "./levels";
+import { BRANCH_CODES, type BranchCode, isLevel, type LevelCode, levelLabel } from "./levels";
 import { canEditMember, canTransfer } from "./member-access";
-import {
-  ageOf,
-  ageWarning,
-  formatDate,
-  parseInputDate,
-  proposeLevel,
-  type TuHoc,
-  todayVN,
-  tuHocErrors,
-} from "./member-rules";
+import { ageOf, ageWarning, proposeLevel, todayVN } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
+import {
+  BranchFields,
+  hasBranchData,
+  hasBranchError,
+  parseTuHoc,
+  tuHocOf,
+  type Values,
+  valuesOf,
+} from "./tu-hoc";
 import type { UnitEnv } from "./unit";
 
 // Spec 001 T6 (quá trình tu học), T7 (status, delete for good), T8 (chuyển Đoàn).
@@ -92,69 +79,6 @@ const detail = (c: Ctx, m: DoanSinh) => `${base(c)}/doan-sinh/${m.id}`;
 
 // ---- Quá trình tu học (T6) ----
 
-/** The tu học columns of a row, as the page and the rules see them. */
-export function tuHocOf(m: DoanSinh): TuHoc {
-  const t: TuHoc = { levels: {}, camps: {} };
-  for (const l of LEVELS)
-    t.levels[l.code] = {
-      on: m[levelOnCol(l.code)] ?? undefined,
-      exam: m[levelExamCol(l.code)] ?? undefined,
-    };
-  for (const k of CAMPS)
-    t.camps[k.code] = {
-      year: m[campYearCol(k.code)] ?? undefined,
-      passed: m[campPassedCol(k.code)],
-    };
-  return t;
-}
-
-type Values = Record<string, string>;
-const valuesOf = (t: TuHoc): Values => {
-  const v: Values = {};
-  for (const l of LEVELS) {
-    const r = t.levels[l.code];
-    v[`${l.code}_on`] = r?.on ? formatDate(r.on) : "";
-    v[`${l.code}_exam`] = r?.exam ? formatDate(r.exam) : "";
-  }
-  for (const k of CAMPS) {
-    const r = t.camps[k.code];
-    v[`${k.code}_year`] = r?.year ? String(r.year) : "";
-    v[`${k.code}_passed`] = r?.passed ? "1" : "";
-  }
-  return v;
-};
-
-/** Reads the posted page: format errors by field, and the parsed tu học. */
-function parseTuHoc(body: Record<string, unknown>) {
-  const v: Values = {};
-  const e: Record<string, string> = {};
-  const t: TuHoc = { levels: {}, camps: {} };
-  const date = (key: string, label: string) => {
-    v[key] = clean(body[key]).slice(0, 20);
-    if (!v[key]) return undefined;
-    const d = parseInputDate(v[key]);
-    if (!d) e[key] = `${label} chưa đúng. Hãy nhập dạng dd/mm/yyyy.`;
-    return d;
-  };
-  for (const l of LEVELS)
-    t.levels[l.code] = {
-      on: date(`${l.code}_on`, "Ngày lên bậc"),
-      exam: date(`${l.code}_exam`, "Ngày trúng cách"),
-    };
-  for (const k of CAMPS) {
-    const key = `${k.code}_year`;
-    v[key] = clean(body[key]).slice(0, 10);
-    v[`${k.code}_passed`] = clean(body[`${k.code}_passed`]) === "1" ? "1" : "";
-    let year: number | undefined;
-    if (v[key]) {
-      if (/^\d{4}$/.test(v[key])) year = Number(v[key]);
-      else e[key] = "Hãy nhập năm có 4 chữ số, ví dụ 2019.";
-    }
-    t.camps[k.code] = { year, passed: v[`${k.code}_passed`] === "1" };
-  }
-  return { v, e, t };
-}
-
 const branchOrder = (first: BranchCode | undefined) =>
   first ? [first, ...BRANCH_CODES.filter((b) => b !== first)] : [...BRANCH_CODES];
 
@@ -164,122 +88,47 @@ const TuHocPage = (p: {
   t: Troop | undefined;
   v: Values;
   e: Record<string, string>;
-}) => {
-  const filled = (b: BranchCode) =>
-    levelsOf(b).some((l) => p.v[`${l.code}_on`] || p.v[`${l.code}_exam`]) ||
-    CAMPS.some((k) => k.branch === b && p.v[`${k.code}_year`]);
-  const hasError = (b: BranchCode) =>
-    Object.keys(p.e).some(
-      (key) =>
-        levelsOf(b).some((l) => key.startsWith(`${l.code}_`)) ||
-        CAMPS.some((k) => k.branch === b && key.startsWith(`${k.code}_`)),
-    );
-  const order = branchOrder(p.t?.branch);
-  const BranchBody = (b: { b: BranchCode }) => (
-    <div class="pb-4">
-      {levelsOf(b.b).map((l) => (
-        <fieldset class="mt-4 border-t border-stone-200 pt-3">
-          <legend class="sr-only">Bậc {l.label}</legend>
-          <p aria-hidden="true" class="text-lg font-bold">
-            {l.label}
-          </p>
-          <div class="md:grid md:grid-cols-2 md:gap-4">
-            <DateField
-              id={`${l.code}_on`}
-              label="Ngày lên bậc"
-              value={p.v[`${l.code}_on`] ?? ""}
-              error={p.e[`${l.code}_on`]}
-            />
-            <DateField
-              id={`${l.code}_exam`}
-              label="Ngày trúng cách"
-              value={p.v[`${l.code}_exam`] ?? ""}
-              error={p.e[`${l.code}_exam`]}
-            />
-          </div>
-        </fieldset>
+}) => (
+  <Layout title="Quá trình tu học" loggedIn>
+    <PageTitle eyebrow={p.m.fullName}>Quá trình tu học</PageTitle>
+    <p class="mt-2 text-stone-600">
+      Bậc hoặc trại chưa có thì để trống. Số quyết định không bắt buộc.
+    </p>
+    {Object.keys(p.e).length > 0 && (
+      <p role="alert" class={`${notice} mt-4 md:max-w-2xl`}>
+        Chưa lưu được. Hãy sửa các ô báo đỏ.
+      </p>
+    )}
+    <form method="post" action={`${detail(p.c, p.m)}/tu-hoc`} novalidate class="mt-2 md:max-w-3xl">
+      {branchOrder(p.t?.branch).map((b, i) => (
+        <details
+          class="mt-4 rounded-2xl border border-stone-200 px-4"
+          open={i === 0 || hasBranchData(b, p.v) || hasBranchError(b, p.e)}
+        >
+          <summary class="flex min-h-14 cursor-pointer items-center text-xl font-bold">
+            Tu học ngành {BRANCH_LABEL[b]}
+          </summary>
+          <BranchFields b={b} v={p.v} e={p.e} />
+        </details>
       ))}
-      {CAMPS.filter((k) => k.branch === b.b).map((k) => (
-        <fieldset class="mt-4 border-t border-stone-200 pt-3">
-          <legend class="sr-only">Trại {k.label}</legend>
-          <p aria-hidden="true" class="text-lg font-bold">
-            Trại {k.label}
-          </p>
-          <div class="md:grid md:grid-cols-2 md:items-end md:gap-4">
-            <Field id={`${k.code}_year`} label="Năm dự trại" error={p.e[`${k.code}_year`]}>
-              <input
-                id={`${k.code}_year`}
-                name={`${k.code}_year`}
-                type="text"
-                inputmode="numeric"
-                maxlength={4}
-                placeholder="yyyy"
-                autocomplete="off"
-                value={p.v[`${k.code}_year`]}
-                class={inputCls(p.e[`${k.code}_year`])}
-                aria-invalid={p.e[`${k.code}_year`] ? "true" : undefined}
-              />
-            </Field>
-            <label class="mt-3 flex min-h-12 items-center gap-3 md:mt-0">
-              <input
-                type="checkbox"
-                name={`${k.code}_passed`}
-                value="1"
-                checked={p.v[`${k.code}_passed`] === "1"}
-                class="size-5"
-              />
-              Trúng cách
-            </label>
-          </div>
-        </fieldset>
-      ))}
-    </div>
-  );
-  return (
-    <Layout title="Quá trình tu học" loggedIn>
-      <PageTitle eyebrow={p.m.fullName}>Quá trình tu học</PageTitle>
-      <p class="mt-2 text-stone-600">Bậc hoặc trại chưa có thì để trống.</p>
-      {Object.keys(p.e).length > 0 && (
-        <p role="alert" class={`${notice} mt-4 md:max-w-2xl`}>
-          Chưa lưu được. Hãy sửa các ô báo đỏ.
-        </p>
-      )}
-      <form
-        method="post"
-        action={`${detail(p.c, p.m)}/tu-hoc`}
-        novalidate
-        class="mt-2 md:max-w-2xl"
-      >
-        {order.map((b, i) => (
-          <details
-            class="mt-4 rounded-2xl border border-stone-200 px-4"
-            open={i === 0 || filled(b) || hasError(b)}
-          >
-            <summary class="flex min-h-14 cursor-pointer items-center text-xl font-bold">
-              Ngành {BRANCH_LABEL[b]}
-            </summary>
-            <BranchBody b={b} />
-          </details>
-        ))}
-        <div class="mt-8 flex flex-col gap-3 md:flex-row">
-          <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
-            Lưu
-          </button>
-          <a href={detail(p.c, p.m)} class={`${btnSecondary} w-full md:w-auto`}>
-            Hủy
-          </a>
-        </div>
-      </form>
-      <script>{raw(DATE_SCRIPT)}</script>
-    </Layout>
-  );
-};
+      <div class="mt-8 flex flex-col gap-3 md:flex-row">
+        <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
+          Lưu
+        </button>
+        <a href={detail(p.c, p.m)} class={`${btnSecondary} w-full md:w-auto`}>
+          Hủy
+        </a>
+      </div>
+    </form>
+    <script>{raw(DATE_SCRIPT)}</script>
+  </Layout>
+);
 
 doanSinhActions.get("/don-vi/:unit/doan-sinh/:id/tu-hoc", async (c) => {
   const f = await find(c);
   if (!f) return notFound(c);
   if (!canEditMember(c.var.unit.roles, f.m.troopId)) return forbidden(c, detail(c, f.m));
-  return c.html(<TuHocPage c={c} m={f.m} t={f.t} v={valuesOf(tuHocOf(f.m))} e={{}} />);
+  return c.html(<TuHocPage c={c} m={f.m} t={f.t} v={valuesOf(f.m)} e={{}} />);
 });
 
 doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/tu-hoc", async (c) => {
@@ -287,22 +136,12 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/tu-hoc", async (c) => {
   if (!f) return notFound(c);
   const { m, t } = f;
   if (!canEditMember(c.var.unit.roles, m.troopId)) return forbidden(c, detail(c, m));
-  const parsed = parseTuHoc(await c.req.parseBody());
-  const e = { ...tuHocErrors(parsed.t, m.birthDate ?? "1900-01-01", todayVN()), ...parsed.e };
+  const parsed = parseTuHoc(await c.req.parseBody(), false, m.birthDate ?? "1900-01-01");
+  const e = parsed.e;
   if (Object.keys(e).length > 0)
     return c.html(<TuHocPage c={c} m={m} t={t} v={parsed.v} e={e} />, 422);
 
-  const set: Record<string, unknown> = {};
-  for (const l of LEVELS) {
-    const r = parsed.t.levels[l.code];
-    set[levelOnCol(l.code)] = r?.on ?? null;
-    set[levelExamCol(l.code)] = r?.exam ?? null;
-  }
-  for (const k of CAMPS) {
-    const r = parsed.t.camps[k.code];
-    set[campYearCol(k.code)] = r?.year ?? null;
-    set[campPassedCol(k.code)] = r?.year !== undefined && r.passed;
-  }
+  const set = parsed.cols;
   await c.var.unit.tx.update(member).set(set).where(eq(member.id, m.id));
 
   const current = isLevel(m.currentLevel) ? m.currentLevel : null;

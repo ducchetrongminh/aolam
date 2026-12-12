@@ -20,11 +20,20 @@ import {
 import {
   CAMPS,
   type CampCode,
-  campPassedCol,
-  campYearCol,
+  campDecisionCol,
+  campOnCol,
+  LEADER_CAMPS,
+  LEADER_LEVELS,
   LEVEL_CODES,
   LEVELS,
+  type LeaderCampCode,
+  type LeaderLevelCode,
   type LevelCode,
+  leaderCampDecisionCol,
+  leaderCampOnCol,
+  leaderLevelDecisionCol,
+  leaderLevelOnCol,
+  levelDecisionCol,
   levelExamCol,
   levelOnCol,
 } from "../levels";
@@ -86,7 +95,7 @@ export const MEMBER_GENDERS = ["nam", "nu"] as const; // a person is Nam or Nữ
 export const MEMBER_STATUSES = ["active", "inactive", "transferred"] as const; // Huynh trưởng: no "transferred"
 export const SQUAD_ROLES = ["leader", "assistant"] as const; // trưởng, phó of an Đội/Chúng/Đàn
 
-// Quá trình tu học as columns (plan 001): one date pair per bậc and one year pair per camp, so
+// Quá trình tu học as columns (plan 001): one date pair per bậc and one date pair per camp, so
 // "a bậc once, a camp one row" is true by construction. Generated from `LEVELS` and `CAMPS`.
 const dateCol = (name: string) => date(name, { mode: "string" });
 const levelColumns = Object.fromEntries(
@@ -95,15 +104,41 @@ const levelColumns = Object.fromEntries(
     [levelExamCol(l.code), dateCol(levelExamCol(l.code))],
   ]),
 ) as Record<`lv_${LevelCode}_on` | `lv_${LevelCode}_exam_on`, ReturnType<typeof dateCol>>;
-const yearCol = (name: string) => integer(name);
-const passedCol = (name: string) => boolean(name).notNull().default(false);
 const campColumns = Object.fromEntries(
-  CAMPS.flatMap((k) => [
-    [campYearCol(k.code), yearCol(campYearCol(k.code))],
-    [campPassedCol(k.code), passedCol(campPassedCol(k.code))],
+  CAMPS.flatMap((k) => [[campOnCol(k.code), dateCol(campOnCol(k.code))]]),
+) as Record<`camp_${CampCode}_on`, ReturnType<typeof dateCol>>;
+
+/** Check "`number` is empty unless `on` is set". */
+const needsDate = (name: string, number: string, on: string) =>
+  check(name, sql.raw(`"member"."${number}" is null or "member"."${on}" is not null`));
+
+// Decision numbers (spec 009, ADR 0019): free text beside each bậc and camp date; Huynh trưởng's
+// own bậc and camps are a date and a number each. All nullable, a number needs its date (checks).
+const textCol = (name: string) => text(name);
+const decisionColumns = Object.fromEntries([
+  ...LEVELS.map((l) => [levelDecisionCol(l.code), textCol(levelDecisionCol(l.code))]),
+  ...CAMPS.map((k) => [campDecisionCol(k.code), textCol(campDecisionCol(k.code))]),
+]) as Record<
+  `lv_${LevelCode}_decision_no` | `camp_${CampCode}_decision_no`,
+  ReturnType<typeof textCol>
+>;
+const leaderColumns = Object.fromEntries([
+  ...LEADER_LEVELS.flatMap((l) => [
+    [leaderLevelOnCol(l.code), dateCol(leaderLevelOnCol(l.code))],
+    [leaderLevelDecisionCol(l.code), textCol(leaderLevelDecisionCol(l.code))],
   ]),
-) as Record<`camp_${CampCode}_year`, ReturnType<typeof yearCol>> &
-  Record<`camp_${CampCode}_passed`, ReturnType<typeof passedCol>>;
+  ...LEADER_CAMPS.flatMap((k) => [
+    [leaderCampOnCol(k.code), dateCol(leaderCampOnCol(k.code))],
+    [leaderCampDecisionCol(k.code), textCol(leaderCampDecisionCol(k.code))],
+  ]),
+]) as Record<
+  `leader_lv_${LeaderLevelCode}_on` | `leader_camp_${LeaderCampCode}_on`,
+  ReturnType<typeof dateCol>
+> &
+  Record<
+    `leader_lv_${LeaderLevelCode}_decision_no` | `leader_camp_${LeaderCampCode}_decision_no`,
+    ReturnType<typeof textCol>
+  >;
 
 export const member = pgTable(
   "member",
@@ -131,6 +166,17 @@ export const member = pgTable(
     currentLevel: text("current_level").$type<LevelCode>(),
     ...levelColumns,
     ...campColumns,
+    // Spec 009: personal data of the đoàn phả page (all nullable).
+    familyRegisterNo: text("family_register_no"),
+    bhdRegisterNo: text("bhd_register_no"),
+    birthPlace: text("birth_place"),
+    address: text("address"),
+    refugeOn: dateCol("refuge_on"),
+    ordinationMaster: text("ordination_master"),
+    fatherName: text("father_name"),
+    motherName: text("mother_name"),
+    ...decisionColumns,
+    ...leaderColumns,
   },
   (t) => [
     // Lets child tables point at a member of the same unit only.
@@ -165,7 +211,7 @@ export const member = pgTable(
     }).onDelete("no action"),
     // One trưởng per Đội/Chúng/Đàn (PO, 08/12/2026); the code checks first to name the holder.
     uniqueIndex("member_squad_leader").on(t.squadId).where(sql`${t.squadRole} = 'leader'`),
-    // Exam date needs a bậc date; a camp "passed" needs a year (checks per column, below).
+    // Exam date needs a bậc date (checks per column, below). A camp date is the day of passing.
     ...LEVELS.map((l) =>
       check(
         `member_lv_${l.code}_exam`,
@@ -174,14 +220,51 @@ export const member = pgTable(
         ),
       ),
     ),
+    // A decision number needs the date it belongs to (spec 009, S4).
+    ...LEVELS.map((l) =>
+      needsDate(`member_lv_${l.code}_decision`, levelDecisionCol(l.code), levelOnCol(l.code)),
+    ),
     ...CAMPS.map((k) =>
-      check(
-        `member_camp_${k.code}_passed`,
-        sql.raw(
-          `not "member"."${campPassedCol(k.code)}" or "member"."${campYearCol(k.code)}" is not null`,
-        ),
+      needsDate(`member_camp_${k.code}_decision`, campDecisionCol(k.code), campOnCol(k.code)),
+    ),
+    ...LEADER_LEVELS.map((l) =>
+      needsDate(
+        `member_leader_lv_${l.code}_decision`,
+        leaderLevelDecisionCol(l.code),
+        leaderLevelOnCol(l.code),
       ),
     ),
+    ...LEADER_CAMPS.map((k) =>
+      needsDate(
+        `member_leader_camp_${k.code}_decision`,
+        leaderCampDecisionCol(k.code),
+        leaderCampOnCol(k.code),
+      ),
+    ),
+    // A số danh bộ belongs to one person per unit, any status, case and outer spaces ignored.
+    uniqueIndex("member_family_register_no")
+      .on(t.unitId, sql`lower(trim(${t.familyRegisterNo}))`)
+      .where(sql`${t.familyRegisterNo} is not null`),
+    isolation(t.unitId),
+  ],
+);
+
+// One số danh bộ Gia đình sequence per unit, shared by Đoàn sinh and Huynh trưởng, never reset
+// (spec 009, N1). `next_no` is the number the next auto fill takes.
+export const registerSequence = pgTable(
+  "register_sequence",
+  {
+    unitId: integer("unit_id")
+      .primaryKey()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    prefix: text("prefix").notNull().default(""),
+    digits: smallint("digits").notNull().default(3),
+    nextNo: integer("next_no").notNull().default(1),
+  },
+  (t) => [
+    check("register_sequence_digits", sql`${t.digits} between 1 and 9`),
+    check("register_sequence_next", sql`${t.nextNo} >= 1`),
+    check("register_sequence_prefix", sql`char_length(${t.prefix}) <= 10`),
     isolation(t.unitId),
   ],
 );

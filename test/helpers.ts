@@ -18,6 +18,7 @@ export async function seedUnit(owner: pg.Client, name: string): Promise<number> 
      values ($1, '00004', 'Chùa Test', '1 Test', $2, 'draft', now(), 'x@example.com') returning id`,
     [name, crypto.randomUUID()],
   );
+  await owner.query(`insert into register_sequence (unit_id) values ($1)`, [rows[0].id]);
   return rows[0].id;
 }
 

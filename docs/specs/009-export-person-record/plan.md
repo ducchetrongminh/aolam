@@ -21,7 +21,7 @@ Three layers, bottom up.
    `writeZip`) and `src/record-pdf.ts` (own PDF writer, embedded Tinos subset; ADR 0020). A
    route per person returns the file.
 
-**Layout (designed here, PO reviews a sample from T8 on):** A4 portrait, 20 mm margins, Tinos or
+**Layout (designed here, PO reviews a sample from T8 on):** A4 portrait, 20 mm left and right, 12 mm top and bottom, Tinos or
 Times New Roman 11 pt, headings 12 pt bold capitals. Top: unit name centred; below, "Số danh bộ
 Gia đình: …… Số danh bộ BHD: ……" on one line. Section A: one field per line, label left,
 value over a dotted leader to the right edge; a 30×40 mm photo box at the top right of the
@@ -57,14 +57,14 @@ text, at most 60 characters, allowed only with its date (like exam date needs b�
 | Tên cha*, tên mẹ* | `father_name`, `mother_name` | Đoàn sinh, text |
 | Ngày sinh*, ngày vào, ngày phát nguyện | `birth_date`, `joined_on`, `vow_on` (exist) | Huynh trưởng now fills them |
 | Số quyết định từng bậc, trại | `lv_<code>_decision_no`, `camp_<code>_decision_no` | both, text, from `LEVELS`, `CAMPS` |
-| Ngày trại (thay năm) | `camp_<code>_on` replaces `camp_<code>_year`; `camp_<code>_passed` stays | both, date |
+| Ngày trại (thay năm) | `camp_<code>_on` replaces `camp_<code>_year` and is the day of passing; `camp_<code>_passed` is dropped (PO, 12/12/2026; migration 0031 clears the date where it was false) | both, date |
 | Bậc Kiên, Trì, Định, Lực | `leader_lv_<code>_on`, `leader_lv_<code>_decision_no` | Huynh trưởng, from `LEADER_LEVELS` |
-| Trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh | `leader_camp_<code>_on`, `leader_camp_<code>_decision_no` | Huynh trưởng, from `LEADER_CAMPS` |
+| Trại Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh | `leader_camp_<code>_on`, `leader_camp_<code>_decision_no` | Huynh trưởng, from `LEADER_CAMPS` |
 
 The existing `lv_*` and `camp_*` columns are used for both kinds: a Huynh trưởng row fills them
 with the bậc and camps of their Đoàn sinh years (no new column for that). Migration of camp
 year: `camp_<code>_on = make_date(camp_<code>_year, 1, 1)`, then drop the year column; the
-`camp_*_passed` check becomes "passed needs a date".
+`camp_*_passed` is dropped in 0031.
 
 **Số danh bộ sequence** — new table `register_sequence` (`unit_id` primary key, `prefix`,
 `digits`, `next_no`; row-level security and policy as every table; foreign key to `unit`): one
@@ -89,6 +89,7 @@ generated like the exam-date checks). Row-level security: unchanged, same table.
 tests extend to the new columns.
 
 ## Screens / routes
+Built (T3–T5, T8): the Huynh trưởng's lý lịch is `/huynh-truong/:id/ly-lich` and tu học `/huynh-truong/:id/tu-hoc` (like the Đoàn sinh's `/tu-hoc`, one page per ngành, Huynh trưởng's own bậc on top), not one long form; the export page offers Word only until T9.
 - Đoàn sinh edit form: new section "Lý lịch thêm", the số danh bộ field (shown after the vow date is set; filled when saved), a number field next to each bậc, trại; trại fields become dates.
 - Huynh trưởng page (`?sua=ten` edit today edits name only): becomes an edit form with the
   personal fields, "Tu học lúc còn là Đoàn sinh" (the same bậc and camp rows as the Đoàn sinh

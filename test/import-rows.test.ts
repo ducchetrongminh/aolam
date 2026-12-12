@@ -98,7 +98,7 @@ describe("comparing text: F7, D2, R3", () => {
 describe("header: F2, F7, F8, F9", () => {
   it("the template's own header has no error and ignores nothing", () => {
     expect(readHeader(header)).toMatchObject({ errors: [], ignored: [] });
-    expect(HEADERS).toHaveLength(28);
+    expect(HEADERS).toHaveLength(25);
   });
 
   it("other case, no accents, spaces, order; extra columns listed, not mapped", () => {
@@ -111,7 +111,7 @@ describe("header: F2, F7, F8, F9", () => {
         "gioi tinh",
         "NGAY SINH",
         "CCCD",
-        "anoma-ni lien trung cach",
+        "anoma-ni lien",
       ].map(text),
     });
     expect(h.errors).toEqual([]);
@@ -122,7 +122,7 @@ describe("header: F2, F7, F8, F9", () => {
       "gender",
       "birth",
       undefined,
-      "passed:anoma_ni_lien",
+      "camp:anoma_ni_lien",
     ]);
     expect(h.ignored).toEqual(["Địa chỉ", "CCCD"]);
   });
@@ -297,23 +297,29 @@ describe("values: R1, R2, R4, R5, R6, R7, Y1, Y2", () => {
 });
 
 describe("quá trình tu học: L1, L2, L3", () => {
-  it("bậc dates and camp years are read; Có is passed, empty or Không is not (L1, L2)", () => {
+  it("bậc and camp dates are read; a bare year is 1 January; a camp date is the day it was passed (L1, L2)", () => {
     const p = parse({
       "Mở Mắt": date("2019-09-01"),
       "Cánh Mềm": "2020",
       "Tuyết Sơn": num(2021),
-      "Tuyết Sơn trúng cách": "có",
       "Anoma – Ni Liên": "2022",
-      "Anoma – Ni Liên trúng cách": "KHÔNG",
       "Tu Đạt Đa – Tỳ Xá Khư": "2023",
     });
     expect(p.levels).toEqual({ mo_mat: "2019-09-01", canh_mem: "2020-01-01" });
     expect(p.camps).toEqual({
-      tuyet_son: { year: 2021, passed: true },
-      anoma_ni_lien: { year: 2022, passed: false },
-      tu_dat_da_ty_xa_khu: { year: 2023, passed: false },
+      tuyet_son: { on: "2021-01-01" },
+      anoma_ni_lien: { on: "2022-01-01" },
+      tu_dat_da_ty_xa_khu: { on: "2023-01-01" },
     });
-    expect(p.warnings).toEqual(["Cánh Mềm: chỉ ghi năm, lấy ngày 1/1."]);
+    expect(p.warnings).toEqual([
+      "Cánh Mềm: chỉ ghi năm, lấy ngày 1/1.",
+      "Tuyết Sơn: chỉ ghi năm, lấy ngày 1/1.",
+      "Anoma – Ni Liên: chỉ ghi năm, lấy ngày 1/1.",
+      "Tu Đạt Đa – Tỳ Xá Khư: chỉ ghi năm, lấy ngày 1/1.",
+    ]);
+    expect(parse({ "Tuyết Sơn": "10/07/2021" }).camps).toEqual({
+      tuyet_son: { on: "2021-07-10" },
+    });
   });
 
   it("unreadable or rule-breaking entries are dropped with a warning naming the cell (L3)", () => {
@@ -322,9 +328,6 @@ describe("quá trình tu học: L1, L2, L3", () => {
       "Cánh Mềm": "01/01/2099",
       "Chân Cứng": "xx",
       "Tuyết Sơn": "2099",
-      "Anoma – Ni Liên trúng cách": "Có",
-      "Tu Đạt Đa – Tỳ Xá Khư": "2022",
-      "Tu Đạt Đa – Tỳ Xá Khư trúng cách": "Có lẽ",
     });
     expect(p.levels).toEqual({});
     expect(p.camps).toEqual({});
@@ -333,12 +336,10 @@ describe("quá trình tu học: L1, L2, L3", () => {
       "Mở Mắt: ngày lên bậc không thể trước ngày sinh, đã bỏ.",
       "Cánh Mềm: ngày lên bậc không thể ở tương lai, đã bỏ.",
       "Chân Cứng: không đọc được, đã bỏ.",
-      "Tuyết Sơn: năm không đọc được hoặc ngoài 1900–2026, đã bỏ trại này.",
-      "Anoma – Ni Liên trúng cách: ghi Có nhưng không có năm dự trại, đã bỏ.",
-      "Tu Đạt Đa – Tỳ Xá Khư trúng cách: “Có lẽ” không phải Có hoặc Không, đã bỏ trại này.",
+      "Tuyết Sơn: không đọc được, đã bỏ trại này.",
     ]);
-    expect(parse({ "Tuyết Sơn": "2013" }).warnings).toEqual([
-      "Tuyết Sơn: năm dự trại không thể trước năm sinh, đã bỏ trại này.",
+    expect(parse({ "Tuyết Sơn": "01/01/2012" }).warnings).toEqual([
+      "Tuyết Sơn: ngày trúng cách không thể trước ngày sinh, đã bỏ trại này.",
     ]);
   });
 
@@ -600,7 +601,7 @@ describe("template: F2, Y3", () => {
     const file = importTemplate(["Oanh Vũ Nam", "Thiếu Nữ & <B>"]);
     const body = new TextDecoder().decode(file); // stored entries: the XML is readable as is
     expect(body).toContain('<xf numFmtId="49"');
-    expect(body.match(/<col [^>]*style="1"/g)).toHaveLength(28);
+    expect(body.match(/<col [^>]*style="1"/g)).toHaveLength(25);
     expect(body).toContain('<sheet name="Hướng dẫn"');
     expect(body).toContain("Thiếu Nữ &amp; &lt;B&gt;");
     expect(body).toContain("tối đa 100 dòng");
@@ -630,7 +631,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
   async function load(name: string) {
     const file = await readTable(name, fixture(name));
     const caseOf = new Map(
-      file.slice(1).map((r) => [r.n, (r.cells[28] as { v: string } | undefined)?.v ?? ""]),
+      file.slice(1).map((r) => [r.n, (r.cells[25] as { v: string } | undefined)?.v ?? ""]),
     );
     const { header: h, rows } = parseRows(file, TODAY);
     const preview = classify(rows, UNIT, TODAY);
@@ -648,13 +649,13 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       const { h, preview, caseOf } = await load(name);
       expect(h.errors).toEqual([]);
       expect(h.ignored).toEqual(["Trường hợp"]);
-      expect(caseOf.size).toBe(48);
-      expect(preview.rows).toHaveLength(47); // "chỉ có cột ngoài file mẫu" is skipped
+      expect(caseOf.size).toBe(45);
+      expect(preview.rows).toHaveLength(44); // "chỉ có cột ngoài file mẫu" is skipped
       const count = (s: string) => preview.rows.filter((r) => r.status === s).length;
       // The 1905 Excel date cell is unreadable in .xlsx; in .csv it is the text 04/07/1905.
       const xlsx = name.endsWith(".xlsx");
       expect([count("add"), count("existing"), count("error")]).toEqual(
-        xlsx ? [32, 2, 13] : [33, 2, 12],
+        xlsx ? [29, 2, 13] : [30, 2, 12],
       );
       expect(preview.newSquads.map((s) => `${s.troopId}:${s.name}:${s.kind}`).sort()).toEqual(
         ["1:Đàn Hoa:dan", "1:Đàn Hòa:dan", "1:Đàn Sen:dan", "4:Chúng Mai:chung"].sort(),
@@ -681,7 +682,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
         guardian: "Trần Văn Bố",
         phone: "0912345678",
         levels: { mo_mat: "2019-09-01", canh_mem: "2020-01-01" },
-        camps: { tuyet_son: { year: 2021, passed: true } },
+        camps: { tuyet_son: { on: "2021-01-01" } },
         currentLevel: "canh_mem",
       });
       expect(ok.place).toEqual({
@@ -728,10 +729,7 @@ describe("edge-cases.xlsx and .csv: every case", () => {
       );
       has("ngày gia nhập ở tương lai", "Ngày gia nhập: không thể ở tương lai, đã bỏ.");
       has("ngày lên bậc trước ngày sinh", "Mở Mắt: ngày lên bậc không thể trước ngày sinh, đã bỏ.");
-      has("năm trại ở tương lai", "Tuyết Sơn: năm không đọc được");
-      has("trúng cách Có mà không có năm", "ghi Có nhưng không có năm dự trại");
-      has("trúng cách lạ", "“Có lẽ” không phải Có hoặc Không");
-      expect(r("trúng cách không dấu").camps).toEqual({ tuyet_son: { year: 2022, passed: true } });
+      has("năm trại ở tương lai", "Tuyết Sơn: không đọc được");
       has("tuổi ngoài ngành", "26 tuổi, ngoài độ tuổi của ngành (6–12 tuổi).");
       expect(r("hai bậc cùng ngày").currentLevel).toBe("canh_mem");
       expect(r("Unicode tổ hợp, khoảng trắng giữa")).toMatchObject({

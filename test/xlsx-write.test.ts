@@ -185,13 +185,13 @@ describe("dates: Excel date cells shown dd/mm/yyyy", () => {
 describe("import template on the writer: output unchanged", () => {
   it("same bytes as before the move (spec 003 template)", () => {
     expect(sha(importTemplate(["Oanh Vũ Nam", "Thiếu Nữ & <B>"]))).toBe(
-      "d86c7ae191a3c7a3f9859fd37c2825eeda23a58b2ae45054f3f2725ec985989b",
+      "bb3c8a8ba3c7bf2b2f3a2551d534764e31c678acebd0d4d466deb65591bd4dd0",
     );
     expect(sha(importTemplate([]))).toBe(
-      "ce679da462c8b245826d53f080e06764325d37e622db74c1e19458fdfd98cca4",
+      "a128c903b60b24567cb4472362f47898277ef54a5d091615c4935ae0d329a988",
     );
     expect(sha(importTemplate(["Oanh\u0001 Vũ￾ Nam"]))).toBe(
-      "4d321c68bf9793a28a92f48e9b34ea17a7d43c1dd9b3cfe099bf5eb7136e8ae5",
+      "bb5cba4cc0dcb2be99408e4d374ae0b27e293e7dbd3367d1a44522f582d2bb70",
     );
   });
 });

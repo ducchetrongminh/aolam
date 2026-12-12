@@ -5,7 +5,6 @@ import {
   ageOf,
   ageWarning,
   compareNames,
-  compareToYear,
   fold,
   formatDate,
   genderWarning,
@@ -39,11 +38,6 @@ describe("dates (E2, E3, E4)", () => {
   });
   it("today is the Vietnam date", () => {
     expect(todayVN(new Date("2026-12-07T18:30:00Z"))).toBe("2026-12-08");
-  });
-  it("a date against a camp year compares by year: the same year is the same day", () => {
-    expect(compareToYear("2012-08-15", 2012)).toBe(0);
-    expect(compareToYear("2012-08-15", 2013)).toBe(-1);
-    expect(compareToYear("2012-08-15", 2011)).toBe(1);
   });
   it("age is this year minus the birth year", () => {
     expect(ageOf("2013-12-31", "2026-01-01")).toBe(13);
@@ -159,19 +153,13 @@ describe("tu học page (T6: E2, E3, E5, L4)", () => {
       tung_bay_exam: "Ngày trúng cách không thể trước ngày lên bậc.",
     });
   });
-  it("compares a camp year with the birth date by year (spec example), refuses later years", () => {
-    const camp = (year?: number, passed = false) => ({
-      levels: {},
-      camps: { tuyet_son: { year, passed } },
+  it("a camp date follows the same rules as a bậc date (S2b)", () => {
+    const camp = (on?: string) => ({ levels: {}, camps: { tuyet_son: { on } } });
+    expect(tuHocErrors(camp(birth), birth, today)).toEqual({});
+    expect(tuHocErrors(camp("2012-08-14"), birth, today)).toEqual({
+      tuyet_son_on: "Ngày trúng cách không thể trước ngày sinh.",
     });
-    expect(tuHocErrors(camp(2012), birth, today)).toEqual({});
-    expect(tuHocErrors(camp(2011), birth, today)).toEqual({
-      tuyet_son_year: "Năm dự trại không thể trước năm sinh.",
-    });
-    expect(tuHocErrors(camp(2027), birth, today).tuyet_son_year).toContain("2026");
-    expect(tuHocErrors(camp(undefined, true), birth, today)).toEqual({
-      tuyet_son_year: "Hãy nhập năm dự trại.",
-    });
+    expect(tuHocErrors(camp("2099-01-01"), birth, today).tuyet_son_on).toContain("tương lai");
     expect(tuHocErrors(camp(undefined), birth, today)).toEqual({});
   });
   it("proposes after a changed or removed ngày lên bậc, a new exam date; nothing otherwise", () => {

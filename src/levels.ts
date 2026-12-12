@@ -1,5 +1,5 @@
 // Bậc học and trại huấn luyện of a Đoàn sinh, in the order of NQ V.24 and NQ V.25. The database
-// has one pair of columns per bậc and per camp (plan 001, "Quá trình tu học"), generated from
+// has one pair of columns per bậc and per camp (a camp: the date it was passed) (plan 001, "Quá trình tu học"), generated from
 // these lists, so adding a bậc later is a list entry plus one migration.
 export const BRANCH_CODES = ["dong", "thieu", "thanh"] as const;
 export type BranchCode = (typeof BRANCH_CODES)[number];
@@ -56,5 +56,32 @@ export function nextLevel(code: LevelCode): LevelCode | undefined {
 // Column names, written once so schema, rules and screens agree.
 export const levelOnCol = (code: LevelCode) => `lv_${code}_on` as const;
 export const levelExamCol = (code: LevelCode) => `lv_${code}_exam_on` as const;
-export const campYearCol = (code: CampCode) => `camp_${code}_year` as const;
-export const campPassedCol = (code: CampCode) => `camp_${code}_passed` as const;
+export const campOnCol = (code: CampCode) => `camp_${code}_on` as const;
+export const levelDecisionCol = (code: LevelCode) => `lv_${code}_decision_no` as const;
+export const campDecisionCol = (code: CampCode) => `camp_${code}_decision_no` as const;
+
+// Huynh trưởng's own training (spec 009, ADR 0019): four bậc and four camps, each a date and a
+// decision number. Kept apart from `LEVELS`, so the Đoàn sinh rules (`suggestLevel`, ngành) are
+// untouched; the Đoàn sinh-era bậc and camps of a Huynh trưởng use the `LEVELS` columns.
+export const LEADER_LEVELS = [
+  { code: "kien", label: "Kiên" },
+  { code: "tri", label: "Trì" },
+  { code: "dinh", label: "Định" },
+  { code: "luc", label: "Lực" },
+] as const;
+export type LeaderLevelCode = (typeof LEADER_LEVELS)[number]["code"];
+
+export const LEADER_CAMPS = [
+  { code: "loc_uyen", label: "Lộc Uyển" },
+  { code: "a_duc_son", label: "A Dục" },
+  { code: "huyen_trang", label: "Huyền Trang" },
+  { code: "van_hanh", label: "Vạn Hạnh" },
+] as const;
+export type LeaderCampCode = (typeof LEADER_CAMPS)[number]["code"];
+
+export const leaderLevelOnCol = (code: LeaderLevelCode) => `leader_lv_${code}_on` as const;
+export const leaderLevelDecisionCol = (code: LeaderLevelCode) =>
+  `leader_lv_${code}_decision_no` as const;
+export const leaderCampOnCol = (code: LeaderCampCode) => `leader_camp_${code}_on` as const;
+export const leaderCampDecisionCol = (code: LeaderCampCode) =>
+  `leader_camp_${code}_decision_no` as const;

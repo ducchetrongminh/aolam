@@ -30,8 +30,9 @@ import {
   noticeOk,
   PageTitle,
 } from "./layout";
-import { CAMPS, campPassedCol, campYearCol, LEVELS, type LevelCode, levelOnCol } from "./levels";
+import { CAMPS, campOnCol, LEVELS, type LevelCode, levelOnCol } from "./levels";
 import { todayVN } from "./member-rules";
+import { fillRegisterNo } from "./register-no";
 import type { UnitEnv } from "./unit";
 import { type Cell, MAX_FILE_BYTES, type Row } from "./xlsx";
 
@@ -638,11 +639,10 @@ const memberValues = (
 ) => {
   const levels: Record<string, string | null> = {};
   for (const l of LEVELS) levels[levelOnCol(l.code)] = r.levels[l.code] ?? null;
-  const camps: Record<string, number | boolean | null> = {};
+  const camps: Record<string, string | null> = {};
   for (const k of CAMPS) {
     const v = r.camps[k.code];
-    camps[campYearCol(k.code)] = v?.year ?? null;
-    camps[campPassedCol(k.code)] = v?.passed ?? false;
+    camps[campOnCol(k.code)] = v?.on ?? null;
   }
   return {
     unitId,
@@ -738,14 +738,24 @@ importRoutes.post("/don-vi/:unit/nhap-doan-sinh/xac-nhan", async (c) => {
     });
   }
   const adds = preview.rows.filter((r) => r.status === "add");
-  if (adds.length)
-    await tx.insert(member).values(
-      adds.map((r) => {
-        const pl = r.place;
-        const squadId = !pl ? null : "squadId" in pl ? pl.squadId : (ids.get(pl.newSquad) ?? null);
-        return memberValues(unitId, r, squadId);
-      }),
-    );
+  if (adds.length) {
+    const made = await tx
+      .insert(member)
+      .values(
+        adds.map((r) => {
+          const pl = r.place;
+          const squadId = !pl
+            ? null
+            : "squadId" in pl
+              ? pl.squadId
+              : (ids.get(pl.newSquad) ?? null);
+          return memberValues(unitId, r, squadId);
+        }),
+      )
+      .returning({ id: member.id });
+    // A new person with a vow date takes the next số danh bộ (spec 009, N1).
+    for (const m of made.sort((a, b) => a.id - b.id)) await fillRegisterNo(tx, unitId, m.id);
+  }
   // The result lists exist only in this response (AC C3); the unit now includes the new people.
   const after = await unitData(tx);
   return c.html(<ResultPage c={c} unit={after} preview={preview} added={adds.length} />);

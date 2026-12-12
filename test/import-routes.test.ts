@@ -383,13 +383,11 @@ describe("upload → preview: F3–F6, F8, F9, C1, M1, M3, S7, P2", () => {
                     ? "01/09/2020"
                     : c.key.startsWith("camp:")
                       ? "2021"
-                      : c.key.startsWith("passed:")
-                        ? "Có"
-                        : c.key === "phone"
-                          ? "0912 345 678"
-                          : c.key === "joined" || c.key === "vow"
-                            ? "01/01/2020"
-                            : "Chữ",
+                      : c.key === "phone"
+                        ? "0912 345 678"
+                        : c.key === "joined" || c.key === "vow"
+                          ? "01/01/2020"
+                          : "Chữ",
       ).join(",");
     const csv = [header, ...Array.from({ length: 100 }, (_, i) => row(i))].join("\n");
     const c = cookie[SECRETARY] as string;
