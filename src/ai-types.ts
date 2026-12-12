@@ -2,6 +2,7 @@
 import type { z } from "zod";
 import type { Group, Level, Scope } from "./ai-groups";
 import type { Tx } from "./db/client";
+import type { Env } from "./env";
 import type { Roles } from "./unit";
 
 export type ToolCtx = {
@@ -11,6 +12,8 @@ export type ToolCtx = {
   leader: { id: number; fullName: string };
   connection: { id: number; clientName: string };
   scope: Scope;
+  /** Worker bindings: the Drive tools need the Drive key and Google client (spec 017 T10). */
+  env: Env;
 };
 
 /** `ok: false` is a refusal: shown to the AI as an error, logged as "refused" for write tools. */

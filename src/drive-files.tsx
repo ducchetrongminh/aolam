@@ -1,8 +1,17 @@
 import { and, asc, desc, eq, ne } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
-import { driveConnection, driveFile, driveFolder, member, troop } from "./db/schema";
+import { driveConnection, driveFile, member, troop } from "./db/schema";
 import { DriveError, DriveLost, driveFor } from "./drive";
+import {
+  type Entry,
+  folderNameCheck,
+  infoOf,
+  insertChildFolder,
+  insertUploadedFile,
+  scopeTroopOf,
+  systemChildrenOf,
+} from "./drive-actions";
 import { allFolders, ensurePath, type FolderRow, fileCounts } from "./drive-folders";
 import { type Refresh, refreshFolder } from "./drive-refresh";
 import {
@@ -10,11 +19,8 @@ import {
   canCreateChild,
   canView,
   cleanFileName,
-  cleanFolderName,
-  type FolderInfo,
   folderPlan,
   type Slot,
-  SYSTEM_TREE,
   safeMime,
   type Target,
   UNIT_SLOTS,
@@ -36,25 +42,12 @@ export const asLink =
 
 export const driveFiles = new Hono<UnitEnv>();
 
-/** One line of a folder list: where it goes and what it is called. */
-type Entry = { href: string; name: string; count?: number; gone?: boolean };
-
-export const infoOf = (f: FolderRow, scopeTroopId: number | null): FolderInfo => ({
-  slot: f.slot as Slot | null,
-  subject: f.subject,
-  scopeTroopId,
-  managerOnly: f.managerOnly,
-});
+export type { Entry };
+export { infoOf };
 
 /** The Đoàn a folder belongs to now: a Đoàn's own, or a Đoàn sinh's current Đoàn. */
-export async function scopeTroop(c: Ctx, f: FolderRow): Promise<number | null> {
-  if (f.subject === "troop") return f.troopId;
-  if (f.subject !== "member" || f.memberId === null) return null;
-  const m = (
-    await c.var.unit.tx.select({ t: member.troopId }).from(member).where(eq(member.id, f.memberId))
-  )[0];
-  return m?.t ?? null;
-}
+export const scopeTroop = (c: Ctx, f: FolderRow): Promise<number | null> =>
+  scopeTroopOf(c.var.unit.tx, f);
 
 export const kb = (n: number) =>
   n >= 1_048_576
@@ -76,64 +69,8 @@ export const day = (d: Date) =>
   }).format(d);
 
 /** Folders the app derives from the unit's own lists (Đoàn, Đoàn sinh, Huynh trưởng) or fixes by name. */
-export async function systemChildren(
-  c: Ctx,
-  slot: Slot | null,
-  f: FolderRow | null,
-): Promise<Entry[]> {
-  const u = c.var.unit;
-  const di = `${tep(c)}/di`;
-  const out: Entry[] = [];
-  if (slot === null) {
-    for (const s of ["hanh_chinh", "doan", "huynh_truong", "hoat_dong", "khac"] as const)
-      out.push({
-        href: `${di}/unit/${s}`,
-        name: SYSTEM_TREE.find((n) => n.slot === s)?.name ?? s,
-      });
-    return out;
-  }
-  if (slot === "doan") {
-    const rows = await u.tx.select().from(troop);
-    return rows
-      .sort((a, b) => collator.compare(a.name, b.name))
-      .map((t) => ({ href: `${di}/troop/${t.id}`, name: t.name }));
-  }
-  if (slot === "doan_sinh" && f?.troopId != null) {
-    const rows = await u.tx
-      .select()
-      .from(member)
-      .where(
-        and(
-          eq(member.kind, "doan_sinh"),
-          eq(member.troopId, f.troopId),
-          ne(member.status, "transferred"),
-        ),
-      );
-    return rows
-      .sort((a, b) => collator.compare(a.fullName, b.fullName))
-      .map((m) => ({ href: `${di}/member/${m.id}`, name: m.fullName }));
-  }
-  if (slot === "huynh_truong") {
-    const rows = await u.tx
-      .select()
-      .from(member)
-      .where(and(eq(member.kind, "huynh_truong"), eq(member.status, "active")));
-    return rows
-      .sort((a, b) => collator.compare(a.fullName, b.fullName))
-      .map((m) => ({ href: `${di}/leader/${m.id}`, name: m.fullName }));
-  }
-  const fixed = SYSTEM_TREE.filter((n) => n.parent === slot && n.name !== null);
-  for (const n of fixed) {
-    if (n.managerOnly && !u.roles.isManager) continue;
-    if (n.slot === "doan_sinh" && f?.troopId != null)
-      out.push({ href: `${di}/troop/${f.troopId}/doan-sinh`, name: n.name as string });
-    else if ((n.slot === "giay_to" || n.slot === "anh") && f?.memberId != null)
-      out.push({ href: `${di}/member/${f.memberId}/${n.slot}`, name: n.name as string });
-    else if ((UNIT_SLOTS as readonly string[]).includes(n.slot))
-      out.push({ href: `${di}/unit/${n.slot}`, name: n.name as string });
-  }
-  return out;
-}
+export const systemChildren = (c: Ctx, slot: Slot | null, f: FolderRow | null): Promise<Entry[]> =>
+  systemChildrenOf(c.var.unit, `${tep(c)}/di`, slot, f);
 
 const Crumbs = (p: { c: Ctx; chain: FolderRow[] }) => (
   <nav aria-label="Đường dẫn" class="mt-2 flex flex-wrap items-center gap-x-1 text-base">
@@ -674,34 +611,18 @@ driveFiles.post("/don-vi/:unit/tep/:folderId/thu-muc", async (c) => {
       />,
       400,
     );
-  const name = cleanFolderName(raw);
-  if (!raw.trim()) return again("Nhập tên thư mục.");
-  if (raw.trim().length > NAME_MAX) return again(`Tên dài tối đa ${NAME_MAX} ký tự.`);
-  const key = (x: string) => x.normalize("NFC").toLocaleLowerCase("vi");
   const drive = driveOf(c, conn);
   try {
     // One at a time per unit: the check for a twin and the insert must not interleave.
     await u.tx.select().from(driveConnection).for("update");
-    const rows = await allFolders(u.tx);
-    const taken = [
-      ...rows.filter((x) => x.parentId === parent.id).map((x) => x.name),
-      ...(await systemChildren(c, parent.slot as Slot | null, parent)).map((x) => x.name),
-    ];
-    if (taken.some((t) => key(t) === key(name))) return again("Đã có thư mục tên này.");
-    const driveId = await drive.ensureFolder(name, parent.driveId);
-    await u.tx.insert(driveFolder).values({
-      unitId: u.unitId,
-      parentId: parent.id,
-      subject: parent.subject,
-      troopId: parent.troopId,
-      memberId: parent.memberId,
-      slot: null,
-      name,
-      driveId,
-      driveParentId: parent.driveId,
-      managerOnly: parent.managerOnly,
-      createdBy: u.leader.id,
-    });
+    const checked = await folderNameCheck(u, await allFolders(u.tx), parent, raw);
+    if ("error" in checked) return again(checked.error);
+    await insertChildFolder(
+      { tx: u.tx, roles: u.roles, unitId: u.unitId, leaderId: u.leader.id },
+      drive,
+      parent,
+      checked.name,
+    );
     return c.redirect(`${tep(c)}/${parent.id}`, 303);
   } catch (e) {
     if (e instanceof DriveLost) {
@@ -976,18 +897,11 @@ export async function finishUploadIn(c: Ctx, f: FolderRow): Promise<Response> {
   try {
     const meta = await driveOf(c, conn as Conn).verifyFile(b.driveId, f.driveId);
     if (!meta) return bad(c, "Drive chưa nhận đủ file. Thử tải lên lại.", 400);
-    await u.tx
-      .insert(driveFile)
-      .values({
-        unitId: u.unitId,
-        folderId: f.id,
-        driveId: meta.id,
-        name: cleanFileName(meta.name),
-        mime: safeMime(meta.mimeType),
-        size: meta.size,
-        uploadedBy: u.leader.id,
-      })
-      .onConflictDoNothing();
+    await insertUploadedFile(
+      { tx: u.tx, roles: u.roles, unitId: u.unitId, leaderId: u.leader.id },
+      f,
+      meta,
+    );
     return c.json({ ok: true, name: cleanFileName(meta.name), driveId: meta.id });
   } catch (e) {
     return driveFailure(c, e);
