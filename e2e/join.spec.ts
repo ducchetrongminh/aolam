@@ -60,7 +60,7 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
     await guest.getByRole("button", { name: "Gửi yêu cầu" }).click();
     await expect(guest.getByText("Đang chờ duyệt")).toBeVisible();
     await checkPhoneLayout(guest);
-    await guest.getByRole("link", { name: "Đơn vị của tôi" }).click();
+    await guest.getByRole("link", { name: "Đơn vị", exact: true }).click();
     await expect(guest.getByText(`GĐPT Mời ${p}`)).toBeVisible();
     await checkPhoneLayout(guest);
 

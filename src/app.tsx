@@ -4,6 +4,7 @@ import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
 import { createUnitRoutes } from "./create-unit";
 import { parseEnv } from "./env";
 import { feedback, sentBanner } from "./feedback";
+import { guide } from "./guide";
 import { home } from "./home";
 import { join } from "./join";
 import { btnPrimary, Layout, PageTitle } from "./layout";
@@ -64,6 +65,7 @@ app.use(recentUnits);
 app.route("/", auth);
 
 app.route("/", home);
+app.route("/", guide);
 app.route("/", join);
 app.route("/", units);
 app.route("/", createUnitRoutes);

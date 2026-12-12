@@ -54,6 +54,7 @@ test("góp ý with a big photo: shrunk, saved, thanks shown", async ({ page }, t
   try {
     await page.goto(`/dang-nhap-thu-nghiem?email=${email}`);
     await page.goto(`/don-vi/${id}`);
+    await page.getByText("Khác").click();
     await page.getByRole("link", { name: "Góp ý", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/gop-y\\?tu=%2Fdon-vi%2F${id}$`));
     await expect(page.getByRole("heading", { name: "Góp ý / Báo lỗi" })).toBeVisible();
@@ -114,6 +115,7 @@ test("báo lỗi: data shown before sending equals what is stored; no typed text
     await page.getByRole("link", { name: "Huynh trưởng", exact: true }).click();
     await page.waitForLoadState("load");
     await page.waitForTimeout(300); // the collector saves the page's requests after load
+    await page.getByText("Khác").click();
     await page.getByRole("link", { name: "Góp ý", exact: true }).click();
     await page.getByLabel(/Báo lỗi/).check();
     await expect(page.getByRole("button", { name: "Gửi báo lỗi" })).toBeVisible();

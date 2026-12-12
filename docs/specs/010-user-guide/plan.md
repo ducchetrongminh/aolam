@@ -27,7 +27,7 @@ the search and the tests all read the list.
   (fake unit seeded and deleted). It writes **JPEG** with Playwright (`type: "jpeg", quality: 70`) at device
   scale 1 and viewport width ≤ 1000, into `public/img/huong-dan/`, then checks each file is ≤ 150 KB and
   fails if not (so "compress when saving into the repo" is built into the command, not a manual step).
-  Committed. `<img>` has Vietnamese `alt`, `loading="lazy"`, `width`, `height`.
+  Fake data convention (PO, 12/12/2026, for every guide and doc screenshot from now on): unit "GĐPT Tinh Tấn", Đoàn named as the app names them by default (e.g. "Đoàn Thiếu Nam"). Committed. `<img>` has Vietnamese `alt`, `loading="lazy"`, `width`, `height`.
 - **Answers to the open questions** (PO, 12/12/2026) are in the spec; the FAQ article starts with a few
   questions drawn from specs 001–008 and grows later.
 - **Staying current.** Glossary entry "Hướng dẫn sử dụng" names `src/guide-content.ts` so a spec that changes
@@ -38,7 +38,7 @@ None. No personal data, no cookie. Screenshots use fake data only (constitution 
 
 ## Screens / routes
 - `GET /huong-dan`: index, 200 for everyone.
-- `GET /huong-dan/:slug`: article. First slugs: `bat-dau`, `huynh-truong`, `doan-sinh`, `nhap-excel`,
+- `GET /huong-dan/:slug`: article. First slugs: `bat-dau`, `huynh-truong`, `doan-sinh`, `ho-so` (added with spec 009), `nhap-excel`,
   `sinh-hoat`, `xuat-va-xoa-du-lieu`, `gop-y-bao-loi`, `hoi-dap`.
 - Header link "Hướng dẫn" (logged in), footer link (everyone), intro page link.
 - Links inside articles go to existing routes (`/dang-nhap/google`, `/tao-don-vi`, `/don-vi-cua-toi`,
