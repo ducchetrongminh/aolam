@@ -20,10 +20,10 @@ const MONTH = 30 * 24 * 3600; // login lasts 30 days from last use (spec 002, AC
 
 const hex = (b: ArrayBuffer) =>
   [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-const hash = async (token: string) =>
+export const hash = async (token: string) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
 // 256 random bits; only their SHA-256 is stored (ADR 0008).
-const newToken = () => hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
+export const newToken = () => hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
 
 const cookieOpts = (maxAge: number) =>
   ({ path: "/", httpOnly: true, secure: true, sameSite: "Lax", maxAge }) as const;

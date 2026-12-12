@@ -63,7 +63,7 @@ address. Children's personal data is never stored by this feature.
 - `ai_connection` (unit table, RLS `unit_isolation`, cascade from `unit`): `id`, `unit_id`, `member_id`
   (grantor), `client_id`, `client_name`, `access_hash`, `access_expires_at` (1 hour), `refresh_hash`,
   `created_at`, `expires_at` (`created_at + 90 days`, PO 2026-12-12), `last_used_at`, `idle_until`
-  (`last_used_at + 30 days`), `revoked_at`, `revoked_reason` (`user` | `left` | `expired`), rate counter
+  (`last_used_at + 30 days`), `revoked_at`, `revoked_reason` (`user` | `left` | `expired` | `reuse`: an old refresh token was shown again), rate counter
   (`window_start`, `calls`). A connection is alive while now < `expires_at`, now < `idle_until` and
   `revoked_at` is null.
 - `ai_preview` (unit table, RLS): `id`, `unit_id`, `connection_id`, `kind` (`import` | `edit`),

@@ -1,5 +1,7 @@
 import { type ErrorHandler, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { aiConsent } from "./ai-consent";
+import { aiOauth } from "./ai-oauth";
 import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
 import { createUnitRoutes } from "./create-unit";
 import { driveCallback } from "./drive-connect";
@@ -9,6 +11,7 @@ import { guide } from "./guide";
 import { home } from "./home";
 import { join } from "./join";
 import { btnPrimary, Layout, PageTitle } from "./layout";
+import { mcp } from "./mcp";
 import { termsRoutes } from "./terms";
 import { units } from "./unit";
 
@@ -65,6 +68,9 @@ app.use(recentUnits);
 
 app.route("/", auth);
 app.route("/", driveCallback);
+app.route("/", aiOauth);
+app.route("/", aiConsent);
+app.route("/", mcp);
 
 app.route("/", home);
 app.route("/", guide);

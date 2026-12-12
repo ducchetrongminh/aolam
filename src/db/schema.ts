@@ -861,3 +861,137 @@ export const driveFile = pgTable(
     isolation(t.unitId),
   ],
 );
+
+/**
+ * AI connection (spec 016, ADR 0030–0032). `aiClient` and `aiAuthCode` are owner-only (the app role
+ * has no rights; it calls the `ai_*` functions of drizzle/0038). Tokens are random; only SHA-256 is
+ * stored. No table here holds a phone, an address or any Đoàn sinh data.
+ */
+export const aiClient = pgTable(
+  "ai_client",
+  {
+    clientId: text("client_id").primaryKey(),
+    name: text("name").notNull(),
+    redirectUris: text("redirect_uris").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  },
+  (t) => [check("ai_client_redirects", sql`cardinality(${t.redirectUris}) between 1 and 10`)],
+);
+
+export const aiAuthCode = pgTable(
+  "ai_auth_code",
+  {
+    codeHash: text("code_hash").primaryKey(),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => aiClient.clientId, { onDelete: "cascade" }),
+    unitId: integer("unit_id").notNull(),
+    memberId: integer("member_id").notNull(),
+    redirectUri: text("redirect_uri").notNull(),
+    resource: text("resource"),
+    challenge: text("challenge").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.memberId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("cascade"),
+    isolation(t.unitId),
+  ],
+);
+
+export const AI_REVOKED_REASONS = ["user", "left", "expired", "reuse"] as const;
+export const aiConnection = pgTable(
+  "ai_connection",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    memberId: integer("member_id").notNull(),
+    clientId: text("client_id").notNull(),
+    clientName: text("client_name").notNull(),
+    resource: text("resource"),
+    accessHash: text("access_hash").notNull().unique(),
+    accessExpiresAt: timestamp("access_expires_at", { withTimezone: true }).notNull(),
+    refreshHash: text("refresh_hash").notNull().unique(),
+    // The refresh hash before the last rotation: seeing it again means a stolen token (ADR 0031).
+    prevRefreshHash: text("prev_refresh_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    idleUntil: timestamp("idle_until", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedReason: text("revoked_reason").$type<(typeof AI_REVOKED_REASONS)[number]>(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+    calls: integer("calls").notNull().default(0),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.memberId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("cascade"),
+    unique().on(t.unitId, t.id),
+    check("ai_connection_reason", sql`${t.revokedReason} in ('user', 'left', 'expired', 'reuse')`),
+    check("ai_connection_revoked", sql`(${t.revokedAt} is null) = (${t.revokedReason} is null)`),
+    index("ai_connection_unit").on(t.unitId, t.createdAt),
+    isolation(t.unitId),
+  ],
+);
+
+/** One row per preview waiting for its confirm. Hashes only, no personal data (ADR 0032). */
+export const aiPreview = pgTable(
+  "ai_preview",
+  {
+    id: text("id").primaryKey(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    connectionId: integer("connection_id").notNull(),
+    kind: text("kind").$type<"import" | "edit">().notNull(),
+    rowsHash: text("rows_hash").notNull(),
+    resultHash: text("result_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.connectionId],
+      foreignColumns: [aiConnection.unitId, aiConnection.id],
+    }).onDelete("cascade"),
+    check("ai_preview_kind", sql`${t.kind} in ('import', 'edit')`),
+    isolation(t.unitId),
+  ],
+);
+
+/** Ids and counts only: never a name, date or phone (spec 016 J3). Kept 12 months. */
+export const aiAudit = pgTable(
+  "ai_audit",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    connectionId: integer("connection_id"),
+    grantorId: integer("grantor_id"),
+    clientName: text("client_name").notNull(),
+    tool: text("tool").notNull(),
+    outcome: text("outcome").$type<"ok" | "refused" | "error">().notNull(),
+    affected: integer("affected").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.connectionId],
+      foreignColumns: [aiConnection.unitId, aiConnection.id],
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [t.unitId, t.grantorId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("set null"),
+    check("ai_audit_outcome", sql`${t.outcome} in ('ok', 'refused', 'error')`),
+    index("ai_audit_unit_time").on(t.unitId, t.createdAt),
+    isolation(t.unitId),
+  ],
+);

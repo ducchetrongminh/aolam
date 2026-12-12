@@ -260,6 +260,20 @@
       "when": 1797074469952,
       "tag": "0036_drive_tree",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797087425403,
+      "tag": "0037_ai_connection",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797087525403,
+      "tag": "0038_ai_functions",
+      "breakpoints": true
     }
   ]
 }

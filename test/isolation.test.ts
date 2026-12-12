@@ -18,6 +18,13 @@ const APP_FUNCTIONS = [
   "request_unit_delete",
   "cancel_unit_delete",
   "feedback_submit",
+  "ai_client_register",
+  "ai_client_get",
+  "ai_code_issue",
+  "ai_code_exchange",
+  "ai_token_lookup",
+  "ai_token_rotate",
+  "ai_token_revoke",
 ];
 // Fixed ids for the scratch table only (no real unit has them).
 const A = 1_900_000_001;
@@ -92,7 +99,16 @@ describe("catalog test (ADR 0007)", () => {
          and column_name not in ('drive_id', 'drive_parent_id', 'root_folder_id')`, // Google Drive ids are text (ADR 0024)
     );
     expect(cols.rows.length).toBeGreaterThan(15);
-    expect(cols.rows.filter((r) => r.data_type !== "integer")).toEqual([]);
+    // OAuth client ids and preview ids are opaque strings made by the app (ADR 0030, 0032).
+    const notInt = cols.rows.filter(
+      (r) =>
+        r.data_type !== "integer" &&
+        !(
+          String(r.table_name).startsWith("ai_") &&
+          ["client_id", "id"].includes(String(r.column_name))
+        ),
+    );
+    expect(notInt).toEqual([]);
     const fns = await owner.query(
       `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and (pg_get_function_arguments(p.oid) ~ 'uuid'
