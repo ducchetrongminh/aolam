@@ -189,7 +189,7 @@ providers: AI apps register themselves (`POST /oauth/register`). No new secret.
   (access and refresh token both stop). Leaving the unit, being demoted or the unit being
   suspended also revokes. If a manager cannot reach the page (account lost): delete the unit's
   connection in SQL as `aolam_owner`:
-  `update ai_connection set revoked_at = now(), revoked_reason = 'owner' where unit_id = <id> and revoked_at is null;`
+  `update ai_connection set revoked_at = now(), revoked_reason = 'user' where unit_id = <id> and revoked_at is null;`
 - **Lifetime.** 90 days from grant (cap), 30 days without use. After that the AI app asks to
   connect again. `purge_expired()` (daily) removes old clients, codes and revoked rows.
 - **Rotate / suspected leak.** No signing key exists: tokens are random and stored as hashes. Revoke
@@ -200,7 +200,7 @@ providers: AI apps register themselves (`POST /oauth/register`). No new secret.
 - **A provider changes its flow** (new redirect address, new connector screen, different
   scopes): the server side is standard OAuth 2.1 + PKCE S256 + MCP over HTTP, so first read the
   provider's current custom-connector help page, then try the PO checklist below. Update the
-  guide text in `src/ai-page.tsx` (`GUIDES`) and the "Dùng trợ lý AI" article in
+  guide text in `src/ai-page.tsx` (`STEPS`) and the "Dùng trợ lý AI" article in
   `src/guide-content.ts`. If a provider needs something we do not do (e.g. a pre-registered
   client id), write an ADR before changing `src/ai-oauth.ts`. Remove the AI from the page's
   list while it is broken.
