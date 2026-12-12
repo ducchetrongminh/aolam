@@ -1,7 +1,7 @@
-# Spec 015: AI connection (Kết nối AI)
+# Spec 016: AI connection (Kết nối AI)
 
 Trạng thái: Draft
-Phê duyệt: chưa
+Phê duyệt: khi PO merge PR của spec này (PO trả lời câu hỏi mở 12/12/2026; mục 3 chờ PO chốt)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/104; spec 003 (nhập danh sách Đoàn sinh,
 bước xem trước rồi xác nhận, ADR 0012); spec 002 (đơn vị, tài khoản, quyền); spec 013 (kết nối Google Drive,
 mẫu "cấp quyền cho bên ngoài"); ADR 0006 (cách ly đơn vị); ADR 0010 (dữ liệu thật, điều khoản dữ liệu).
@@ -25,7 +25,8 @@ sinh của 3 Đoàn, nhập vào giúp tôi".
 - Huynh trưởng cấp quyền ở màn hình đồng ý, giống cách cấp quyền cho Google Drive (spec 013): thấy rõ
   AI được làm gì, trong đơn vị nào, thay mặt ai.
 - Huynh trưởng thu hồi kết nối bất cứ lúc nào; thu hồi có hiệu lực ngay.
-- Kết nối có thời hạn; hết hạn phải cấp lại.
+- Kết nối có thời hạn: gia hạn tự động mỗi lần dùng, tối đa 90 ngày kể từ lúc cấp (đề xuất, PO chốt);
+  quá hạn phải cấp lại. Không dùng 30 ngày liền thì hết hạn.
 
 ### Quyền của AI
 - AI có đúng quyền của người đã cấp, không hơn: việc người đó không làm được trên web thì AI cũng không
@@ -35,12 +36,19 @@ sinh của 3 Đoàn, nhập vào giúp tôi".
   kết nối AI, xóa hàng loạt.
 
 ### Việc AI làm được
-Giai đoạn 1 (nền, nhập liệu):
+Giai đoạn 1 (nền, nhập liệu; chỉ người quản lý cấp kết nối, PO 12/12/2026):
 - Đọc: biết ứng dụng có những trường nào, định dạng ra sao (để chuẩn hóa dữ liệu thô); xem danh sách Đoàn,
   Đội/Chúng/Đàn, Đoàn sinh.
 - Nhập danh sách Đoàn sinh từ dữ liệu thô đã được AI chuẩn hóa, **qua bước xem trước rồi xác nhận** như
   spec 003: AI gửi dữ liệu, nhận kết quả xem trước (thêm bao nhiêu, trùng, dòng lỗi và lý do), người dùng
   xem rồi xác nhận trong chat thì mới ghi.
+- Sửa Đoàn sinh có sẵn (PO, 12/12/2026: cho sửa luôn): AI đề xuất thay đổi, ứng dụng cho xem trước
+  từng trường cũ → mới, người dùng xác nhận thì mới ghi. Không xóa Đoàn sinh.
+
+### Dữ liệu AI không thấy
+SĐT và địa chỉ (của Đoàn sinh và phụ huynh) không bao giờ gửi cho AI, kể cả khi người cấp thấy trên web
+(PO, 12/12/2026). AI vẫn nhận các trường còn lại người cấp được xem. Khi nhập, cột SĐT và địa chỉ trong
+dữ liệu thô bị bỏ qua và xem trước nói rõ đã bỏ; người dùng điền hai trường này trên web.
 
 Giai đoạn sau (mỗi nhóm việc là một spec con, cùng quy tắc quyền và xác nhận ở trên):
 - Huynh trưởng, hoạt động, điểm danh, tài sản, xuất báo cáo, hồ sơ cá nhân; sửa từng bản ghi.
@@ -61,19 +69,19 @@ Giai đoạn sau (mỗi nhóm việc là một spec con, cùng quy tắc quyền
   tính năng cho dữ liệu thật.
 
 ## User stories
-- Là Huynh trưởng, tôi muốn kết nối trợ lý AI của mình với đơn vị, để nhờ nó làm việc nhập liệu.
+- Là người quản lý, tôi muốn kết nối trợ lý AI của mình với đơn vị, để nhờ nó làm việc nhập liệu.
 - Là Thư ký, tôi muốn đưa cho AI 3 file Đoàn sinh lộn xộn và để nó chuẩn hóa rồi nhập, để khỏi sửa tay từng file.
 - Là Huynh trưởng, tôi muốn xem trước kết quả AI định nhập và xác nhận, để AI không ghi sai dữ liệu.
 - Là Huynh trưởng, tôi muốn thu hồi kết nối AI ngay, khi mất thiết bị hoặc không dùng nữa.
-- Là Gia trưởng, tôi muốn biết AI đã thay đổi gì và do ai cấp, để kiểm soát dữ liệu của đơn vị.
+- Là người quản lý, tôi muốn biết AI đã thay đổi gì và do ai cấp, để kiểm soát dữ liệu của đơn vị.
 
 ## Tiêu chí chấp nhận
 Mỗi tiêu chí phải kiểm thử được.
 
 Kết nối
-- [ ] KHI Huynh trưởng đã đăng nhập mở "Kết nối AI" THÌ thấy hướng dẫn, địa chỉ kết nối và danh sách kết nối
-  của mình; Đoàn sinh, phụ huynh (không đăng nhập) không thấy.
-- [ ] KHI AI xin kết nối THÌ Huynh trưởng thấy màn hình đồng ý nêu tên AI, đơn vị, danh sách việc được làm,
+- [ ] KHI người quản lý mở "Kết nối AI" THÌ thấy hướng dẫn, địa chỉ kết nối và danh sách kết nối của mình;
+  Huynh trưởng không phải người quản lý không thấy mục này và AI của họ không kết nối được (giai đoạn 1).
+- [ ] KHI AI xin kết nối THÌ người quản lý thấy màn hình đồng ý nêu tên AI, đơn vị, danh sách việc được làm,
   và cảnh báo dữ liệu đi qua nhà cung cấp AI; không đồng ý thì AI không có quyền gì.
 - [ ] KHI Huynh trưởng thu hồi một kết nối THÌ lần gọi kế tiếp của AI đó bị từ chối.
 - [ ] KHI kết nối hết hạn THÌ AI bị từ chối và Huynh trưởng thấy trạng thái "hết hạn" trong danh sách.
@@ -83,7 +91,10 @@ Quyền và cách ly
 - [ ] KHI AI của người A (đơn vị X) gọi THÌ không bao giờ đọc hay ghi được dữ liệu đơn vị Y, kể cả khi
   chỉ đúng mã của bản ghi bên Y.
 - [ ] KHI người cấp không có quyền làm việc V trên web THÌ AI cũng bị từ chối việc V với cùng lý do.
-- [ ] KHI AI gọi việc nguy hiểm (xóa đơn vị, đổi quyền, duyệt người vào, quản lý kết nối) THÌ bị từ chối.
+- [ ] KHI AI gọi việc nguy hiểm (xóa đơn vị, xóa Đoàn sinh, đổi quyền, duyệt người vào, quản lý kết nối)
+  THÌ bị từ chối.
+- [ ] KHI AI đọc Đoàn sinh THÌ kết quả không có SĐT và địa chỉ, dù người cấp thấy chúng trên web.
+- [ ] KHI dữ liệu AI gửi có cột SĐT hoặc địa chỉ THÌ các cột đó không được ghi, xem trước nói rõ đã bỏ.
 
 Nhập danh sách Đoàn sinh
 - [ ] KHI AI gửi dữ liệu Đoàn sinh THÌ chỉ ra kết quả xem trước, chưa ghi gì vào cơ sở dữ liệu.
@@ -95,10 +106,16 @@ Nhập danh sách Đoàn sinh
 - [ ] KHI xác nhận thành công THÌ ghi đúng những dòng đã xem trước, không hơn; gọi xác nhận lần hai
   cùng mã không ghi thêm.
 
+Sửa Đoàn sinh
+- [ ] KHI AI đề xuất sửa Đoàn sinh THÌ xem trước hiện từng trường cũ → mới, chưa ghi; xác nhận mới ghi,
+  như nhập danh sách.
+- [ ] KHI Đoàn sinh bị người khác sửa giữa lúc xem trước và xác nhận THÌ xác nhận bị từ chối, xem trước lại.
+
 Nhật ký và giới hạn
 - [ ] KHI AI ghi bất kỳ thay đổi THÌ có một dòng nhật ký: người cấp, AI nào, lúc nào, việc gì, bao nhiêu bản ghi.
 - [ ] KHI quá giới hạn gọi THÌ bị từ chối, báo thử lại sau; không mất dữ liệu đã có.
 - [ ] Nhật ký không chứa nội dung cá nhân (tên, ngày sinh, SĐT) của Đoàn sinh.
+- [ ] KHI xem nhật ký THÌ người quản lý thấy của cả đơn vị; người khác chỉ thấy của mình.
 
 Giao diện
 - [ ] Mọi chữ trên giao diện bằng tiếng Việt; dùng được trên điện thoại (360px) và máy tính (tới
@@ -113,12 +130,15 @@ Giao diện
 - AI đọc file trực tiếp từ Google Drive của đơn vị (spec 013 chưa nối với tính năng này).
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-- AI nào bắt buộc hỗ trợ ở lần ra mắt: Claude, ChatGPT, Gemini, hay chỉ cái nào dùng được ngay? (Phụ thuộc
-  nhà cung cấp cho phép kết nối ngoài đến mức nào; kiểm tra khi lập kế hoạch.)
-- Ai được cấp kết nối: mọi Huynh trưởng, hay chỉ người quản lý (Thường vụ, Quản trị viên) ở giai đoạn 1?
-- Kết nối hết hạn sau bao lâu (vd. 30 ngày)?
-- Dữ liệu nào không bao giờ cho AI thấy (vd. SĐT phụ huynh, địa chỉ, ảnh, ghi chú)? Hay AI thấy đúng những
-  trường người cấp thấy trên web?
-- Có cho AI sửa bản ghi có sẵn ở giai đoạn 1, hay chỉ thêm mới?
-- Điều khoản dữ liệu và mẫu đồng ý phụ huynh: PO soạn lại hay agent đề xuất chữ để PO duyệt?
-- Gia trưởng có xem được nhật ký AI của cả đơn vị không, hay mỗi người chỉ xem của mình?
+Đã trả lời (PO, 12/12/2026), đã đưa vào các mục trên:
+- AI hỗ trợ: tùy AI nào cho kết nối ngoài; kiểm tra khi lập kế hoạch, hỗ trợ cái nào dùng được.
+- Ai cấp kết nối ở giai đoạn 1: người quản lý.
+- AI không thấy: SĐT, địa chỉ.
+- Cho AI sửa Đoàn sinh có sẵn ở giai đoạn 1 (qua xem trước); không xóa.
+- Điều khoản dữ liệu và mẫu đồng ý phụ huynh: agent đề xuất chữ, PO duyệt (làm ở task riêng trước khi mở cho
+  dữ liệu thật).
+- Nhật ký: người quản lý xem cả đơn vị, người khác xem của mình.
+
+Còn mở:
+- Thời hạn kết nối: đề xuất gia hạn khi dùng, tối đa 90 ngày. 30 ngày chỉ là ví dụ ban đầu, không có lý do
+  riêng. Ngắn hơn thì an toàn hơn nhưng phải cấp lại nhiều; dữ liệu trẻ em nên nghiêng về ngắn. PO chốt.
