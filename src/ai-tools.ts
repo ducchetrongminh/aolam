@@ -2,6 +2,7 @@
 // role or position, approves a join, manages connections or exports (test: the names are fixed).
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { assetWrites, getAsset, listAssets } from "./ai-assets";
 import { confirmMemberEdit, previewMemberEdit } from "./ai-edit";
 import { allows, type Scope } from "./ai-groups";
 import { confirmImport, IMPORT_HELP, previewImport } from "./ai-import";
@@ -9,6 +10,7 @@ import { needsWrite } from "./ai-level";
 import { getMember, listSquads, memberWrites, structureWrites } from "./ai-members";
 import { AI_MEMBER_FIELDS, columnsOf, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
 import { done, type Tool } from "./ai-types";
+import { getGuide, getUnit, unitWrites } from "./ai-unit";
 import { member, squad, troop } from "./db/schema";
 import { nameKey } from "./import-rows";
 import { compareNames, matchesQuery } from "./member-rules";
@@ -155,6 +157,12 @@ export const TOOLS: Tool[] = [
   confirmMemberEdit,
   ...memberWrites,
   ...structureWrites,
+  listAssets,
+  getAsset,
+  ...assetWrites,
+  getUnit,
+  getGuide,
+  ...unitWrites,
 ] as unknown as Tool[];
 
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);
