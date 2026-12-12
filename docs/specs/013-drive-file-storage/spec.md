@@ -37,7 +37,8 @@ Aolam/<Đơn vị>/
 └─ Khác/                       thư mục người dùng tự tạo ở gốc
 ```
 
-- Thư mục hệ thống được tạo khi có file đầu tiên cần tới (không tạo sẵn cả cây). Thư mục theo Đoàn, Đoàn sinh, Huynh trưởng, hoạt động mang tên lúc tạo; **đổi tên Đoàn/người sau đó không đổi tên thư mục trên Drive**, ứng dụng tìm thư mục theo mã, không theo tên (PO chấp nhận ở bản trước).
+- Thư mục hệ thống được tạo khi có file đầu tiên cần tới (không tạo sẵn cả cây). Thư mục theo Đoàn, Đoàn sinh, Huynh trưởng, hoạt động mang tên lúc tạo; **đổi tên Đoàn/người sau đó không đổi tên thư mục trên Drive** (chỉ chuyển Đoàn mới chuyển thư mục, xem dưới), ứng dụng tìm thư mục theo mã, không theo tên (PO chấp nhận ở bản trước).
+- **Đoàn sinh chuyển Đoàn:** thư mục `Đoàn sinh/<Họ tên>` được chuyển sang thư mục Đoàn mới trên Drive, kèm mọi file bên trong (PO, 12/12/2026). Nếu Drive không làm được lúc đó (mất kết nối, lỗi mạng), việc chuyển Đoàn sinh vẫn xong, thư mục được chuyển ở lần mở thư mục đó kế tiếp; trong lúc chờ, quyền quản lý file đã theo Đoàn mới.
 - **Thư mục tự tạo:** người dùng tạo thư mục con trong ứng dụng ở bất kỳ thư mục nào (kể cả thư mục hệ thống như `Biên bản họp`); thư mục này tạo luôn trên Drive. Thư mục tự tạo thuộc cùng chủ thể với thư mục cha.
 - Màn "Tệp": thanh đường dẫn (vd. Tệp › Đoàn › Oanh Vũ), danh sách thư mục rồi file, nút "Tải lên" và "Thư mục mới" trong thư mục đang mở. Điện thoại: dạng thẻ; máy tính: dạng bảng.
 
@@ -94,6 +95,7 @@ Aolam/<Đơn vị>/
 - [ ] KHI đơn vị chưa kết nối THÌ Huynh trưởng thấy thông báo chưa kết nối Drive, không tải lên được.
 - [ ] KHI mở "Tệp" THÌ thấy thanh đường dẫn, thư mục rồi file; bấm thư mục thì vào trong, bấm đường dẫn thì quay lại.
 - [ ] KHI tải file lên một thư mục THÌ file nằm đúng thư mục đó trên Drive theo cây ở mục Cây thư mục; thư mục thiếu được tự tạo, hai người tải cùng lúc không tạo trùng.
+- [ ] KHI Đoàn sinh chuyển sang Đoàn khác THÌ thư mục của em đó (cùng file bên trong) nằm dưới thư mục Đoàn mới trên Drive; Drive lỗi lúc chuyển thì Đoàn sinh vẫn chuyển được và thư mục được chuyển ở lần mở kế tiếp; file không bị xóa hay nhân đôi.
 - [ ] KHI tạo thư mục mới trong ứng dụng THÌ thư mục có trên Drive, nằm trong thư mục cha, và cùng chủ thể với cha.
 - [ ] KHI người dùng đổi tên hoặc xóa thư mục hệ thống THÌ không có nút và yêu cầu trực tiếp bị từ chối.
 - [ ] KHI xóa thư mục tự tạo còn file hoặc thư mục con THÌ bị từ chối với lời nhắc; rỗng thì xóa được cả trên Drive.
