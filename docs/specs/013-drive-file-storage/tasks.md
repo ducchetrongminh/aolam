@@ -35,7 +35,7 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   trên Drive" and "mất kết nối" states, `Sao lưu` 404 for non-managers — covers AC 20, 21, 25
 - [x] T8 Manage (mock first): rename and delete of files and user folders (the confirm page counts what goes with it), system
   folders refused, buttons only when allowed, manager-only "Gỡ khỏi danh sách" — covers AC 11, 12, 19
-- [ ] T9 Refresh on open: `src/drive-refresh.ts` (list, `gone_at`, rename, 60 s limit, Drive-error
+- [x] T9 Refresh on open: `src/drive-refresh.ts` (list, `gone_at`, rename, 60 s limit, Drive-error
   note), hand-made items ignored — covers AC 23, 24
 - [ ] T10 Đoàn sinh follows Đoàn: member folders listed by `member.troop_id`, moved on Drive on open
   (≤ 5 per open), failure tolerated; no change in spec 001's handler — covers AC 9

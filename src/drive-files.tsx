@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { driveConnection, driveFile, driveFolder, member, troop } from "./db/schema";
 import { DriveError, DriveLost, driveFor } from "./drive";
 import { allFolders, ensurePath, type FolderRow, fileCounts } from "./drive-folders";
+import { type Refresh, refreshFolder } from "./drive-refresh";
 import {
   canChangeFolder,
   canCreateChild,
@@ -36,7 +37,7 @@ export const asLink =
 export const driveFiles = new Hono<UnitEnv>();
 
 /** One line of a folder list: where it goes and what it is called. */
-type Entry = { href: string; name: string; count?: number };
+type Entry = { href: string; name: string; count?: number; gone?: boolean };
 
 export const infoOf = (f: FolderRow, scopeTroopId: number | null): FolderInfo => ({
   slot: f.slot as Slot | null,
@@ -59,6 +60,13 @@ export const kb = (n: number) =>
   n >= 1_048_576
     ? `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`
     : `${Math.max(1, Math.round(n / 1024))} KB`;
+const hhmm = (d: Date) =>
+  new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
 export const day = (d: Date) =>
   new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
@@ -158,7 +166,10 @@ const FolderList = (p: { items: Entry[] }) => (
           class="flex min-h-14 items-center gap-3 px-4 py-3 text-lg font-semibold hover:bg-stone-50"
         >
           <span aria-hidden="true">📁</span>
-          <span class="min-w-0 flex-1 break-words">{e.name}</span>
+          <span class={`min-w-0 flex-1 break-words ${e.gone ? "text-stone-500" : ""}`}>
+            {e.name}
+            {e.gone && <span class="block text-base font-normal">Không còn trên Drive</span>}
+          </span>
           {e.count ? <span class="text-base font-normal text-stone-600">{e.count} tệp</span> : null}
           <span aria-hidden="true" class="text-2xl text-stone-500">
             ›
@@ -390,11 +401,20 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
   const u = c.var.unit;
   const id = parseId(c.req.param("folderId"));
   if (!id) return notFound(c);
-  const rows = await allFolders(u.tx);
-  const f = rows.find((r) => r.id === id);
-  if (!f) return notFound(c);
-  if (!canView(u.roles, infoOf(f, null))) return notFound(c);
-  const conn = await connectionOf(c);
+  let rows = await allFolders(u.tx);
+  const found = rows.find((r) => r.id === id);
+  if (!found) return notFound(c);
+  if (!canView(u.roles, infoOf(found, null))) return notFound(c);
+  let conn = await connectionOf(c);
+  let refresh: Refresh = "skipped";
+  if (conn?.status === "ok") {
+    refresh = await refreshFolder(u.tx, driveOf(c, conn), found);
+    if (refresh === "lost") {
+      await markLost(c);
+      conn = { ...conn, status: "lost" };
+    } else if (refresh === "done") rows = await allFolders(u.tx);
+  }
+  const f = rows.find((r) => r.id === id) ?? found;
   const chain: FolderRow[] = [];
   for (let x: FolderRow | undefined = f; x; x = rows.find((r) => r.id === x?.parentId)) {
     chain.unshift(x);
@@ -404,7 +424,14 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
   const real = rows
     .filter((r) => r.parentId === f.id && r.slot === null && canView(u.roles, infoOf(r, null)))
     .sort((a, b) => collator.compare(a.name, b.name))
-    .map((r): Entry => ({ href: `${tep(c)}/${r.id}`, name: r.name, count: counts.get(r.id) }));
+    .map(
+      (r): Entry => ({
+        href: `${tep(c)}/${r.id}`,
+        name: r.name,
+        count: counts.get(r.id),
+        gone: r.goneAt !== null,
+      }),
+    );
   const items = [...(await systemChildren(c, f.slot as Slot | null, f)), ...real];
   const files: FileRow[] = (
     await u.tx
@@ -446,6 +473,14 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
       {notice && <div class="mt-4 md:max-w-xl">{notice}</div>}
       {items.length > 0 && <FolderList items={items} />}
       {files.length > 0 && <FileList files={files} href={(id) => `${tep(c)}/file/${id}`} />}
+      {refresh === "failed" && (
+        <p class="mt-4 text-base text-stone-700">
+          Không cập nhật được từ Drive lúc này, đang hiện danh sách cũ.
+        </p>
+      )}
+      {refresh !== "failed" && conn?.status === "ok" && f.refreshedAt && (
+        <p class="mt-4 text-base text-stone-500">Cập nhật từ Drive lúc {hhmm(f.refreshedAt)}</p>
+      )}
       {empty && (
         <div class={`${card} mt-5 md:max-w-xl`}>
           <p class="text-lg font-bold">Thư mục trống</p>

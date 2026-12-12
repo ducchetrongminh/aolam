@@ -18,6 +18,8 @@ export class FakeDrive {
   /** Next Drive API answers (status + Google `reason`), consumed in order. */
   fail: { status: number; reason?: string }[] = [];
   expiresIn = 3600;
+  /** Items per list page (for paging tests); unset = everything. */
+  pageLimit: number | undefined;
   private n = 0;
 
   /** A file made straight in the fake (as if the browser had uploaded it). */
@@ -92,8 +94,12 @@ export class FakeDrive {
         const kids = [...this.items.values()].filter(
           (i) => !i.trashed && i.parents.includes(parent ?? ""),
         );
+        const from = Number(url.searchParams.get("pageToken") ?? 0);
+        const page = this.pageLimit ? kids.slice(from, from + this.pageLimit) : kids;
+        const more = this.pageLimit && from + this.pageLimit < kids.length;
         return json({
-          files: kids.map((i) => ({
+          ...(more ? { nextPageToken: String(from + (this.pageLimit ?? 0)) } : {}),
+          files: page.map((i) => ({
             id: i.id,
             name: i.name,
             mimeType: i.mimeType,

@@ -164,28 +164,39 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
     },
 
     /**
-     * What the app made inside `parent`, not trashed: one `files.list` call (spec 013 "làm mới khi
-     * mở thư mục"). With `drive.file` Drive only lists what the app created.
+     * What the app made inside `parent`, not trashed (spec 013 "làm mới khi mở thư mục"). With
+     * `drive.file` Drive only lists what the app created. Up to 5 pages of 1000; `complete` is false
+     * when there was more, so the caller never takes "not in the list" for "deleted".
      */
-    async listChildren(parent: string): Promise<ChildMeta[]> {
-      const res = await ok(
-        await call(
-          `${API}?${new URLSearchParams({
-            q: `'${q(parent)}' in parents and trashed = false`,
-            fields: "files(id,name,mimeType,size)",
-            pageSize: "1000",
-          })}`,
-        ),
-      );
-      const body = (await res.json()) as {
-        files?: { id: string; name: string; mimeType: string; size?: string }[];
-      };
-      return (body.files ?? []).map((f) => ({
-        id: f.id,
-        name: f.name,
-        isFolder: f.mimeType === FOLDER,
-        size: Number(f.size ?? 0),
-      }));
+    async listChildren(parent: string): Promise<{ children: ChildMeta[]; complete: boolean }> {
+      const children: ChildMeta[] = [];
+      let token: string | undefined;
+      for (let page = 0; page < 5; page++) {
+        const res = await ok(
+          await call(
+            `${API}?${new URLSearchParams({
+              q: `'${q(parent)}' in parents and trashed = false`,
+              fields: "nextPageToken,files(id,name,mimeType,size)",
+              pageSize: "1000",
+              ...(token ? { pageToken: token } : {}),
+            })}`,
+          ),
+        );
+        const body = (await res.json()) as {
+          nextPageToken?: string;
+          files?: { id: string; name: string; mimeType: string; size?: string }[];
+        };
+        for (const f of body.files ?? [])
+          children.push({
+            id: f.id,
+            name: f.name,
+            isFolder: f.mimeType === FOLDER,
+            size: Number(f.size ?? 0),
+          });
+        token = body.nextPageToken;
+        if (!token) return { children, complete: true };
+      }
+      return { children, complete: false };
     },
 
     /** Moves a folder (or file) from one parent to another; its contents go with it. */

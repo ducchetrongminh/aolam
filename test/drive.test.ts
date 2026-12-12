@@ -117,11 +117,27 @@ describe("children and move", () => {
       size: 1,
       trashed: true,
     });
-    const kids = await d.listChildren(root);
+    const kids = (await d.listChildren(root)).children;
     expect(kids.map((k) => k.name).sort()).toEqual(["Sub", "a.pdf"]);
     expect(kids.find((k) => k.id === sub)?.isFolder).toBe(true);
     expect(kids.find((k) => k.name === "a.pdf")).toMatchObject({ isFolder: false, size: 12 });
-    expect(await d.listChildren(sub)).toEqual([]);
+    expect((await d.listChildren(sub)).children).toEqual([]);
+    expect((await d.listChildren(sub)).complete).toBe(true);
+  });
+
+  it("listChildren follows pages and says when it stopped early", async () => {
+    const d = await drive();
+    const root = await d.ensureFolder("Root");
+    for (let i = 0; i < 5; i++) fake.addFile(`f${i}.pdf`, "application/pdf", root);
+    fake.pageLimit = 2;
+    const all = await d.listChildren(root);
+    expect(all.children).toHaveLength(5);
+    expect(all.complete).toBe(true);
+    fake.pageLimit = 1;
+    for (let i = 0; i < 10; i++) fake.addFile(`g${i}.pdf`, "application/pdf", root);
+    const cut = await d.listChildren(root);
+    expect(cut.children).toHaveLength(5);
+    expect(cut.complete).toBe(false);
   });
 
   it("moveFolder changes the parent and keeps the contents", async () => {
@@ -131,9 +147,9 @@ describe("children and move", () => {
     const x = await d.ensureFolder("X", a);
     const inner = await d.ensureFolder("Inner", x);
     await d.moveFolder(x, b, a);
-    expect((await d.listChildren(a)).map((k) => k.id)).toEqual([]);
-    expect((await d.listChildren(b)).map((k) => k.id)).toEqual([x]);
-    expect((await d.listChildren(x)).map((k) => k.id)).toEqual([inner]);
+    expect((await d.listChildren(a)).children.map((k) => k.id)).toEqual([]);
+    expect((await d.listChildren(b)).children.map((k) => k.id)).toEqual([x]);
+    expect((await d.listChildren(x)).children.map((k) => k.id)).toEqual([inner]);
   });
 });
 
