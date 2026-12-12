@@ -8,21 +8,24 @@ Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/55; hiến ph�
 Huynh trưởng mới dùng ứng dụng không có chỗ nào đọc cách làm: tạo đơn vị, mời Huynh trưởng, nhập danh sách Đoàn sinh từ Excel, điểm danh hằng tuần. Họ phải hỏi người khác, nhất là Huynh trưởng lớn tuổi ít quen công nghệ. Người vận hành mất công trả lời cùng câu hỏi nhiều lần.
 
 ## Cái gì
-Một trang **Hướng dẫn sử dụng** bằng tiếng Việt, mở được từ trong ứng dụng (mục "Hướng dẫn" ở thanh điều hướng) và từ trang giới thiệu. Trang chia theo việc cần làm, mỗi việc có các bước ngắn, viết cho người không rành công nghệ:
+Mục **Hướng dẫn sử dụng** bằng tiếng Việt, mở được từ trong ứng dụng (mục "Hướng dẫn" ở thanh điều hướng) và từ trang giới thiệu. Gồm một **trang mục lục** liệt kê các **bài hướng dẫn**; mỗi bài là một trang nhỏ riêng cho một việc cần làm, có các bước ngắn, viết cho người không rành công nghệ. Bài mới thêm dần theo thời gian (PO, 12/12/2026: sau này còn mở rộng). Các bài đầu tiên:
 - Bắt đầu: đăng nhập Google, tạo đơn vị hoặc vào đơn vị qua link mời.
 - Huynh trưởng: duyệt người xin vào, gán chức vụ, phụ trách Đoàn (spec 002).
-- Đoàn sinh: xem, thêm, sửa, chuyển Đoàn, đổi trạng thái (spec 001); nhập từ Excel/Google Sheets (spec 003).
+- Đoàn sinh: xem, thêm, sửa, chuyển Đoàn, đổi trạng thái (spec 001).
+- Nhập danh sách Đoàn sinh từ Excel/Google Sheets (spec 003).
 - Sinh hoạt hằng tuần: đặt ngày sinh hoạt, ghi sĩ số, điểm danh (spec 007).
-- Xuất dữ liệu của đơn vị (spec 006), xóa đơn vị (spec 005).
-- Góp ý / Báo lỗi (spec 008) và câu hỏi thường gặp.
+- Xuất dữ liệu của đơn vị (spec 006) và xóa đơn vị (spec 005).
+- Góp ý / Báo lỗi (spec 008).
+- Hỏi đáp: vài câu hỏi thường gặp rút từ các spec; PO bổ sung dần khi biết người dùng hay hỏi gì.
 
 Chung:
 - Đọc được khi chưa đăng nhập (người mới cần đọc trước khi tạo đơn vị).
-- Có mục lục, bấm nhảy tới từng việc; có ô tìm trong trang.
-- Mỗi việc ghi rõ **ai làm được** (theo tác nhân trong `actors.md`), để người không đủ quyền biết cần nhờ ai.
-- Hình minh họa là ảnh chụp màn hình bằng **dữ liệu giả** (hiến pháp VI); không dùng dữ liệu thật của Đoàn sinh, phụ huynh.
-- Trang nói rõ ứng dụng là dự án cộng đồng, không phải sản phẩm chính thức (hiến pháp IV).
-- Nội dung nằm trong kho mã, cập nhật cùng spec: spec đổi hành vi thì hướng dẫn phải đổi theo.
+- Trang mục lục có ô tìm bài theo chữ; mỗi bài có liên kết về mục lục và sang bài trước, bài sau.
+- Mỗi bài ghi rõ **ai làm được** (theo tác nhân trong `actors.md`), để người không đủ quyền biết cần nhờ ai.
+- Bài có hình chụp màn hình ở các bước khó (nhập Excel, điểm danh). Hình dùng **dữ liệu giả** (hiến pháp VI) và **được nén trước khi lưu vào kho mã**, để kho mã không phình theo thời gian.
+- Mỗi bài nói rõ ứng dụng là dự án cộng đồng, không phải sản phẩm chính thức (hiến pháp IV).
+- Nội dung nằm trong kho mã, cập nhật cùng spec: spec đổi hành vi thì bài hướng dẫn phải đổi theo.
+- Không làm bản in / PDF riêng; trình duyệt tự in được.
 
 ## User stories
 - Là Huynh trưởng mới, tôi muốn đọc từng bước tạo đơn vị và mời các Huynh trưởng khác để tự làm được mà không phải hỏi.
@@ -31,29 +34,29 @@ Chung:
 - Là người vận hành, tôi muốn gửi một đường link cho người hỏi thay vì trả lời lại từng lần.
 
 ## Tiêu chí chấp nhận
-- [ ] KHI chưa đăng nhập VÀ mở trang hướng dẫn THÌ xem được toàn bộ nội dung, không bị chuyển sang đăng nhập.
-- [ ] KHI đã đăng nhập THÌ thấy mục "Hướng dẫn" ở thanh điều hướng của mọi màn hình; bấm vào mở trang hướng dẫn.
-- [ ] KHI ở trang giới thiệu THÌ có liên kết tới trang hướng dẫn.
-- [ ] Trang có mục lục; bấm một mục thì nhảy tới đúng phần.
-- [ ] Trang có đủ các phần: bắt đầu, Huynh trưởng, Đoàn sinh, nhập từ Excel, sinh hoạt hằng tuần, xuất dữ liệu, xóa đơn vị, góp ý / báo lỗi, câu hỏi thường gặp.
-- [ ] Mỗi phần ghi rõ những tác nhân làm được việc đó, khớp với `actors.md`.
+- [ ] KHI chưa đăng nhập VÀ mở trang mục lục hoặc một bài THÌ xem được đầy đủ, không bị chuyển sang đăng nhập.
+- [ ] KHI đã đăng nhập THÌ thấy mục "Hướng dẫn" ở thanh điều hướng của mọi màn hình; bấm vào mở trang mục lục.
+- [ ] KHI ở trang giới thiệu THÌ có liên kết tới trang mục lục.
+- [ ] Trang mục lục liệt kê mọi bài, mỗi bài có tên và một dòng mô tả; bấm vào mở đúng bài.
+- [ ] KHI gõ chữ vào ô tìm THÌ chỉ còn các bài có chữ đó trong tên hoặc mô tả; xóa chữ thì hiện lại đủ.
+- [ ] Mỗi bài có liên kết về mục lục; bài đứng giữa có liên kết sang bài trước và bài sau.
+- [ ] Có đủ các bài: bắt đầu, Huynh trưởng, Đoàn sinh, nhập từ Excel, sinh hoạt hằng tuần, xuất và xóa dữ liệu, góp ý / báo lỗi, hỏi đáp.
+- [ ] Mỗi bài ghi rõ những tác nhân làm được việc đó, khớp với `actors.md`.
 - [ ] Mọi chữ trên trang là tiếng Việt.
-- [ ] Trang ghi rõ ứng dụng không phải sản phẩm chính thức của tổ chức.
+- [ ] Mỗi bài ghi rõ ứng dụng không phải sản phẩm chính thức của tổ chức.
 - [ ] Hình minh họa chỉ dùng dữ liệu giả; kiểm thử không tìm thấy họ tên hay dữ liệu thật.
+- [ ] Mỗi tệp hình trong kho mã đã nén (không quá khoảng 150 KB, cạnh dài nhất không quá 1000 px); lệnh tạo hình tự nén.
 - [ ] KHI mở trên điện thoại THÌ không phải cuộn ngang, chữ đọc được; trên máy tính dòng chữ không giãn kín màn hình rộng.
-- [ ] Mọi liên kết trong trang (nội bộ và tới màn hình khác) đều mở đúng nơi, không dẫn tới trang lỗi.
+- [ ] Mọi liên kết trong các trang mở đúng nơi, không dẫn tới trang lỗi.
 
 ## Ngoài phạm vi
 - Video hướng dẫn.
 - Hướng dẫn từng bước hiện ngay trên màn hình (tour, gợi ý nổi).
+- Bản in / PDF riêng.
 - Bản dịch ngoài tiếng Việt (ADR 0002).
 - Hướng dẫn cho Đoàn sinh, phụ huynh (họ không đăng nhập).
 - Tài liệu cho người vận hành / lập trình viên (đã có `docs/operations/`).
 - Chatbot hỏi đáp.
 
-## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. Một trang dài có mục lục, hay nhiều trang nhỏ (mỗi việc một trang)? Đề xuất: một trang dài, dễ tìm bằng Ctrl+F và dễ in.
-2. Có cần hình chụp màn hình không? Hình giúp dễ hiểu nhưng cũ nhanh khi giao diện đổi. Đề xuất: có hình cho vài bước khó (nhập Excel, điểm danh), còn lại chỉ chữ.
-3. Có cần bản in / PDF không? Đề xuất: không, trình duyệt tự in được.
-4. Ngoài các phần liệt kê ở trên, Huynh trưởng hay hỏi gì nữa để đưa vào câu hỏi thường gặp?
-5. Ai viết nội dung: Claude soạn từ các spec đã có rồi PO đọc duyệt, hay PO tự viết?
+## Câu hỏi mở
+Không còn. PO đã trả lời 12/12/2026: nhiều trang nhỏ, sau này mở rộng; có hình, nén khi lưu vào kho mã; không bản in / PDF; câu hỏi thường gặp chưa biết, bổ sung dần; Claude soạn chữ, PO duyệt.
