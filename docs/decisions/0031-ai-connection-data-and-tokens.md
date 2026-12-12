@@ -1,11 +1,11 @@
-# 0030. AI connection data, tokens and expiry
+# 0031. AI connection data, tokens and expiry
 
 - Status: Accepted
 - Date: 2026-12-12
 - Decider: product owner (accepted 2026-12-12, PR #106)
 
 ## Context
-ADR 0029 chooses our own OAuth in Postgres. Spec 016 requires: a connection per unit tied to the manager
+ADR 0030 chooses our own OAuth in Postgres. Spec 016 requires: a connection per unit tied to the manager
 who granted it, shown in a list, revocable at once, expiring (PO, 2026-12-12: renewed on use, at most 90
 days from grant; not used for 30 days → expired), ended automatically when the grantor leaves the unit,
 and removed with the unit. OAuth calls arrive before any unit is known, so they cannot use `withUnit`

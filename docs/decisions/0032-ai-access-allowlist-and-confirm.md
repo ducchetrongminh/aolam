@@ -1,4 +1,4 @@
-# 0031. What the AI sees and writes: allowlist, preview and confirm, audit
+# 0032. What the AI sees and writes: allowlist, preview and confirm, audit
 
 - Status: Accepted
 - Date: 2026-12-12

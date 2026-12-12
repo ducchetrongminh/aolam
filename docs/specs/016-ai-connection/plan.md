@@ -2,14 +2,14 @@
 
 Spec: `./spec.md` (Approved, PO 2026-12-12). Builds on plans 002 (units, roles), 003 (import) and
 ADRs 0006 (isolation), 0007 (stack), 0008 (login), 0012 (preview between request and confirm), 0023
-(secrets and tokens). Needs **ADR 0029** (how an AI connects: protocol and sign-in), **ADR 0030**
-(connection data and tokens) and **ADR 0031** (what the AI sees and writes), all **Proposed**: the PO
-accepts them before `/build`. Acceptance criteria are referred to by the IDs in "Testing", in spec order.
+(secrets and tokens). Needs **ADR 0030** (how an AI connects: protocol and sign-in), **ADR 0031**
+(connection data and tokens) and **ADR 0032** (what the AI sees and writes), all **Accepted** (PO,
+2026-12-12, PR #106). Acceptance criteria are referred to by the IDs in "Testing", in spec order.
 
 ## Approach
 No new service and no new dependency. The Worker gains a second front door next to the HTML pages: a
 **remote MCP endpoint** (`/mcp`) and a small **OAuth 2.1 authorization server** (`/oauth/…`), both on
-the existing Hono app and PostgreSQL (ADR 0029). A manager presses "Kết nối AI" in the unit, pastes the
+the existing Hono app and PostgreSQL (ADR 0030). A manager presses "Kết nối AI" in the unit, pastes the
 address into Claude, ChatGPT or Gemini, and approves on a consent page served by the app, after the
 normal Google login (ADR 0008). The AI then calls **tools**; each tool is a thin wrapper over the same
 rules the web pages use.
@@ -18,7 +18,7 @@ rules the web pages use.
 1. *Sign-in and tokens* (`src/ai-oauth.ts`, `src/ai-tokens.ts`). Metadata documents, dynamic client
    registration, authorize (consent page), token (code + PKCE, refresh rotation), revoke. Tokens are 256
    random bits; only SHA-256 is stored (like sessions, ADR 0008). Because these calls come before any
-   unit is known, they use owner-owned `SECURITY DEFINER` functions like `session_*` (ADR 0030).
+   unit is known, they use owner-owned `SECURITY DEFINER` functions like `session_*` (ADR 0031).
 2. *Guard* (`src/ai-guard.ts`). A token resolves to one connection → one unit and one grantor. The guard
    then does what `unitGuard` does for a web request: open `withUnit`, re-check the grantor is an active
    manager of that unit (`canManageStructure`), read roles fresh, refuse a unit waiting to be deleted
@@ -35,7 +35,7 @@ rules the web pages use.
    Edit: the pure part of `doan-sinh-form.tsx`'s `validate` moves to `member-rules.ts`-side
    `validateMemberChange`. Roles: `canEditMember`, `canManageStructure`. No tool has its own copy of a rule.
 
-**Preview and confirm (ADR 0031, building on ADR 0012 option 2).** `preview_import` and
+**Preview and confirm (ADR 0032, building on ADR 0012 option 2).** `preview_import` and
 `preview_member_edit` store one row without personal data in `ai_preview` (id, unit, connection, kind,
 SHA-256 of the proposed rows and of the preview result, time) and return the preview plus
 `preview_id`. The matching `confirm_*` tool must send the same data and the id; the server accepts only
@@ -46,7 +46,7 @@ finds no row and writes nothing. Write tools carry MCP annotations (`readOnlyHin
 The server cannot see what the person said in the chat; the two-call shape plus the app's approval
 prompt are the controls (spec risk, see Risks).
 
-**What the AI sees (ADR 0031).** An allowlist, not a deny list: tools return only the fields of the import
+**What the AI sees (ADR 0032).** An allowlist, not a deny list: tools return only the fields of the import
 template minus the parent's phone, which is write-only (name, pháp danh, birth date, gender, Đoàn, Đội/Chúng/Đàn, joined, vow,
 bậc and trại dates, guardian name, current bậc, status). Address, birthplace, parents' names, register
 numbers and every other column are not returned in phase 1; each later spec adds its fields on purpose.
@@ -54,7 +54,7 @@ This is narrower than the spec's "the other fields the grantor can see" and is d
 stay hidden until someone adds them.
 
 ## Data
-New tables (migration after the latest one; names are final in ADR 0030). No table has a phone or
+New tables (migration after the latest one; names are final in ADR 0031). No table has a phone or
 address. Children's personal data is never stored by this feature.
 - `ai_client` (not unit data; owner functions only): `client_id`, `name`, `redirect_uris[]`, `created_at`,
   `last_used_at`. Dynamic registration. Purged 24 h after creation if no connection uses it.
@@ -130,9 +130,9 @@ no token); CPU time of `preview_import` with 100 rows recorded in T5's PR (free 
 that set the 100-row limit in plan 003).
 
 ## Decisions
-- ADR 0029 — [How an AI connects: stateless MCP endpoint and our own OAuth](../../decisions/0029-ai-connection-protocol.md)
-- ADR 0030 — [AI connection data, tokens and expiry](../../decisions/0030-ai-connection-data-and-tokens.md)
-- ADR 0031 — [What the AI sees and writes: allowlist, preview/confirm, audit](../../decisions/0031-ai-access-allowlist-and-confirm.md)
+- ADR 0030 — [How an AI connects: stateless MCP endpoint and our own OAuth](../../decisions/0030-ai-connection-protocol.md)
+- ADR 0031 — [AI connection data, tokens and expiry](../../decisions/0031-ai-connection-data-and-tokens.md)
+- ADR 0032 — [What the AI sees and writes: allowlist, preview/confirm, audit](../../decisions/0032-ai-access-allowlist-and-confirm.md)
 
 ## Risks
 - **No AI app can be tested from CI.** The protocol (dynamic client registration, resource metadata,
@@ -151,5 +151,5 @@ that set the 100-row limit in plan 003).
   (ADR 0010's gate, extended).
 - **Workers free CPU (10 ms).** One query set per call like a page; the 100-row import limit stays;
   measured in T5.
-- **Dependent PRs.** Spec 015 (PR 105) adds migrations and ADRs 0027–0028; numbers here are the next free
-  ones and are renumbered at merge if needed.
+- **Numbering.** ADRs are 0030–0032 because main took 0027–0029 (specs 015 and 013 follow-ups). Migration
+  numbers are taken at build time from the latest on main.

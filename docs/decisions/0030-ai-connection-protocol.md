@@ -1,4 +1,4 @@
-# 0029. How an AI connects: stateless MCP endpoint and our own OAuth
+# 0030. How an AI connects: stateless MCP endpoint and our own OAuth
 
 - Status: Accepted
 - Date: 2026-12-12

@@ -1,7 +1,7 @@
 # Tasks 016: AI connection
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the plan's "Testing" table.
-Start only after the PO accepts ADRs 0029–0031. Each task updates `docs/domain/glossary.md` with the code
+ADRs 0030–0032 are Accepted (PO, 2026-12-12); tasks can start in order once this plan is merged. Each task updates `docs/domain/glossary.md` with the code
 names it introduces and runs `/security-review` before its PR; screen tasks run `/uiux`, a static mock-up
 approved by the PO and the phone/laptop screenshot review (shown in the session, never committed).
 
@@ -15,7 +15,7 @@ approved by the PO and the phone/laptop screenshot review (shown in the session,
 - [ ] T3 Guard and MCP shell: extract `loadUnitContext` from `unitGuard`; `src/ai-guard.ts` (bearer → connection →
   unit, re-check grantor, suspended unit, lazy revoke, rate limit, audit row); `src/mcp.ts` JSON-RPC
   (`initialize`, `tools/list`, `tools/call`, `ping`); read tools `describe_schema`, `list_troops`,
-  `list_members` with the allowlist (ADR 0031) — covers K5, Q1, Q2, Q3, Q4, J1, J2, J3
+  `list_members` with the allowlist (ADR 0032) — covers K5, Q1, Q2, Q3, Q4, J1, J2, J3
 - [ ] T4 "Kết nối AI" page: guide per AI (Claude, ChatGPT, Gemini), address to paste, connection list with
   state and "Thu hồi", audit log view, unit menu entry, 403 for non-managers; `/uiux` — covers K1, J4, G1
 - [ ] T5 Import tools: `commitImport` extracted from `import.tsx`; JSON rows → `Row[]` adapter that drops
