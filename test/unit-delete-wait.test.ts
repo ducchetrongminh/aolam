@@ -65,6 +65,19 @@ async function seedFull(unitId: number, email: string) {
      values ($1, '2026-11-30', $2, '2026-12-06', 10, 8, 1, 2, $3), ($1, '2026-11-30', null, '2026-12-06', 3, null, null, 3, $3)`,
     [unitId, troop, mgr],
   );
+  // Spec 012: an activity with an attendee (a Đoàn sinh) and its saver, so the purge crosses both tables.
+  const act = (
+    await owner.query(
+      `insert into activity (unit_id, name, kind, starts_on, created_by, attendance_saved_by, attendance_saved_at)
+       values ($1, 'Trại', 'camp', '2026-07-10', $2, $2, now()) returning id`,
+      [unitId, mgr],
+    )
+  ).rows[0].id;
+  await owner.query(
+    `insert into activity_attendee (unit_id, activity_id, member_id, troop_id)
+     select $1, $2, id, troop_id from member where unit_id = $1 and kind = 'doan_sinh' limit 1`,
+    [unitId, act],
+  );
   await owner.query(`insert into allowed_email (unit_id, email) values ($1, 'x@example.com')`, [
     unitId,
   ]);

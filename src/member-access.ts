@@ -12,3 +12,6 @@ export const canEditMember = (roles: Roles, troopId: number | null) =>
 
 /** Chuyển Đoàn: Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên. */
 export const canTransfer = (roles: Roles) => roles.canGrantKeyRoles;
+
+/** Delete a hoạt động with its attendance (spec 012): Thường vụ, Quản trị viên. Everything else is open to every Huynh trưởng. */
+export const canDeleteActivity = (roles: Roles) => roles.isManager;
