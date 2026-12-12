@@ -77,7 +77,7 @@ manageRoutes.get("/don-vi/:unit/quan-ly", async (c) => {
       ]
     : [];
   const data: Item[] = [
-    { href: `${base}/drive`, title: "Google Drive", desc: "Nơi lưu tệp của đơn vị" },
+    { href: `${base}/drive`, title: "Liên kết Google Drive", desc: "Nơi lưu tệp của đơn vị" },
     ...(manager
       ? [
           { href: `${base}/xuat-du-lieu`, title: "Xuất dữ liệu đơn vị", desc: "Tải về toàn bộ" },

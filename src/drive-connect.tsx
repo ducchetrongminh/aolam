@@ -118,8 +118,8 @@ driveConnect.get("/don-vi/:unit/drive", async (c) => {
       )[0]?.name
     : undefined;
   return c.html(
-    <Layout title="Google Drive" loggedIn>
-      <PageTitle eyebrow={u.unitName}>Google Drive</PageTitle>
+    <Layout title="Liên kết Google Drive" loggedIn>
+      <PageTitle eyebrow={u.unitName}>Liên kết Google Drive</PageTitle>
       {done === "ket-noi" && (
         <p class={banner} role="status">
           Đã kết nối Drive.
