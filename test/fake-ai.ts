@@ -1,0 +1,94 @@
+// A fake AI app (like test/fake-drive.ts): registers, runs authorize with PKCE, exchanges the code.
+// It talks to the Hono app in-process. Real Claude, ChatGPT and Gemini are checked by hand (T8).
+import { challengeOf } from "../src/ai-oauth";
+import { app } from "../src/app";
+import { APP_URL } from "./helpers";
+
+export const BASE = "https://aolam.test";
+export const CALLBACK = "https://fake-ai.example/callback";
+export const env = { DATABASE_URL: APP_URL, TEST_LOGIN: "1" };
+export const call = (path: string, init: RequestInit = {}) =>
+  app.request(`${BASE}${path}`, init, env);
+
+export const cookieOf = (res: Response) =>
+  res.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
+
+/** Logs the person in with the test login; returns the cookie header. */
+export async function loginAs(email: string): Promise<string> {
+  return cookieOf(await call(`/dang-nhap-thu-nghiem?email=${encodeURIComponent(email)}`));
+}
+
+export type Tokens = { access_token: string; refresh_token: string };
+
+export class FakeAi {
+  clientId = "";
+  verifier = "v".repeat(60);
+  constructor(public name = "Claude") {}
+
+  async register(redirect = CALLBACK) {
+    const res = await call("/oauth/register", {
+      method: "POST",
+      body: JSON.stringify({ client_name: this.name, redirect_uris: [redirect] }),
+    });
+    this.clientId = ((await res.json()) as { client_id: string }).client_id;
+    return this;
+  }
+
+  async authorizeQuery(extra: Record<string, string> = {}) {
+    return new URLSearchParams({
+      response_type: "code",
+      client_id: this.clientId,
+      redirect_uri: CALLBACK,
+      code_challenge: await challengeOf(this.verifier),
+      code_challenge_method: "S256",
+      state: "st1",
+      resource: `${BASE}/mcp`,
+      ...extra,
+    });
+  }
+
+  /** Opens the consent page as `cookie`; returns the response. */
+  async open(cookie: string, extra: Record<string, string> = {}) {
+    return call(`/oauth/authorize?${await this.authorizeQuery(extra)}`, { headers: { cookie } });
+  }
+
+  /** Presses a button on the consent page: allow or deny. Returns the redirect back to the AI. */
+  async decide(cookie: string, unitId: number, decision: "allow" | "deny") {
+    const page = await this.open(cookie, { unit: String(unitId) });
+    const csrf = /name="csrf" value="([0-9a-f]+)"/.exec(await page.text())?.[1] ?? "";
+    const form = await this.authorizeQuery({ unit: String(unitId), csrf, decision });
+    return call("/oauth/authorize", {
+      method: "POST",
+      headers: {
+        cookie: `${cookie}; ai_consent=${csrf}`,
+        origin: BASE,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: form.toString(),
+    });
+  }
+
+  async token(code: string): Promise<Response> {
+    return call("/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: CALLBACK,
+        client_id: this.clientId,
+        code_verifier: this.verifier,
+      }).toString(),
+    });
+  }
+
+  /** The whole flow for a manager; returns the tokens. */
+  async connect(cookie: string, unitId: number): Promise<Tokens> {
+    const back = await this.decide(cookie, unitId, "allow");
+    const code = new URL(back.headers.get("location") as string).searchParams.get("code") as string;
+    return (await (await this.token(code)).json()) as Tokens;
+  }
+}

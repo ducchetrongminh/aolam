@@ -92,17 +92,22 @@ export async function managerUnits(
     .rows as { kind: string; unit_id: number; unit_name: string }[];
   const out: { unitId: number; unitName: string }[] = [];
   for (const m of mine.filter((x) => x.kind === "member")) {
-    const id = await managerMemberId(db, m.unit_id, email);
+    const id = await managerOf(db, m.unit_id, email);
     if (id) out.push({ unitId: m.unit_id, unitName: m.unit_name });
   }
   return out;
 }
 
-async function managerMemberId(db: Db, unitId: number, email: string): Promise<number | null> {
+/** The person's member row in this unit if they are an active manager there, else null. */
+export async function managerOf(
+  db: Db,
+  unitId: number,
+  email: string,
+): Promise<{ id: number; fullName: string } | null> {
   return withUnit(db, unitId, async (tx) => {
     const me = (
       await tx
-        .select({ id: member.id, isAdmin: account.isAdmin })
+        .select({ id: member.id, fullName: member.fullName, isAdmin: account.isAdmin })
         .from(account)
         .innerJoin(member, and(eq(member.unitId, account.unitId), eq(member.id, account.memberId)))
         .where(
@@ -127,7 +132,7 @@ async function managerMemberId(db: Db, unitId: number, email: string): Promise<n
       held.map((h) => h.kind),
       [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
     );
-    return roles.isManager ? me.id : null;
+    return roles.isManager ? { id: me.id, fullName: me.fullName } : null;
   });
 }
 
@@ -139,7 +144,7 @@ export async function grantCode(
   req: AuthorizeRequest,
   resource: string,
 ): Promise<string | null> {
-  const memberId = await managerMemberId(db, unitId, email);
+  const memberId = (await managerOf(db, unitId, email))?.id;
   if (!memberId) return null;
   const code = newToken();
   const ok = await withUnit(

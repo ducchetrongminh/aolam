@@ -1,5 +1,6 @@
 import { type ErrorHandler, Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { aiConsent } from "./ai-consent";
 import { aiOauth } from "./ai-oauth";
 import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
 import { createUnitRoutes } from "./create-unit";
@@ -67,6 +68,7 @@ app.use(recentUnits);
 app.route("/", auth);
 app.route("/", driveCallback);
 app.route("/", aiOauth);
+app.route("/", aiConsent);
 
 app.route("/", home);
 app.route("/", guide);

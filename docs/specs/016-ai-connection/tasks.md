@@ -5,11 +5,11 @@ ADRs 0030–0032 are Accepted (PO, 2026-12-12); tasks can start in order once th
 names it introduces and runs `/security-review` before its PR; screen tasks run `/uiux`, a static mock-up
 approved by the PO and the phone/laptop screenshot review (shown in the session, never committed).
 
-- [ ] T1 Data and owner functions: migration, `ai_*` tables with RLS and cascade, `SECURITY DEFINER`
+- [x] T1 Data and owner functions: migration, `ai_*` tables with RLS and cascade, `SECURITY DEFINER`
   functions for client registration, code issue and use, token lookup and rotation, revoke; app role gets
   no rights on `ai_client` / `ai_auth_code`; `purge_expired()` extended; `APP_FUNCTIONS` and the catalog
   test updated — covers Q1 (database side), K4 (clock rules), J3 (shape)
-- [ ] T2 OAuth server: metadata documents, `POST /oauth/register`, `/oauth/authorize` (login redirect, unit
+- [x] T2 OAuth server: metadata documents, `POST /oauth/register`, `/oauth/authorize` (login redirect, unit
   picker, consent page, `frame-ancestors 'none'`, Origin check), `/oauth/token` (PKCE S256 only, refresh
   rotation, resource binding), `/oauth/revoke`; `test/fake-ai.ts` — covers K2, K3, K4
 - [ ] T3 Guard and MCP shell: extract `loadUnitContext` from `unitGuard`; `src/ai-guard.ts` (bearer → connection →
