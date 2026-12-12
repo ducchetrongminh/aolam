@@ -86,6 +86,8 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Đoàn sinh mới | `newMemberCount` | Người lần đầu đến sinh hoạt tuần đó; Nội quy không có từ riêng, chỉ có "Đoàn sinh chính thức" sau phát nguyện (`NQ IV.20.3`) (spec 007). |
 | Điểm danh (Đoàn) | `AttendanceRecord` | Bản ghi một tuần (Thứ Hai–Chủ nhật) của một Đoàn: từng Đoàn sinh và Huynh trưởng phụ trách Đoàn được đánh dấu (không gồm Ban Thường vụ). Không bắt buộc. Mỗi Đoàn nhiều nhất một bản mỗi tuần (PO, spec 007). |
 | Có mặt, Vắng có phép, Vắng không phép | `AttendanceMark.status` (`present`, `excused`, `unexcused`) | Trạng thái của một người trong bản điểm danh; "không phép" theo "nghỉ không có lý do" (`NQ VIII.43.1.a`). Không lưu lý do vắng (spec 007). |
+| Hoạt động | `Activity` | Trại, lễ, khóa tu hay đợt khác của đơn vị ngoài sinh hoạt hằng tuần: tên, loại (Trại, Lễ, Khóa tu, Khác), ngày bắt đầu, ngày kết thúc, địa điểm, ghi chú. Ngày dương lịch. Trên giao diện và trong tài liệu gọi là "hoạt động", không phải "sự kiện" (PO, spec 012). |
+| Điểm danh hoạt động | `ActivityAttendee` | Ai có tham dự một hoạt động (Đoàn sinh, Huynh trưởng) và số khách ngoài đơn vị; chỉ có/không, cả hoạt động (không từng ngày), mỗi hoạt động một bản ghi. Khác "điểm danh Đoàn" hằng tuần (PO, spec 012). |
 
 ## Tài sản
 
