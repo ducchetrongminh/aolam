@@ -87,6 +87,13 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Điểm danh (Đoàn) | `AttendanceRecord` | Bản ghi một tuần (Thứ Hai–Chủ nhật) của một Đoàn: từng Đoàn sinh và Huynh trưởng phụ trách Đoàn được đánh dấu (không gồm Ban Thường vụ). Không bắt buộc. Mỗi Đoàn nhiều nhất một bản mỗi tuần (PO, spec 007). |
 | Có mặt, Vắng có phép, Vắng không phép | `AttendanceMark.status` (`present`, `excused`, `unexcused`) | Trạng thái của một người trong bản điểm danh; "không phép" theo "nghỉ không có lý do" (`NQ VIII.43.1.a`). Không lưu lý do vắng (spec 007). |
 
+## Tài sản
+
+| Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
+|---|---|---|
+| Khí mãnh | `Asset` | Vật dụng, tài sản sinh hoạt của đơn vị hoặc Đoàn (cờ, trống, loa, lều, chuông, mõ, kinh sách…), gồm cả pháp khí; ghi theo dòng với số lượng và vị trí, không theo dõi từng cái (PO, 12/12/2026; spec 011). Thuộc "Cả đơn vị" hoặc một Đoàn. |
+| Loại khí mãnh | `Asset.kind` | Nghi lễ, Sinh hoạt, Trại và ngoài trời, Văn nghệ, Kinh sách và tài liệu, Khác (spec 011). |
+
 ## Ứng dụng
 
 | Thuật ngữ | Tên trong mã (English) | Ý nghĩa |
