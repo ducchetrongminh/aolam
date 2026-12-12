@@ -8,12 +8,12 @@ Server-rendered Hono modules behind `unitGuard`, reading and writing through `c.
 security, ADR 0006, 0007), plus a few plain scripts in `public/` for the browser work (compress,
 assemble PDF, resumable upload). ADRs: 0023 connection and token, 0024 upload and view (data part
 superseded), 0025 client compression (all Accepted), **0027 folder tree (Proposed; the PO accepts it
-before T4)**. New dependency: pdf.js, vendored, lazy (ADR 0025).
+before T2)**. New dependency: pdf.js, vendored, lazy (ADR 0025).
 
-Already done before the revision and kept: the spike (T0: the browser can `PUT` chunks to a session
-started by the server; ADR 0024 has the result), crypto and `drive_connection` (T1), the Drive
-module (T3: token refresh, `ensureFolder`, `startUpload`, `verifyFile`, `download`, `thumbnail`,
-`rename`, `remove`, `revoke`, fake Drive), browser compression and PDF (T5).
+Already done before the revision and kept: the spike (A0: the browser can `PUT` chunks to a session
+started by the server; ADR 0024 has the result), crypto and `drive_connection` (A1), the Drive
+module (A3: token refresh, `ensureFolder`, `startUpload`, `verifyFile`, `download`, `thumbnail`,
+`rename`, `remove`, `revoke`, fake Drive), browser compression and PDF (A2).
 
 - **Tree (`src/drive-tree.ts`, pure):** `SYSTEM_TREE` (the one place the folder layout lives: slot
   codes, Vietnamese names, which subject each slot belongs to, `managerOnly`), `folderPlan(subject,
@@ -107,7 +107,7 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
 | 2 Login asks only `openid email` | Existing `auth.test.ts` + case asserting the scope string | T3 |
 | 3 Non-manager connect/disconnect refused | Integration (direct POST, each role) | T3 |
 | 4 Second account refused until disconnect | Integration | T3 |
-| 5 Token encrypted, absent from logs, responses, export | Unit (round trip, wrong unit AAD fails); integration (raw column is not the token; export and feedback debug contain none) | done (T1), T11 |
+| 5 Token encrypted, absent from logs, responses, export | Unit (round trip, wrong unit AAD fails); integration (raw column is not the token; export and feedback debug contain none) | done (A1), T11 |
 | 6 Not connected → notice, no upload | Integration | T4 |
 | 7 Browse: breadcrumb, folders then files, navigation | Integration (HTML structure for root and a deep folder); e2e | T4, T12 |
 | 8 Upload to right folder, missing folders created, no duplicates | Unit `folderPlan` (every slot, every subject); integration with fake Drive (call log; two parallel starts → one folder) | T2, T4, T6 |
@@ -115,20 +115,20 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
 | 10 New folder on Drive under parent, same subject | Integration with fake Drive (parent id, copied subject columns); name sanitised | T5 |
 | 11 System folder cannot be renamed or deleted | Unit `canManageFolder`; integration (no button; direct POST refused) | T2, T8 |
 | 12 Delete user folder: refused if not empty | Integration | T8 |
-| 13 Vừa: ≤ 2000 px and smaller | Unit `image-compress`; e2e (real canvas, 4000×3000 photo) | done (T5), T12 |
-| 14 Gốc: identical | Unit; e2e (bytes equal) | done (T5), T12 |
-| 15 Scan + Nén smaller; no Nén unchanged | e2e with fixture scan PDF; unit "use only if smaller" | done (T5), T12 |
-| 16 Several photos → one PDF in order | Unit `pdf-assemble`; e2e | done (T5), T12 |
+| 13 Vừa: ≤ 2000 px and smaller | Unit `image-compress`; e2e (real canvas, 4000×3000 photo) | done (A2), T12 |
+| 14 Gốc: identical | Unit; e2e (bytes equal) | done (A2), T12 |
+| 15 Scan + Nén smaller; no Nén unchanged | e2e with fixture scan PDF; unit "use only if smaller" | done (A2), T12 |
+| 16 Several photos → one PDF in order | Unit `pdf-assemble`; e2e | done (A2), T12 |
 | 17 Bytes browser → Google, request to server without content | Integration (`bat-dau`/`xong` bodies are small JSON; no route accepts multipart); e2e (fake Drive receives the PUT) | T6, T12 |
 | 18 Any type/size accepted; Drive errors in Vietnamese | Integration (100 MB size, `.exe`, quota 403 → message) | T6 |
-| 19 Video / other unchanged | Unit (no compress path for non-image, non-PDF) | done (T5) |
+| 19 Video / other unchanged | Unit (no compress path for non-image, non-PDF) | done (A2) |
 | 20 Manage permissions (file and user folder) | Unit `canManageFolder`; integration (manager any; Đoàn trưởng own Đoàn only incl. Đoàn sinh in it; uploader and other leaders refused; `Hành chính`, `Huynh trưởng`, `Khác`: managers only; direct POST) | T2, T8 |
 | 21 View: unit member yes; other unit, anonymous refused | Integration + `isolation.test.ts` catalog check covers the new tables | T7 |
 | 22 Safe headers; HTML/SVG not run | Unit `viewHeaders`; integration (`.html` → `attachment`, `nosniff`, CSP) | T7 |
 | 23 Backup file in `Hành chính/Sao lưu`, managers only, hidden from others | Integration: manager backup → new file, same bytes as export; other leader: no button, list and URL 404, `bat-dau` refused; second backup → second file | T11 |
 | 24 Refresh on open: deleted, renamed, Drive silent | Integration with fake Drive (missing → `gone_at`; new name; list fails → stored list and note; second open within 60 s → no call) | T9 |
 | 25 Hand-made Drive items not shown | Integration (fake Drive returns an unknown id → not listed, not stored) | T9 |
-| 26 Lost → message; reconnect; old files viewable | Integration (fake `invalid_grant` → `lost`; message on browse, upload, view; reconnect same account → files open) | done (T3 module), T3, T7 |
+| 26 Lost → message; reconnect; old files viewable | Integration (fake `invalid_grant` → `lost`; message on browse, upload, view; reconnect same account → files open) | done (A3), T3, T7 |
 | 27 Disconnect / unit delete: Drive files kept, rows and token gone | Integration (fake Drive saw no delete; rows gone; token revoke attempted) | T3, T11 |
 | 28 Phone and desktop, camera capture | e2e layout 360 and 1280 (box sizes, no horizontal scroll, ≥ 44×44) | T12 |
 
@@ -140,7 +140,7 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
 - [ADR 0025](../../decisions/0025-client-side-compression-and-pdf-assembly.md): compress in the
   browser, pdf.js + own PDF writer (Accepted).
 - [ADR 0027](../../decisions/0027-drive-folder-tree-and-subjects.md): folder tree by subject in our
-  database, derived Đoàn sinh placement, refresh on open (**Proposed: the PO accepts before T4**).
+  database, derived Đoàn sinh placement, refresh on open (**Proposed: the PO accepts before T2**).
 
 ## Risks
 - **OAuth app in "Testing"**: refresh tokens die after 7 days; production publishing is a manual

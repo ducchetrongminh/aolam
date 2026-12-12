@@ -2,17 +2,17 @@
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0023, 0024, 0025 Accepted 12/12/2026.
 **ADR 0027 (folder tree) is Proposed: the PO accepts it before T2.** Spec revised 12/12/2026 (folder
-tree, backup, refresh). T0, T1, T5, T6 below were done before the revision and stay valid. The PO
+tree, backup, refresh). A0–A3 below were done before the revision and stay valid. The PO
 asked for several tasks in one PR; every task with a screen starts with a mock-up and the PO's OK.
 
-- [x] T0 Spike with real Google: the browser can `PUT` chunks to a resumable session started by the
+- [x] A0 Spike with real Google: the browser can `PUT` chunks to a resumable session started by the
   server with its `Origin`; result in ADR 0024 — covers the risk behind AC 17
-- [x] T1 Data and crypto (first version): `drive_connection`, `src/drive-crypto.ts`,
+- [x] A1 Data and crypto (first version): `drive_connection`, `src/drive-crypto.ts`,
   `DRIVE_TOKEN_KEY`; unit and isolation tests — AC 5 (encryption part). The `drive_folder` and
   `drive_file` tables of this task are replaced by T2.
-- [x] T5 Browser compression and PDF: `public/image-compress.js`, `pdf-assemble.js`, `pdf-scan.js`,
+- [x] A2 Browser compression and PDF: `public/image-compress.js`, `pdf-assemble.js`, `pdf-scan.js`,
   pdf.js vendored with licence; unit tests — AC 13, 14, 15, 16, 19
-- [x] T6 Drive module (first version): `src/drive.ts` and the fake Drive — AC 26 (module part)
+- [x] A3 Drive module (first version): `src/drive.ts` and the fake Drive — AC 26 (module part)
 - [ ] T2 Tree data and rules: migration `0035_drive_tree.sql` (ADR 0027: drop and recreate
   `drive_folder`, `drive_file`; RLS; grants), `schema.ts`, `src/drive-tree.ts` (`SYSTEM_TREE`,
   `folderPlan`, `canManageFolder`, `canView`, `canCreateChild`) with unit tests, isolation test
@@ -25,8 +25,8 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   support; `src/drive-folders.ts` (`ensurePath` under lock, children, `visibleFolders`);
   `GET /tep`, `GET /tep/<folderId>` with breadcrumb, empty, not-connected and lost states, home row,
   Đoàn sinh page link — covers AC 6, 7, 8 (folders created)
-- [ ] T5b New folder: `POST /tep/<folderId>/thu-muc`, button hidden in `Sao lưu` — covers AC 10
-- [ ] T6b Upload (mock first): `POST /tep/<folderId>/bat-dau|xong`, `GET /tep/<folderId>/tai-len`,
+- [ ] T5 New folder: `POST /tep/<folderId>/thu-muc`, button hidden in `Sao lưu` — covers AC 10
+- [ ] T6 Upload (mock first): `POST /tep/<folderId>/bat-dau|xong`, `GET /tep/<folderId>/tai-len`,
   `public/drive-upload.js` (target is the open folder, level, multi-page capture with reorder and
   remove, "Nén", chunked resumable `PUT` with progress and retry), Vietnamese errors — covers AC 8,
   17, 18
