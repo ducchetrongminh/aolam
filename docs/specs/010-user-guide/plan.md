@@ -1,4 +1,4 @@
-# Plan 009: User guide (Tài liệu hướng dẫn sử dụng)
+# Plan 010: User guide (Tài liệu hướng dẫn sử dụng)
 
 Spec: `./spec.md`. No new ADR: no dependency, data model, hosting or auth change (ADRs 0002, 0006,
 0007 apply as they are). Image compression uses Playwright, already a dev dependency (see Decisions).
