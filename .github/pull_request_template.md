@@ -3,7 +3,7 @@
 
 ## Traces to
 <!-- Spec / task / issue / ADR this PR serves. -->
-- Spec: docs/specs/NNN-name/spec.md — task T?   <!-- CI needs a real spec path (3 digits) or an issue number -->
+- Spec: docs/specs/NNN-name/spec.md — task(s) T?   <!-- CI needs a real spec path (3 digits) or an issue number -->
 - Closes #
 
 ## Evidence
