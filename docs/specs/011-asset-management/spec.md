@@ -51,7 +51,7 @@ một Đoàn khác; không xóa khí mãnh theo.
 - Là Thủ quỹ, tôi muốn có danh sách tài sản đơn vị trên điện thoại, để biết có gì, bao nhiêu, cất ở đâu.
 - Là Đoàn trưởng, tôi muốn ghi dụng cụ của Đoàn mình, để đi trại không thiếu đồ.
 - Là Huynh trưởng, tôi muốn tìm nhanh cái loa đang cất ở đâu.
-- Là Gia trưởng, tôi muốn xuất danh mục ra Excel, để báo cáo hoặc bàn giao.
+- Là Gia trưởng, tôi muốn xuất danh sách ra Excel, để báo cáo hoặc bàn giao.
 
 ## Tiêu chí chấp nhận
 Danh sách
