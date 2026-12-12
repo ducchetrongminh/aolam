@@ -20,7 +20,6 @@ function person(o: Partial<Person> = {}): Person {
   const base: Record<string, unknown> = Object.fromEntries(
     Object.keys(getTableColumns(member)).map((k) => [k, null]),
   );
-  for (const k of Object.keys(base)) if (k.endsWith("_passed")) base[k] = false;
   return {
     ...base,
     id: 1,
@@ -53,9 +52,7 @@ describe("Đoàn sinh mẫu", () => {
     lv_mo_mat_on: "2020-09-01",
     lv_mo_mat_decision_no: "12/QĐ",
     camp_tuyet_son_on: "2024-03-02",
-    camp_tuyet_son_passed: false,
     camp_anoma_ni_lien_on: "2025-03-02",
-    camp_anoma_ni_lien_passed: true,
   });
   const text = recordText(
     doanSinhRecord(m, {
@@ -85,9 +82,15 @@ describe("Đoàn sinh mẫu", () => {
       "Ngày Quy y: 08/04/2019   Bổn sư truyền giới: Thầy Thích A",
       "Tên cha: Nguyễn Văn Ba   Tên mẹ: Trần Thị Mẹ",
       "Đoàn: Oanh Vũ Nam   Đội/Chúng/Đàn: Đàn Bạch Mai (Đàn trưởng)",
-      "Phụ huynh: Bác Hai   Điện thoại: 0901234567",
+      "SĐT phụ huynh: 0901234567",
     ])
       expect(text).toContain(s);
+  });
+
+  it("the date line names the unit's province; a blank leader when unknown", () => {
+    expect(recordText(doanSinhRecord(person(), { ...ctx, province: "Thừa Thiên Huế" }))).toContain(
+      "Thừa Thiên Huế, ngày 12 tháng 12 năm 2026",
+    );
   });
 
   it("lists all 12 bậc by ngành, all 3 camps, and the Huynh trưởng groups empty (X3)", () => {
@@ -100,10 +103,10 @@ describe("Đoàn sinh mẫu", () => {
       expect(text).toContain(`Vượt bậc ${l.label} ngày ${LEADER} Quyết định số ${LEADER}`);
   });
 
-  it("a camp attended but not passed says so; a passed one does not", () => {
-    expect(text).toContain("Trúng cách Tuyết Sơn ngày 02/03/2024 (dự, chưa trúng cách)");
+  it("a camp line is its date, the day it was passed (no separate result)", () => {
+    expect(text).toContain("Trúng cách Tuyết Sơn ngày 02/03/2024 Quyết định số");
     expect(text).toContain("Trúng cách Anoma – Ni Liên ngày 02/03/2025 Quyết định số");
-    expect(text).not.toContain("Anoma – Ni Liên ngày 02/03/2025 (dự");
+    expect(text).not.toContain("chưa trúng cách");
   });
 
   it("X4: only this person's own data, nothing else", () => {
@@ -132,7 +135,6 @@ describe("Huynh trưởng mẫu (X3)", () => {
     birthDate: "1990-02-03",
     lv_hoa_on: "2004-01-01",
     camp_tuyet_son_on: "2003-07-01",
-    camp_tuyet_son_passed: true,
     leader_lv_kien_on: "2015-06-01",
     leader_lv_kien_decision_no: "3/QĐ",
     leader_camp_van_hanh_on: "2022-07-01",
@@ -149,7 +151,7 @@ describe("Huynh trưởng mẫu (X3)", () => {
     expect(text).toContain("Chức vụ: Liên Đoàn trưởng, Đoàn trưởng");
     expect(text).toContain("Phụ trách Đoàn: Oanh Vũ Nam, Thiếu Nam");
     expect(text).not.toContain("Đội/Chúng/Đàn");
-    expect(text).not.toContain("Phụ huynh");
+    expect(text).not.toContain("phụ huynh");
     expect(text).not.toMatch(/^Đoàn: /m);
   });
 

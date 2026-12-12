@@ -22,7 +22,6 @@ import {
   type CampCode,
   campDecisionCol,
   campOnCol,
-  campPassedCol,
   LEADER_CAMPS,
   LEADER_LEVELS,
   LEVEL_CODES,
@@ -105,14 +104,9 @@ const levelColumns = Object.fromEntries(
     [levelExamCol(l.code), dateCol(levelExamCol(l.code))],
   ]),
 ) as Record<`lv_${LevelCode}_on` | `lv_${LevelCode}_exam_on`, ReturnType<typeof dateCol>>;
-const passedCol = (name: string) => boolean(name).notNull().default(false);
 const campColumns = Object.fromEntries(
-  CAMPS.flatMap((k) => [
-    [campOnCol(k.code), dateCol(campOnCol(k.code))],
-    [campPassedCol(k.code), passedCol(campPassedCol(k.code))],
-  ]),
-) as Record<`camp_${CampCode}_on`, ReturnType<typeof dateCol>> &
-  Record<`camp_${CampCode}_passed`, ReturnType<typeof passedCol>>;
+  CAMPS.flatMap((k) => [[campOnCol(k.code), dateCol(campOnCol(k.code))]]),
+) as Record<`camp_${CampCode}_on`, ReturnType<typeof dateCol>>;
 
 /** Check "`number` is empty unless `on` is set". */
 const needsDate = (name: string, number: string, on: string) =>
@@ -217,20 +211,12 @@ export const member = pgTable(
     }).onDelete("no action"),
     // One trưởng per Đội/Chúng/Đàn (PO, 08/12/2026); the code checks first to name the holder.
     uniqueIndex("member_squad_leader").on(t.squadId).where(sql`${t.squadRole} = 'leader'`),
-    // Exam date needs a bậc date; a camp "passed" needs a date (checks per column, below).
+    // Exam date needs a bậc date (checks per column, below). A camp date is the day of passing.
     ...LEVELS.map((l) =>
       check(
         `member_lv_${l.code}_exam`,
         sql.raw(
           `"member"."${levelExamCol(l.code)}" is null or "member"."${levelOnCol(l.code)}" is not null`,
-        ),
-      ),
-    ),
-    ...CAMPS.map((k) =>
-      check(
-        `member_camp_${k.code}_passed`,
-        sql.raw(
-          `not "member"."${campPassedCol(k.code)}" or "member"."${campOnCol(k.code)}" is not null`,
         ),
       ),
     ),
@@ -255,6 +241,30 @@ export const member = pgTable(
         leaderCampOnCol(k.code),
       ),
     ),
+    // A số danh bộ belongs to one person per unit, any status, case and outer spaces ignored.
+    uniqueIndex("member_family_register_no")
+      .on(t.unitId, sql`lower(trim(${t.familyRegisterNo}))`)
+      .where(sql`${t.familyRegisterNo} is not null`),
+    isolation(t.unitId),
+  ],
+);
+
+// One số danh bộ Gia đình sequence per unit, shared by Đoàn sinh and Huynh trưởng, never reset
+// (spec 009, N1). `next_no` is the number the next auto fill takes.
+export const registerSequence = pgTable(
+  "register_sequence",
+  {
+    unitId: integer("unit_id")
+      .primaryKey()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    prefix: text("prefix").notNull().default(""),
+    digits: smallint("digits").notNull().default(3),
+    nextNo: integer("next_no").notNull().default(1),
+  },
+  (t) => [
+    check("register_sequence_digits", sql`${t.digits} between 1 and 9`),
+    check("register_sequence_next", sql`${t.nextNo} >= 1`),
+    check("register_sequence_prefix", sql`char_length(${t.prefix}) <= 10`),
     isolation(t.unitId),
   ],
 );

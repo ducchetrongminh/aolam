@@ -147,8 +147,12 @@ const tuHoc = (o: Record<string, string> = {}) => {
   ]) {
     f[`${l}_on`] = "";
     f[`${l}_exam`] = "";
+    f[`${l}_dec`] = "";
   }
-  for (const k of ["tuyet_son", "anoma_ni_lien", "tu_dat_da_ty_xa_khu"]) f[`${k}_year`] = "";
+  for (const k of ["tuyet_son", "anoma_ni_lien", "tu_dat_da_ty_xa_khu"]) {
+    f[`${k}_on`] = "";
+    f[`${k}_dec`] = "";
+  }
   return { ...f, ...o };
 };
 
@@ -161,8 +165,8 @@ describe("quá trình tu học (T6)", () => {
       expect(page).toContain(label);
     for (const camp of ["Tuyết Sơn", "Anoma – Ni Liên", "Tu Đạt Đa – Tỳ Xá Khư"])
       expect(page).toContain(camp);
-    expect(page.indexOf("Ngành Thiếu")).toBeLessThan(page.indexOf("Ngành Đồng"));
-    expect(page.indexOf("Ngành Đồng")).toBeLessThan(page.indexOf("Ngành Thanh"));
+    expect(page.indexOf("Tu học ngành Thiếu")).toBeLessThan(page.indexOf("Tu học ngành Đồng"));
+    expect(page.indexOf("Tu học ngành Đồng")).toBeLessThan(page.indexOf("Tu học ngành Thanh"));
   });
 
   it("L5: saving records, overwrites, and an emptied field removes; one place per bậc and camp", async () => {
@@ -172,8 +176,9 @@ describe("quá trình tu học (T6)", () => {
       tuHoc({
         mo_mat_on: "01/09/2018",
         mo_mat_exam: "2019-06-01",
+        mo_mat_dec: "12/QĐ-2018",
         tuyet_son_on: "10/07/2021",
-        tuyet_son_passed: "1",
+        tuyet_son_dec: "5/QĐ",
       }),
     );
     // A new exam date of Mở Mắt proposes Cánh Mềm (spec rule); the person may keep the bậc.
@@ -183,7 +188,8 @@ describe("quá trình tu học (T6)", () => {
     expect(r.lv_mo_mat_on).toBe("2018-09-01");
     expect(r.lv_mo_mat_exam_on).toBe("2019-06-01");
     expect(r.camp_tuyet_son_on).toBe("2021-07-10");
-    expect(r.camp_tuyet_son_passed).toBe(true);
+    expect(r.lv_mo_mat_decision_no).toBe("12/QĐ-2018");
+    expect(r.camp_tuyet_son_decision_no).toBe("5/QĐ");
     const page = await (await get(u(`/doan-sinh/${ids.an}/tu-hoc`), CHIEF)).text();
     expect(page).toContain('value="01/09/2018"');
     expect(page).toContain('value="10/07/2021"');
@@ -201,7 +207,7 @@ describe("quá trình tu học (T6)", () => {
     expect(r.lv_mo_mat_on).toBe("2018-09-02");
     expect(r.lv_mo_mat_exam_on).toBeNull();
     expect(r.camp_tuyet_son_on).toBe("2022-06-05");
-    expect(r.camp_tuyet_son_passed).toBe(false);
+    expect(r.camp_tuyet_son_decision_no).toBeNull();
 
     expect((await post(u(`/doan-sinh/${ids.an}/tu-hoc`), CHIEF, tuHoc())).status).toBe(303);
     r = await row(ids.an);
@@ -219,7 +225,9 @@ describe("quá trình tu học (T6)", () => {
       { tuyet_son_on: "01/01/2099" },
       { tuyet_son_on: "14/08/2012" }, // before the birth date
       { tuyet_son_on: "2021" }, // a camp takes a full date now (S2b)
-      { tuyet_son_passed: "1" },
+      { tuyet_son_dec: "5/QĐ" }, // a number without its date
+      { mo_mat_dec: "1/QĐ" },
+      { mo_mat_on: "01/09/2018", mo_mat_dec: "x".repeat(61) },
     ];
     for (const bad of bads) {
       const res = await post(

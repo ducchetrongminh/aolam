@@ -20,7 +20,6 @@ import {
   CAMPS,
   campDecisionCol,
   campOnCol,
-  campPassedCol,
   LEADER_CAMPS,
   LEADER_LEVELS,
   LEVELS,
@@ -91,11 +90,7 @@ const HISTORY_HEADER = [
     `Ngày thi ${l.label}`,
     `Số quyết định ${l.label}`,
   ]),
-  ...CAMPS.flatMap((k) => [
-    `Ngày dự trại ${k.label}`,
-    `Đạt trại ${k.label}`,
-    `Số quyết định trại ${k.label}`,
-  ]),
+  ...CAMPS.flatMap((k) => [`Ngày trúng cách trại ${k.label}`, `Số quyết định trại ${k.label}`]),
 ];
 const historyCells = (m: Person): Row => [
   ...LEVELS.flatMap((l) => [
@@ -103,14 +98,7 @@ const historyCells = (m: Person): Row => [
     day(m[levelExamCol(l.code)]),
     text(m[levelDecisionCol(l.code)]),
   ]),
-  ...CAMPS.flatMap((k) => {
-    const on = m[campOnCol(k.code)];
-    return [
-      day(on),
-      on === null ? undefined : yesNo(m[campPassedCol(k.code)]),
-      text(m[campDecisionCol(k.code)]),
-    ];
-  }),
+  ...CAMPS.flatMap((k) => [day(m[campOnCol(k.code)]), text(m[campDecisionCol(k.code)])]),
 ];
 
 async function unitSheet(tx: Tx): Promise<Sheet> {

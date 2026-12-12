@@ -311,7 +311,7 @@ describe("confirm: rights and isolation: P1, P3, P5, P6", () => {
 });
 
 function IMPORT_ROW(name: string, birth: string, gender: string, troop: string) {
-  const cells: ({ t: "text"; v: string } | null)[] = Array(28).fill(null);
+  const cells: ({ t: "text"; v: string } | null)[] = Array(25).fill(null);
   cells[0] = { t: "text", v: name };
   cells[2] = { t: "text", v: birth };
   cells[3] = { t: "text", v: gender };
@@ -370,13 +370,11 @@ describe("100 full rows: posted form size and confirm cost (plan 003, Risks)", (
                   ? "01/09/2020"
                   : c.key.startsWith("camp:")
                     ? "2021"
-                    : c.key.startsWith("passed:")
-                      ? "Có"
-                      : c.key === "phone"
-                        ? "0912 345 678"
-                        : c.key === "joined" || c.key === "vow"
-                          ? "01/01/2020"
-                          : "Chữ";
+                    : c.key === "phone"
+                      ? "0912 345 678"
+                      : c.key === "joined" || c.key === "vow"
+                        ? "01/01/2020"
+                        : "Chữ";
     const csv = [
       IMPORT_COLUMNS.map((c) => c.header).join(","),
       ...Array.from({ length: 100 }, (_, i) => IMPORT_COLUMNS.map((c) => cell(c, i)).join(",")),

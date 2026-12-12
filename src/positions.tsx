@@ -5,7 +5,17 @@ import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { account, member, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
-import { Avatar, btnPrimary, btnSecondary, Field, input, Layout, linkBtn, lozenge } from "./layout";
+import {
+  Avatar,
+  btnOutline,
+  btnPrimary,
+  btnSecondary,
+  Field,
+  input,
+  Layout,
+  linkBtn,
+  lozenge,
+} from "./layout";
 import {
   find,
   keepsManager,
@@ -17,6 +27,8 @@ import {
   Page,
   refuse,
 } from "./leaders";
+import { formatDate } from "./member-rules";
+import { doanSinhEntries, EntryList, InfoRow, leaderEntries, ProfileRows } from "./record-view";
 import type { UnitEnv } from "./unit";
 
 type Kind = (typeof THUONG_VU)[number] | typeof TRAINEE;
@@ -71,6 +83,8 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
   const troopName = new Map(troops.map((t) => [t.id, t.name]));
   const given = await u.tx.select().from(troopAssignment).where(eq(troopAssignment.memberId, l.id));
   const here = `${list(c)}/${l.id}`;
+  const row = (await u.tx.select().from(member).where(huynhTruong(l.id)))[0];
+  const mayEditRecord = isManager || own;
   const keyRights = u.roles.canGrantKeyRoles;
   // Only people without key rights are barred from giving themselves a position (spec 002).
   const noSelf = l.id === u.leader.id && !keyRights;
@@ -221,6 +235,50 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
           <p class="break-all text-stone-600">{l.email}</p>
         </div>
       </div>
+      {row && (
+        <section class="mt-8">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-xl font-bold">Lý lịch</h2>
+            {mayEditRecord && (
+              <a href={`${here}/ly-lich`} class={linkBtn}>
+                Sửa
+              </a>
+            )}
+          </div>
+          <dl class="mt-2 border-t border-stone-200">
+            {row.birthDate && <InfoRow label="Ngày sinh">{formatDate(row.birthDate)}</InfoRow>}
+            {row.joinedOn && <InfoRow label="Ngày gia nhập">{formatDate(row.joinedOn)}</InfoRow>}
+            {row.vowOn && <InfoRow label="Ngày phát nguyện">{formatDate(row.vowOn)}</InfoRow>}
+            <ProfileRows m={row} />
+          </dl>
+          {!row.birthDate &&
+            !row.joinedOn &&
+            !row.vowOn &&
+            !row.familyRegisterNo &&
+            !row.birthPlace &&
+            !row.address && <p class="mt-2 text-stone-600">Chưa có lý lịch.</p>}
+        </section>
+      )}
+      {row && (
+        <section class="mt-8">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-xl font-bold">Quá trình tu học</h2>
+            {mayEditRecord && (
+              <a href={`${here}/tu-hoc`} class={linkBtn}>
+                Sửa
+              </a>
+            )}
+          </div>
+          {leaderEntries(row).length + doanSinhEntries(row).length === 0 ? (
+            <p class="mt-2 text-stone-600">Chưa ghi bậc hoặc trại nào.</p>
+          ) : (
+            <>
+              <EntryList entries={leaderEntries(row)} />
+              <EntryList entries={doanSinhEntries(row)} />
+            </>
+          )}
+        </section>
+      )}
       {l.status === "active" && (
         <section class="mt-8">
           <div class="flex items-center justify-between gap-3">
@@ -340,6 +398,9 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
           Rời đơn vị
         </a>
       )}
+      <a href={`${here}/xuat-ho-so`} class={`${btnOutline} mt-6 w-full md:w-auto`}>
+        Xuất hồ sơ
+      </a>
       <a href={list(c)} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
         Quay lại
       </a>

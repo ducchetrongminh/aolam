@@ -12,7 +12,7 @@ year/passed are **columns on `member`** generated from the lists in `src/levels.
 each bậc and camp; camps stored as a **date** instead of a year (PO, 12/12/2026); Huynh trưởng
 can record the bậc and camps they did as Đoàn sinh (the same columns, now also filled for
 `huynh_truong` rows); and Huynh trưởng training of their own: bậc Kiên, Trì, Định, Lực and
-camps Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh, each with a date and a decision number. A unit has at most about
+camps Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh, each with a date and a decision number. A unit has at most about
 100 Đoàn sinh (issue #50) and a few dozen Huynh trưởng.
 
 ## Options
@@ -42,5 +42,5 @@ Huynh trưởng's history. Revisit (option 2) if a third kind of record needs th
 ## Consequences
 - Easier: one migration, forms and exports iterate lists; existing tests keep passing.
 - Harder: `member` keeps growing; a Nội quy change to bậc names is a migration.
-- Camp `passed` stays; `year` is replaced by a date. The migration cannot know the real day, so
+- Camp `passed` is dropped (PO, 12/12/2026: a camp date means passed; migration 0031 clears the date of a camp not passed); `year` is replaced by a date. The migration cannot know the real day, so
   it writes 1 January; people correct it when they know.

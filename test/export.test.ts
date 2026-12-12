@@ -90,7 +90,7 @@ beforeEach(async () => {
   await owner.query(
     `update member set lv_mo_mat_on = '2020-09-01', lv_mo_mat_exam_on = '2021-08-01',
        lv_mo_mat_decision_no = '12/QĐ-GĐPT', camp_tuyet_son_decision_no = '5/QĐ-GĐPT',
-       camp_tuyet_son_on = '2024-03-02', camp_tuyet_son_passed = true,
+       camp_tuyet_son_on = '2024-03-02',
        refuge_on = '2019-04-08', family_register_no = 'ĐS-001', bhd_register_no = '77',
        birth_place = 'Huế', address = '1 Lê Lợi, Huế', ordination_master = 'Thầy Thích A',
        father_name = 'Nguyễn Văn Ba', mother_name = 'Trần Thị Mẹ' where id = $1`,
@@ -167,7 +167,7 @@ describe("export file (spec 006)", () => {
   it("Đoàn sinh row: Đoàn and Đội by name, labels as on screen, dates as dates, phone as text", async () => {
     const { file } = await download(await login(MGR));
     const rows = await readSheet(file, 1);
-    expect(rows[0]?.cells).toHaveLength(68);
+    expect(rows[0]?.cells).toHaveLength(65);
     const anRow = rows.find((r) => r.cells[0]?.v === an);
     expect(anRow?.cells[3]).toEqual({ t: "date", v: "2016-03-04" });
     expect(anRow?.cells.at(-2)).toEqual({ t: "text", v: "0901234567" });
@@ -196,10 +196,8 @@ describe("export file (spec 006)", () => {
       "Ngày lên Mở Mắt": "2020-09-01",
       "Ngày thi Mở Mắt": "2021-08-01",
       "Ngày lên Cánh Mềm": undefined,
-      "Ngày dự trại Tuyết Sơn": "2024-03-02",
-      "Đạt trại Tuyết Sơn": "Có",
-      "Ngày dự trại Anoma – Ni Liên": undefined,
-      "Đạt trại Anoma – Ni Liên": undefined,
+      "Ngày trúng cách trại Tuyết Sơn": "2024-03-02",
+      "Ngày trúng cách trại Anoma – Ni Liên": undefined,
       "Tên phụ huynh": "Nguyễn Văn Ba",
       "Số điện thoại phụ huynh": "0901234567",
     });

@@ -27,6 +27,15 @@ import {
   profileDateErrors,
   todayVN,
 } from "./member-rules";
+import {
+  PROFILE_EMPTY,
+  type Profile,
+  ProfileFields,
+  profileCheck,
+  profileFromBody,
+  profileFromRow,
+} from "./profile-fields";
+import { fillRegisterNo } from "./register-no";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 
@@ -42,7 +51,7 @@ export const doanSinhForm = new Hono<UnitEnv>();
 // Adding is for managers (A3); editing checks `canEditMember` for the member's own Đoàn.
 doanSinhForm.use("/don-vi/:unit/doan-sinh/them", managersOnly);
 
-type Values = {
+type Values = Profile & {
   name: string;
   dharma: string;
   birth: string;
@@ -56,6 +65,7 @@ type Values = {
   level: string;
 };
 const EMPTY: Values = {
+  ...PROFILE_EMPTY,
   name: "",
   dharma: "",
   birth: "",
@@ -70,6 +80,7 @@ const EMPTY: Values = {
 };
 
 const fromBody = (b: Record<string, unknown>): Values => ({
+  ...profileFromBody(b),
   name: clean(b.name),
   dharma: clean(b.dharma),
   birth: clean(b.birth),
@@ -84,6 +95,7 @@ const fromBody = (b: Record<string, unknown>): Values => ({
 });
 
 const fromRow = (m: DoanSinh): Values => ({
+  ...profileFromRow(m),
   name: m.fullName,
   dharma: m.dharmaName ?? "",
   birth: m.birthDate ? formatDate(m.birthDate) : "",
@@ -274,6 +286,8 @@ const Form = (p: {
       <DateField id="vow" label="Ngày phát nguyện" value={p.v.vow} error={p.e.vow} />
       <Text id="guardian" label="Họ tên phụ huynh" v={p.v} e={p.e} />
       <Text id="phone" label="Số điện thoại phụ huynh" v={p.v} e={p.e} type="tel" max={20} />
+      <h2 class="mt-8 text-xl font-bold">Lý lịch</h2>
+      <ProfileFields v={p.v} e={p.e} parents />
       {p.editing && (
         <Field id="level" label="Bậc đang học" error={p.e.level}>
           <select id="level" name="level" class={inputCls(p.e.level)}>
@@ -367,7 +381,9 @@ async function validate(tx: Tx, t: Troop, v: Values, selfId?: number) {
     if (holder) e.role = `${SQUAD_LABEL[group.kind]} ${group.name} đã có trưởng: ${holder.name}.`;
   }
   if (v.level && !isLevel(v.level)) e.level = "Hãy chọn bậc.";
-  return { e, group, dates };
+  const prof = await profileCheck(tx, v, selfId);
+  Object.assign(e, prof.e);
+  return { e, group, dates, columns: prof.columns };
 }
 
 const findTroop = async (tx: Tx, raw: string | number) => {
@@ -465,7 +481,7 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/them", async (c) => {
   const t = await findTroop(tx, clean(body.doan));
   if (!t) return notFound(c);
   const v = fromBody(body);
-  const { e, group, dates } = await validate(tx, t, v);
+  const { e, group, dates, columns } = await validate(tx, t, v);
   if (Object.keys(e).length > 0)
     return c.html(
       <Form
@@ -498,8 +514,10 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/them", async (c) => {
       guardianName: v.guardian || null,
       guardianPhone: v.phone || null,
       currentLevel: smallestLevel(t.branch),
+      ...columns,
     })
     .returning({ id: member.id });
+  if (made[0]) await fillRegisterNo(tx, c.var.unit.unitId, made[0].id);
   return c.redirect(`${base(c)}/doan-sinh/${made[0]?.id}`, 303);
 });
 
@@ -557,7 +575,7 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/:id/sua", async (c) => {
   const level = isLevel(v.level) ? v.level : (m.currentLevel as LevelCode | null);
   // The old role does not follow to a new group; a role picked afresh together with it does.
   if (groupChanged && v.role === (m.squadRole ?? "")) v.role = "";
-  const { e, group, dates } = await validate(tx, t, v, m.id);
+  const { e, group, dates, columns } = await validate(tx, t, v, m.id);
   const squads = await squadsOf(tx, t.id);
   const page = (extra: { confirm?: string } = {}, status: 200 | 422 = 422) =>
     c.html(
@@ -608,7 +626,9 @@ doanSinhForm.post("/don-vi/:unit/doan-sinh/:id/sua", async (c) => {
       guardianName: v.guardian || null,
       guardianPhone: v.phone || null,
       currentLevel: level,
+      ...columns,
     })
     .where(eq(member.id, m.id));
+  await fillRegisterNo(tx, c.var.unit.unitId, m.id);
   return c.redirect(back, 303);
 });

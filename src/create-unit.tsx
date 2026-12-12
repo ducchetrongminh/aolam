@@ -8,6 +8,7 @@ import {
   member,
   position,
   province,
+  registerSequence,
   THUONG_VU,
   TRAINEE,
   troop,
@@ -242,6 +243,7 @@ export async function createUnit(url: string, email: string, communeCode: string
         termsAcceptedAt: new Date(),
         termsAcceptedByEmail: email,
       });
+      await tx.insert(registerSequence).values({ unitId: id });
       const me = (
         await tx
           .insert(member)

@@ -1,5 +1,5 @@
 // Bậc học and trại huấn luyện of a Đoàn sinh, in the order of NQ V.24 and NQ V.25. The database
-// has one pair of columns per bậc and per camp (a camp: date and result) (plan 001, "Quá trình tu học"), generated from
+// has one pair of columns per bậc and per camp (a camp: the date it was passed) (plan 001, "Quá trình tu học"), generated from
 // these lists, so adding a bậc later is a list entry plus one migration.
 export const BRANCH_CODES = ["dong", "thieu", "thanh"] as const;
 export type BranchCode = (typeof BRANCH_CODES)[number];
@@ -57,7 +57,6 @@ export function nextLevel(code: LevelCode): LevelCode | undefined {
 export const levelOnCol = (code: LevelCode) => `lv_${code}_on` as const;
 export const levelExamCol = (code: LevelCode) => `lv_${code}_exam_on` as const;
 export const campOnCol = (code: CampCode) => `camp_${code}_on` as const;
-export const campPassedCol = (code: CampCode) => `camp_${code}_passed` as const;
 export const levelDecisionCol = (code: LevelCode) => `lv_${code}_decision_no` as const;
 export const campDecisionCol = (code: CampCode) => `camp_${code}_decision_no` as const;
 
@@ -74,7 +73,7 @@ export type LeaderLevelCode = (typeof LEADER_LEVELS)[number]["code"];
 
 export const LEADER_CAMPS = [
   { code: "loc_uyen", label: "Lộc Uyển" },
-  { code: "a_duc_son", label: "A Dục Sơn" },
+  { code: "a_duc_son", label: "A Dục" },
   { code: "huyen_trang", label: "Huyền Trang" },
   { code: "van_hanh", label: "Vạn Hạnh" },
 ] as const;

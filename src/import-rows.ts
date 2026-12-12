@@ -35,8 +35,7 @@ export type ColumnKey =
   | "guardian"
   | "phone"
   | `lv:${LevelCode}`
-  | `camp:${CampCode}`
-  | `passed:${CampCode}`;
+  | `camp:${CampCode}`;
 
 export type Column = { key: ColumnKey; header: string; required: boolean; help: string };
 
@@ -79,13 +78,7 @@ export const IMPORT_COLUMNS: readonly Column[] = [
     key: `camp:${k.code}` as ColumnKey,
     header: k.label,
     required: false,
-    help: `Ngày dự trại ${k.label}. ${DATE_HELP}`,
-  })),
-  ...CAMPS.map((k) => ({
-    key: `passed:${k.code}` as ColumnKey,
-    header: `${k.label} trúng cách`,
-    required: false,
-    help: "Có hoặc Không (để trống là Không).",
+    help: `Ngày trúng cách trại ${k.label}. ${DATE_HELP}`,
   })),
 ];
 
@@ -208,7 +201,7 @@ export const longDate = (d: string) => `${MONTH_DAY(d)} năm ${d.slice(0, 4)}`;
 // ---- Parsed rows (layer 2) ----
 
 export type Levels = Partial<Record<LevelCode, string>>;
-export type Camps = Partial<Record<CampCode, { on: string; passed: boolean }>>;
+export type Camps = Partial<Record<CampCode, { on: string }>>;
 
 export type ParsedRow = {
   /** Row number in the file. */
@@ -338,23 +331,15 @@ export function parseRow(row: Row, keys: Header["keys"], today: string): ParsedR
   }
 
   // Bậc and trại: read here, checked by spec 001's `tuHocErrors`; an entry it refuses is dropped.
-  // A camp is a date (a bare year reads as 1 January) and "trúng cách" Có / Không (empty = Không); a strange "trúng cách" value or
-  // a "Có" without a year drops that camp (spec 003). Warnings come in column order.
+  // A camp is the date it was passed (a bare year reads as 1 January); spec 009. Warnings come in column order.
   const lv = LEVELS.map((l) => ({ code: l.code, r: readDate(cell.get(`lv:${l.code}`), today) }));
-  const camps = CAMPS.map((k) => {
-    const passed = text(`passed:${k.code}`);
-    return {
-      code: k.code,
-      d: readDate(cell.get(`camp:${k.code}`), today),
-      passed,
-      pk: passed === undefined ? "khong" : looseKey(passed),
-    };
-  });
+  const camps = CAMPS.map((k) => ({
+    code: k.code,
+    d: readDate(cell.get(`camp:${k.code}`), today),
+  }));
   const t: TuHoc = { levels: {}, camps: {} };
   for (const { code, r } of lv) if (r.date) t.levels[code] = { on: r.date };
-  for (const c of camps)
-    if (c.d.date !== undefined && (c.pk === "co" || c.pk === "khong"))
-      t.camps[c.code] = { on: c.d.date, passed: c.pk === "co" };
+  for (const c of camps) if (c.d.date !== undefined) t.camps[c.code] = { on: c.d.date };
   // Without a birth date the row is an error anyway; MIN_DATE keeps the other checks running.
   const tuHoc = tuHocErrors(t, p.birth ?? MIN_DATE, today);
   for (const { code, r } of lv) {
@@ -368,16 +353,13 @@ export function parseRow(row: Row, keys: Header["keys"], today: string): ParsedR
       yearNote(key, r);
     }
   }
-  for (const { code, d, passed, pk } of camps) {
+  for (const { code, d } of camps) {
     const e = tuHoc[`${code}_on`];
     if (d.bad) warn(`camp:${code}`, "không đọc được, đã bỏ trại này.");
-    else if (pk !== "co" && pk !== "khong")
-      warn(`passed:${code}`, `“${quote(passed ?? "")}” không phải Có hoặc Không, đã bỏ trại này.`);
-    else if (d.date === undefined) {
-      if (pk === "co") warn(`passed:${code}`, "ghi Có nhưng không có ngày dự trại, đã bỏ.");
-    } else if (e) warn(`camp:${code}`, dropped(e, "", "đã bỏ trại này."));
+    else if (d.date === undefined) continue;
+    else if (e) warn(`camp:${code}`, dropped(e, "", "đã bỏ trại này."));
     else {
-      p.camps[code] = { on: d.date, passed: pk === "co" };
+      p.camps[code] = { on: d.date };
       yearNote(`camp:${code}`, d);
     }
   }

@@ -25,13 +25,13 @@ Tải **hồ sơ một Đoàn sinh hoặc một Huynh trưởng** của đơn v�
 - Không kèm điểm danh; không ghi lại việc đã xuất (PO).
 
 ### 2. Mẫu đoàn phả (Claude thiết kế, PO duyệt qua bản xuất thử)
-Một trang A4 dọc cho mỗi người, chữ có chân, tiêu đề mục chữ hoa đậm, giá trị điền nổi bật trên đường chấm như sổ in sẵn. Hai mẫu: Đoàn sinh, Huynh trưởng (khác nhau ở mục A: Đoàn sinh có Đoàn, Đội/Chúng/Đàn, phụ huynh; Huynh trưởng có chức vụ, phụ trách Đoàn; và không in email). Giá trị nào chưa có để **đường chấm trống** (để viết tay bổ sung), không ghi "Chưa có".
+Một trang A4 dọc cho mỗi người, chữ có chân, tiêu đề mục chữ hoa đậm, giá trị điền nổi bật trên đường chấm như sổ in sẵn. Hai mẫu: Đoàn sinh, Huynh trưởng (khác nhau ở mục A: Đoàn sinh có Đoàn, Đội/Chúng/Đàn, phụ huynh; Huynh trưởng có chức vụ, phụ trách Đoàn; và không in email). Giá trị nào chưa có để **đường chấm trống** (để viết tay bổ sung), không ghi "Chưa có"; chỗ đã điền thì **bỏ đường chấm** (PO, 12/12/2026).
 - **Đầu trang**: tên đơn vị; "Số danh bộ Gia đình" và "Số danh bộ BHD" (BHD: Ban Hướng Dẫn).
-- **A. Phần lý lịch**: họ và tên, ngày tháng năm sinh, nơi sinh, pháp danh, địa chỉ, ngày vào đơn vị, ngày phát nguyện, ngày Quy y, Bổn sư truyền giới, tên cha, tên mẹ; **ô ảnh 3×4** để trống (dán ảnh); Đoàn sinh thêm: Đoàn, Đội/Chúng/Đàn, vai trò, phụ huynh (tên, điện thoại) khi khác cha mẹ.
+- **A. Phần lý lịch**: họ và tên, ngày tháng năm sinh, nơi sinh, pháp danh, địa chỉ, ngày vào đơn vị, ngày phát nguyện, ngày Quy y, Bổn sư truyền giới, tên cha, tên mẹ; **ô ảnh 3×4** để trống (dán ảnh); Đoàn sinh thêm: Đoàn, Đội/Chúng/Đàn, vai trò, SĐT phụ huynh.
 - **B. Phần tu học trường kỳ**, hai nhóm như sổ in sẵn: **1. Đoàn sinh**, mỗi bậc một dòng "Vượt bậc <tên> ngày … Quyết định số …", các bậc của mọi ngành (Đồng, Thiếu, Thanh; xem câu hỏi mở 2); **2. Huynh trưởng**: bậc Kiên, Trì, Định, Lực (Nội quy V.26). **Cả hai mẫu in cả hai nhóm**: Huynh trưởng nào cũng từng là Đoàn sinh, nên nhóm 1 của Huynh trưởng là quá trình tu học lúc còn là Đoàn sinh; nhóm 2 của Đoàn sinh để trống.
-- **C. Phần trại huấn luyện**, hai nhóm tương tự: **1. Đoàn sinh**: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư; **2. Huynh trưởng**: Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh. Mỗi dòng "Trúng cách <tên> ngày … Quyết định số …".
-- **Cuối trang**: ngày xuất, chỗ ký "Gia trưởng" và "Huynh trưởng lập hồ sơ", chỉ là khoảng trống để ký tay.
-- Trại (Đoàn sinh và Huynh trưởng): lưu **ngày** (PO, 12/12/2026), thay cho "năm dự" của spec 001; vẫn có "đạt hay chưa" cho trại Đoàn sinh. Dòng trại in ngày; nếu có dự mà chưa trúng cách thì in thêm "(dự, chưa trúng cách)".
+- **C. Phần trại huấn luyện**, hai nhóm tương tự: **1. Đoàn sinh**: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư; **2. Huynh trưởng**: Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh. Mỗi dòng "Trúng cách <tên> ngày … Quyết định số …".
+- **Cuối trang**: ngày xuất, ghi tên tỉnh/thành của đơn vị trước ngày ("Huế, ngày … tháng … năm …"), chỗ ký "Gia trưởng" và "Huynh trưởng lập hồ sơ", chỉ là khoảng trống để ký tay.
+- Trại (Đoàn sinh và Huynh trưởng): lưu **ngày** (PO, 12/12/2026), thay cho "năm dự" của spec 001; **ngày trại là ngày trúng cách**, không còn cờ "đạt hay chưa" (PO, 12/12/2026): có ngày là đã trúng. Dữ liệu cũ có ngày mà chưa trúng cách bị xóa ngày.
 
 ### 3. Lưu thêm thông tin để điền đủ mẫu
 Thêm vào hồ sơ (nhập ở form sửa Đoàn sinh và form sửa Huynh trưởng). **Mọi trường mới đều không bắt buộc**, kể cả số quyết định (PO).
@@ -39,7 +39,7 @@ Thêm vào hồ sơ (nhập ở form sửa Đoàn sinh và form sửa Huynh trư
 - **Đoàn sinh**: tên cha, tên mẹ (thêm vào tên phụ huynh có sẵn, không thay).
 - **Huynh trưởng**: ngày sinh, ngày vào đơn vị, ngày phát nguyện (Đoàn sinh đã có hai trường sau; Huynh trưởng chưa có ngày sinh).
 - **Quá trình tu học lúc còn là Đoàn sinh** của Huynh trưởng: nhập được đủ như Đoàn sinh (ngày lên bậc, ngày thi, trại, đạt hay chưa). Hiện form chỉ có cho Đoàn sinh, nên Huynh trưởng không nhập được (PO, 12/12/2026).
-- **Quá trình tu học của Huynh trưởng**: ngày cho từng bậc Kiên, Trì, Định, Lực và từng trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh. Chưa có cấp Tập, Tín, Tấn, Dũng (sách tịch, làm sau).
+- **Quá trình tu học của Huynh trưởng**: ngày cho từng bậc Kiên, Trì, Định, Lực và từng trại Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh. Chưa có cấp Tập, Tín, Tấn, Dũng (sách tịch, làm sau).
 - **Số quyết định** (chữ) cho từng bậc và từng trại của cả hai nhóm.
 - **Trại lưu ngày** (không lưu năm nữa). Dữ liệu cũ: năm dự được đổi thành ngày 1 tháng 1 của năm đó (như quy ước ở spec 001 khi chỉ biết năm); người dùng sửa lại khi biết ngày.
 - Các trường mới có trong tệp Excel (spec 006) và nhập từ Excel (spec 003) chỉ đổi cột trại từ năm sang ngày; các trường khác chưa nhập từ Excel.
@@ -69,7 +69,7 @@ Cột "Ngày Quy y" trong sheet Đoàn sinh của tệp Excel hiện đang là *
 Xuất
 - [ ] KHI Huynh trưởng mở một Đoàn sinh VÀ chọn "Xuất hồ sơ" → "PDF" THÌ nhận một tệp .pdf mở được, có đủ các mục A, B, C của mẫu Đoàn sinh.
 - [ ] KHI chọn "Word" THÌ nhận một tệp .docx mở được bằng Word và Google Docs, cùng nội dung và bố cục với bản PDF.
-- [ ] KHI xuất hồ sơ Huynh trưởng THÌ tệp theo mẫu Huynh trưởng (bậc Kiên, Trì, Định, Lực; trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh), không có mục Đoàn, Đội.
+- [ ] KHI xuất hồ sơ Huynh trưởng THÌ tệp theo mẫu Huynh trưởng (bậc Kiên, Trì, Định, Lực; trại Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh), không có mục Đoàn, Đội.
 - [ ] KHI xuất hồ sơ người A THÌ tệp không có tên, số điện thoại hay dữ liệu của người khác (kể cả cùng Đội, cùng gia đình).
 - [ ] KHI Huynh trưởng đơn vị A gọi trực tiếp xuất hồ sơ của người thuộc đơn vị B THÌ bị từ chối như không tồn tại (ADR 0006).
 - [ ] KHI Huynh trưởng thường (không quản lý) xuất hồ sơ chính mình THÌ được; xuất hồ sơ Huynh trưởng khác THÌ bị từ chối; xuất hồ sơ Đoàn sinh THÌ được.

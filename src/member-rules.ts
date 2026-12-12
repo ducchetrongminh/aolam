@@ -174,10 +174,10 @@ export function compareNames(a: string, b: string): number {
 
 // ---- Quá trình tu học (T6) ----
 
-/** One Đoàn sinh's tu học as the page edits it: a date pair per bậc, a date and result per camp. */
+/** One Đoàn sinh's tu học as the page edits it: a date pair per bậc, a date per camp (the day it was passed). */
 export type TuHoc = {
   levels: Partial<Record<LevelCode, { on?: string; exam?: string }>>;
-  camps: Partial<Record<CampCode, { on?: string; passed: boolean }>>;
+  camps: Partial<Record<CampCode, { on?: string }>>;
 };
 
 /**
@@ -206,9 +206,7 @@ export function tuHocErrors(t: TuHoc, birthDate: string, today: string): Record<
   for (const k of CAMPS) {
     const r = t.camps[k.code];
     if (!r) continue;
-    if (r.on === undefined) {
-      if (r.passed) e[`${k.code}_on`] = "Hãy nhập ngày dự trại.";
-    } else date(`${k.code}_on`, r.on, "Ngày dự trại");
+    date(`${k.code}_on`, r.on, "Ngày trúng cách");
   }
   return e;
 }
