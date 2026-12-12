@@ -1,7 +1,7 @@
 # Spec 011: Asset management (Quản lý khí mãnh của đơn vị và Đoàn)
 
-Trạng thái: Draft
-Phê duyệt: chưa (chờ PO xác nhận câu hỏi mở còn lại, rồi duyệt)
+Trạng thái: Approved
+Phê duyệt: 12/12/2026, PO duyệt spec trong phiên làm việc với Claude (PO giữ "Loại" là danh sách cố định)
 Liên quan: spec 001 (Đoàn); spec 002 (người quản lý, Thường vụ, Huynh trưởng phụ trách Đoàn);
 spec 005 (xóa đơn vị); spec 006 (xuất dữ liệu đơn vị); ADR 0006 (cách ly dữ liệu giữa các đơn vị);
 `NQ III.16.4.e` (Thủ quỹ giữ gìn vật dụng, tài sản); `docs/constitution.md` VI, VIII, IX.
@@ -95,5 +95,5 @@ Giao diện
 - Nhập danh sách từ Excel; chuyển khí mãnh sang đơn vị khác; bàn giao Phân ban khi giải thể (làm tay qua
   tệp xuất, spec 006).
 
-## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-Không còn, trừ ô "Loại" (danh sách cố định hay bỏ), chờ PO.
+## Câu hỏi mở
+Không còn. PO trả lời 12/12/2026.
