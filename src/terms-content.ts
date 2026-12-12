@@ -11,6 +11,7 @@ export const SUMMARY: string[] = [
   "Dữ liệu gồm Huynh trưởng, Đoàn sinh (phần lớn là trẻ em) và phụ huynh. Việc sinh hoạt GĐPT và pháp danh là dữ liệu nhạy cảm.",
   "Dữ liệu được lưu và xử lý ngoài Việt Nam (Singapore và các máy chủ của Cloudflare).",
   "Chỉ Huynh trưởng đang sinh hoạt của đơn vị thấy dữ liệu của đơn vị. Không bán, không quảng cáo.",
+  "Ảnh và giấy tờ của đơn vị nằm trong Google Drive của chính đơn vị, không nằm trên máy chủ của dự án. Ứng dụng chỉ thấy những gì nó tạo ra ở đó.",
   "Đơn vị tự xin đồng ý của Đoàn sinh, phụ huynh và giữ bằng chứng.",
   `Đơn vị đóng hoặc bị xóa thì dữ liệu mất hẳn trong tối đa 3 tháng. Liên hệ: ${CONTACT_EMAIL}.`,
 ];
@@ -63,6 +64,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
       "Lưu trữ: cơ sở dữ liệu PostgreSQL. Mỗi đơn vị được tách riêng bằng cơ chế của cơ sở dữ liệu; một đơn vị không đọc hay sửa được dữ liệu của đơn vị khác.",
       "Truy cập: chỉ Huynh trưởng đang sinh hoạt của đơn vị, sau khi đăng nhập Google. Người đã nghỉ mất quyền ngay.",
       "Phân tích, thống kê, tự động hóa và các công cụ khác: dự án và đơn vị được dùng thêm phần mềm hoặc dịch vụ để xử lý, phân tích dữ liệu của chính đơn vị, trong phạm vi Điều 4 và theo điều kiện ở Điều 8.",
+      "Tệp (ảnh, giấy tờ, công văn, bản sao lưu): lưu trong Google Drive của đơn vị, do đơn vị kết nối. Ứng dụng chỉ giữ quyền với các tệp và thư mục do chính nó tạo, không đọc được phần còn lại của Drive. Tệp đi thẳng từ máy người dùng lên Google, không qua máy chủ của dự án. Ứng dụng giữ mã truy cập Drive đã mã hóa; đơn vị ngắt kết nối hoặc xóa đơn vị thì mã bị thu hồi, còn tệp vẫn ở Drive của đơn vị.",
       "Xóa và sao lưu: xem Điều 7.",
     ],
   },
@@ -83,13 +85,14 @@ export const SECTIONS: { title: string; items: string[] }[] = [
       "Đơn vị đóng hoặc bị xóa: toàn bộ dữ liệu của đơn vị bị xóa, và mất hẳn khỏi mọi bản sao lưu trong tối đa 3 tháng.",
       "Yêu cầu tham gia chưa được duyệt tự xóa sau 30 ngày. Phiên đăng nhập hết hạn sau 30 ngày không dùng.",
       'Góp ý và báo lỗi gửi bằng nút "Góp ý" (chữ, hình, thông tin kỹ thuật) do người vận hành dự án đọc, không nằm trong dữ liệu xuất của đơn vị. Chúng tự xóa sau 6 tháng, và xóa ngay khi đơn vị gửi bị xóa. Đừng đính kèm hình có tên, mặt trẻ em nếu không cần.',
+      "Tệp trong Google Drive của đơn vị không bị dự án xóa khi đơn vị ngắt kết nối hoặc bị xóa; đơn vị tự giữ hoặc xóa chúng trong Drive của mình. Dự án chỉ xóa phần danh sách tệp và mã truy cập trong ứng dụng.",
       "Dữ liệu có thể được giữ lâu hơn nếu pháp luật hoặc cơ quan có thẩm quyền yêu cầu.",
     ],
   },
   {
     title: "Điều 8. Bên tham gia xử lý và nơi lưu trữ",
     items: [
-      "Hiện nay: Neon (cơ sở dữ liệu, Singapore), Cloudflare (chạy ứng dụng, mạng máy chủ toàn cầu), Google (đăng nhập), và nơi chạy sao lưu.",
+      "Hiện nay: Neon (cơ sở dữ liệu, Singapore), Cloudflare (chạy ứng dụng, mạng máy chủ toàn cầu), Google (đăng nhập, và Google Drive của đơn vị để lưu tệp), và nơi chạy sao lưu.",
       "Việc lưu và xử lý ở nước ngoài là một phần của dịch vụ này. Khi đồng ý điều khoản, đơn vị đồng ý việc đó.",
       "Dự án được thêm hoặc đổi nhà cung cấp, kể cả phần mềm phân tích dữ liệu, lưu trữ tệp, trí tuệ nhân tạo, với các điều kiện: chỉ để phục vụ mục đích ở Điều 4; nhà cung cấp phải có cam kết bảo mật tương đương và không dùng dữ liệu cho mục đích riêng của họ; dữ liệu nhạy cảm và dữ liệu trẻ em chỉ gửi cho bên có cam kết bằng văn bản; trang này được cập nhật và đơn vị được báo (Điều 14).",
       "Ngoài các bên trên, dữ liệu chỉ đến: người được đơn vị cho phép, đơn vị khi xuất ra, và cơ quan nhà nước có thẩm quyền theo luật.",

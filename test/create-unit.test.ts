@@ -102,7 +102,7 @@ describe("pages (C2, C3)", () => {
 
   it("S7: the terms name the data of spec 009 and the version moved on", async () => {
     const html = await (await call("/dieu-khoan")).text();
-    expect(html).toContain("Phiên bản 2026-12-12");
+    expect(html).toContain("Phiên bản 2026-12-12b");
     for (const word of ["nơi sinh", "địa chỉ", "bổn sư truyền giới", "số danh bộ", "số quyết định"])
       expect(html).toContain(word);
   });
@@ -306,7 +306,7 @@ describe("creating a unit (C1, C4, C5)", () => {
       commune: BA_DINH,
       temple_name: "Chùa Quán Sứ",
       temple_address: "12 Hàng Bài",
-      terms_version: "2026-12-12",
+      terms_version: "2026-12-12b",
       terms_accepted_by_email: "creator@example.com",
     });
     expect(u.join_token).toMatch(/^[0-9a-f]{32}$/);

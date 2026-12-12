@@ -76,17 +76,20 @@ manageRoutes.get("/don-vi/:unit/quan-ly", async (c) => {
         { href: `${base}/nhap-doan-sinh`, title: "Nhập Đoàn sinh từ file", desc: "Excel hoặc CSV" },
       ]
     : [];
-  const data: Item[] = manager
-    ? [
-        { href: `${base}/xuat-du-lieu`, title: "Xuất dữ liệu đơn vị", desc: "Tải về toàn bộ" },
-        {
-          href: `${base}/xoa`,
-          title: "Xóa đơn vị",
-          desc: "Có thời gian chờ để đổi ý",
-          danger: true,
-        },
-      ]
-    : [];
+  const data: Item[] = [
+    { href: `${base}/drive`, title: "Liên kết Google Drive", desc: "Nơi lưu tệp của đơn vị" },
+    ...(manager
+      ? [
+          { href: `${base}/xuat-du-lieu`, title: "Xuất dữ liệu đơn vị", desc: "Tải về toàn bộ" },
+          {
+            href: `${base}/xoa`,
+            title: "Xóa đơn vị",
+            desc: "Có thời gian chờ để đổi ý",
+            danger: true,
+          },
+        ]
+      : []),
+  ];
   const me: Item[] = [
     { href: `${base}/roi`, title: "Rời đơn vị", desc: "Bạn không còn vào được đơn vị này" },
   ];

@@ -12,6 +12,10 @@ import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
 import { doanSinhForm } from "./doan-sinh-form";
+import { driveConnect } from "./drive-connect";
+import { driveFiles } from "./drive-files";
+import { driveManage } from "./drive-manage";
+import { driveView } from "./drive-view";
 import { exportRoutes } from "./export";
 import { headcountRoutes } from "./headcount";
 import { parseId } from "./ids";
@@ -302,6 +306,10 @@ units.route("/", headcountRoutes);
 units.route("/", rollCallRoutes);
 units.route("/", activityRoutes);
 units.route("/", manageRoutes);
+units.route("/", driveConnect);
+units.route("/", driveFiles);
+units.route("/", driveView);
+units.route("/", driveManage);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;

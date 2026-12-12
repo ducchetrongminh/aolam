@@ -10,6 +10,7 @@ import {
   activityAttendee,
   asset,
   commune,
+  driveConnection,
   headcount,
   member,
   province,
@@ -18,6 +19,8 @@ import {
   troop,
   unit,
 } from "./db/schema";
+import { BackupArea, backupDone, backupStart } from "./drive-backup";
+import { exportFileName } from "./export-name";
 import { managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, Layout, notice, PageTitle } from "./layout";
 import { leaderRoles, roleData } from "./leaders";
@@ -494,26 +497,13 @@ export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
   ]);
 }
 
-/**
- * `<unit name>-<dd-mm-yyyy>.xlsx` in plain ASCII: "GĐPT Chánh Pháp" → "GDPT-Chanh-Phap". Chromium
- * names a file "download" when `filename*` holds non-ASCII letters (checked in e2e), and then does
- * not fall back to `filename`; an ASCII name works in every browser.
- */
-export function exportFileName(unitName: string, today: string): string {
-  const name = unitName
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/Đ/g, "D")
-    .replace(/đ/g, "d")
-    .replace(/[^A-Za-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  const date = today.split("-").reverse().join("-");
-  return `${name || "du-lieu-don-vi"}-${date}.xlsx`;
-}
+export { backupFileName, exportFileName } from "./export-name";
 
 // The warning before the download (PO, 10/12/2026: no list of sheets on the screen).
-exportRoutes.get("/don-vi/:unit/xuat-du-lieu", (c) => {
+exportRoutes.get("/don-vi/:unit/xuat-du-lieu", async (c) => {
   const u = c.var.unit;
+  const status =
+    (await u.tx.select({ s: driveConnection.status }).from(driveConnection))[0]?.s ?? null;
   const home = `/don-vi/${u.unitId}`;
   // While the unit waits for deletion the managers' only other page is /xoa.
   const back = u.deleteRequestedAt ? `${home}/xoa` : `${home}/thong-tin`;
@@ -530,17 +520,27 @@ exportRoutes.get("/don-vi/:unit/xuat-du-lieu", (c) => {
           đăng lên Zalo, Facebook hay chỗ đông người xem.
         </p>
       </div>
-      <div class="mt-6 flex flex-col gap-3 md:flex-row">
-        <a href={`${home}/xuat-du-lieu/tep`} class={`${btnPrimary} w-full md:w-auto`}>
-          Tải tệp Excel
-        </a>
-        <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
-          Quay lại
-        </a>
-      </div>
+      <BackupArea
+        c={c}
+        home={home}
+        status={status}
+        download={
+          <a href={`${home}/xuat-du-lieu/tep`} class={`${btnPrimary} w-full md:w-auto`}>
+            Tải tệp Excel
+          </a>
+        }
+        back={
+          <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
+            Quay lại
+          </a>
+        }
+      />
     </Layout>,
   );
 });
+
+exportRoutes.post("/don-vi/:unit/xuat-du-lieu/sao-luu/bat-dau", backupStart);
+exportRoutes.post("/don-vi/:unit/xuat-du-lieu/sao-luu/xong", backupDone);
 
 exportRoutes.get("/don-vi/:unit/xuat-du-lieu/tep", async (c) => {
   const u = c.var.unit;
