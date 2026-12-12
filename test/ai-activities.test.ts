@@ -25,7 +25,11 @@ let token: string;
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await owner.query(`delete from ai_client`);
+  await resetUnits(owner); // leave no Đoàn sinh behind: other files delete units directly
+  await owner.end();
+});
 
 const connectAs = async (email: string, scope: Record<string, string> = { activities: "write" }) =>
   (await (await new FakeAi().register()).connect(await loginAs(email), unit, scope as never))

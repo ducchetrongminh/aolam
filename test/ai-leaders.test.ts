@@ -23,7 +23,11 @@ let token: string;
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await owner.query(`delete from ai_client`);
+  await resetUnits(owner); // leave no Đoàn sinh behind: other files delete units directly
+  await owner.end();
+});
 
 async function connectAs(email: string) {
   return (

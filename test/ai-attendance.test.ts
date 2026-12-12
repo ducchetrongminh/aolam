@@ -32,7 +32,11 @@ const LATER = addDays(WEEK, 7);
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await owner.query(`delete from ai_client`);
+  await resetUnits(owner); // leave no Đoàn sinh behind: other files delete units directly
+  await owner.end();
+});
 
 const connectAs = async (email: string, scope: Record<string, string> = { attendance: "write" }) =>
   (

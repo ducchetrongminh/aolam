@@ -24,7 +24,11 @@ let an: number;
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await owner.query(`delete from ai_client`);
+  await resetUnits(owner); // leave no Đoàn sinh behind: other files delete units directly
+  await owner.end();
+});
 beforeEach(async () => {
   await owner.query(`delete from ai_client`);
   await resetUnits(owner);
@@ -63,7 +67,9 @@ describe("P5: the tool list is fixed", () => {
   it("every input schema is a flat object (AI apps reject a top-level union); write pairs list their actions", async () => {
     const r = await mcpCall(token, "tools/list");
     for (const t of r.json.result.tools) expect(t.inputSchema.type, t.name).toBe("object");
-    const p = r.json.result.tools.find((t: { name: string }) => t.name === "preview_members_change");
+    const p = r.json.result.tools.find(
+      (t: { name: string }) => t.name === "preview_members_change",
+    );
     expect(p.inputSchema.properties.action.enum).toEqual(["set_status", "transfer", "set_study"]);
     expect(p.description).toContain("- set_status: cần member_id, status");
   });

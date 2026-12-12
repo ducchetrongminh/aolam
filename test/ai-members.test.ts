@@ -30,7 +30,11 @@ let boss: string;
 beforeAll(async () => {
   owner = await connect(OWNER_URL);
 });
-afterAll(() => owner.end());
+afterAll(async () => {
+  await owner.query(`delete from ai_client`);
+  await resetUnits(owner); // leave no Đoàn sinh behind: other files delete units directly
+  await owner.end();
+});
 
 async function connectAs(email: string, scope = { members: "write", structure: "write" } as const) {
   return (await (await new FakeAi().register()).connect(await loginAs(email), unit, scope))
