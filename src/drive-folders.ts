@@ -4,7 +4,7 @@ import { driveConnection, driveFile, driveFolder } from "./db/schema";
 import { type Drive, DriveError } from "./drive";
 import type { PlanStep } from "./drive-tree";
 
-// Making the unit's Drive folders on demand and reading the tree (spec 013, ADR 0027). A folder is
+// Making the unit's Drive folders on demand and reading the tree (spec 013, ADR 0029). A folder is
 // created the first time somebody opens or uploads to it, never ahead of time.
 
 export type FolderRow = typeof driveFolder.$inferSelect;
@@ -45,7 +45,7 @@ export async function ensurePath(
         )
     )[0];
     if (row && parent && row.parentId !== parent.id) {
-      // The place moved (a Đoàn sinh changed Đoàn, ADR 0027): follow it. A Drive failure keeps the
+      // The place moved (a Đoàn sinh changed Đoàn, ADR 0029): follow it. A Drive failure keeps the
       // row where it is and the next open tries again; the contents travel with the folder.
       try {
         await drive.moveFolder(row.driveId, parent.driveId, row.driveParentId);

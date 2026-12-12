@@ -1,5 +1,5 @@
 {
-  "id": "f1eba060-ea16-4129-8f06-37d7e62de38a",
+  "id": "44001a59-11c8-4790-a772-095a416604b5",
   "prevId": "67f585aa-bea3-4722-9605-1d785af9fb4c",
   "version": "7",
   "dialect": "postgresql",
@@ -836,9 +836,21 @@
           "primaryKey": false,
           "notNull": true
         },
-        "folder_id": {
-          "name": "folder_id",
+        "troop_id": {
+          "name": "troop_id",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -878,17 +890,11 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "gone_at": {
-          "name": "gone_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
-        "drive_file_folder": {
-          "name": "drive_file_folder",
+        "drive_file_unit_uploaded": {
+          "name": "drive_file_unit_uploaded",
           "columns": [
             {
               "expression": "unit_id",
@@ -897,7 +903,7 @@
               "nulls": "last"
             },
             {
-              "expression": "folder_id",
+              "expression": "uploaded_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -923,13 +929,28 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "drive_file_unit_id_folder_id_drive_folder_unit_id_id_fk": {
-          "name": "drive_file_unit_id_folder_id_drive_folder_unit_id_id_fk",
+        "drive_file_unit_id_troop_id_troop_unit_id_id_fk": {
+          "name": "drive_file_unit_id_troop_id_troop_unit_id_id_fk",
           "tableFrom": "drive_file",
-          "tableTo": "drive_folder",
+          "tableTo": "troop",
           "columnsFrom": [
             "unit_id",
-            "folder_id"
+            "troop_id"
+          ],
+          "columnsTo": [
+            "unit_id",
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "drive_file_unit_id_member_id_member_unit_id_id_fk": {
+          "name": "drive_file_unit_id_member_id_member_unit_id_id_fk",
+          "tableFrom": "drive_file",
+          "tableTo": "member",
+          "columnsFrom": [
+            "unit_id",
+            "member_id"
           ],
           "columnsTo": [
             "unit_id",
@@ -977,6 +998,14 @@
         }
       },
       "checkConstraints": {
+        "drive_file_kind": {
+          "name": "drive_file_kind",
+          "value": "\"drive_file\".\"kind\" in ('giay_to', 'anh', 'bien_ban')"
+        },
+        "drive_file_giay_to_member": {
+          "name": "drive_file_giay_to_member",
+          "value": "\"drive_file\".\"kind\" <> 'giay_to' or \"drive_file\".\"member_id\" is not null"
+        },
         "drive_file_size": {
           "name": "drive_file_size",
           "value": "\"drive_file\".\"size\" >= 0"
@@ -1011,18 +1040,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
         "troop_id": {
           "name": "troop_id",
           "type": "integer",
@@ -1035,126 +1052,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "slot": {
-          "name": "slot",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
         "drive_id": {
           "name": "drive_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "drive_parent_id": {
-          "name": "drive_parent_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "manager_only": {
-          "name": "manager_only",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "refreshed_at": {
-          "name": "refreshed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "gone_at": {
-          "name": "gone_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
         }
       },
-      "indexes": {
-        "drive_folder_system": {
-          "name": "drive_folder_system",
-          "columns": [
-            {
-              "expression": "unit_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "subject",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "coalesce(\"troop_id\", 0)",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "coalesce(\"member_id\", 0)",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "slot",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"drive_folder\".\"slot\" is not null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "drive_folder_parent": {
-          "name": "drive_folder_parent",
-          "columns": [
-            {
-              "expression": "unit_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "drive_folder_unit_id_unit_id_fk": {
           "name": "drive_folder_unit_id_unit_id_fk",
@@ -1164,21 +1069,6 @@
             "unit_id"
           ],
           "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "drive_folder_unit_id_parent_id_drive_folder_unit_id_id_fk": {
-          "name": "drive_folder_unit_id_parent_id_drive_folder_unit_id_id_fk",
-          "tableFrom": "drive_folder",
-          "tableTo": "drive_folder",
-          "columnsFrom": [
-            "unit_id",
-            "parent_id"
-          ],
-          "columnsTo": [
-            "unit_id",
             "id"
           ],
           "onDelete": "cascade",
@@ -1213,39 +1103,17 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "drive_folder_unit_id_created_by_member_unit_id_id_fk": {
-          "name": "drive_folder_unit_id_created_by_member_unit_id_id_fk",
-          "tableFrom": "drive_folder",
-          "tableTo": "member",
-          "columnsFrom": [
-            "unit_id",
-            "created_by"
-          ],
-          "columnsTo": [
-            "unit_id",
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "drive_folder_unit_id": {
-          "name": "drive_folder_unit_id",
-          "nullsNotDistinct": false,
+        "drive_folder_key": {
+          "name": "drive_folder_key",
+          "nullsNotDistinct": true,
           "columns": [
             "unit_id",
-            "id"
-          ]
-        },
-        "drive_folder_drive_id": {
-          "name": "drive_folder_drive_id",
-          "nullsNotDistinct": false,
-          "columns": [
-            "unit_id",
-            "drive_id"
+            "troop_id",
+            "member_id"
           ]
         }
       },
@@ -1261,13 +1129,9 @@
         }
       },
       "checkConstraints": {
-        "drive_folder_name": {
-          "name": "drive_folder_name",
-          "value": "length(\"drive_folder\".\"name\") > 0"
-        },
-        "drive_folder_subject": {
-          "name": "drive_folder_subject",
-          "value": "(\"drive_folder\".\"subject\" = 'unit' and \"drive_folder\".\"troop_id\" is null and \"drive_folder\".\"member_id\" is null)\n        or (\"drive_folder\".\"subject\" = 'troop' and \"drive_folder\".\"troop_id\" is not null and \"drive_folder\".\"member_id\" is null)\n        or (\"drive_folder\".\"subject\" in ('member', 'leader') and \"drive_folder\".\"member_id\" is not null and \"drive_folder\".\"troop_id\" is null)"
+        "drive_folder_member_troop": {
+          "name": "drive_folder_member_troop",
+          "value": "\"drive_folder\".\"member_id\" is null or \"drive_folder\".\"troop_id\" is not null"
         }
       },
       "isRLSEnabled": false
@@ -3509,6 +3373,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": 7
+        },
+        "intro": {
+          "name": "intro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -3552,6 +3422,10 @@
         "unit_meeting_weekday": {
           "name": "unit_meeting_weekday",
           "value": "\"unit\".\"meeting_weekday\" between 1 and 7"
+        },
+        "unit_intro_length": {
+          "name": "unit_intro_length",
+          "value": "char_length(\"unit\".\"intro\") <= 120"
         }
       },
       "isRLSEnabled": false

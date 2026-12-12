@@ -84,8 +84,15 @@ export const unit = pgTable(
     deleteRequestedAt: timestamp("delete_requested_at", { withTimezone: true }),
     // Spec 007, ADR 0017: the weekly meeting day, ISO 1 = Thứ Hai … 7 = Chủ nhật (NQ III.17.4.b).
     meetingWeekday: smallint("meeting_weekday").notNull().default(7),
+    // Spec 015, ADR 0027: the line under the unit's name on its home. null = never set (show the
+    // default sentence), '' = deliberately empty (show nothing). Managers write it.
+    intro: text("intro"),
   },
-  (t) => [check("unit_meeting_weekday", sql`${t.meetingWeekday} between 1 and 7`), isolation(t.id)],
+  (t) => [
+    check("unit_meeting_weekday", sql`${t.meetingWeekday} between 1 and 7`),
+    check("unit_intro_length", sql`char_length(${t.intro}) <= 120`),
+    isolation(t.id),
+  ],
 );
 
 // Every member of the unit (ADR 0011): a Đoàn sinh or a Huynh trưởng. Spec 001 adds the Đoàn
@@ -750,7 +757,7 @@ export const driveConnection = pgTable(
 export const DRIVE_SUBJECTS = ["unit", "troop", "member", "leader"] as const;
 
 /**
- * A folder of the unit's Drive tree (spec 013, ADR 0027). Personal data: `name` of a Đoàn sinh or
+ * A folder of the unit's Drive tree (spec 013, ADR 0029). Personal data: `name` of a Đoàn sinh or
  * Huynh trưởng folder. `slot` is set on system folders (`src/drive-tree.ts`), null on folders users
  * made. `driveParentId` is the parent as Drive last knew it, so a moved Đoàn sinh can be caught up.
  * Deleting a Đoàn or a person removes the rows only; the folders stay on Drive.
@@ -818,7 +825,7 @@ export const driveFolder = pgTable(
 );
 
 /**
- * A file the app put on the unit's Drive (spec 013, ADR 0027). Personal data: `name` can name a
+ * A file the app put on the unit's Drive (spec 013, ADR 0029). Personal data: `name` can name a
  * child. The bytes are on Drive only; the subject of a file is its folder's.
  */
 export const driveFile = pgTable(

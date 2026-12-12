@@ -174,15 +174,18 @@ describe("join requests for managers (J8, J10, J11)", () => {
     expect(await leaders()).toEqual([]);
   });
 
-  it("J11: the unit home shows the pending count to managers, nothing when there is none", async () => {
+  it("J11: the pending count shows on Quản lý đơn vị (home row and its Yêu cầu tham gia row), nothing when there is none", async () => {
     const cookie = await login(MANAGER);
-    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain("Yêu cầu tham gia");
+    const none = await (await get(`/don-vi/${A}/`, cookie)).text();
+    expect(none).not.toContain("chờ duyệt");
     await request(A, NEWBIE);
     await request(A, "n2@example.com");
     await request(B, "n3@example.com");
-    const html = await (await get(`/don-vi/${A}/`, cookie)).text();
-    expect(html).toMatch(/Yêu cầu tham gia[\s\S]*?>2</);
-    expect(html).toContain(`/don-vi/${A}/yeu-cau`);
+    const home = await (await get(`/don-vi/${A}/`, cookie)).text();
+    expect(home).toMatch(/Quản lý đơn vị[\s\S]*?>2</);
+    const manage = await (await get(`/don-vi/${A}/quan-ly`, cookie)).text();
+    expect(manage).toMatch(/Yêu cầu tham gia[\s\S]*?2 người đang chờ duyệt[\s\S]*?>2</);
+    expect(manage).toContain(`/don-vi/${A}/yeu-cau`);
   });
 
   it("P11: a leader without a manager right is denied the page and every post; no button", async () => {

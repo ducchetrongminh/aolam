@@ -100,9 +100,16 @@ beforeEach(async () => {
 });
 
 describe("rights: P1, P3", () => {
-  it("the unit home shows “Nhập Đoàn sinh từ file” to managers only", async () => {
-    expect(await (await get(u("/"), cookie[SECRETARY])).text()).toContain("Nhập Đoàn sinh từ file");
-    expect(await (await get(u("/"), cookie[PLAIN])).text()).not.toContain("Nhập Đoàn sinh từ file");
+  it("Quản lý đơn vị shows “Nhập Đoàn sinh từ file” to managers only; the home no longer does", async () => {
+    expect(await (await get(u("/quan-ly"), cookie[SECRETARY])).text()).toContain(
+      "Nhập Đoàn sinh từ file",
+    );
+    expect(await (await get(u("/quan-ly"), cookie[PLAIN])).text()).not.toContain(
+      "Nhập Đoàn sinh từ file",
+    );
+    expect(await (await get(u("/"), cookie[SECRETARY])).text()).not.toContain(
+      "Nhập Đoàn sinh từ file",
+    );
   });
 
   it("a Huynh trưởng who is not a manager is refused on every route, also posting directly", async () => {

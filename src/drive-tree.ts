@@ -1,6 +1,6 @@
 import type { Roles } from "./unit";
 
-// The folder tree of the unit's Drive (spec 013, ADR 0027). This file is the one place the layout
+// The folder tree of the unit's Drive (spec 013, ADR 0029). This file is the one place the layout
 // lives: change a name or add a slot here and nothing else needs to know. Pure: no database, no Drive.
 
 export type Subject = "unit" | "troop" | "member" | "leader";

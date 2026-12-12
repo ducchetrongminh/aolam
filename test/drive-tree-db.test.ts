@@ -11,7 +11,7 @@ import {
   seedUnit,
 } from "./helpers";
 
-// ADR 0027: the shape of drive_folder and drive_file, and what a delete does to them.
+// ADR 0029: the shape of drive_folder and drive_file, and what a delete does to them.
 let owner: pg.Client;
 let app: pg.Client;
 let unitId: number;
@@ -125,7 +125,7 @@ describe("drive_folder", () => {
     expect(await count("drive_folder")).toBe(0);
     expect(await count("drive_file")).toBe(0);
   });
-  it("deleting a Đoàn removes its folder rows (files stay on Drive, ADR 0027)", async () => {
+  it("deleting a Đoàn removes its folder rows (files stay on Drive, ADR 0029)", async () => {
     const t = await seedTroop(owner, unitId, { name: "Đoàn Hai" });
     const f = await folder({ subject: "troop", troop: t, slot: "troop", name: "Hai" });
     await file(f);

@@ -24,7 +24,7 @@ import { parseId } from "./ids";
 import { btnPrimary, btnSecondary, card, Field, input, Layout, PageTitle } from "./layout";
 import type { UnitEnv } from "./unit";
 
-// Browsing the unit's files as folders (spec 013, ADR 0027). Every Huynh trưởng may look; what the
+// Browsing the unit's files as folders (spec 013, ADR 0029). Every Huynh trưởng may look; what the
 // rules hide (Sao lưu) answers 404 like a folder that does not exist.
 
 type Ctx = Context<UnitEnv>;
@@ -409,7 +409,7 @@ driveFiles.get("/don-vi/:unit/tep/di/*", async (c) => {
 const MOVES_PER_OPEN = 5;
 
 /**
- * Đoàn sinh folders follow the Đoàn sinh (ADR 0027, AC 9). The place of a member's folder comes from
+ * Đoàn sinh folders follow the Đoàn sinh (ADR 0029, AC 9). The place of a member's folder comes from
  * `member.troop_id`; Drive catches up here, when someone opens the new Đoàn's list (up to 5 folders)
  * or anything inside the member's own folder. Returns true when a row moved.
  */

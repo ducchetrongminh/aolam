@@ -122,9 +122,9 @@ beforeEach(async () => {
 });
 
 describe("status page", () => {
-  it("home has the Google Drive row for every Huynh trưởng", async () => {
+  it("Quản lý đơn vị has the Google Drive row for every Huynh trưởng", async () => {
     for (const e of [MGR, PLAIN]) {
-      const html = await (await get(`/don-vi/${A}`, await login(e))).text();
+      const html = await (await get(`/don-vi/${A}/quan-ly`, await login(e))).text();
       expect(html).toContain(`href="${page()}"`);
     }
   });

@@ -1,4 +1,4 @@
-# 0027. Drive folders: a tree by subject, kept in our database; Drive catches up on open
+# 0029. Drive folders: a tree by subject, kept in our database; Drive catches up on open
 
 - Status: Accepted
 - Date: 2026-12-12

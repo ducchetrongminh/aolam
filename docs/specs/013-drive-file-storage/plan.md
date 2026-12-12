@@ -7,7 +7,7 @@ Spec: `./spec.md` (revised and approved 12/12/2026: folder tree, backup, refresh
 Server-rendered Hono modules behind `unitGuard`, reading and writing through `c.var.unit.tx` (row-level
 security, ADR 0006, 0007), plus a few plain scripts in `public/` for the browser work (compress,
 assemble PDF, resumable upload). ADRs: 0023 connection and token, 0024 upload and view (data part
-superseded), 0025 client compression (all Accepted), 0027 folder tree (Accepted 12/12/2026).
+superseded), 0025 client compression (all Accepted), 0029 folder tree (Accepted 12/12/2026).
 New dependency: pdf.js, vendored, lazy (ADR 0025).
 
 Already done before the revision and kept: the spike (A0: the browser can `PUT` chunks to a session
@@ -20,7 +20,7 @@ module (A3: token refresh, `ensureFolder`, `startUpload`, `verifyFile`, `downloa
   slot, ctx)` → the chain of `{slot, name, subject}` to ensure, `canManageFolder(roles, folder)`,
   `canView(roles, folder)` (`manager_only` → managers), `canCreateChild(folder)` (not in `Sao lưu`).
   Unit-tested on its own; changing the tree changes this file only.
-- **Data (ADR 0027):** migration `0035_drive_tree.sql` drops and recreates `drive_folder` and
+- **Data (ADR 0029):** migration `0036_drive_tree.sql` drops and recreates `drive_folder` and
   `drive_file` (no rows exist), keeps `drive_connection`.
 - **Drive module additions (`src/drive.ts`):** `listChildren(parentId)` (one `files.list`,
   `trashed = false`, fields id, name, mimeType, size), `moveFolder(id, newParent, oldParent)`,
@@ -29,7 +29,7 @@ module (A3: token refresh, `ensureFolder`, `startUpload`, `verifyFile`, `downloa
 - **Folders (`src/drive-folders.ts`):** `ensurePath(tx, drive, plan)` creates missing folders parent
   first under a row lock on `drive_connection`, records `drive_parent_id`; two parallel calls create
   one folder. `children(folder)` = sub-folders and files; for a `doan_sinh` folder, the member
-  folders come from `member.troop_id` (ADR 0027 option 4).
+  folders come from `member.troop_id` (ADR 0029 option 4).
 - **Refresh on open (`src/drive-refresh.ts`):** when a folder is opened and `refreshed_at` is older
   than 60 s: `listChildren`, then set `gone_at` on missing rows, update changed names, move up to
   5 stale member folders; any Drive error (not `DriveLost`) keeps the stored list and shows "chưa cập
@@ -68,7 +68,7 @@ module (A3: token refresh, `ensureFolder`, `startUpload`, `verifyFile`, `downloa
 - **Links to other work:** unit delete (spec 005): best-effort token revoke, then the cascade; Đoàn
   delete (spec 001): folder rows cascade, files stay on Drive; Đoàn sinh / Huynh trưởng delete:
   folder rows cascade; Đoàn sinh transfer (spec 001): nothing in the handler, the folder follows on
-  open (ADR 0027); export (spec 006): token-leak test and a dated note about the backup button;
+  open (ADR 0029); export (spec 006): token-leak test and a dated note about the backup button;
   data terms (`terms-content.ts`, `terms-wording.ts`): files live on the unit's Google Drive, bump
   `TERMS_VERSION` (ADR 0009, 0010 get a dated note); runbook: Google Cloud OAuth app in production,
   redirect URI, `DRIVE_TOKEN_KEY`, rotation, request-count watch.
@@ -77,7 +77,7 @@ module (A3: token refresh, `ensureFolder`, `startUpload`, `verifyFile`, `downloa
   comes before UI code. The earlier flat-list mock-ups are replaced.
 
 ## Data
-ADR 0027. `drive_connection` (kept): unit, account email (**personal data**), encrypted refresh
+ADR 0029. `drive_connection` (kept): unit, account email (**personal data**), encrypted refresh
 token, key version, status. `drive_folder`: subject, slot, name, Drive ids, `manager_only`,
 `refreshed_at`, `gone_at`; names of Đoàn, Đoàn sinh and Huynh trưởng folders are **personal data**.
 `drive_file`: name (can name a child), mime, size, uploader, time, `gone_at`. All with
@@ -138,7 +138,7 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
   Google, Worker streams views with safe headers (Accepted; its data model is superseded by 0027).
 - [ADR 0025](../../decisions/0025-client-side-compression-and-pdf-assembly.md): compress in the
   browser, pdf.js + own PDF writer (Accepted).
-- [ADR 0027](../../decisions/0027-drive-folder-tree-and-subjects.md): folder tree by subject in our
+- [ADR 0029](../../decisions/0029-drive-folder-tree-and-subjects.md): folder tree by subject in our
   database, derived Đoàn sinh placement, refresh on open (Accepted 12/12/2026).
 
 ## Risks

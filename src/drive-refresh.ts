@@ -5,7 +5,7 @@ import { type Drive, DriveError, DriveLost } from "./drive";
 import type { FolderRow } from "./drive-folders";
 import { cleanFileName, cleanFolderName } from "./drive-tree";
 
-// Refresh on opening a folder (spec 013, AC 23, 24; ADR 0027): one `files.list` of the folder, at most
+// Refresh on opening a folder (spec 013, AC 23, 24; ADR 0029): one `files.list` of the folder, at most
 // once a minute, then the app's rows follow Drive: a file or user folder that is gone is marked, a
 // renamed one gets its new name. With `drive.file` Drive lists only what the app made, so a file put
 // there by hand never appears and is never imported. The app's own system folders keep their names.
