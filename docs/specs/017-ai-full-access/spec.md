@@ -30,14 +30,13 @@ Nguyên tắc chung (từ spec 016, áp dụng cho mọi chức năng mới):
 |---|---|---|---|
 | Đoàn sinh (spec 001, 003, 016) | danh sách, chi tiết (trường được phép) | nhập, sửa (đã có từ 016); đổi tình trạng; chuyển Đoàn; bậc đang học, tự học | spec 001 |
 | Đoàn, Đội/Chúng/Đàn (spec 001) | danh sách, thành viên | tạo, đổi tên Đội/Chúng/Đàn; xếp Đoàn sinh vào Đội | spec 001 |
-| Huynh trưởng (spec 002) | danh sách, Huynh trưởng đã nghỉ, chi tiết (trường được phép) | sửa thông tin, đánh dấu nghỉ, đưa lại | spec 002 |
+| Huynh trưởng (spec 002) | danh sách, Huynh trưởng đã nghỉ, chi tiết (trường không phải PII) | sửa thông tin (PO, 12/12/2026); đánh dấu nghỉ, đưa lại | spec 002 |
 | Sĩ số và điểm danh tuần (spec 007) | ngày sinh hoạt, sĩ số, điểm danh, lịch sử | ghi sĩ số gia đình, điểm danh Đoàn | spec 007 |
 | Hoạt động (spec 012) | danh sách, chi tiết, điểm danh | tạo, sửa hoạt động; điểm danh hoạt động | spec 012 |
 | Khí mãnh (spec 011) | danh sách, chi tiết, số lượng | thêm, sửa, đổi số lượng | spec 011 |
 | Lịch âm (spec 014) | đổi ngày dương ↔ âm, ngày lễ, rằm, mùng một | không | ai cũng được |
 | Thông tin đơn vị (spec 002) | tên, địa chỉ, giới thiệu, sổ danh bộ | sửa thông tin | người quản lý |
 | Tệp Drive (spec 013) | cây thư mục, tên, loại, ngày của tệp | tạo thư mục, đổi tên | spec 013 |
-| Báo cáo | tổng hợp (số Đoàn sinh theo Đoàn, tình trạng, tỉ lệ điểm danh theo tuần) | không | theo quyền xem |
 | Hướng dẫn (spec 010) | bài hướng dẫn | không | ai cũng được |
 
 AI cũng nhận biết ứng dụng có những chức năng và trường nào, định dạng ra sao (mở rộng "mô tả dữ liệu" của
@@ -47,15 +46,17 @@ spec 016 cho mọi nhóm trên).
 - Xóa đơn vị, xóa Đoàn sinh, Huynh trưởng, Đoàn, Đội, hoạt động, khí mãnh, tệp; xóa hàng loạt.
 - Đổi quyền hoặc chức vụ; gán người phụ trách Đoàn; duyệt hoặc mời Huynh trưởng vào; đổi link mời.
 - Quản lý kết nối AI; kết nối hoặc ngắt Google Drive; rời đơn vị; gửi góp ý thay người.
-- Tải lên, tải xuống nội dung tệp; xuất toàn bộ dữ liệu đơn vị; xuất hồ sơ một người (chứa dữ liệu cá nhân
-  đầy đủ; người dùng tự xuất trên web).
+- Tải lên, tải xuống nội dung tệp (câu hỏi mở 1); đọc nội dung tệp.
+- Xuất dữ liệu đơn vị, xuất hồ sơ một người (PO, 12/12/2026: không). Ngoại lệ về sau: khi có tính năng xuất
+  đoàn phả ra Google Drive (chưa có, issue riêng), AI được gọi lệnh xuất nhưng **không đọc được file** xuất ra.
 
 ### Dữ liệu cá nhân (PO, 12/12/2026)
 - **Đọc toàn bộ** dữ liệu người cấp xem được trên web, **trừ PII**. Danh sách trường được phép của ADR 0032
-  mở rộng cho mọi trường không phải PII (nơi sinh, quy y, thọ giới, số quyết định… nếu không thuộc PII dưới đây).
+  mở rộng cho mọi trường không phải PII (quy y, thọ giới, số quyết định, số sổ… nếu không thuộc PII dưới đây).
 - **PII là chỉ ghi** (như SĐT, địa chỉ ở spec 016): AI không bao giờ đọc giá trị đang lưu, được nhập mới hoặc
   cập nhật; xem trước chỉ ghi "đã có giá trị, sẽ thay" hoặc "chưa có". PII gồm: SĐT, địa chỉ, email, nơi sinh,
-  họ tên cha mẹ và người giám hộ, số giấy tờ (số sổ, số quyết định).
+  họ tên cha mẹ và người giám hộ. Số quyết định cấp bậc, trại và số sổ gia đình, số sổ BHD **không** phải PII
+  (không phải số CCCD; ứng dụng không lưu CCCD): AI đọc và ghi được (PO, 12/12/2026).
 - **Họ tên và ngày sinh của Đoàn sinh, Huynh trưởng: đọc được** (đề xuất, câu hỏi mở 1): AI cần tên để lập
   danh sách, điểm danh, phát hiện trùng; không có tên thì không làm được việc nào. Tên không vào nhật ký.
 - Điều khoản dữ liệu và mẫu đồng ý phụ huynh (spec 016 T7) nêu: AI thấy tên, điểm danh, hoạt động của trẻ.
@@ -69,7 +70,7 @@ spec 016 cho mọi nhóm trên).
 - Là Huynh trưởng, tôi muốn nhờ AI ghi sĩ số và điểm danh từ danh sách tôi dán vào, để khỏi bấm từng em.
 - Là Đoàn trưởng, tôi muốn nhờ AI tạo hoạt động và điểm danh từ ảnh chụp tờ giấy, để ghi nhanh sau buổi sinh hoạt.
 - Là Thủ quỹ hoặc người giữ khí mãnh, tôi muốn nhờ AI nhập danh sách khí mãnh từ file lộn xộn.
-- Là Thư ký, tôi muốn hỏi AI "Đoàn nào vắng nhiều nhất tháng này" để lập báo cáo.
+- Là Thư ký, tôi muốn hỏi AI "Đoàn nào vắng nhiều nhất tháng này"; AI tự tính từ dữ liệu đọc được.
 - Là người quản lý, tôi muốn chọn AI được làm nhóm việc nào, để giới hạn rủi ro.
 - Là người quản lý, tôi muốn thấy AI đã đổi gì ở mọi chức năng trong nhật ký.
 
@@ -85,7 +86,7 @@ Phạm vi và quyền
 - [ ] KHI `tools/list` được gọi THÌ không có công cụ xóa, đổi chức vụ, duyệt người vào, quản lý kết nối,
   tải lên, xuất dữ liệu (kiểm thử: tên công cụ cố định, thêm công cụ phải sửa kiểm thử).
 - [ ] KHI AI gọi công cụ đọc THÌ không phản hồi nào chứa PII; kiểm thử gài sẵn giá trị PII (SĐT, địa chỉ,
-  email, nơi sinh, cha mẹ, số giấy tờ) ở mọi nhóm rồi quét mọi phản hồi: không có.
+  email, nơi sinh, cha mẹ) ở mọi nhóm rồi quét mọi phản hồi: không có.
 - [ ] KHI AI gửi PII hợp lệ THÌ xem trước hiện giá trị mới, xác nhận thì ghi; không hiện giá trị cũ; nhật ký
   chỉ ghi tên trường đã đổi.
 
@@ -93,7 +94,6 @@ Phạm vi và quyền
 - [ ] KHI AI đọc danh sách (Huynh trưởng, hoạt động, khí mãnh, sĩ số, tệp) THÌ kết quả khớp với trang web
   tương ứng, có phân trang và giới hạn số dòng mỗi lần.
 - [ ] KHI AI đổi ngày dương ↔ âm THÌ kết quả khớp trang lịch âm (spec 014) với cùng ngày.
-- [ ] KHI AI xin báo cáo tổng hợp THÌ số liệu khớp trang web cùng bộ lọc.
 
 Ghi qua xem trước + xác nhận (mọi nhóm)
 - [ ] KHI AI gửi thay đổi ở bất kỳ nhóm nào THÌ chỉ nhận kết quả xem trước (cũ → mới từng trường, số bản
@@ -131,23 +131,21 @@ Giao diện
 
 ## Ngoài phạm vi
 - Mọi mục "AI không bao giờ làm" ở trên.
+- Xuất đoàn phả ra Google Drive qua AI: chờ tính năng xuất ra Drive trên web có đã.
 - Chức năng chưa có trên web (AI không có việc web không có).
-- Xóa bản ghi, dù từng cái một (xem câu hỏi mở 1).
+- Xóa bản ghi, dù từng cái một (PO, 12/12/2026: không cho).
 - Đọc ảnh, tệp trên Drive để AI phân tích; tải lên qua AI.
 - Việc tự chạy theo lịch, không người giám sát.
 - Quyền riêng cho AI vượt quyền người dùng.
 - Chức năng spec 015-drive-in-features (ảnh trong hoạt động) cho tới khi spec đó ra mắt.
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. **Họ tên, ngày sinh có là PII không?** Đề xuất: không, AI đọc được (cần để làm việc). Nếu PO muốn coi là
-   PII thì AI không lập được danh sách hay điểm danh theo tên.
-2. **Xóa**: giữ cấm hoàn toàn mọi lệnh xóa, hay cho xóa từng bản ghi ít nguy hiểm (hoạt động, khí mãnh) qua
-   xem trước + xác nhận? Đề xuất: cấm hết ở spec này.
-3. **Ai cấp kết nối và mặc định phạm vi**: giữ "chỉ người quản lý cấp" như 016, hay mọi Huynh trưởng cấp được
-   với quyền của mình? Mặc định khi cấp: bật hết, hay chỉ bật nhóm người cấp chọn? Đề xuất: mọi Huynh trưởng
-   cấp được, mặc định tắt hết, người cấp tự bật.
-4. **Huynh trưởng**: cho AI đọc danh sách và sửa thông tin, hay chỉ đọc? Đề xuất: đọc danh sách (tên, chức vụ,
-   Đoàn), không sửa.
-5. **Xuất dữ liệu / hồ sơ một người**: giữ cấm (đề xuất), hay cho AI nhận liên kết để người dùng tự tải về?
-6. **Báo cáo tổng hợp**: có cần thêm các báo cáo ngoài số liệu web đã có (vd. xu hướng điểm danh nhiều tháng)?
-7. **Tệp Drive**: chỉ đọc cây thư mục, hay cho tạo và đổi tên như bảng trên? Đề xuất: chỉ đọc.
+Đã trả lời (PO, 12/12/2026), đã đưa vào các mục trên: không xóa từng bản ghi; mọi Huynh trưởng cấp được kết
+nối; được sửa Huynh trưởng; không xuất dữ liệu (trừ xuất ra Drive về sau, AI không đọc file); Tệp Drive cho
+đọc, tạo thư mục, đổi tên; đọc mọi dữ liệu trừ PII, PII chỉ ghi; bỏ nhóm "báo cáo" (AI tự tính từ dữ liệu đọc).
+
+Còn lại:
+1. **Tải lên tệp qua AI**: đề xuất không, vì app chat AI chỉ chuyển văn bản qua MCP, không chuyển file; và
+   file hay là ảnh giấy tờ của trẻ. Muốn có thì làm spec riêng. PO đồng ý không?
+2. **Họ tên, ngày sinh không phải PII** (AI đọc được, cần để lập danh sách và điểm danh). PO đồng ý không?
+3. **Mặc định phạm vi lúc cấp**: tắt hết, người cấp tự bật (đề xuất), hay bật hết?
