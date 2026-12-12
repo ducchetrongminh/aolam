@@ -1,9 +1,7 @@
 # Tasks 009: Export a person's record
 
-Plan: `./plan.md`. Tick a task in the PR that completes it. T1 to T7 do not need ADR 0020; T8
-onward need it Accepted. ADR 0019 before T1. Spec 009 open questions: 4 (Đoàn sinh lên Huynh trưởng giữ
-số)
-before T3 is merged. Answered: ngành Thanh keeps 4 bậc; terms re-consent is issue #86.
+Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0019 and 0020 are Accepted and the spec has no open question. Out of scope, own issues:
+terms re-consent (#86), Đoàn sinh → Huynh trưởng conversion (#87).
 
 - [ ] T1 Camp year → date: migration (1 January of the year), schema, forms, rules, spec 003
   import columns, spec 006 export columns; amend specs 001, 003, 006 headers — covers S2b

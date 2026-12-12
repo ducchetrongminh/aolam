@@ -1,9 +1,9 @@
 # Spec 009: Export a person's record (Xuất hồ sơ một người)
 
 Trạng thái: Approved
-Phê duyệt: PO duyệt nội dung ngày 11/12/2026 (yêu cầu lập kế hoạch); chính thức khi PO merge PR này
+Phê duyệt: PO duyệt nội dung và các ADR 0019, 0020 ngày 12/12/2026; chính thức khi PO merge https://github.com/ducchetrongminh/aolam/pull/84
 Sửa đổi 12/12/2026 (PO, lần 2): giữ 4 bậc ngành Thanh; số danh bộ một dãy chung, không trùng, không đặt lại theo năm, chỉ người đã phát nguyện được tự điền (Đoàn sinh và Huynh trưởng). Sửa đổi 12/12/2026 (PO): Huynh trưởng nhập được quá trình tu học lúc còn là Đoàn sinh; trại Đoàn sinh lưu ngày thay năm; số danh bộ Gia đình tự điền, đơn vị chỉnh định dạng; số quyết định không bắt buộc.
-Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/86 (hỏi lại khi điều khoản đổi, làm riêng); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu cho chủ thể dữ liệu); issue https://github.com/ducchetrongminh/aolam/issues/48 (xuất để in đoàn phả); spec 001 (Đoàn sinh); spec 002 (Huynh trưởng); spec 003 (nhập Excel: cột trại đổi từ năm sang ngày); spec 006 (xuất cả đơn vị ra Excel); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0015 (mã số nguyên)
+Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/86 (hỏi lại khi điều khoản đổi, làm riêng); issue https://github.com/ducchetrongminh/aolam/issues/87 (chuyển Đoàn sinh lên Huynh trưởng, làm riêng); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu cho chủ thể dữ liệu); issue https://github.com/ducchetrongminh/aolam/issues/48 (xuất để in đoàn phả); spec 001 (Đoàn sinh); spec 002 (Huynh trưởng); spec 003 (nhập Excel: cột trại đổi từ năm sang ngày); spec 006 (xuất cả đơn vị ra Excel); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0015 (mã số nguyên)
 
 ## Tại sao
 Hai nhu cầu, cùng một việc: lấy hồ sơ của **một người** ra tệp.
@@ -49,7 +49,7 @@ Thêm vào hồ sơ (nhập ở form sửa Đoàn sinh và form sửa Huynh trư
 - **Một dãy số chung** cho cả đơn vị (Đoàn sinh và Huynh trưởng), **không đặt lại theo năm**. Cả Đoàn sinh và Huynh trưởng đều có số (PO, 12/12/2026).
 - Đơn vị đặt **định dạng** một lần trong cài đặt đơn vị (Thường vụ, Quản trị viên): tiền tố, số chữ số của phần số, và số bắt đầu. Ví dụ tiền tố "ĐS-", 3 chữ số, bắt đầu 1 cho "ĐS-001, ĐS-002, …". Có xem trước 3 số đầu.
 - **Chỉ người đã phát nguyện mới được tự điền số** (PO): KHI lưu một Đoàn sinh hoặc Huynh trưởng có ngày phát nguyện mà chưa có số THÌ ứng dụng **tự điền** số kế tiếp của dãy (thêm mới, sửa, hay nhập Excel). Chưa có ngày phát nguyện thì không tự điền. Người sửa vẫn thấy và sửa tay được số vừa điền ngay trên form.
-- **Đoàn sinh lên Huynh trưởng giữ số cũ** (PO). Ứng dụng hiện chưa có việc "lên Huynh trưởng": Huynh trưởng là một hồ sơ mới. Xem câu hỏi mở 4.
+- **Đoàn sinh lên Huynh trưởng giữ số cũ** (PO). Ứng dụng hiện chưa có việc "lên Huynh trưởng": Huynh trưởng là một hồ sơ mới. Làm ở issue https://github.com/ducchetrongminh/aolam/issues/87 (câu hỏi mở 4).
 - **Không được trùng** (PO): trong một đơn vị mỗi số chỉ có một người, cả Đoàn sinh lẫn Huynh trưởng (kể cả người đã nghỉ, đã chuyển đi, để số không bị cấp lại cho người khác). Sửa tay thành số của người khác thì từ chối, báo tên người đang giữ số đó. So sánh bỏ qua chữ hoa, chữ thường và khoảng trắng đầu cuối. Số tự điền bỏ qua số đã có người giữ.
 - Số đã điền **sửa tay được** bất kỳ lúc nào, và xóa trống được. Sửa tay không làm đổi dãy tự động. Xóa ngày phát nguyện không xóa số đã có.
 - Nút **"Điền số danh bộ cho người chưa có"** (người quản lý): điền cho mọi Đoàn sinh và Huynh trưởng đã phát nguyện còn trống, theo thứ tự ngày phát nguyện rồi mã; có hỏi xác nhận kèm số người sẽ được điền.
@@ -111,10 +111,9 @@ Lưu thêm
 - Chủ thể dữ liệu tự tải: họ không đăng nhập; Huynh trưởng tải và gửi.
 - Cập nhật hồ sơ đánh giá tác động xử lý dữ liệu (PO, 11/12/2026: khỏi).
 
-## Câu hỏi mở (PO trả lời trước khi `/build`)
+## Câu hỏi mở
 Đã trả lời 12/12/2026: hồ sơ Huynh trưởng giữ như trang chi tiết; trại lưu ngày; số quyết định không bắt buộc; **giữ 4 bậc ngành Thanh (Hòa, Minh, Kiến, Trực)**, mẫu in đủ 12 bậc; điều khoản: chỉ đổi chữ ở spec này, việc hỏi lại làm ở issue #86; số danh bộ một dãy chung, không trùng, chỉ người đã phát nguyện được tự điền, Huynh trưởng cũng có số.
 
-4. **Đoàn sinh lên Huynh trưởng giữ số cũ**: hiện không có chức năng này; người lên Huynh trưởng được thêm thành hồ sơ Huynh trưởng mới, còn hồ sơ Đoàn sinh cũ vẫn giữ số, nên nhập lại số cũ sẽ bị từ chối vì trùng. Hai cách:
-   - **(a) Khuyến nghị**: thêm nút **"Chuyển lên Huynh trưởng"** trên trang Đoàn sinh (người quản lý). Cùng một hồ sơ đổi loại: giữ nguyên mã, số danh bộ, pháp danh, ngày sinh, ngày vào, phát nguyện, Quy y, bậc và trại lúc còn là Đoàn sinh; bỏ Đoàn, Đội/Chúng/Đàn, phụ huynh. Đây cũng là cách Huynh trưởng có sẵn quá trình tu học lúc còn là Đoàn sinh mà không phải nhập lại. Là tính năng lớn, đụng spec 001, 002 và ADR 0011: nên làm spec riêng (me tạo issue), spec 009 chỉ cần số danh bộ không đổi khi đổi loại.
-   - **(b)** Ở form thêm Huynh trưởng có ô "Từng là Đoàn sinh của đơn vị": chọn người, ứng dụng chuyển số sang hồ sơ mới và xóa số ở hồ sơ Đoàn sinh cũ (hồ sơ cũ chuyển sang "Đã chuyển đi"). Nhỏ hơn, nhưng để lại hai hồ sơ cho một người.
-   Chọn (a) hay (b)? Trong lúc chờ, Huynh trưởng nhập số cũ của Đoàn sinh phải xóa số ở hồ sơ Đoàn sinh trước.
+4. Đã trả lời 12/12/2026: Đoàn sinh lên Huynh trưởng làm theo cách (a), nút "Chuyển lên Huynh trưởng" đổi loại cùng hồ sơ, làm ở issue https://github.com/ducchetrongminh/aolam/issues/87. Spec 009 chỉ yêu cầu số danh bộ không đổi khi đổi loại. Đến khi issue đó xong, Huynh trưởng muốn giữ số cũ phải xóa số ở hồ sơ Đoàn sinh trước rồi nhập tay.
+
+Không còn câu hỏi mở.

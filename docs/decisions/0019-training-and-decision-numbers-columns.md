@@ -1,8 +1,8 @@
 # 0019. Where to store decision numbers, camp dates and Huynh trưởng training
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #84)
 
 ## Context
 Spec 009 prints the unit's đoàn phả page: for every bậc and every training camp a date and a

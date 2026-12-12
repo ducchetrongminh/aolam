@@ -1,8 +1,7 @@
 # Plan 009: Export a person's record
 
 Spec: `./spec.md`. Builds on plans 001 and 002 (members, forms), 006 (`src/export.tsx`,
-`src/xlsx-write.ts`) and ADRs 0006, 0013, 0015, 0016. **Needs ADR 0019 and ADR 0020 Accepted
-before `/build`** (both Proposed in this PR).
+`src/xlsx-write.ts`) and ADRs 0006, 0013, 0015, 0016. ADR 0019 and ADR 0020 are **Accepted** (PO, 2026-12-12).
 
 ## Approach
 Three layers, bottom up.

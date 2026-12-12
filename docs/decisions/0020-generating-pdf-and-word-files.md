@@ -1,8 +1,8 @@
 # 0020. Generating PDF and Word files for a person's record
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #84)
 
 ## Context
 Spec 009 sends one A4 page per person as `.pdf` and `.docx`, same content and layout, Vietnamese
