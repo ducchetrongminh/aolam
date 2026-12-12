@@ -93,7 +93,7 @@ Phạm vi và quyền
   trưởng điểm danh Đoàn khác) THÌ AI bị từ chối V với cùng lý do.
 - [ ] KHI AI của đơn vị X gọi bất kỳ công cụ nào với mã bản ghi của đơn vị Y THÌ không đọc hay ghi được gì.
 - [ ] KHI `tools/list` được gọi THÌ không có công cụ xóa, đổi chức vụ, duyệt người vào, quản lý kết nối,
-  tải lên, xuất dữ liệu (kiểm thử: tên công cụ cố định, thêm công cụ phải sửa kiểm thử).
+  xuất dữ liệu, đọc nội dung tệp (kiểm thử: tên công cụ cố định, thêm công cụ phải sửa kiểm thử).
 - [ ] KHI AI gọi công cụ đọc THÌ không phản hồi nào chứa PII; kiểm thử gài sẵn giá trị PII (SĐT, địa chỉ,
   email, nơi sinh, cha mẹ) ở mọi nhóm rồi quét mọi phản hồi: không có.
 - [ ] KHI AI gửi PII hợp lệ THÌ xem trước hiện giá trị mới, xác nhận thì ghi; không hiện giá trị cũ; nhật ký
