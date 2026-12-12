@@ -124,7 +124,7 @@ const UpcomingCard = (p: { h: HomeData; base: string }) => (
               <span class="min-w-0">
                 <a
                   href={`${p.base}/hoat-dong/${a.id}`}
-                  class="block text-lg font-semibold hover:underline"
+                  class="flex min-h-11 items-center text-lg font-semibold hover:underline"
                 >
                   {a.name}
                   <span class="sr-only">, {dateRange(a.startsOn, a.endsOn)}</span>
@@ -207,8 +207,11 @@ export const HomePage = (p: {
       {p.alone && (
         <p class={`${notice} mt-4`} role="note">
           <strong>Cảnh báo.</strong> Đơn vị chỉ có một người quản lý. Nếu bạn mất tài khoản Google,
-          không ai quản lý được đơn vị.{" "}
-          <a href={`${base}/huynh-truong`} class="font-semibold text-amber-900 underline">
+          không ai quản lý được đơn vị.
+          <a
+            href={`${base}/huynh-truong`}
+            class="flex min-h-12 items-center font-semibold text-amber-900 underline"
+          >
             Gán thêm người quản lý
           </a>
         </p>
