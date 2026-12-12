@@ -1,6 +1,6 @@
 # Spec 009: Export a person's record (Xuất hồ sơ một người)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: PO duyệt nội dung và các ADR 0019, 0020 ngày 12/12/2026; chính thức khi PO merge https://github.com/ducchetrongminh/aolam/pull/84
 Sửa đổi 12/12/2026 (PO, lần 2): giữ 4 bậc ngành Thanh; số danh bộ một dãy chung, không trùng, không đặt lại theo năm, chỉ người đã phát nguyện được tự điền (Đoàn sinh và Huynh trưởng). Sửa đổi 12/12/2026 (PO): Huynh trưởng nhập được quá trình tu học lúc còn là Đoàn sinh; trại Đoàn sinh lưu ngày thay năm; số danh bộ Gia đình tự điền, đơn vị chỉnh định dạng; số quyết định không bắt buộc.
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/86 (hỏi lại khi điều khoản đổi, làm riêng); issue https://github.com/ducchetrongminh/aolam/issues/87 (chuyển Đoàn sinh lên Huynh trưởng, làm riêng); issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu cho chủ thể dữ liệu); issue https://github.com/ducchetrongminh/aolam/issues/48 (xuất để in đoàn phả); spec 001 (Đoàn sinh); spec 002 (Huynh trưởng); spec 003 (nhập Excel: cột trại đổi từ năm sang ngày); spec 006 (xuất cả đơn vị ra Excel); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0015 (mã số nguyên)
