@@ -1,6 +1,6 @@
 # Spec 015: Unit home (Trang chủ đơn vị)
 
-Trạng thái: Approved
+Trạng thái: Implemented
 Phê duyệt: 12/12/2026, PO duyệt trong PR của spec này (trả lời mọi câu hỏi mở; cho build cùng PR)
 Liên quan: spec 002 (đơn vị, người quản lý, điểm đến sau đăng nhập); spec 004 (trang giới thiệu dự án
 ở `/`, không đổi); spec 007 (sĩ số, điểm danh hằng tuần); spec 011 (Khí mãnh); spec 012 (hoạt động);
