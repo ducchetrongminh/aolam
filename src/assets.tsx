@@ -12,6 +12,7 @@ import {
   parseAssetForm,
   parseQuantity,
 } from "./asset-rules";
+import { insertAsset, saveQuantity, updateAsset } from "./asset-write";
 import { asset, member, troop } from "./db/schema";
 import { parseId } from "./ids";
 import {
@@ -691,16 +692,7 @@ assetRoutes.post("/don-vi/:unit/khi-manh/them", async (c) => {
       400,
     );
   const v = parsed.values;
-  await c.var.unit.tx.insert(asset).values({
-    unitId: c.var.unit.unitId,
-    troopId: v.troopId,
-    name: v.name,
-    kind: v.kind,
-    quantity: v.quantity,
-    location: v.location,
-    note: v.note,
-    savedBy: c.var.unit.leader.id,
-  });
+  await insertAsset(c.var.unit.tx, c.var.unit.unitId, c.var.unit.leader.id, v);
   return c.redirect(tabHref(c, v.troopId, ""), 303);
 });
 
@@ -771,19 +763,7 @@ assetRoutes.post("/don-vi/:unit/khi-manh/:id", async (c) => {
     );
   const v = parsed.values;
   if (!canEditAsset(c.var.unit.roles, v.troopId)) return forbidden(c); // moving into a Thuộc về they may not write
-  await c.var.unit.tx
-    .update(asset)
-    .set({
-      troopId: v.troopId,
-      name: v.name,
-      kind: v.kind,
-      quantity: v.quantity,
-      location: v.location,
-      note: v.note,
-      savedBy: c.var.unit.leader.id,
-      savedAt: new Date(),
-    })
-    .where(eq(asset.id, r.id));
+  await updateAsset(c.var.unit.tx, r.id, c.var.unit.leader.id, v);
   return c.redirect(tabHref(c, v.troopId, ""), 303);
 });
 
@@ -801,10 +781,7 @@ assetRoutes.post("/don-vi/:unit/khi-manh/:id/so-luong", async (c) => {
       ? Math.max(0, r.quantity + Number(step))
       : parseQuantity(body.so_luong);
   if (next === undefined || next > 1_000_000) return c.redirect(tabHref(c, r.troopId, ""), 303);
-  await c.var.unit.tx
-    .update(asset)
-    .set({ quantity: next, savedBy: c.var.unit.leader.id, savedAt: new Date() })
-    .where(eq(asset.id, r.id));
+  await saveQuantity(c.var.unit.tx, r.id, c.var.unit.leader.id, next);
   return c.redirect(tabHref(c, r.troopId, ""), 303);
 });
 
