@@ -40,6 +40,7 @@ rule is unclear.
 | Add or create form, labels, validation, buttons | `form.md`, `text-field.md` |
 | Primary, secondary buttons; labels; disabled | `button.md` |
 | Nothing to show yet, first-use, no results | `empty-state.md` |
+| Tick one or many; parent with children (partial state) | `checkbox.md` |
 | Message next to a field or item | `inline-message.md` |
 | Message for a section (restricted, warning) | `section-message.md` |
 | Confirm or short task over the page | `modal-dialog.md` |
