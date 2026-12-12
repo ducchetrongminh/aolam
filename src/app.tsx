@@ -1,4 +1,5 @@
 import { type ErrorHandler, Hono } from "hono";
+import { contextStorage } from "hono/context-storage";
 import { HTTPException } from "hono/http-exception";
 import { type AppEnv, auth, recentUnits, sessionMiddleware } from "./auth";
 import { createUnitRoutes } from "./create-unit";
@@ -59,6 +60,7 @@ app.use(async (c, next) => {
   c.set("env", parseEnv(c.env));
   await next();
 });
+app.use(contextStorage());
 app.use(sessionMiddleware);
 app.use(sentBanner);
 app.use(recentUnits);

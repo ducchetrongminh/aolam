@@ -32,7 +32,7 @@ test("Khí mãnh: add, change quantity, tabs, delete, delete a Đoàn with asset
 
     // Home row, then the empty list.
     await page.goto(`${base}/`);
-    await page.getByRole("link", { name: "Khí mãnh" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Khí mãnh" }).click();
     await expect(page.getByText("Chưa có khí mãnh nào.")).toBeVisible();
     await checkPhoneLayout(page);
 

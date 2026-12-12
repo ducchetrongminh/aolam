@@ -759,31 +759,34 @@ function PickPlace(p: {
   province?: { code: string; name: string };
   communes?: { code: string; name: string }[];
 }) {
+  // One page (gh #112): choosing a tỉnh reloads this page with the phường/xã list below it;
+  // choosing a phường/xã goes on. The button is the fallback when scripts are off.
   return (
     <Layout title="Tạo đơn vị mới" loggedIn>
-      <PageTitle>{p.province ? "Đơn vị ở phường/xã nào?" : "Đơn vị ở tỉnh/thành nào?"}</PageTitle>
+      <PageTitle>Đơn vị ở đâu?</PageTitle>
       <form method="get" action="/tao-don-vi" class="mt-2">
-        {p.province ? (
-          <>
-            <input type="hidden" name="tinh" value={p.province.code} />
-            <p class="text-stone-600">{p.province.name}</p>
-            <label class="mt-4 block font-semibold">
-              Phường / xã
-              <select name="xa" class={input}>
-                <option value="">Chọn phường/xã</option>
-                {p.communes?.map((c) => (
-                  <option value={c.code}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-          </>
-        ) : (
+        <label class="mt-4 block font-semibold">
+          Tỉnh / thành phố
+          <select
+            name="tinh"
+            class={input}
+            onchange="if(this.form.xa)this.form.xa.value='';this.form.submit()"
+          >
+            <option value="">Chọn tỉnh/thành phố</option>
+            {p.provinces.map((x) => (
+              <option value={x.code} selected={x.code === p.province?.code}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {p.province && (
           <label class="mt-4 block font-semibold">
-            Tỉnh / thành phố
-            <select name="tinh" class={input}>
-              <option value="">Chọn tỉnh/thành phố</option>
-              {p.provinces.map((x) => (
-                <option value={x.code}>{x.name}</option>
+            Phường / xã
+            <select name="xa" class={input} onchange="if(this.value)this.form.submit()">
+              <option value="">Chọn phường/xã</option>
+              {p.communes?.map((c) => (
+                <option value={c.code}>{c.name}</option>
               ))}
             </select>
           </label>
@@ -792,10 +795,7 @@ function PickPlace(p: {
           Tiếp tục
         </button>
       </form>
-      <a
-        href={p.province ? "/tao-don-vi" : "/don-vi-cua-toi"}
-        class={`${btnSecondary} mt-3 w-full md:w-auto`}
-      >
+      <a href="/don-vi-cua-toi" class={`${btnSecondary} mt-3 w-full md:w-auto`}>
         Quay lại
       </a>
     </Layout>

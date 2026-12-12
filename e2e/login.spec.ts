@@ -23,7 +23,12 @@ test("log in lands in my only unit; menu works; log out", async ({ page }, testI
     await checkPhoneLayout(page);
     await page.screenshot({ path: `test-results/unit-home-${testInfo.project.name}.png` });
 
-    await page.getByRole("link", { name: "Đơn vị", exact: true }).click();
+    await expect(page.getByRole("link", { name: "GĐPT Thử Nghiệm" }).first()).toHaveAttribute(
+      "href",
+      `/don-vi/${id}`,
+    );
+    await page.getByText("Khác").click();
+    await page.getByRole("link", { name: "Đơn vị của tôi" }).click();
     await expect(page.getByRole("link", { name: "GĐPT Thử Nghiệm" })).toBeVisible();
     await checkPhoneLayout(page);
     await page.screenshot({ path: `test-results/my-units-${testInfo.project.name}.png` });

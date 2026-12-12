@@ -80,9 +80,11 @@ describe("pages (C2, C3)", () => {
     const p1 = await (await get("/tao-don-vi")).text();
     expect((p1.match(/<option value="\d+"/g) ?? []).length).toBe(34);
     expect(p1).toContain("Thành phố Hà Nội");
+    expect(p1).not.toContain("Phường / xã"); // the commune list shows only after a tỉnh
     const p2 = await (await get(`/tao-don-vi?tinh=${HN}`)).text();
-    expect(p2).toContain("Phường Ba Đình");
-    expect(p2).not.toContain("Cao Bằng");
+    expect(p2).toContain("Phường Ba Đình"); // same page: tỉnh stays, phường/xã added
+    expect(p2).toContain(`<option value="${HN}" selected`);
+    expect(p2).toContain("Phường / xã");
     const p3 = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}`)).text();
     expect(p3).toContain('action="/tao-don-vi"');
     expect(p3).toContain("Thông tin đơn vị");

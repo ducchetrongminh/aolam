@@ -14,13 +14,13 @@ test("create a unit end to end", async ({ page }, testInfo) => {
     await expect(page).toHaveURL("/don-vi-cua-toi");
     await page.getByRole("link", { name: "Tạo đơn vị mới" }).click();
 
-    await expect(page.getByRole("heading", { name: "Đơn vị ở tỉnh/thành nào?" })).toBeVisible();
-    await page.getByLabel("Tỉnh / thành phố").selectOption({ label: "Thành phố Huế" });
+    // One page: tỉnh, then phường/xã appears on the same page, then the unit info.
+    await expect(page.getByRole("heading", { name: "Đơn vị ở đâu?" })).toBeVisible();
+    await expect(page.getByLabel("Phường / xã")).toBeHidden();
     await checkPhoneLayout(page);
-    await page.getByRole("button", { name: "Tiếp tục" }).click();
-    await expect(page.getByRole("heading", { name: "Đơn vị ở phường/xã nào?" })).toBeVisible();
+    await page.getByLabel("Tỉnh / thành phố").selectOption({ label: "Thành phố Huế" });
+    await expect(page.getByLabel("Phường / xã")).toBeVisible();
     await page.getByLabel("Phường / xã").selectOption({ label: "Phường Thuận Hóa" });
-    await page.getByRole("button", { name: "Tiếp tục" }).click();
 
     // Step 2: unit info. Errors first: nothing filled in.
     await expect(page.getByRole("heading", { name: "Thông tin đơn vị" })).toBeVisible();
