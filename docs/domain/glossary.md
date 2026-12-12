@@ -99,6 +99,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Người quản lý | `isManager` | Thường vụ hoặc Quản trị viên: duyệt người vào, gán chức vụ, phụ trách Đoàn (PO, spec 002). |
 | Trạng thái Huynh trưởng | `Member.status` | Đang sinh hoạt / Đã nghỉ; chỉ Đang sinh hoạt mới đăng nhập được (PO, spec 002). |
 | Đơn vị của tôi | `MyUnits` | Trang liệt kê các đơn vị mình đang sinh hoạt và yêu cầu đang chờ; chuyển đơn vị như Slack (PO, spec 002). |
+| Hướng dẫn sử dụng | `GUIDE` (`src/guide-content.ts`), trang `/huong-dan` | Các bài hướng dẫn từng bước bằng tiếng Việt, đọc được khi chưa đăng nhập, có ô tìm và hình chụp dữ liệu giả (spec 010). Spec đổi hành vi của màn hình nào thì sửa bài tương ứng trong `src/guide-content.ts` cùng lúc. |
 | Đơn vị đang mở | `currentUnit` | Đơn vị mà trang đang hiện; mỗi trang ghi rõ đơn vị của nó, không lấy từ trang khác (spec 002). |
 | Phiên đăng nhập | `session` | Một lần đăng nhập trên một điện thoại: chỉ giữ email, hết hạn sau 30 ngày không dùng, xóa khi đăng xuất (ADR 0008). |
 | Đơn vị mở gần đây | `recent_units` | Cookie trên máy ghi các đơn vị đã mở gần nhất, để chọn đơn vị sau khi đăng nhập; không cấp quyền gì (spec 002). |

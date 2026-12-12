@@ -21,6 +21,17 @@ export const success = "rounded-2xl bg-brand-100 p-4 text-base text-stone-900";
 export const noticeOk =
   "rounded-2xl border border-brand-100 bg-brand-50 p-4 text-base text-stone-800";
 
+const navLink =
+  "inline-flex min-h-12 items-center rounded-xl px-2 text-stone-700 hover:bg-stone-100 md:px-3";
+const menuItem =
+  "flex min-h-12 items-center rounded-lg px-3 text-left text-base font-medium text-stone-800 hover:bg-stone-100";
+
+// Closes the header's "Khác" menu on a click outside it or on Escape (spec 010).
+const CLOSE_MENU = `(function(){var d=document.getElementById("more-menu");if(!d)return;
+document.addEventListener("click",function(e){if(d.open&&!d.contains(e.target))d.open=false});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.open){d.open=false;d.querySelector("summary").focus()}});
+})();`;
+
 // A text link that is still a 44px+ tap target.
 export const linkBtn =
   "inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl px-3 text-base font-semibold text-brand-700 underline";
@@ -119,7 +130,7 @@ export function Layout(props: {
       </head>
       <body class="flex min-h-screen flex-col bg-white text-lg text-stone-900 antialiased">
         <header class="border-b border-stone-200">
-          <div class="flex w-full flex-wrap items-center gap-x-2 px-4 py-2 md:px-8">
+          <div class="flex w-full flex-wrap items-center gap-x-1 px-3 py-2 md:gap-x-2 md:px-8">
             <a
               href="/"
               class="mr-auto inline-flex min-h-12 items-center gap-2 text-lg font-bold text-brand-700"
@@ -128,28 +139,31 @@ export function Layout(props: {
               Áo Lam
             </a>
             {props.loggedIn && (
-              <nav class="flex items-center gap-1 text-base font-medium">
-                <a
-                  href="/don-vi-cua-toi"
-                  class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
-                >
-                  Đơn vị của tôi
+              <nav class="flex items-center text-base font-medium md:gap-1">
+                <a href="/don-vi-cua-toi" class={navLink}>
+                  Đơn vị
                 </a>
-                <a
-                  href="/gop-y"
-                  id="feedback-link"
-                  class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
-                >
-                  Góp ý
+                <a href="/huong-dan" class={navLink}>
+                  Hướng dẫn
                 </a>
-                <form method="post" action="/dang-xuat">
-                  <button
-                    type="submit"
-                    class="inline-flex min-h-12 items-center rounded-xl px-3 text-stone-700 hover:bg-stone-100"
+                {/* "Khác" keeps the header on one line on a phone (spec 010); closed by a click outside. */}
+                <details id="more-menu" class="relative">
+                  <summary
+                    class={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
                   >
-                    Đăng xuất
-                  </button>
-                </form>
+                    Khác ▾
+                  </summary>
+                  <div class="absolute right-0 top-12 z-10 min-w-44 rounded-xl border border-stone-300 bg-white p-1 shadow-lg">
+                    <a href="/gop-y" id="feedback-link" class={menuItem}>
+                      Góp ý
+                    </a>
+                    <form method="post" action="/dang-xuat">
+                      <button type="submit" class={`${menuItem} w-full`}>
+                        Đăng xuất
+                      </button>
+                    </form>
+                  </div>
+                </details>
               </nav>
             )}
           </div>
@@ -160,9 +174,16 @@ export function Layout(props: {
           {props.children}
         </main>
         {props.loggedIn && <script dangerouslySetInnerHTML={{ __html: COLLECTOR }} />}
+        {props.loggedIn && <script dangerouslySetInnerHTML={{ __html: CLOSE_MENU }} />}
         {props.footer && (
           <footer class="border-t border-stone-200 px-4 py-5 text-center text-sm text-stone-500">
-            Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
+            <a
+              href="/huong-dan"
+              class="inline-flex min-h-12 items-center font-semibold text-brand-700 underline"
+            >
+              Hướng dẫn sử dụng
+            </a>
+            <p>Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.</p>
           </footer>
         )}
       </body>

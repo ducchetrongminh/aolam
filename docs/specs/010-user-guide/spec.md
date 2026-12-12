@@ -34,20 +34,20 @@ Chung:
 - Là người vận hành, tôi muốn gửi một đường link cho người hỏi thay vì trả lời lại từng lần.
 
 ## Tiêu chí chấp nhận
-- [ ] KHI chưa đăng nhập VÀ mở trang mục lục hoặc một bài THÌ xem được đầy đủ, không bị chuyển sang đăng nhập.
-- [ ] KHI đã đăng nhập THÌ thấy mục "Hướng dẫn" ở thanh điều hướng của mọi màn hình; bấm vào mở trang mục lục.
-- [ ] KHI ở trang giới thiệu THÌ có liên kết tới trang mục lục.
-- [ ] Trang mục lục liệt kê mọi bài, mỗi bài có tên và một dòng mô tả; bấm vào mở đúng bài.
-- [ ] KHI gõ chữ vào ô tìm THÌ chỉ còn các bài có chữ đó trong tên hoặc mô tả; xóa chữ thì hiện lại đủ.
-- [ ] Mỗi bài có liên kết về mục lục; bài đứng giữa có liên kết sang bài trước và bài sau.
-- [ ] Có đủ các bài: bắt đầu, Huynh trưởng, Đoàn sinh, nhập từ Excel, sinh hoạt hằng tuần, xuất và xóa dữ liệu, góp ý / báo lỗi, hỏi đáp.
-- [ ] Mỗi bài ghi rõ những tác nhân làm được việc đó, khớp với `actors.md`.
-- [ ] Mọi chữ trên trang là tiếng Việt.
-- [ ] Mỗi bài ghi rõ ứng dụng không phải sản phẩm chính thức của tổ chức.
-- [ ] Hình minh họa chỉ dùng dữ liệu giả; kiểm thử không tìm thấy họ tên hay dữ liệu thật.
-- [ ] Mỗi tệp hình trong kho mã đã nén (không quá khoảng 150 KB, cạnh dài nhất không quá 1000 px); lệnh tạo hình tự nén.
-- [ ] KHI mở trên điện thoại THÌ không phải cuộn ngang, chữ đọc được; trên máy tính dòng chữ không giãn kín màn hình rộng.
-- [ ] Mọi liên kết trong các trang mở đúng nơi, không dẫn tới trang lỗi.
+- [x] KHI chưa đăng nhập VÀ mở trang mục lục hoặc một bài THÌ xem được đầy đủ, không bị chuyển sang đăng nhập.
+- [x] KHI đã đăng nhập THÌ thấy mục "Hướng dẫn" ở thanh điều hướng của mọi màn hình; bấm vào mở trang mục lục.
+- [x] KHI ở trang giới thiệu THÌ có liên kết tới trang mục lục.
+- [x] Trang mục lục liệt kê mọi bài, mỗi bài có tên và một dòng mô tả; bấm vào mở đúng bài.
+- [x] KHI gõ chữ vào ô tìm THÌ chỉ còn các bài có chữ đó trong tên hoặc mô tả; xóa chữ thì hiện lại đủ.
+- [x] Mỗi bài có liên kết về mục lục; bài đứng giữa có liên kết sang bài trước và bài sau.
+- [x] Có đủ các bài: bắt đầu, Huynh trưởng, Đoàn sinh, nhập từ Excel, sinh hoạt hằng tuần, xuất và xóa dữ liệu, góp ý / báo lỗi, hỏi đáp.
+- [x] Mỗi bài ghi rõ những tác nhân làm được việc đó, khớp với `actors.md`.
+- [x] Mọi chữ trên trang là tiếng Việt.
+- [x] Mỗi bài ghi rõ ứng dụng không phải sản phẩm chính thức của tổ chức.
+- [x] Hình minh họa chỉ dùng dữ liệu giả; kiểm thử không tìm thấy họ tên hay dữ liệu thật.
+- [x] Mỗi tệp hình trong kho mã đã nén (không quá khoảng 150 KB, cạnh dài nhất không quá 1000 px); lệnh tạo hình tự nén.
+- [x] KHI mở trên điện thoại THÌ không phải cuộn ngang, chữ đọc được; trên máy tính dòng chữ không giãn kín màn hình rộng.
+- [x] Mọi liên kết trong các trang mở đúng nơi, không dẫn tới trang lỗi.
 
 ## Ngoài phạm vi
 - Video hướng dẫn.
