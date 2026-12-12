@@ -1,7 +1,7 @@
 # Spec 016: AI connection (Kết nối AI)
 
-Trạng thái: Draft
-Phê duyệt: khi PO merge PR của spec này (PO trả lời câu hỏi mở 12/12/2026; mục 3 chờ PO chốt)
+Trạng thái: Approved
+Phê duyệt: PO, 12/12/2026 (chốt thời hạn kết nối 90 ngày; PR https://github.com/ducchetrongminh/aolam/pull/106)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/104; spec 003 (nhập danh sách Đoàn sinh,
 bước xem trước rồi xác nhận, ADR 0012); spec 002 (đơn vị, tài khoản, quyền); spec 013 (kết nối Google Drive,
 mẫu "cấp quyền cho bên ngoài"); ADR 0006 (cách ly đơn vị); ADR 0010 (dữ liệu thật, điều khoản dữ liệu).
@@ -25,7 +25,7 @@ sinh của 3 Đoàn, nhập vào giúp tôi".
 - Huynh trưởng cấp quyền ở màn hình đồng ý, giống cách cấp quyền cho Google Drive (spec 013): thấy rõ
   AI được làm gì, trong đơn vị nào, thay mặt ai.
 - Huynh trưởng thu hồi kết nối bất cứ lúc nào; thu hồi có hiệu lực ngay.
-- Kết nối có thời hạn: gia hạn tự động mỗi lần dùng, tối đa 90 ngày kể từ lúc cấp (đề xuất, PO chốt);
+- Kết nối có thời hạn: gia hạn tự động mỗi lần dùng, tối đa 90 ngày kể từ lúc cấp (PO chốt, 12/12/2026);
   quá hạn phải cấp lại. Không dùng 30 ngày liền thì hết hạn.
 
 ### Quyền của AI
@@ -139,6 +139,4 @@ Giao diện
   dữ liệu thật).
 - Nhật ký: người quản lý xem cả đơn vị, người khác xem của mình.
 
-Còn mở:
-- Thời hạn kết nối: đề xuất gia hạn khi dùng, tối đa 90 ngày. 30 ngày chỉ là ví dụ ban đầu, không có lý do
-  riêng. Ngắn hơn thì an toàn hơn nhưng phải cấp lại nhiều; dữ liệu trẻ em nên nghiêng về ngắn. PO chốt.
+- Thời hạn kết nối: tối đa 90 ngày, không dùng 30 ngày liền thì hết hạn (PO chốt, 12/12/2026).
