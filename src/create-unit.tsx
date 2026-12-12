@@ -588,7 +588,7 @@ function Confirm(p: { place: Place; f: Form }) {
   );
 }
 
-function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form; errors: Errors }) {
+function Wizard(p: { place: Place; step: Step; form: Form; errors: Errors }) {
   const { form: f, errors: e, step } = p;
   const kept = keptTroops(f);
   const showTroopPick = f.rank === "troop_leader" || f.rank === "assistant_troop_leader";
@@ -613,7 +613,7 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
           {step === "info" ? (
             <a
               class={`${btnSecondary} w-full md:w-auto`}
-              href={`/tao-don-vi?tinh=${p.place.province.code}`}
+              href={`/tao-don-vi?tinh=${p.place.province.code}&xa=${p.place.commune.code}`}
             >
               Quay lại
             </a>
@@ -626,9 +626,6 @@ function Wizard(p: { place: Place; step: Step; existing: Existing[]; form: Form;
 
         {step === "info" && (
           <>
-            {p.existing.length > 0 && Object.keys(e).length === 0 && (
-              <ExistingUnits units={p.existing} />
-            )}
             <Field id="name" label="Tên đơn vị" hint="Ví dụ: GĐPT Chánh Pháp" error={e.name}>
               <input class={input} name="name" id="name" value={f.name} maxlength={200} />
             </Field>
@@ -758,6 +755,8 @@ function PickPlace(p: {
   provinces: { code: string; name: string }[];
   province?: { code: string; name: string };
   communes?: { code: string; name: string }[];
+  commune?: { code: string; name: string };
+  existing?: Existing[];
 }) {
   // One page (gh #112): choosing a tỉnh reloads this page with the phường/xã list below it;
   // choosing a phường/xã goes on. The button is the fallback when scripts are off.
@@ -786,15 +785,33 @@ function PickPlace(p: {
             <select name="xa" class={input} onchange="if(this.value)this.form.submit()">
               <option value="">Chọn phường/xã</option>
               {p.communes?.map((c) => (
-                <option value={c.code}>{c.name}</option>
+                <option value={c.code} selected={c.code === p.commune?.code}>
+                  {c.name}
+                </option>
               ))}
             </select>
           </label>
         )}
-        <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
-          Tiếp tục
-        </button>
+        {!p.commune && (
+          <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
+            Tiếp tục
+          </button>
+        )}
       </form>
+      {p.commune && (
+        <>
+          {p.existing && p.existing.length > 0 && <ExistingUnits units={p.existing} />}
+          {p.existing?.length === 0 && (
+            <p class="mt-6 text-stone-600">Chưa có đơn vị nào ở {p.commune.name}.</p>
+          )}
+          <a
+            href={`/tao-don-vi?tinh=${p.province?.code}&xa=${p.commune.code}&moi=1`}
+            class={`${btnPrimary} mt-6 w-full md:w-auto`}
+          >
+            Tạo đơn vị mới
+          </a>
+        </>
+      )}
       <a href="/don-vi-cua-toi" class={`${btnSecondary} mt-3 w-full md:w-auto`}>
         Quay lại
       </a>
@@ -836,19 +853,11 @@ createUnitRoutes.get("/tao-don-vi", async (c) => {
   const url = c.var.env.DATABASE_URL;
   const q = c.req.query();
   const code = q.xa ?? "";
-  if (code) {
-    const place = await placeOf(url, code);
-    if (place && place.province.code === q.tinh)
-      return c.html(
-        <Wizard
-          place={place}
-          step="info"
-          existing={await existingIn(url, code)}
-          form={blankForm(code)}
-          errors={{}}
-        />,
-      );
-  }
+  const place = code ? await placeOf(url, code) : undefined;
+  const valid = place && place.province.code === q.tinh ? place : undefined;
+  // Step 2: the unit's details, after "Tạo đơn vị mới".
+  if (valid && q.moi)
+    return c.html(<Wizard place={valid} step="info" form={blankForm(code)} errors={{}} />);
   return withDb(url, async (db) => {
     const provinces = await db.select().from(province).orderBy(province.name);
     const chosen = provinces.find((p) => p.code === q.tinh);
@@ -859,7 +868,15 @@ createUnitRoutes.get("/tao-don-vi", async (c) => {
           .where(eq(commune.provinceCode, chosen.code))
           .orderBy(commune.name)
       : undefined;
-    return c.html(<PickPlace provinces={provinces} province={chosen} communes={communes} />);
+    return c.html(
+      <PickPlace
+        provinces={provinces}
+        province={chosen}
+        communes={communes}
+        commune={valid?.commune}
+        existing={valid ? await existingIn(url, code) : undefined}
+      />,
+    );
   });
 });
 
@@ -875,13 +892,7 @@ createUnitRoutes.post("/tao-don-vi", async (c) => {
   const step = STEPS.find((s) => s === str(body.step)) ?? "info";
   const show = async (s: Step, errors: Errors = {}) =>
     c.html(
-      <Wizard
-        place={place}
-        step={s}
-        existing={s === "info" ? await existingIn(url, form.commune) : []}
-        form={form}
-        errors={errors}
-      />,
+      <Wizard place={place} step={s} form={form} errors={errors} />,
       Object.keys(errors).length > 0 ? 400 : 200,
     );
   const at = STEPS.indexOf(step);

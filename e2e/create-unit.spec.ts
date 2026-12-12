@@ -21,6 +21,11 @@ test("create a unit end to end", async ({ page }, testInfo) => {
     await page.getByLabel("Tỉnh / thành phố").selectOption({ label: "Thành phố Huế" });
     await expect(page.getByLabel("Phường / xã")).toBeVisible();
     await page.getByLabel("Phường / xã").selectOption({ label: "Phường Thuận Hóa" });
+    await expect(
+      page.getByText("Đơn vị của bạn đã có?").or(page.getByText("Chưa có đơn vị")),
+    ).toBeVisible();
+    await checkPhoneLayout(page);
+    await page.getByRole("link", { name: "Tạo đơn vị mới" }).click();
 
     // Step 2: unit info. Errors first: nothing filled in.
     await expect(page.getByRole("heading", { name: "Thông tin đơn vị" })).toBeVisible();
