@@ -90,19 +90,19 @@ export const GUIDE: readonly GuideArticle[] = [
   {
     slug: "ho-so",
     title: "Hồ sơ và số danh bộ",
-    summary: "Ghi lý lịch, tu học, số danh bộ; xuất hồ sơ ra Word.",
+    summary: "Ghi lý lịch, tu học, số danh bộ; xuất hồ sơ ra PDF hoặc Word.",
     who: "all",
     steps: [
       "Mở một Đoàn sinh hoặc Huynh trưởng, bấm nút sửa trên trang của người đó. Điền thêm những gì có: nơi sinh, địa chỉ, ngày Quy y, Bổn sư truyền giới, tên cha, tên mẹ, số danh bộ BHD. Chưa biết thì để trống, ô nào cũng không bắt buộc.",
       "Ghi bậc và trại đã học: ở mục **Quá trình tu học** bấm **Sửa**, điền ngày và số quyết định cho từng bậc, từng trại. Huynh trưởng ghi được cả bậc Kiên, Trì, Định, Lực và các trại Huynh trưởng.",
       "Số danh bộ Gia đình tự điền khi người đó có ngày phát nguyện, không bao giờ trùng, và sửa tay được. Người quản lý đặt dạng số ở **Thông tin đơn vị**, mục **Số danh bộ Gia đình** (tiền tố, số chữ số, số kế tiếp), rồi bấm **Cập nhật định dạng**.",
       "Người đã phát nguyện mà chưa có số: người quản lý bấm **Điền số danh bộ cho người chưa có**, xem số người sẽ được điền rồi xác nhận.",
-      "Xuất hồ sơ: mở người đó, bấm **Xuất hồ sơ**, đọc lưu ý, bấm **Tải tệp Word**. Tệp là một trang A4. Chỗ chưa có thông tin để đường chấm trống, in ra viết tay thêm được.",
+      "Xuất hồ sơ: mở người đó, bấm **Xuất hồ sơ**, đọc lưu ý, bấm **Tải tệp PDF** (để in, gửi) hoặc **Tải tệp Word** (để sửa trước khi in). Tệp là một trang A4. Chỗ chưa có thông tin để đường chấm trống, in ra viết tay thêm được.",
     ],
     images: [
       {
         file: "xuat-ho-so.jpg",
-        alt: "Màn hình xuất hồ sơ của một Đoàn sinh, có lưu ý về dữ liệu cá nhân và nút tải tệp Word",
+        alt: "Màn hình xuất hồ sơ của một Đoàn sinh, có lưu ý về dữ liệu cá nhân và các nút tải tệp PDF, Word",
         width: 400,
         height: 700,
         caption: "Màn hình xuất hồ sơ (dữ liệu giả).",
