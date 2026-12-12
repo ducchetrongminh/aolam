@@ -303,7 +303,6 @@ const Card = (p: { c: Ctx; r: Row; editable: boolean; here: string }) => {
       ) : (
         <p class="mt-2 font-semibold">Số lượng: {r.quantity}</p>
       )}
-      <p class="mt-2 text-sm text-stone-500">{who(r)}</p>
     </div>
   );
 };
@@ -334,7 +333,6 @@ const Sheet = (p: {
               <th class="border border-stone-200 p-2 text-right">Số lượng</th>
               <th class="min-w-40 border border-stone-200 p-2">Vị trí</th>
               <th class="min-w-48 border border-stone-200 p-2">Ghi chú</th>
-              <th class="border border-stone-200 p-2">Sửa lần cuối</th>
               <th class="border border-stone-200 p-2">
                 <span class="sr-only">Xóa</span>
               </th>
@@ -343,7 +341,7 @@ const Sheet = (p: {
           <tbody>
             {p.groups.flatMap((g) => [
               <tr class="bg-stone-100">
-                <th colspan={7} scope="colgroup" class="border border-stone-200 p-2 text-left">
+                <th colspan={6} scope="colgroup" class="border border-stone-200 p-2 text-left">
                   {g.label} <span class="font-normal text-stone-500">({g.rows.length})</span>
                 </th>
               </tr>,
@@ -353,7 +351,7 @@ const Sheet = (p: {
                 const e = o?.e ?? {};
                 const bad = (k: keyof AssetErrors) => (e[k] ? "border-2 border-red-600" : "");
                 return (
-                  <tr>
+                  <tr title={who(r)}>
                     {p.editable ? (
                       <>
                         <td class={cell}>
@@ -412,9 +410,6 @@ const Sheet = (p: {
                         <td class="border border-stone-200 p-2">{r.note}</td>
                       </>
                     )}
-                    <td class="border border-stone-200 p-2 text-sm whitespace-nowrap text-stone-500">
-                      {r.savedByName ?? "(người đã xóa)"} · {when(r.savedAt)}
-                    </td>
                     <td class="border border-stone-200 p-0.5">
                       {p.editable && (
                         <a href={`${list(c)}/${r.id}/xoa`} class={linkBtn}>

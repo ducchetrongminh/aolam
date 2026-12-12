@@ -151,9 +151,14 @@ describe("home and list", () => {
     expect(html).not.toContain("Chuông");
   });
 
-  it("shows who saved last and when; a deleted Huynh trưởng leaves a placeholder", async () => {
-    await seedAsset(A);
-    expect(await (await get(ids(A), await login(PLAIN))).text()).toContain("Nguyễn Văn An");
+  it("who saved last: on the edit page and as a row tooltip, not as a column; a deleted Huynh trưởng leaves a placeholder", async () => {
+    const id = await seedAsset(A);
+    const list = await (await get(ids(A), await login(PLAIN))).text();
+    expect(list).toContain('title="Sửa lần cuối: Nguyễn Văn An');
+    expect(list).not.toContain("Sửa lần cuối</th>");
+    expect(await (await get(`${ids(A)}/${id}`, await login(MGR))).text()).toContain(
+      "Sửa lần cuối: Nguyễn Văn An",
+    );
     await owner.query(`update asset set saved_by = null where unit_id = $1`, [A]);
     expect(await (await get(ids(A), await login(PLAIN))).text()).toContain("(người đã xóa)");
   });

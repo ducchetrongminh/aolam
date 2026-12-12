@@ -73,7 +73,6 @@ test("Khí mãnh: add, change quantity, tabs, delete, delete a Đoàn with asset
       await expect(page.getByText("Đã lưu 1 khí mãnh.")).toBeVisible();
       await expect(page.getByRole("textbox", { name: "Số lượng", exact: true })).toHaveValue("3");
     }
-    await expect(page.getByText("Lê Quản Lý").locator("visible=true").first()).toBeVisible();
 
     // Search.
     await page.getByLabel("Tìm theo tên").fill("TRONG");

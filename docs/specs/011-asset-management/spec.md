@@ -34,7 +34,7 @@ hoặc **một Đoàn**.
 - **Danh sách**: lối vào "Khí mãnh" ở trang chủ đơn vị; mỗi lần xem **một Thuộc về** (thẻ chọn "Cả đơn
   vị", rồi từng Đoàn, kèm số khí mãnh; PO, 12/12/2026, xem mock-up), dữ liệu vẫn một bảng và xuất một sheet.
   Trong thẻ chọn, khí mãnh **nhóm theo Loại** (thứ tự cố định, nhóm trống ẩn), **sắp theo tên**; tìm theo
-  tên. Điện thoại: thẻ; máy tính: bảng kẻ ô như sheet. Hiện ai sửa lần cuối, lúc nào.
+  tên. Điện thoại: thẻ; máy tính: bảng kẻ ô như sheet. Ai sửa lần cuối, lúc nào chỉ hiện ở trang Sửa và khi rê chuột vào dòng bảng (PO, 12/12/2026: bớt chiếm chỗ).
 - **Sửa trực tiếp**: điện thoại: ô Số lượng đổi ngay trong thẻ (nút +/− và nhập số); máy tính: sửa ngay
   các ô Tên, Loại, Số lượng, Vị trí, Ghi chú trong bảng (không có nút +/−), bấm "Lưu" một lần cho cả
   bảng, chỉ dòng đổi mới được ghi; đổi Thuộc về ở trang Sửa. Thêm, sửa, xóa một khí mãnh.
@@ -67,7 +67,7 @@ Danh sách
 - [x] KHI chọn thẻ "Cả đơn vị" hoặc một Đoàn, hoặc tìm theo tên (không phân biệt hoa thường, dấu) THÌ
   danh sách đúng, nhóm theo Loại, sắp theo tên.
 - [x] KHI đổi số lượng trong danh sách THÌ lưu ngay (điện thoại) hoặc khi bấm "Lưu" (bảng máy tính), hiện
-  số mới và ai sửa lần cuối, lúc nào.
+  số mới; trang Sửa ghi ai sửa lần cuối, lúc nào.
 - [x] KHI xóa khí mãnh THÌ có hỏi xác nhận; xác nhận xong khí mãnh biến mất.
 
 Xóa Đoàn
