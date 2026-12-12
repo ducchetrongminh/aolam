@@ -45,3 +45,8 @@ the task stops and comes back to the PO with option 2 or a paid plan (ADR 0009).
   fonts' licence text must ship with the app (OFL).
 - Word and PDF use different but metric-compatible fonts; line breaks can differ by a few
   characters on very long values.
+- As built (T9): the font subsets (Liberation Serif, Tinos's design, which is installable offline)
+  are cut ahead of time by `scripts/build-record-fonts.py` and compiled into the bundle
+  (`src/record-fonts.ts`, about 115 KB) rather than served as a static asset, so a request parses
+  no font and compresses nothing. Measured in Node: 5 ms CPU cold, 1.6 ms warm for one file, under
+  the 10 ms limit. Licence: `docs/operations/fonts-licence.md`.

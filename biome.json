@@ -9,6 +9,7 @@
       "*.ts",
       "*.json",
       "!src/styles.css",
+      "!src/record-fonts.ts",
       "!package-lock.json"
     ]
   },
