@@ -5,6 +5,7 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { savePreview, sha, takePreview } from "./ai-preview";
+import { WRITE_ONLY_FIELDS } from "./ai-schema";
 import { done, REVIEW_AGAIN, refuse, type Tool, type ToolCtx } from "./ai-types";
 import { member, squad, troop } from "./db/schema";
 import { nameKey } from "./import-rows";
@@ -26,7 +27,7 @@ const changes = z
     squad_role: z.enum(["leader", "assistant", ""]),
     joined_on: text.describe("dd/mm/yyyy, hoặc rỗng để xóa"),
     vow_on: text.describe("dd/mm/yyyy, hoặc rỗng để xóa"),
-    guardian_name: text,
+    guardian_name: text.describe("Chỉ ghi, không đọc lại được"),
     guardian_phone: text.describe("Chỉ ghi, không đọc lại được"),
     address: text.describe("Chỉ ghi, không đọc lại được"),
     current_level: z.enum(LEVEL_CODES),
@@ -55,7 +56,7 @@ const FIELD_OF = Object.fromEntries(Object.entries(KEY).map(([f, k]) => [k, f]))
   string,
   string
 >;
-const WRITE_ONLY = new Set<keyof Changes>(["guardian_phone", "address"]);
+const WRITE_ONLY = new Set<string>(WRITE_ONLY_FIELDS);
 const clean = (s: string) => s.trim().replace(/\s+/g, " ");
 // ISO dates are accepted too: the form wants dd/mm/yyyy.
 const asInput = (s: string) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? formatDate(s) : s);
@@ -190,6 +191,8 @@ async function allowed(ctx: ToolCtx, id: number) {
 const previewIn = z.object({ member_id: memberId, changes });
 export const previewMemberEdit: Tool<typeof previewIn> = {
   name: "preview_member_edit",
+  group: "members",
+  level: "write",
   description:
     "Xem trước việc sửa thông tin một Đoàn sinh (cũ → mới). Không ghi gì. Trả về preview_id: sau khi " +
     "người dùng đồng ý, gọi confirm_member_edit với đúng member_id, changes và preview_id.",
@@ -219,6 +222,8 @@ const confirmIn = z.object({
 });
 export const confirmMemberEdit: Tool<typeof confirmIn> = {
   name: "confirm_member_edit",
+  group: "members",
+  level: "write",
   description:
     "Ghi thay đổi đã xem trước. Chỉ khi người dùng đã đồng ý. Gửi lại đúng member_id, changes của " +
     "preview_member_edit và preview_id. Dùng được một lần.",

@@ -54,12 +54,21 @@ describe("K1: who sees the page", () => {
     ])
       expect(html).toContain(s);
   });
-  it("non-manager: 403 and no hint of the connections", async () => {
+  it("a Huynh trưởng who is not a manager opens it and sees only their own connections (ADR 0033)", async () => {
     const res = await get(page(), await loginAs(PLAIN));
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(200);
     const html = await res.text();
+    expect(html).toContain(`${BASE}/mcp`);
+    expect(html).toContain("Kết nối của bạn");
     expect(html).not.toContain("Nguyễn Văn An");
-    expect(html).not.toContain(`${BASE}/mcp`);
+    expect(html).toContain("Chưa có kết nối nào");
+  });
+  it("lists each connection's groups and level", async () => {
+    await owner.query(`update ai_connection set scope = '{"members":"write","assets":"read"}'`);
+    const html = await (await get(page(), await loginAs(MANAGER))).text();
+    expect(html).toContain("Đoàn sinh: đọc và ghi");
+    expect(html).toContain("Khí mãnh: chỉ đọc");
+    expect(html).not.toContain("Tệp Drive:");
   });
   it("a manager of another unit does not see this unit's connections", async () => {
     const res = await get(page(B), await loginAs(MANAGER));
@@ -109,12 +118,22 @@ describe("K3: revoke from the page", () => {
     });
     expect(await (await get(page(), cookie)).text()).toContain("Đã thu hồi");
   });
-  it("non-manager cannot revoke", async () => {
+  it("a non-manager cannot revoke someone else's connection, but can revoke their own", async () => {
     const id = (await owner.query(`select id from ai_connection`)).rows[0].id;
-    expect((await post(`${page()}/${id}/thu-hoi`, await loginAs(PLAIN))).status).toBe(403);
+    const plain = await loginAs(PLAIN);
+    expect((await get(`${page()}/${id}/thu-hoi`, plain)).status).toBe(303);
+    await post(`${page()}/${id}/thu-hoi`, plain);
     expect(
       (await owner.query(`select revoked_at from ai_connection`)).rows[0].revoked_at,
     ).toBeNull();
+    await (await new FakeAi("ChatGPT").register()).connect(plain, A);
+    const mine = (await owner.query(`select id from ai_connection where client_name = 'ChatGPT'`))
+      .rows[0].id;
+    await post(`${page()}/${mine}/thu-hoi`, plain);
+    expect(
+      (await owner.query(`select revoked_reason from ai_connection where id = $1`, [mine])).rows[0]
+        .revoked_reason,
+    ).toBe("user");
   });
   it("a post from another site is refused", async () => {
     const id = (await owner.query(`select id from ai_connection`)).rows[0].id;
@@ -173,6 +192,24 @@ describe("J4: the log", () => {
     expect(mine.map((r) => r.affected)).toEqual([5]);
     const all = await withDb(APP_URL, (db) => withUnit(db, A, (tx) => listAudit(tx, {})));
     expect(all).toHaveLength(2);
+  });
+  it("a non-manager's page shows only their own rows; the group filter narrows", async () => {
+    const plainId = (await owner.query(`select id from member where full_name = 'Lê Thị Thường'`))
+      .rows[0].id;
+    await row("confirm_import", "ok", 42, boss);
+    await owner.query(
+      `insert into ai_audit (unit_id, grantor_id, client_name, tool, tool_group, action, outcome, affected)
+       values ($1, $2, 'Claude', 'confirm_assets_change', 'assets', 'set_quantity', 'ok', 3)`,
+      [A, plainId],
+    );
+    const own = await (await get(page(), await loginAs(PLAIN))).text();
+    expect(own).toContain("Khí mãnh: set_quantity (3 dòng)");
+    expect(own).not.toContain("Nhập 42");
+    const all = await loginAs(MANAGER);
+    const f = async (g: string) => (await get(`${page()}?nhom=${g}`, all)).text();
+    expect(await f("assets")).toContain("set_quantity");
+    expect(await f("assets")).not.toContain("Nhập 42");
+    expect(await f("members")).toContain("Chưa có gì ở nhóm này");
   });
   it("shows at most 20 rows, all (100) on request", async () => {
     for (let i = 0; i < 25; i++) await row("confirm_import", "ok", i + 1, boss);

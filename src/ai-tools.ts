@@ -3,14 +3,17 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { confirmMemberEdit, previewMemberEdit } from "./ai-edit";
+import { allows, type Scope } from "./ai-groups";
 import { confirmImport, IMPORT_HELP, previewImport } from "./ai-import";
-import { AI_MEMBER_FIELDS, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
+import { needsWrite } from "./ai-level";
+import { AI_MEMBER_FIELDS, columnsOf, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
 import { done, type Tool } from "./ai-types";
 import { member, squad, troop } from "./db/schema";
 import { nameKey } from "./import-rows";
 import { compareNames, matchesQuery } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 
+const snake = (k: string) => k.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`);
 const none = z.object({}).strict();
 const describeSchema: Tool<typeof none> = {
   name: "describe_schema",
@@ -23,6 +26,10 @@ const describeSchema: Tool<typeof none> = {
     done({
       readable_member_fields: AI_MEMBER_FIELDS,
       write_only_fields: WRITE_ONLY_FIELDS,
+      not_readable_columns: {
+        note: "Cột chứa dữ liệu cá nhân: AI không đọc được ở bất kỳ công cụ nào (sinh từ bảng phân loại cột).",
+        member: columnsOf("member", "pii").map(snake),
+      },
       write_only_note:
         "Ghi được khi nhập hoặc sửa nhưng không bao giờ đọc lại được; bản xem trước chỉ nói đã có giá trị hay chưa.",
       import: {
@@ -65,6 +72,7 @@ const describeSchema: Tool<typeof none> = {
 
 const listTroops: Tool<typeof none> = {
   name: "list_troops",
+  group: "members",
   description:
     "Danh sách Đoàn của đơn vị, mỗi Đoàn có các Đội/Chúng/Đàn và số Đoàn sinh đang sinh hoạt.",
   schema: none,
@@ -105,6 +113,7 @@ const listIn = z
   .strict();
 const listMembers: Tool<typeof listIn> = {
   name: "list_members",
+  group: "members",
   description:
     "Danh sách Đoàn sinh (không có số điện thoại, địa chỉ). Lọc theo Đoàn, tình trạng, tên.",
   schema: listIn,
@@ -146,8 +155,8 @@ export const TOOLS: Tool[] = [
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);
 
 /** What `tools/list` says: JSON Schema from the same zod schema that validates the call. */
-export function listTools() {
-  return TOOLS.map((t) => {
+export function listTools(scope: Scope) {
+  return TOOLS.filter((t) => allows(scope, t.group, needsWrite(t))).map((t) => {
     const { $schema: _drop, ...inputSchema } = z.toJSONSchema(t.schema, { io: "input" }) as Record<
       string,
       unknown

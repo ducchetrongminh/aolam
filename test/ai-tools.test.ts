@@ -73,8 +73,9 @@ describe("reads", () => {
       full_name: "Nguyễn Văn An",
       troop: "Thiếu Nam",
       squad: "Đội Rồng",
-      guardian_name: "Nguyễn Văn Ba",
     });
+    expect(m.raw).not.toContain("Nguyễn Văn Ba"); // the guardian's name is write-only (ADR 0034)
+    expect(m.body.members[0]).not.toHaveProperty("guardian_name");
   });
   it("filters by Đoàn, status and a name without accents", async () => {
     expect((await tool(token, "list_members", { query: "nguyen van an" })).body.total).toBe(1);
@@ -102,7 +103,17 @@ describe("no phone, no address, nothing outside the allowlist (Q4)", () => {
   });
   it("describe_schema lists phone and address as write-only", async () => {
     const d = (await tool(token, "describe_schema")).body;
-    expect(d.write_only_fields).toEqual(["guardian_phone", "address"]);
+    expect(d.write_only_fields).toEqual(["guardian_name", "guardian_phone", "address"]);
+    expect(d.not_readable_columns.member).toEqual(
+      expect.arrayContaining([
+        "guardian_name",
+        "guardian_phone",
+        "address",
+        "birth_place",
+        "father_name",
+        "mother_name",
+      ]),
+    );
     expect(d.readable_member_fields).not.toContain("guardian_phone");
     expect(d.readable_member_fields).not.toContain("address");
   });

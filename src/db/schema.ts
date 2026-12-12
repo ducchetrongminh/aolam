@@ -891,6 +891,7 @@ export const aiAuthCode = pgTable(
     redirectUri: text("redirect_uri").notNull(),
     resource: text("resource"),
     challenge: text("challenge").notNull(),
+    scope: jsonb("scope").$type<Record<string, "read" | "write">>().notNull().default({}),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (t) => [
@@ -927,6 +928,8 @@ export const aiConnection = pgTable(
     revokedReason: text("revoked_reason").$type<(typeof AI_REVOKED_REASONS)[number]>(),
     windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
     calls: integer("calls").notNull().default(0),
+    // What the person switched on at consent: {group: "read" | "write"}; {} = reference tools only (ADR 0033).
+    scope: jsonb("scope").$type<Record<string, "read" | "write">>().notNull().default({}),
   },
   (t) => [
     foreignKey({
@@ -936,6 +939,12 @@ export const aiConnection = pgTable(
     unique().on(t.unitId, t.id),
     check("ai_connection_reason", sql`${t.revokedReason} in ('user', 'left', 'expired', 'reuse')`),
     check("ai_connection_revoked", sql`(${t.revokedAt} is null) = (${t.revokedReason} is null)`),
+    check(
+      "ai_connection_scope",
+      sql`jsonb_typeof(${t.scope}) = 'object'
+        and ${t.scope} - array['members','structure','leaders','attendance','activities','assets','unit_info','files'] = '{}'::jsonb
+        and not jsonb_path_exists(${t.scope}, '$.* ? (@ != "read" && @ != "write")')`,
+    ),
     index("ai_connection_unit").on(t.unitId, t.createdAt),
     isolation(t.unitId),
   ],
@@ -950,7 +959,7 @@ export const aiPreview = pgTable(
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
     connectionId: integer("connection_id").notNull(),
-    kind: text("kind").$type<"import" | "edit">().notNull(),
+    kind: text("kind").notNull(),
     rowsHash: text("rows_hash").notNull(),
     resultHash: text("result_hash").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -960,7 +969,10 @@ export const aiPreview = pgTable(
       columns: [t.unitId, t.connectionId],
       foreignColumns: [aiConnection.unitId, aiConnection.id],
     }).onDelete("cascade"),
-    check("ai_preview_kind", sql`${t.kind} in ('import', 'edit')`),
+    check(
+      "ai_preview_kind",
+      sql`${t.kind} in ('import', 'edit') or ${t.kind} ~ '^change_[a-z_]+$'`,
+    ),
     isolation(t.unitId),
   ],
 );
@@ -977,6 +989,8 @@ export const aiAudit = pgTable(
     grantorId: integer("grantor_id"),
     clientName: text("client_name").notNull(),
     tool: text("tool").notNull(),
+    toolGroup: text("tool_group"),
+    action: text("action"),
     outcome: text("outcome").$type<"ok" | "refused" | "error">().notNull(),
     affected: integer("affected").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -992,6 +1006,26 @@ export const aiAudit = pgTable(
     }).onDelete("set null"),
     check("ai_audit_outcome", sql`${t.outcome} in ('ok', 'refused', 'error')`),
     index("ai_audit_unit_time").on(t.unitId, t.createdAt),
+    isolation(t.unitId),
+  ],
+);
+
+/** Ids of rows an AI created or changed, for the "Do AI" mark on detail pages. Ids only, 30 days (spec 017 W5). */
+export const aiTouch = pgTable(
+  "ai_touch",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    auditId: integer("audit_id"),
+    entity: text("entity").$type<"member" | "activity" | "asset">().notNull(),
+    entityId: integer("entity_id").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("ai_touch_entity", sql`${t.entity} in ('member', 'activity', 'asset')`),
+    index("ai_touch_entity").on(t.unitId, t.entity, t.entityId),
     isolation(t.unitId),
   ],
 );

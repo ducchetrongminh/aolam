@@ -1,5 +1,6 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AI_GROUPS } from "../src/ai-groups";
 import { BASE, CALLBACK, call, FakeAi, loginAs } from "./fake-ai";
 import { connect, OWNER_URL, resetUnits, seedLeader, seedUnit } from "./helpers";
 
@@ -63,11 +64,12 @@ describe("authorize page", () => {
     expect(page).toContain("Đồng ý kết nối");
   });
 
-  it("refuses a person who is not a manager anywhere, and issues nothing", async () => {
+  it("refuses a person who is not an active Huynh trưởng anywhere, and issues nothing", async () => {
+    await owner.query(`update member set status = 'inactive' where full_name = 'Trần Thị Bình'`);
     const ai = await new FakeAi().register();
     const res = await ai.open(await loginAs("plain@example.com"));
     expect(res.status).toBe(403);
-    expect(await res.text()).toContain("Thường vụ");
+    expect(await res.text()).toContain("Huynh trưởng");
     expect((await owner.query(`select 1 from ai_auth_code`)).rowCount).toBe(0);
   });
 
@@ -91,6 +93,44 @@ describe("authorize page", () => {
     expect(u.origin + u.pathname).toBe(CALLBACK);
     expect(u.searchParams.get("error")).toBe("invalid_request");
     expect(u.searchParams.get("state")).toBe("st1");
+  });
+});
+
+describe("group choice (ADR 0033)", () => {
+  it("lists every group, all off by default, and says phone and address are write-only", async () => {
+    const ai = await new FakeAi().register();
+    const html = await (
+      await ai.open(await loginAs("boss@example.com"), { unit: String(a) })
+    ).text();
+    for (const g of AI_GROUPS) {
+      expect(html).toContain(g.label);
+      expect(html).toContain(`name="g_${g.key}"`);
+      expect(html).toMatch(new RegExp(`name="g_${g.key}" value="off" checked`));
+      expect(html).not.toMatch(new RegExp(`name="g_${g.key}" value="(read|write)" checked`));
+    }
+    expect(html).toContain("không đọc được");
+    expect(html).toContain('id="allow"');
+  });
+
+  it("with every group off the server refuses and issues nothing", async () => {
+    const ai = await new FakeAi().register();
+    const back = await ai.decide(await loginAs("boss@example.com"), a, "allow", {});
+    expect(back.status).toBe(400);
+    expect(await back.text()).toContain("Chưa bật nhóm nào");
+    expect((await owner.query(`select 1 from ai_auth_code`)).rowCount).toBe(0);
+    expect((await owner.query(`select 1 from ai_connection`)).rowCount).toBe(0);
+  });
+
+  it("stores exactly the groups chosen; unknown values count as off", async () => {
+    const ai = await new FakeAi().register();
+    await ai.connect(await loginAs("boss@example.com"), a, {
+      members: "read",
+      attendance: "write",
+      // biome-ignore lint/suspicious/noExplicitAny: a hostile value must be ignored
+      assets: "admin" as any,
+    });
+    const row = (await owner.query(`select scope from ai_connection`)).rows[0];
+    expect(row.scope).toEqual({ members: "read", attendance: "write" });
   });
 });
 

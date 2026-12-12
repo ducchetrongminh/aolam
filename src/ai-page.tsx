@@ -1,18 +1,17 @@
-// "Kết nối AI" page (spec 016 T4, mock approved by the PO 2026-12-12): how to connect, the unit's
-// connections with "Thu hồi", and the log of what AIs changed. Managers only (managersOnly, 403).
+// "Kết nối AI" page (spec 016 T4, spec 017 T1/T12, mocks approved by the PO 2026-12-12): how to connect,
+// the connections with their groups and "Thu hồi", and the log of what AIs changed. Every Huynh trưởng
+// may open it: managers see the whole unit, the others only their own connections and log (J4).
 import { and, desc, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { raw } from "hono/html";
+import { AI_GROUPS, groupLabel, LEVEL_LABEL, parseScope } from "./ai-groups";
 import type { Tx } from "./db/client";
 import { aiAudit, aiConnection, member } from "./db/schema";
 import { parseId } from "./ids";
-import { managersOnly } from "./invite";
 import { btnDanger, btnSecondary, card, Layout, notice, PageTitle, success } from "./layout";
 import type { UnitEnv } from "./unit";
 
 export const aiPage = new Hono<UnitEnv>();
-aiPage.use("/don-vi/:unit/ket-noi-ai", managersOnly);
-aiPage.use("/don-vi/:unit/ket-noi-ai/*", managersOnly);
 
 const DAY = 86_400_000;
 const SOON_DAYS = 7;
@@ -48,7 +47,8 @@ export function stateOf(c: Conn, now = new Date()): State {
   return { kind: "live", label: "Đang dùng", live: true };
 }
 
-const connections = (tx: Tx): Promise<Conn[]> =>
+/** `only` narrows to one grantor's connections (a Huynh trưởng who is not a manager sees their own). */
+const connections = (tx: Tx, only?: number): Promise<Conn[]> =>
   tx
     .select({ c: aiConnection, grantor: member.fullName })
     .from(aiConnection)
@@ -56,24 +56,32 @@ const connections = (tx: Tx): Promise<Conn[]> =>
       member,
       and(eq(member.unitId, aiConnection.unitId), eq(member.id, aiConnection.memberId)),
     )
+    .where(only ? eq(aiConnection.memberId, only) : undefined)
     .orderBy(desc(aiConnection.createdAt), desc(aiConnection.id))
     .then((rows) => rows.map((r) => ({ ...r.c, grantor: r.grantor })));
 
-/** Newest first. `grantorId` narrows to one person's rows (for a future non-manager view, J4). */
-export async function listAudit(tx: Tx, o: { grantorId?: number; limit?: number }) {
+/** Newest first. `grantorId` narrows to one person's rows (a non-manager's view, J4); `group` to one group. */
+export async function listAudit(tx: Tx, o: { grantorId?: number; group?: string; limit?: number }) {
   return tx
     .select({
       id: aiAudit.id,
       at: aiAudit.createdAt,
       client: aiAudit.clientName,
       tool: aiAudit.tool,
+      group: aiAudit.toolGroup,
+      action: aiAudit.action,
       outcome: aiAudit.outcome,
       affected: aiAudit.affected,
       who: member.fullName,
     })
     .from(aiAudit)
     .leftJoin(member, and(eq(member.unitId, aiAudit.unitId), eq(member.id, aiAudit.grantorId)))
-    .where(o.grantorId ? eq(aiAudit.grantorId, o.grantorId) : undefined)
+    .where(
+      and(
+        o.grantorId ? eq(aiAudit.grantorId, o.grantorId) : undefined,
+        o.group ? eq(aiAudit.toolGroup, o.group) : undefined,
+      ),
+    )
     .orderBy(desc(aiAudit.createdAt), desc(aiAudit.id))
     .limit(o.limit ?? LOG_SHORT);
 }
@@ -82,14 +90,37 @@ type Row = Awaited<ReturnType<typeof listAudit>>[number];
 function whatOf(r: Row): string {
   if (r.tool === "(rate limit)") return "Quá nhiều lần gọi, bị chặn tạm";
   if (r.tool === "(error)") return "Gặp lỗi, không ghi gì";
+  const where = r.group ? `${groupLabel(r.group)}: ` : "";
   const verb =
     r.tool === "confirm_import"
       ? `Nhập ${r.affected} Đoàn sinh`
       : r.tool === "confirm_member_edit"
         ? `Sửa ${r.affected} Đoàn sinh`
-        : r.tool;
-  return r.outcome === "ok" ? verb : `Bị từ chối: ${verb.replace(/\d+ /, "")}`;
+        : r.action
+          ? `${r.action} (${r.affected} dòng)`
+          : r.tool;
+  return r.outcome === "ok"
+    ? `${where}${verb}`
+    : `${where}Bị từ chối: ${verb.replace(/\d+ /, "").replace(/ \(0 dòng\)$/, "")}`;
 }
+
+const ScopeTags = (p: { scope: unknown }) => {
+  const scope = parseScope(p.scope);
+  const on = AI_GROUPS.filter((g) => scope[g.key]);
+  return on.length === 0 ? (
+    <p class="mt-1 text-base text-stone-600">Chưa bật nhóm nào</p>
+  ) : (
+    <ul class="mt-2 flex flex-wrap gap-1">
+      {on.map((g) => (
+        <li
+          class={`rounded-md px-2 py-0.5 text-base ${scope[g.key] === "write" ? "bg-sky-100 text-sky-900" : "bg-stone-100 text-stone-800"}`}
+        >
+          {g.label}: {LEVEL_LABEL[scope[g.key] as "read" | "write"]}
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 const pill = {
   live: "bg-brand-100 text-brand-800",
@@ -117,9 +148,12 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
   const u = c.var.unit;
   const base = `/don-vi/${u.unitId}/ket-noi-ai`;
   const all = c.req.query("tat-ca") === "1";
+  const mine = u.roles.isManager ? undefined : u.leader.id;
+  const groupQ = c.req.query("nhom");
+  const group = AI_GROUPS.find((g) => g.key === groupQ)?.key;
   const [conns, log] = await Promise.all([
-    connections(u.tx),
-    listAudit(u.tx, { limit: all ? LOG_ALL : LOG_SHORT + 1 }),
+    connections(u.tx, mine),
+    listAudit(u.tx, { grantorId: mine, group, limit: all ? LOG_ALL : LOG_SHORT + 1 }),
   ]);
   const shown = all ? log : log.slice(0, LOG_SHORT);
   // Same address as `resourceOf` in ai-oauth (not imported: ai-oauth imports unit, which imports this).
@@ -135,8 +169,9 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
       </a>
       <PageTitle eyebrow={u.unitName}>Kết nối AI</PageTitle>
       <p class="mt-3 text-stone-700 md:max-w-2xl">
-        Cho trợ lý AI của bạn (Claude, ChatGPT, Gemini) nhập và sửa danh sách Đoàn sinh thay bạn,
-        chỉ trong đơn vị {u.unitName}. AI luôn cho bạn xem trước; bạn xác nhận trong chat thì mới
+        Cho trợ lý AI của bạn (Claude, ChatGPT, Gemini) làm việc thay bạn trong đơn vị {u.unitName}:
+        xem và ghi danh sách, điểm danh, hoạt động, khí mãnh. Bạn chọn nhóm việc khi kết nối; AI
+        không bao giờ có quyền hơn bạn, và luôn cho bạn xem trước, bạn xác nhận trong chat thì mới
         ghi.
       </p>
       {flash === "da-thu-hoi" && (
@@ -198,7 +233,9 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
         </a>
       </div>
       <section class="mt-8 md:max-w-2xl">
-        <h2 class="text-xl font-bold">2. Kết nối của đơn vị</h2>
+        <h2 class="text-xl font-bold">
+          2. {u.roles.isManager ? "Kết nối của đơn vị" : "Kết nối của bạn"}
+        </h2>
         {conns.length === 0 ? (
           <div class="mt-3 rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
             <h3 class="font-bold">Chưa có kết nối nào</h3>
@@ -229,6 +266,7 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
                       Kết nối {date.format(k.createdAt)} · Dùng gần nhất:{" "}
                       {k.lastUsedAt ? stamp.format(k.lastUsedAt) : "chưa dùng"}
                     </p>
+                    <ScopeTags scope={k.scope} />
                   </div>
                   {s.live && (
                     <a
@@ -247,9 +285,33 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
       <section class="mt-8 md:max-w-2xl">
         <h2 class="text-xl font-bold">3. AI đã làm gì</h2>
         <p class="mt-1 text-stone-700">Chỉ ghi số lượng, không ghi nội dung.</p>
+        <form method="get" action={base} class="mt-3 flex items-end gap-2 md:max-w-md">
+          <div class="flex-1">
+            <label class="text-base text-stone-600" for="nhom">
+              Lọc theo nhóm
+            </label>
+            <select
+              id="nhom"
+              name="nhom"
+              class="block min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3"
+            >
+              <option value="">Tất cả nhóm</option>
+              {AI_GROUPS.map((g) => (
+                <option value={g.key} selected={g.key === group}>
+                  {g.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" class={`${btnSecondary} md:w-auto`}>
+            Lọc
+          </button>
+        </form>
         {shown.length === 0 ? (
           <div class="mt-3 rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center">
-            <p class="text-stone-700">AI chưa thay đổi gì.</p>
+            <p class="text-stone-700">
+              {group ? "Chưa có gì ở nhóm này." : "AI chưa thay đổi gì."}
+            </p>
           </div>
         ) : (
           <div class="mt-3 overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
@@ -276,7 +338,10 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
           </div>
         )}
         {!all && log.length > LOG_SHORT && (
-          <a class="mt-3 inline-flex min-h-12 items-center underline" href={`${base}?tat-ca=1`}>
+          <a
+            class="mt-3 inline-flex min-h-12 items-center underline"
+            href={`${base}?tat-ca=1${group ? `&nhom=${group}` : ""}`}
+          >
             Xem thêm
           </a>
         )}
@@ -290,7 +355,8 @@ aiPage.get("/don-vi/:unit/ket-noi-ai/:id/thu-hoi", async (c) => {
   const u = c.var.unit;
   const back = `/don-vi/${u.unitId}/ket-noi-ai`;
   const id = parseId(c.req.param("id"));
-  const k = id ? (await connections(u.tx)).find((x) => x.id === id) : undefined;
+  const mine = u.roles.isManager ? undefined : u.leader.id;
+  const k = id ? (await connections(u.tx, mine)).find((x) => x.id === id) : undefined;
   if (!k || !stateOf(k).live) return c.redirect(back, 303);
   return c.html(
     <Layout title="Thu hồi kết nối" loggedIn>
@@ -324,10 +390,17 @@ aiPage.post("/don-vi/:unit/ket-noi-ai/:id/thu-hoi", async (c) => {
   const u = c.var.unit;
   const id = parseId(c.req.param("id"));
   // Row-level security hides other units' rows, so a foreign id updates nothing.
+  // A leader who is not a manager may revoke only their own connections.
   if (id)
     await u.tx
       .update(aiConnection)
       .set({ revokedAt: sql`now()`, revokedReason: "user" })
-      .where(and(eq(aiConnection.id, id), sql`${aiConnection.revokedAt} is null`));
+      .where(
+        and(
+          eq(aiConnection.id, id),
+          sql`${aiConnection.revokedAt} is null`,
+          u.roles.isManager ? undefined : eq(aiConnection.memberId, u.leader.id),
+        ),
+      );
   return c.redirect(`/don-vi/${u.unitId}/ket-noi-ai?thong-bao=da-thu-hoi`, 303);
 });

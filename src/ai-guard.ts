@@ -1,6 +1,7 @@
 // The AI's front door (spec 016 T3, ADR 0030, 0031): bearer token → connection → unit, then the
 // same checks `unitGuard` does for a web request, then the rate limit.
 import { and, eq, sql } from "drizzle-orm";
+import { parseScope } from "./ai-groups";
 import { resourceOf } from "./ai-oauth";
 import type { ToolCtx } from "./ai-types";
 import { type AppEnv, hash } from "./auth";
@@ -42,11 +43,12 @@ type Found = {
   member_id: number;
   client_name: string;
   resource: string | null;
+  scope: unknown;
 };
 
 /**
  * Runs `run` inside the unit's transaction for a valid token. A grantor who is no longer an
- * active manager ends the connection on the spot (K5). `run` must return a Response and report
+ * active Huynh trưởng ends the connection on the spot (K5). `run` must return a Response and report
  * refusals as results, not exceptions, so the audit row and the lazy revoke are kept.
  */
 export async function aiGuard(
@@ -64,6 +66,7 @@ export async function aiGuard(
     const base = {
       unitId: conn.unit_id,
       connection: { id: conn.connection_id, clientName: conn.client_name },
+      scope: parseScope(conn.scope),
     };
     try {
       return await withUnit(db, conn.unit_id, async (tx) => {
@@ -74,7 +77,7 @@ export async function aiGuard(
             .where(eq(account.memberId, conn.member_id))
         )[0];
         const ctx = who ? await loadUnitContext(tx, who.email) : undefined;
-        if (!ctx || ctx.me.id !== conn.member_id || !ctx.roles.isManager) {
+        if (!ctx || ctx.me.id !== conn.member_id) {
           await tx
             .update(aiConnection)
             .set({ revokedAt: sql`now()`, revokedReason: "left" })

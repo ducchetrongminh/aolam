@@ -1,6 +1,6 @@
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { challengeOf, grantCode, loadAuthorizeRequest, managerUnits } from "../src/ai-oauth";
+import { challengeOf, grantCode, leaderUnits, loadAuthorizeRequest } from "../src/ai-oauth";
 import { app } from "../src/app";
 import { hash } from "../src/auth";
 import { withDb } from "../src/db/client";
@@ -33,6 +33,7 @@ beforeEach(async () => {
   unitId = await seedUnit(owner, "Chùa A");
   await seedLeader(owner, unitId, "boss@example.com", { admin: true });
   await seedLeader(owner, unitId, "troop@example.com");
+  await seedLeader(owner, unitId, "gone@example.com", { status: "inactive" });
 });
 
 async function register(redirect = CB, name = "Claude") {
@@ -56,7 +57,7 @@ async function codeFor(clientId: string, email = "boss@example.com") {
       RESOURCE,
     );
     if (!r.ok) throw new Error("bad request");
-    return grantCode(db, email, unitId, r.req, RESOURCE);
+    return grantCode(db, email, unitId, r.req, RESOURCE, { members: "write" });
   });
 }
 async function tokens(clientId: string) {
@@ -175,7 +176,7 @@ describe("authorize request checks", () => {
 });
 
 describe("who may connect (Q2)", () => {
-  it("only managers of the unit are offered it and can obtain a code", async () => {
+  it("any active Huynh trưởng of the unit is offered it and can obtain a code (ADR 0033); others cannot", async () => {
     const { body } = await register();
     const th = "login-hash";
     await owner.query(
@@ -186,12 +187,15 @@ describe("who may connect (Q2)", () => {
       `insert into session (token_hash, email, expires_at) values ('h2', 'boss@example.com', now() + interval '1 day')`,
     );
     await withDb(APP_URL, async (db) => {
-      expect(await managerUnits(db, th, "troop@example.com")).toEqual([]);
-      expect(await managerUnits(db, "h2", "boss@example.com")).toEqual([
+      expect(await leaderUnits(db, th, "troop@example.com")).toEqual([
+        { unitId, unitName: "Chùa A" },
+      ]);
+      expect(await leaderUnits(db, "h2", "boss@example.com")).toEqual([
         { unitId, unitName: "Chùa A" },
       ]);
     });
-    expect(await codeFor(body.client_id, "troop@example.com")).toBeNull();
+    expect(await codeFor(body.client_id, "troop@example.com")).toMatch(/^[0-9a-f]{64}$/);
+    expect(await codeFor(body.client_id, "gone@example.com")).toBeNull();
     expect(await codeFor(body.client_id, "stranger@example.com")).toBeNull();
     expect(await codeFor(body.client_id)).toMatch(/^[0-9a-f]{64}$/);
     await owner.query(`delete from session`);
