@@ -86,6 +86,7 @@ export const LineChart = (p: { weeks: string[]; series: ChartSeries[]; ariaLabel
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               focusable="false"
+              aria-hidden="true"
             >
               {ticks.map((t) => (
                 <line

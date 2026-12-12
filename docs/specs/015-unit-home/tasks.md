@@ -16,7 +16,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0027 and 0028 a
 - [x] T3 Line chart: `src/line-chart.tsx` (SVG lines, HTML labels and markers, legend, hidden
   table, `aria-label`), theme token `--color-chart-2`, unit tests incl. 3:1 contrast and gaps —
   covers Chart ACs
-- [ ] T4 Quản lý đơn vị and moved links: `src/manage.tsx` (`GET /don-vi/:unit/quan-ly`, groups by
+- [x] T4 Quản lý đơn vị and moved links: `src/manage.tsx` (`GET /don-vi/:unit/quan-ly`, groups by
   role, footnote, badge), home reduced to six tiles plus the "Quản lý đơn vị" row (mock), update the
   tests and e2e that looked on the home (`join`, `import-routes`, `requests` tests; `import`, `join`,
   `leaders`, `troops`, `export` e2e; `openManage` helper), `guide-content.ts` steps — covers Lối vào

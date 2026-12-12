@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
 import { newUnitId, OWNER, seedLeaders } from "./env";
-import { checkPhoneLayout } from "./layout";
+import { checkPhoneLayout, openManage } from "./layout";
 
 // Spec 001 T1 through the browser: Đoàn list, create, rename, gender change, groups.
 // Set SHOTS=<dir> to save a screenshot of every step (fake data only; never committed).
@@ -25,7 +25,8 @@ test("Đoàn and Đội/Chúng/Đàn screens", async ({ browser }, testInfo) => 
   try {
     const page = await (await browser.newContext(testInfo.project.use)).newPage();
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
-    await page.getByRole("link", { name: "Đoàn", exact: true }).click();
+    await openManage(page);
+    await page.getByRole("link", { name: "Đoàn / Đội / Chúng / Đàn" }).click();
     await expect(page.getByText("Đơn vị chưa có Đoàn nào.")).toBeVisible();
     await shot(page, "1-list-empty");
 

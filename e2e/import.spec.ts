@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import pg from "pg";
 import { newUnitId, OWNER, seedLeaders } from "./env";
-import { checkPhoneLayout } from "./layout";
+import { checkPhoneLayout, openManage } from "./layout";
 
 // Spec 003 T3 and T4 through the browser, as a first-time manager would: home → start page → template →
 // a refused file → preview → cancel → confirm and result; a file with nothing to add; a unit without Đoàn. Set SHOTS to
@@ -63,6 +63,7 @@ test("Nhập Đoàn sinh từ file: start, template, refused file, preview, canc
     await page.goto(`/dang-nhap-thu-nghiem?email=${MGR}`);
     await page.goto(`/don-vi/${A}/`);
     await shot("1-home");
+    await openManage(page);
     await page.getByRole("link", { name: "Nhập Đoàn sinh từ file" }).click();
     await expect(page.getByRole("heading", { name: "Nhập Đoàn sinh từ file" })).toBeVisible();
     await shot("2a-start");

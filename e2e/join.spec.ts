@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
 import { newUnitId, OWNER, seedLeaders } from "./env";
-import { checkPhoneLayout } from "./layout";
+import { checkPhoneLayout, openManage } from "./layout";
 
 // T5 through the browser: a manager invites, a newcomer asks to join, then cancels.
 test("invite by link and by email; request, pending, cancel", async ({ browser }, testInfo) => {
@@ -22,6 +22,7 @@ test("invite by link and by email; request, pending, cancel", async ({ browser }
   try {
     const mgr = await (await browser.newContext(testInfo.project.use)).newPage();
     await mgr.goto(`/dang-nhap-thu-nghiem?email=${MANAGER}`);
+    await openManage(mgr);
     await mgr.getByRole("link", { name: "Mời Huynh trưởng" }).click();
     await expect(mgr.getByRole("heading", { name: "Mời Huynh trưởng" })).toBeVisible();
     await expect(mgr.getByLabel("Link của đơn vị")).toHaveValue(new RegExp(`/tham-gia/${token}$`));

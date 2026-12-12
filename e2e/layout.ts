@@ -25,3 +25,9 @@ export async function checkPhoneLayout(page: Page) {
     expect(box?.height, what).toBeGreaterThanOrEqual(44);
   }
 }
+
+/** From the unit home to "Quản lý đơn vị" (spec 015): the rarely used pages live there. */
+export async function openManage(page: Page) {
+  await page.getByRole("link", { name: "Quản lý đơn vị" }).click();
+  await expect(page.getByRole("heading", { name: "Quản lý đơn vị" })).toBeVisible();
+}

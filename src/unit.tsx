@@ -17,9 +17,10 @@ import { headcountRoutes } from "./headcount";
 import { parseId } from "./ids";
 import { importRoutes, readUploadFirst } from "./import";
 import { invite } from "./invite";
-import { btnPrimary, btnSecondary, Layout, linkBtn, NavRow, notice, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, Layout, NavRow, notice, PageTitle } from "./layout";
 import { leaderRecord } from "./leader-record";
 import { leaders, managerCount } from "./leaders";
+import { manageRoutes } from "./manage";
 import { positions } from "./positions";
 import { recordExport } from "./record-export";
 import { pendingCount, requests } from "./requests";
@@ -298,6 +299,7 @@ units.route("/", assetRoutes);
 units.route("/", headcountRoutes);
 units.route("/", rollCallRoutes);
 units.route("/", activityRoutes);
+units.route("/", manageRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
@@ -313,31 +315,16 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
         </p>
       )}
       <nav class="mt-4">
-        {pending > 0 && (
-          <NavRow href={`/don-vi/${u.unitId}/yeu-cau`} count={pending}>
-            Yêu cầu tham gia
-          </NavRow>
-        )}
-        <NavRow href={`/don-vi/${u.unitId}/si-so`}>Sĩ số</NavRow>
+        <NavRow href={`/don-vi/${u.unitId}/si-so`}>Sĩ số đơn vị</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/diem-danh`}>Điểm danh</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/khi-manh`}>Khí mãnh</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/hoat-dong`}>Hoạt động</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
         <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
-        {u.roles.isManager && (
-          <NavRow href={`/don-vi/${u.unitId}/nhap-doan-sinh`}>Nhập Đoàn sinh từ file</NavRow>
-        )}
-        <NavRow href={`/don-vi/${u.unitId}/doan`}>Đoàn</NavRow>
-        {u.roles.isManager && (
-          <>
-            <NavRow href={`/don-vi/${u.unitId}/moi`}>Mời Huynh trưởng</NavRow>
-            <NavRow href={`/don-vi/${u.unitId}/thong-tin`}>Thông tin đơn vị</NavRow>
-          </>
-        )}
+        <NavRow href={`/don-vi/${u.unitId}/quan-ly`} count={pending}>
+          Quản lý đơn vị
+        </NavRow>
       </nav>
-      <a href={`/don-vi/${u.unitId}/roi`} class={`${linkBtn} mt-4 -ml-3`}>
-        Rời đơn vị
-      </a>
     </Layout>,
   );
 };

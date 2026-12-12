@@ -291,12 +291,15 @@ describe("Mời Huynh trưởng (J1, J12, J13, P11)", () => {
     expect(html).toContain("Đổi link");
     expect(html).toContain("Chưa có email nào.");
     expect(html).not.toContain("Đã đổi link");
-    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).toContain("Mời Huynh trưởng");
+    expect(await (await get(`/don-vi/${A}/quan-ly`, cookie)).text()).toContain("Mời Huynh trưởng");
+    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain("Mời Huynh trưởng");
   });
 
   it("P11: a leader with no manager right is denied every page and post, and sees no button", async () => {
     const cookie = await login(PLAIN);
-    expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain("Mời Huynh trưởng");
+    expect(await (await get(`/don-vi/${A}/quan-ly`, cookie)).text()).not.toContain(
+      "Mời Huynh trưởng",
+    );
     await owner.query(
       `insert into allowed_email (unit_id, email) values ($1, 'keep@example.com')`,
       [A],

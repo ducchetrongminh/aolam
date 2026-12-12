@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
 import { newUnitId, OWNER, seedLeaders } from "./env";
-import { checkPhoneLayout } from "./layout";
+import { checkPhoneLayout, openManage } from "./layout";
 
 // T7 through the browser: the leaders list, editing a name, Đã nghỉ and back, leaving, unit info.
 test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, testInfo) => {
@@ -87,6 +87,7 @@ test("leaders list, edit, Đã nghỉ, leave, unit info", async ({ browser }, te
     await page.getByRole("link", { name: "Quay lại" }).click();
 
     // The last manager cannot leave.
+    await openManage(page);
     await page.getByRole("link", { name: "Rời đơn vị" }).click();
     await checkPhoneLayout(page);
     await expect(page.getByRole("heading", { name: "Chưa rời được" })).toBeVisible();

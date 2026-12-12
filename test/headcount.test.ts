@@ -158,7 +158,7 @@ describe("T2: the week page", () => {
   it("every Huynh trưởng finds Sĩ số on the unit home", async () => {
     const html = await text(`/don-vi/${A}/`, await login(TRAINEE));
     expect(html).toContain(`href="/don-vi/${A}/si-so"`);
-    expect(html).toContain(">Sĩ số<");
+    expect(html).toContain(">Sĩ số đơn vị<");
   });
 
   it("opens the default week, titled with its meeting date; nothing saved yet", async () => {

@@ -323,3 +323,110 @@ describe("T2: home numbers", () => {
     expect(b.upcoming.map((u) => u.name)).toEqual(["Lễ của B"]);
   });
 });
+
+// ---------------------------------------------------------------- T4: Quản lý đơn vị
+
+const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+
+describe("T4: Quản lý đơn vị", () => {
+  it("a manager sees every group and each row leads to the right page", async () => {
+    const html = await text(`/don-vi/${A}/quan-ly`, await login(MGR));
+    for (const g of ["Tổ chức", "Nhân sự", "Dữ liệu", "Cá nhân"]) expect(html).toContain(`>${g}<`);
+    for (const t of [
+      "Thông tin đơn vị",
+      "Đoàn / Đội / Chúng / Đàn",
+      "Mời Huynh trưởng",
+      "Yêu cầu tham gia",
+      "Nhập Đoàn sinh từ file",
+      "Xuất dữ liệu đơn vị",
+      "Xóa đơn vị",
+      "Rời đơn vị",
+    ])
+      expect(html).toContain(t);
+    const h = hrefs(html);
+    for (const path of [
+      "thong-tin",
+      "doan",
+      "moi",
+      "yeu-cau",
+      "nhap-doan-sinh",
+      "xuat-du-lieu",
+      "xoa",
+      "roi",
+    ])
+      expect(h).toContain(`/don-vi/${A}/${path}`);
+    expect(html).not.toContain("chỉ người quản lý dùng"); // no footnote for managers
+  });
+
+  it("every linked page opens for the manager (no dead links)", async () => {
+    const cookie = await login(MGR);
+    for (const path of [
+      "thong-tin",
+      "doan",
+      "moi",
+      "yeu-cau",
+      "nhap-doan-sinh",
+      "xuat-du-lieu",
+      "xoa",
+      "roi",
+    ])
+      expect((await get(`/don-vi/${A}/${path}`, cookie)).status, path).toBe(200);
+  });
+
+  it("a Huynh trưởng who is not a manager sees only Đoàn and Rời đơn vị, and why the rest is hidden", async () => {
+    const html = await text(`/don-vi/${A}/quan-ly`, await login(PLAIN));
+    expect(html).toContain("Đoàn / Đội / Chúng / Đàn");
+    expect(html).toContain("Rời đơn vị");
+    for (const t of [
+      "Mời Huynh trưởng",
+      "Yêu cầu tham gia",
+      "Nhập Đoàn sinh từ file",
+      "Xuất dữ liệu đơn vị",
+      "Xóa đơn vị",
+    ])
+      expect(html).not.toContain(t);
+    expect(html).not.toContain(`/don-vi/${A}/thong-tin`);
+    expect(html).toContain("chỉ người quản lý dùng");
+    expect(html).toContain("Hãy hỏi Thường vụ");
+  });
+
+  it("hiding is not the gate: a direct visit to a hidden page is still refused", async () => {
+    const cookie = await login(PLAIN);
+    for (const path of ["thong-tin", "moi", "yeu-cau", "nhap-doan-sinh", "xuat-du-lieu", "xoa"])
+      expect((await get(`/don-vi/${A}/${path}`, cookie)).status, path).toBe(403);
+  });
+
+  it("another unit's Huynh trưởng cannot open it", async () => {
+    const res = await get(`/don-vi/${A}/quan-ly`, await login(OTHER));
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toContain("/don-vi-cua-toi");
+  });
+
+  it("the home no longer carries the moved rows; it has the six tiles and the Quản lý row", async () => {
+    const html = await text(`/don-vi/${A}/`, await login(MGR));
+    const h = hrefs(html);
+    for (const path of [
+      "si-so",
+      "diem-danh",
+      "khi-manh",
+      "hoat-dong",
+      "huynh-truong",
+      "doan-sinh",
+      "quan-ly",
+    ])
+      expect(h, path).toContain(`/don-vi/${A}/${path}`);
+    for (const path of ["doan", "nhap-doan-sinh", "moi", "thong-tin", "roi", "yeu-cau"])
+      expect(h, path).not.toContain(`/don-vi/${A}/${path}`);
+    expect(html).toContain("Sĩ số đơn vị");
+    expect(html).toContain("Quản lý đơn vị");
+  });
+
+  it("a unit waiting to be deleted keeps spec 005's behaviour on Quản lý đơn vị", async () => {
+    await owner.query(`update unit set delete_requested_at = now() where id = $1`, [A]);
+    const plain = await get(`/don-vi/${A}/quan-ly`, await login(PLAIN));
+    expect(plain.status).toBe(423);
+    const mgr = await get(`/don-vi/${A}/quan-ly`, await login(MGR));
+    expect(mgr.status).toBe(303);
+    expect(mgr.headers.get("location")).toBe(`/don-vi/${A}/xoa`);
+  });
+});
