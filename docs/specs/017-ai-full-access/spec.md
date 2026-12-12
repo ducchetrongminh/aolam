@@ -1,7 +1,7 @@
 # Spec 017: AI full access (AI làm được mọi việc web làm được)
 
 Trạng thái: Draft
-Phê duyệt: (chờ PO trả lời câu hỏi mở và duyệt)
+Phê duyệt: (PO đã trả lời mọi câu hỏi mở 12/12/2026; chờ PO duyệt bản cuối)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/104; spec 016 (nền kết nối AI, giai đoạn 1:
 nhập và sửa Đoàn sinh); ADR 0030 (giao thức), 0031 (dữ liệu và token), 0032 (danh sách trường được phép,
 xem trước rồi xác nhận, nhật ký); ADR 0006 (cách ly đơn vị); các spec 001, 002, 007, 011, 012, 013, 014, 009, 006.
@@ -36,7 +36,7 @@ Nguyên tắc chung (từ spec 016, áp dụng cho mọi chức năng mới):
 | Khí mãnh (spec 011) | danh sách, chi tiết, số lượng | thêm, sửa, đổi số lượng | spec 011 |
 | Lịch âm (spec 014) | đổi ngày dương ↔ âm, ngày lễ, rằm, mùng một | không | ai cũng được |
 | Thông tin đơn vị (spec 002) | tên, địa chỉ, giới thiệu, sổ danh bộ | sửa thông tin | người quản lý |
-| Tệp Drive (spec 013) | cây thư mục, tên, loại, ngày của tệp | tạo thư mục, đổi tên | spec 013 |
+| Tệp Drive (spec 013) | cây thư mục, tên, loại, ngày của tệp (không đọc nội dung) | tạo thư mục, đổi tên, tải tệp lên (PO, 12/12/2026) | spec 013 |
 | Hướng dẫn (spec 010) | bài hướng dẫn | không | ai cũng được |
 
 AI cũng nhận biết ứng dụng có những chức năng và trường nào, định dạng ra sao (mở rộng "mô tả dữ liệu" của
@@ -46,9 +46,18 @@ spec 016 cho mọi nhóm trên).
 - Xóa đơn vị, xóa Đoàn sinh, Huynh trưởng, Đoàn, Đội, hoạt động, khí mãnh, tệp; xóa hàng loạt.
 - Đổi quyền hoặc chức vụ; gán người phụ trách Đoàn; duyệt hoặc mời Huynh trưởng vào; đổi link mời.
 - Quản lý kết nối AI; kết nối hoặc ngắt Google Drive; rời đơn vị; gửi góp ý thay người.
-- Tải lên, tải xuống nội dung tệp (câu hỏi mở 1); đọc nội dung tệp.
+- Tải xuống hoặc đọc nội dung tệp: AI chỉ tải lên, không đọc lại (tệp có thể là giấy tờ của trẻ).
 - Xuất dữ liệu đơn vị, xuất hồ sơ một người (PO, 12/12/2026: không). Ngoại lệ về sau: khi có tính năng xuất
   đoàn phả ra Google Drive (chưa có, issue riêng), AI được gọi lệnh xuất nhưng **không đọc được file** xuất ra.
+
+### Tải tệp lên qua AI
+- AI tải tệp vào đúng thư mục của chủ thể (Đoàn sinh, Huynh trưởng, hoạt động…) như trên web, qua xem trước
+  (tên, thư mục đích, dung lượng, loại) rồi xác nhận. Cùng luật spec 013: không giới hạn loại file, không trần
+  dung lượng của ứng dụng, không đụng thư mục hệ thống, cần Drive đã kết nối.
+- Nén ảnh và PDF scan chạy ở máy người dùng (spec 013), nên tệp AI tải lên **không được nén**; xem trước nói rõ.
+- Giới hạn kỹ thuật của đường truyền AI (dung lượng một lần gọi) do kế hoạch chọn; vượt thì báo lỗi bằng
+  tiếng Việt, hướng dẫn tải lên trên web.
+- Nhật ký ghi tên thư mục, số tệp, dung lượng; không ghi tên tệp nếu tên chứa tên người.
 
 ### Dữ liệu cá nhân (PO, 12/12/2026)
 - **Đọc toàn bộ** dữ liệu người cấp xem được trên web, **trừ PII**. Danh sách trường được phép của ADR 0032
@@ -117,6 +126,9 @@ Khí mãnh, Đoàn, Huynh trưởng, thông tin đơn vị, tệp
 - [ ] KHI AI chuyển Đoàn cho Đoàn sinh THÌ chỉ người được phép trên web mới thành công; xem trước nêu rõ Đoàn
   cũ → mới và việc thư mục Drive (spec 013) sẽ chuyển theo.
 - [ ] KHI AI sửa thông tin Huynh trưởng hoặc đơn vị THÌ chỉ người quản lý (hoặc đúng quyền spec 002) thành công.
+- [ ] KHI AI tải tệp lên THÌ xem trước nêu thư mục đích, dung lượng, loại, "không nén"; xác nhận mới tải; tệp
+  vào đúng thư mục chủ thể và AI không có cách đọc lại nội dung.
+- [ ] KHI AI tải lên khi Drive chưa kết nối, hoặc vào thư mục của đơn vị khác THÌ bị từ chối.
 - [ ] KHI AI tạo thư mục hoặc đổi tên trong Tệp THÌ chỉ làm trong cây thư mục của đơn vị, không đụng thư mục
   hệ thống (spec 013), và báo lỗi nếu Drive chưa kết nối.
 
@@ -134,7 +146,7 @@ Giao diện
 - Xuất đoàn phả ra Google Drive qua AI: chờ tính năng xuất ra Drive trên web có đã.
 - Chức năng chưa có trên web (AI không có việc web không có).
 - Xóa bản ghi, dù từng cái một (PO, 12/12/2026: không cho).
-- Đọc ảnh, tệp trên Drive để AI phân tích; tải lên qua AI.
+- Đọc ảnh, tệp trên Drive để AI phân tích.
 - Việc tự chạy theo lịch, không người giám sát.
 - Quyền riêng cho AI vượt quyền người dùng.
 - Chức năng spec 015-drive-in-features (ảnh trong hoạt động) cho tới khi spec đó ra mắt.
@@ -144,8 +156,7 @@ Giao diện
 nối; được sửa Huynh trưởng; không xuất dữ liệu (trừ xuất ra Drive về sau, AI không đọc file); Tệp Drive cho
 đọc, tạo thư mục, đổi tên; đọc mọi dữ liệu trừ PII, PII chỉ ghi; bỏ nhóm "báo cáo" (AI tự tính từ dữ liệu đọc).
 
-Còn lại:
-1. **Tải lên tệp qua AI**: đề xuất không, vì app chat AI chỉ chuyển văn bản qua MCP, không chuyển file; và
-   file hay là ảnh giấy tờ của trẻ. Muốn có thì làm spec riêng. PO đồng ý không?
-2. **Họ tên, ngày sinh không phải PII** (AI đọc được, cần để lập danh sách và điểm danh). PO đồng ý không?
-3. **Mặc định phạm vi lúc cấp**: tắt hết, người cấp tự bật (đề xuất), hay bật hết?
+Chốt thêm (PO, 12/12/2026): cho tải lên; họ tên, ngày sinh không phải PII; mặc định phạm vi lúc cấp: tắt hết,
+người cấp tự bật.
+
+Còn lại: không.
