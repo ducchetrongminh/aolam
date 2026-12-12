@@ -1,6 +1,6 @@
 # Tasks 014: Lunar calendar (Lịch âm)
 
-Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0023 is Accepted.
+Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0026 is Accepted.
 
 - [ ] T1 Calculation module: reference table `test/fixtures/lunar-reference.json` (published Vietnamese
   dates, sources named), `src/lunar.ts` (`solarToLunar`, `lunarToSolar`, `sovong`, `lunarAcrossYears`,

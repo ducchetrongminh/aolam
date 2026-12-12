@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { raw } from "hono/html";
+import { activityLimit, ProfileActivities, profileActivities } from "./activity-profile";
 import { BRANCH_LABEL } from "./create-unit";
 import { member, rollCall, squad, troop } from "./db/schema";
 import { parseId } from "./ids";
@@ -625,6 +626,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
     .orderBy(desc(rollCall.weekStart))
     .limit(12);
   const tally = (st: string) => marks.filter((r) => r.status === st).length;
+  const activities = await profileActivities(tx, m.id, activityLimit(c));
   return c.html(
     <Layout title={m.fullName} loggedIn>
       <PageTitle eyebrow={c.var.unit.unitName}>{m.fullName}</PageTitle>
@@ -720,6 +722,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           </>
         )}
       </section>
+      <ProfileActivities data={activities} unitId={c.var.unit.unitId} here={self} />
       <div class="mt-8 flex flex-col gap-3 md:flex-row md:flex-wrap">
         {canEdit && (
           <a href={`${self}/sua`} class={`${btnPrimary} w-full md:w-auto`}>

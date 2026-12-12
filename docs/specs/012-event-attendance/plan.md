@@ -28,7 +28,7 @@ through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new dependency.
     Huynh trưởng last; number field "Khách, người ngoài đơn vị" (`inputmode="numeric"`, default 0);
     live "Tham dự X" line; sticky "Lưu". A native checkbox works without script; the **script**
     (inline, like `roll-call.tsx`) only adds: live counts, search box (filter by name, accent-
-    insensitive), Đoàn filter, per-Đoàn "Chọn cả Đoàn", and save with `fetch` so a network or server
+    insensitive), Đoàn filter, Đoàn and Đội/Chúng/Đàn parent checkboxes (partial state; PO 12/12/2026), and save with `fetch` so a network or server
     error shows "Không lưu được" with the choices kept (409/400 replace the document, 303 follows).
     Counts include rows hidden by a filter.
 - **Who is listed (`activityPeople`, pure, unit-tested).** Active Đoàn sinh and active Huynh trưởng of
@@ -62,7 +62,7 @@ through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new dependency.
 - **Screens first:** T1 and T2 start with a mock-up for the PO (`/uiux`), as in plan 007.
 
 ## Data
-One migration (ADR 0022, **Proposed**). Both tables: `unit_id` `on delete cascade`, row-level
+One migration (ADR 0022, Accepted). Both tables: `unit_id` `on delete cascade`, row-level
 security policy `unit_isolation`, grants to the app role, integer identity ids (as migrations
 0026 and 0027).
 - `activity (id, unit_id, name text not null, kind text not null, starts_on date not null, ends_on
@@ -127,7 +127,7 @@ Unit tests for `activity-rules.ts` (validation, `activityPeople`, counts); integ
 | Vietnamese UI, no "nhóm", 360–1920 without horizontal scroll, targets ≥ 44px | e2e `layout.spec.ts` on every new page | T4 |
 
 ## Decisions
-- ADR 0022 (`docs/decisions/0022-activity-data-model.md`), **Proposed**: PO accepts before `/build`.
+- ADR 0022 (`docs/decisions/0022-activity-data-model.md`), Accepted by the PO 12/12/2026.
   Two tables, one attendance record per activity, Đoàn kept at time of saving, save under a row lock.
 - Reused: ADR 0006/0007 (isolation), 0015 (integer ids), 0016 (xlsx writer). No new dependency.
 

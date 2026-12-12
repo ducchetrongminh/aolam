@@ -1,9 +1,12 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { KIND_LABEL } from "./activity-rules";
 import { GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
 import {
   account,
+  activity,
+  activityAttendee,
   commune,
   headcount,
   member,
@@ -361,7 +364,80 @@ async function rollCallSheet(tx: Tx): Promise<Sheet> {
   };
 }
 
-/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh. */
+// Spec 012: hoạt động, one row each, oldest first; and who attended, one row per person per
+// activity. "Mã" is the person's Mã in the Đoàn sinh and Huynh trưởng sheets; "Đoàn" is the one at
+// the time of saving (empty for Huynh trưởng and for a Đoàn since deleted).
+async function activitySheets(tx: Tx): Promise<Sheet[]> {
+  const acts = await tx.select().from(activity);
+  acts.sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.id - b.id);
+  const att = await tx
+    .select({
+      activityId: activityAttendee.activityId,
+      id: member.id,
+      name: member.fullName,
+      kind: member.kind,
+      troop: troop.name,
+    })
+    .from(activityAttendee)
+    .innerJoin(member, eq(member.id, activityAttendee.memberId))
+    .leftJoin(troop, eq(troop.id, activityAttendee.troopId));
+  const byId = new Map(acts.map((a) => [a.id, a]));
+  att.sort(
+    (a, b) =>
+      (byId.get(a.activityId)?.startsOn ?? "").localeCompare(
+        byId.get(b.activityId)?.startsOn ?? "",
+      ) ||
+      a.activityId - b.activityId ||
+      Number(a.kind === "doan_sinh") - Number(b.kind === "doan_sinh") ||
+      collator.compare(a.troop ?? "", b.troop ?? "") ||
+      collator.compare(a.name, b.name),
+  );
+  return [
+    {
+      name: "Hoạt động",
+      rows: [
+        textRow([
+          "Tên",
+          "Loại",
+          "Ngày bắt đầu",
+          "Ngày kết thúc",
+          "Địa điểm",
+          "Số khách",
+          "Ghi chú",
+        ]),
+        ...acts.map(
+          (a): Row => [
+            text(a.name),
+            text(KIND_LABEL[a.kind]),
+            day(a.startsOn),
+            day(a.endsOn),
+            text(a.place),
+            num(a.guests),
+            text(a.note),
+          ],
+        ),
+      ],
+    },
+    {
+      name: "Tham dự hoạt động",
+      rows: [
+        textRow(["Hoạt động", "Ngày", "Mã", "Họ tên", "Vai trò", "Đoàn"]),
+        ...att.map(
+          (r): Row => [
+            text(byId.get(r.activityId)?.name ?? ""),
+            day(byId.get(r.activityId)?.startsOn),
+            num(r.id),
+            text(r.name),
+            text(r.kind === "doan_sinh" ? "Đoàn sinh" : "Huynh trưởng"),
+            text(r.troop),
+          ],
+        ),
+      ],
+    },
+  ];
+}
+
+/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh, Hoạt động, Tham dự hoạt động. */
 export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
   return writeWorkbook([
     await unitSheet(tx),
@@ -369,6 +445,7 @@ export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
     await leaderSheet(tx),
     await headcountSheet(tx),
     await rollCallSheet(tx),
+    ...(await activitySheets(tx)),
   ]);
 }
 

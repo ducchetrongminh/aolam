@@ -1,6 +1,6 @@
 # 0022. Activity data model: one record per activity, attendees in a second table
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 - Decider: product owner
 
