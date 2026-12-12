@@ -1,6 +1,6 @@
 # 0028. Line chart on the unit home: server-rendered SVG and HTML, no chart library, no script
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 - Decider: product owner
 

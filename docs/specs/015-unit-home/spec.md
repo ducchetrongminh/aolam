@@ -1,7 +1,7 @@
 # Spec 015: Unit home (Trang chủ đơn vị)
 
-Trạng thái: Draft
-Phê duyệt: khi PO merge PR của spec này (PO trả lời mọi câu hỏi mở 12/12/2026)
+Trạng thái: Approved
+Phê duyệt: 12/12/2026, PO duyệt trong PR của spec này (trả lời mọi câu hỏi mở; cho build cùng PR)
 Liên quan: spec 002 (đơn vị, người quản lý, điểm đến sau đăng nhập); spec 004 (trang giới thiệu dự án
 ở `/`, không đổi); spec 007 (sĩ số, điểm danh hằng tuần); spec 011 (Khí mãnh); spec 012 (hoạt động);
 spec 005, 006 (xóa, xuất dữ liệu đơn vị); spec 014 (lịch âm, chưa làm); ADR 0006;

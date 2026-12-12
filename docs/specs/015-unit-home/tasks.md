@@ -1,7 +1,7 @@
 # Tasks 015: Unit home (Trang chủ đơn vị)
 
-Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0027 must be Accepted by the PO
-before T1, ADR 0028 before T3. Spec 015 must be merged (Approved) before T1.
+Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0027 and 0028 are Accepted
+(PO, 12/12/2026); the PO asked for all tasks in one PR.
 
 - [ ] T1 Giới thiệu đơn vị: migration `0035_unit_intro.sql` (`unit.intro`, check, `GRANT UPDATE
   ("intro")`), `schema.ts`, `src/unit-home-rules.ts` (`DEFAULT_INTRO`, `INTRO_MAX`, `cleanIntro`,

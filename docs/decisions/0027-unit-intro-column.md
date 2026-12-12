@@ -1,6 +1,6 @@
 # 0027. Unit intro: one nullable column on `unit`, `null` means "use the default"
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 - Decider: product owner
 

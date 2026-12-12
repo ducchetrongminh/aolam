@@ -82,6 +82,10 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Chuyển sinh hoạt | `Transfer` | Huynh trưởng, Đoàn sinh chuyển sang đơn vị khác; báo cho cả hai đơn vị (`NQ IV.20.4`). |
 | Khen thưởng, Kỷ luật | `Commendation`, `Discipline` | `NQ VIII.42`, `NQ VIII.43`. |
 | Ngày sinh hoạt hằng tuần | `Unit.meetingWeekday` | Thứ trong tuần đơn vị sinh hoạt, người quản lý đặt; mặc định Chủ nhật (`NQ III.17.4.b`), có gia đình sinh hoạt Thứ Bảy (PO, spec 007). |
+| Giới thiệu đơn vị | `Unit.intro` | Một dòng tối đa 120 ký tự dưới tên đơn vị ở trang chủ đơn vị; người quản lý sửa; chưa đặt thì dùng câu mặc định, xóa hết thì không hiện (PO, spec 015, ADR 0027). |
+| Hiện diện trung bình | `averageRate` | Trung bình tỉ lệ hiện diện toàn gia đình chia sĩ số toàn gia đình của các tuần có ghi sĩ số trong 3 tháng gần nhất (PO, spec 015). |
+| Sĩ số toàn gia đình (một tuần) | `weekEnrolled` | Sĩ số Đoàn sinh các Đoàn đã lưu tuần đó cộng số Huynh trưởng đang sinh hoạt lúc xem; dùng cho biểu đồ và tỉ lệ ở trang chủ đơn vị (PO, spec 015). |
+| Quản lý đơn vị | `/quan-ly` | Trang gom việc ít dùng của đơn vị: Thông tin, Đoàn, Mời Huynh trưởng, Yêu cầu tham gia, Nhập file, Xuất và Xóa dữ liệu, Rời đơn vị; mục nào người dùng không dùng được thì ẩn (PO, spec 015). |
 | Sĩ số (gia đình) | `UnitHeadcount` | Con số một tuần, Huynh trưởng trực ghi cho cả đơn vị: mỗi Đoàn sĩ số, Đoàn sinh hiện diện, Đoàn sinh mới, Huynh trưởng hiện diện; cộng dòng Ban Thường vụ (sĩ số, hiện diện). Cộng lại ra hiện diện toàn gia đình (PO, spec 007). |
 | Đoàn sinh mới | `newMemberCount` | Người lần đầu đến sinh hoạt tuần đó; Nội quy không có từ riêng, chỉ có "Đoàn sinh chính thức" sau phát nguyện (`NQ IV.20.3`) (spec 007). |
 | Điểm danh (Đoàn) | `AttendanceRecord` | Bản ghi một tuần (Thứ Hai–Chủ nhật) của một Đoàn: từng Đoàn sinh và Huynh trưởng phụ trách Đoàn được đánh dấu (không gồm Ban Thường vụ). Không bắt buộc. Mỗi Đoàn nhiều nhất một bản mỗi tuần (PO, spec 007). |

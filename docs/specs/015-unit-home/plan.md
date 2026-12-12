@@ -2,9 +2,9 @@
 
 Spec: `./spec.md`
 
-Planned while the spec is **Draft** at the PO's request (12/12/2026: "plan luôn trên nhánh này"; all
-open questions answered). `/build` starts only after the spec PR is merged (Approved) and ADRs 0027,
-0028 are Accepted.
+Planned at the PO's request (12/12/2026: "plan luôn trên nhánh này"; all
+open questions answered). The PO approved the spec and accepted ADRs 0027, 0028 on 12/12/2026 and
+asked for the build in the same PR.
 
 ## Approach
 Server-rendered Hono pages behind `unitGuard`, reading through `c.var.unit.tx` (row-level security,
