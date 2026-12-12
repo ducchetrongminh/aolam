@@ -78,8 +78,9 @@ duplicate; the form checks first to name the holder (`member-rules.ts`: `formatR
 `UPDATE register_sequence SET next_no = next_no + 1 … RETURNING` (the row lock serialises two
 saves), format it, skip it if the unique index already has it (a hand-typed number), repeat.
 A hand-edited number never touches the sequence. **When it is assigned**: on saving a Đoàn sinh
-(form, import) whose `vow_on` is set and `family_register_no` is empty; never for Huynh trưởng
-and never from removing a vow date. "Fill the empty ones": Đoàn sinh with `vow_on` and a null
+(form, import) or Huynh trưởng whose `vow_on` is set and `family_register_no` is empty;
+never from removing a vow date. Departed members keep their number, so the unique index
+covers every status. "Fill the empty ones": Đoàn sinh and Huynh trưởng with `vow_on` and a null
 number, ordered by `vow_on` then id, in one transaction. Only the family number is generated;
 the BHD number is typed.
 
@@ -124,10 +125,10 @@ Test files: `test/member-data.test.ts` (columns, checks, isolation), `test/doan-
 | S1 save new Đoàn sinh fields | doan-sinh-form: round trip all fields, then all empty |
 | S2 save Huynh trưởng fields, incl. Đoàn sinh-era bậc and camps | leaders: round trip; record-page prints them |
 | S2b camp as date, old year migrated | member-data: migration test seeds a year, expects 1 January; form takes a date |
-| N1 auto number on vow | doan-sinh-actions: save with vow date and blank number → `ĐS-001`, next `ĐS-002`; two concurrent saves get different numbers; no vow date → no number; Huynh trưởng → none; removing the vow date keeps the number |
+| N1 auto number on vow | doan-sinh-actions and leaders: save with vow date and blank number → `ĐS-001`, next `ĐS-002`, Huynh trưởng takes from the same sequence; two concurrent saves get different numbers; no vow date → no number; removing the vow date keeps the number |
 | N2 hand edit leaves sequence | doan-sinh-actions: edit to `X-9`, add another → still next of sequence |
-| N3 no duplicates | doan-sinh-form and leaders: same number as another member (different case, extra spaces; Đoàn sinh vs Huynh trưởng) → refused with the holder's name; member-data: the unique index rejects a direct insert; the auto loop skips a taken number |
-| N4 fill empty | unit-info test: only Đoàn sinh with a vow date, order by vow date then id; existing numbers, Huynh trưởng and not-yet-vowed untouched; taken numbers skipped |
+| N3 no duplicates | doan-sinh-form and leaders: same number as another member (different case, extra spaces; Đoàn sinh vs Huynh trưởng, inactive holder too) → refused with the holder's name; member-data: the unique index rejects a direct insert; the auto loop skips a taken number |
+| N4 fill empty | unit-info test: Đoàn sinh and Huynh trưởng with a vow date, order by vow date then id; existing numbers, Huynh trưởng and not-yet-vowed untouched; taken numbers skipped |
 | N5 format change | unit-info test: old numbers unchanged, new follow new format |
 | N6 who may change format | unit-info test per role; isolation test for unit B |
 | S3 date rules | member-rules / leaders: future join, vow before join |
