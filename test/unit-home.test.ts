@@ -430,3 +430,69 @@ describe("T4: Quản lý đơn vị", () => {
     expect(mgr.headers.get("location")).toBe(`/don-vi/${A}/xoa`);
   });
 });
+
+describe("T5: home page", () => {
+  const WHO = "Trần Thị Đặc Biệt";
+
+  it("hero: h1 is the unit name, default intro, watermark hidden from readers, no temple or movement name", async () => {
+    const html = await text(`/don-vi/${A}/`, await login(MGR));
+    expect(html).toMatch(/<h1[^>]*>\s*Đơn vị A\s*<\/h1>/);
+    expect(html).toContain(DEFAULT_INTRO);
+    expect(html).toMatch(/aria-hidden="true"[^>]*hoa-sen-chim|hoa-sen-chim[^>]*aria-hidden="true"/);
+    expect(html).not.toContain("Gia Đình Phật Tử");
+  });
+
+  it("edited intro shows escaped; cleared intro shows no line", async () => {
+    await owner.query(`update unit set intro = $1 where id = $2`, ["<b>Xin chào</b>", A]);
+    let html = await text(`/don-vi/${A}/`, await login(MGR));
+    expect(html).toContain("&lt;b&gt;Xin chào&lt;/b&gt;");
+    expect(html).not.toContain("<b>Xin chào</b>");
+    await owner.query(`update unit set intro = '' where id = $1`, [A]);
+    html = await text(`/don-vi/${A}/`, await login(MGR));
+    expect(html).not.toContain(DEFAULT_INTRO);
+  });
+
+  it("empty unit: four tiles in order, dashes, both empty states", async () => {
+    const html = await text(`/don-vi/${A}/`, await login(MGR));
+    const order = ["Sĩ số tổng", "Hiện diện", "Hiện diện 3 tháng", "Hoạt động"].map((s) =>
+      html.indexOf(s),
+    );
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).toContain("Chưa có sĩ số tuần nào");
+    expect(html).toContain("Chưa có hoạt động sắp tới");
+    expect(html).not.toContain("%");
+  });
+
+  it("pending requests show text and badge on the Quản lý row for managers only", async () => {
+    await owner.query(
+      `insert into join_request (unit_id, email, full_name, dharma_name) values ($1, 'x@example.com', 'X', null), ($1, 'y@example.com', 'Y', null)`,
+      [A],
+    );
+    const mgr = await text(`/don-vi/${A}/`, await login(MGR));
+    expect(mgr).toContain("2 người chờ duyệt");
+    const plain = await text(`/don-vi/${A}/`, await login(PLAIN));
+    expect(plain).not.toContain("chờ duyệt");
+  });
+
+  it("alone-manager warning shows only while one manager exists", async () => {
+    const one = await text(`/don-vi/${A}/`, await login(MGR));
+    expect(one).toContain("Gán thêm người quản lý");
+    await seedLeader(owner, A, "second@example.com", { positions: ["unit_head"] });
+    const two = await text(`/don-vi/${A}/`, await login(MGR));
+    expect(two).not.toContain("Gán thêm người quản lý");
+  });
+
+  it("no Đoàn sinh or Huynh trưởng names on the page; other unit's data stays out", async () => {
+    const t = await seedTroop(owner, A);
+    await seedDoanSinh(owner, A, t, { name: WHO });
+    const tb = await seedTroop(owner, B);
+    await seedDoanSinh(owner, B, tb, { name: "Người Đơn Vị B" });
+    const html = await text(`/don-vi/${A}/`, await login(MGR));
+    expect(html).not.toContain(WHO);
+    expect(html).not.toContain("Người Đơn Vị B");
+    expect(html).not.toContain("Nguyễn Văn An");
+    expect(html).toContain("1 em");
+    expect(html).not.toContain("Đơn vị B");
+  });
+});

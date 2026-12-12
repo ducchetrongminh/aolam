@@ -30,6 +30,7 @@ export function windowWeeks(today: string, _weekday?: Weekday): string[] {
 /** One headcount row, reduced to what the home needs. `troopId` null = Ban Thường vụ. */
 export type HeadcountRow = {
   weekStart: string;
+  meetingOn: string;
   troopId: number | null;
   enrolled: number;
   returningPresent: number | null;
@@ -45,7 +46,8 @@ export type WeekPoint = {
   /** present / enrolled; null when the week is not recorded or has no enrolled people. */
   rate: number | null;
   newPresent: number;
-  meetingOn?: string;
+  /** The recorded meeting date of the week ("Hiện diện 7/12"); null when not recorded. */
+  meetingOn: string | null;
 };
 
 /**
@@ -57,7 +59,15 @@ export function buildSeries(rows: HeadcountRow[], weeks: string[], leaders: numb
   return weeks.map((week) => {
     const mine = rows.filter((r) => r.weekStart === week);
     if (mine.length === 0)
-      return { week, recorded: false, enrolled: null, present: null, rate: null, newPresent: 0 };
+      return {
+        week,
+        recorded: false,
+        enrolled: null,
+        present: null,
+        rate: null,
+        newPresent: 0,
+        meetingOn: null,
+      };
     const enrolled =
       mine.filter((r) => r.troopId !== null).reduce((s, r) => s + r.enrolled, 0) + leaders;
     const present = mine.reduce(
@@ -72,6 +82,7 @@ export function buildSeries(rows: HeadcountRow[], weeks: string[], leaders: numb
       present,
       rate: enrolled > 0 ? present / enrolled : null,
       newPresent,
+      meetingOn: mine[0]?.meetingOn ?? null,
     };
   });
 }

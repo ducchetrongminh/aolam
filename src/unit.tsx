@@ -7,7 +7,7 @@ import { assetRoutes } from "./assets";
 import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
-import { account, member, position, THUONG_VU, troopAssignment } from "./db/schema";
+import { account, member, position, THUONG_VU, troopAssignment, unit } from "./db/schema";
 import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
@@ -26,6 +26,8 @@ import { recordExport } from "./record-export";
 import { pendingCount, requests } from "./requests";
 import { rollCallRoutes } from "./roll-call";
 import { troops } from "./troops";
+import { loadHome } from "./unit-home";
+import { HomePage } from "./unit-home-view";
 import { unitInfo } from "./unit-info";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: number[] };
@@ -305,26 +307,19 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
   const pending = u.roles.isManager ? await pendingCount(u.tx) : 0;
   const alone = u.roles.isManager && (await managerCount(u.tx)) === 1;
+  const h = await loadHome(u.tx);
+  const intro = (await u.tx.select({ intro: unit.intro }).from(unit))[0]?.intro ?? null;
   return c.html(
     <Layout title={u.unitName} loggedIn>
-      <PageTitle>{u.unitName}</PageTitle>
-      {alone && (
-        <p class={`${notice} mt-4`}>
-          Đơn vị chỉ có một người quản lý. Nếu bạn mất tài khoản Google, đơn vị sẽ không ai quản lý
-          được. Hãy gán thêm một người.
-        </p>
-      )}
-      <nav class="mt-4">
-        <NavRow href={`/don-vi/${u.unitId}/si-so`}>Sĩ số đơn vị</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/diem-danh`}>Điểm danh</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/khi-manh`}>Khí mãnh</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/hoat-dong`}>Hoạt động</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/huynh-truong`}>Huynh trưởng</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/doan-sinh`}>Đoàn sinh</NavRow>
-        <NavRow href={`/don-vi/${u.unitId}/quan-ly`} count={pending}>
-          Quản lý đơn vị
-        </NavRow>
-      </nav>
+      <HomePage
+        h={h}
+        base={`/don-vi/${u.unitId}`}
+        name={u.unitName}
+        intro={intro}
+        manager={u.roles.isManager}
+        pending={pending}
+        alone={alone}
+      />
     </Layout>,
   );
 };

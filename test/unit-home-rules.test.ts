@@ -14,6 +14,7 @@ import {
   WINDOW_WEEKS,
   windowWeeks,
 } from "../src/unit-home-rules";
+import { addDays } from "../src/week";
 
 // Spec 015: the intro line and the numbers of the unit home, as pure functions.
 
@@ -57,6 +58,7 @@ const row = (
   ht: number,
 ): HeadcountRow => ({
   weekStart,
+  meetingOn: addDays(weekStart, 6),
   troopId,
   enrolled,
   returningPresent: cu,
@@ -78,6 +80,7 @@ describe("buildSeries", () => {
     expect(last?.present).toBe(74);
     expect(Math.round((last?.rate ?? 0) * 100)).toBe(76);
     expect(last?.newPresent).toBe(6);
+    expect(last?.meetingOn).toBe("2026-12-13"); // the date the week was recorded for
   });
 
   it("a week without rows is not recorded; a Đoàn without a row adds nothing", () => {

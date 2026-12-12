@@ -57,6 +57,7 @@ export async function loadHome(tx: Tx, today: string = todayVN()): Promise<HomeD
   const rows: HeadcountRow[] = await tx
     .select({
       weekStart: headcount.weekStart,
+      meetingOn: headcount.meetingOn,
       troopId: headcount.troopId,
       enrolled: headcount.enrolled,
       returningPresent: headcount.returningPresent,

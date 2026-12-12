@@ -77,8 +77,8 @@ chia nhóm, mỗi dòng tên mục + một dòng mô tả:
 - **Cá nhân**: "Rời đơn vị" (mọi Huynh trưởng).
 
 Mục người dùng không được dùng thì **ẩn**; Huynh trưởng không phải người quản lý thấy dòng ghi mục nào chỉ
-người quản lý dùng và hỏi ai ("Mời Huynh trưởng, nhập file, xuất và xóa dữ liệu: chỉ người quản lý dùng.
-Hỏi Thường vụ của đơn vị."). Các trang con giữ nguyên đường dẫn và quyền hiện có.
+người quản lý dùng và hỏi ai ("Thông tin đơn vị, mời Huynh trưởng, duyệt yêu cầu, nhập file, xuất và xóa dữ liệu: chỉ người quản lý
+dùng. Hãy hỏi Thường vụ của đơn vị."). Các trang con giữ nguyên đường dẫn và quyền hiện có.
 
 ### Giới thiệu đơn vị
 - Thêm ô "Giới thiệu đơn vị" vào trang Thông tin đơn vị (spec 002): ô văn bản nhiều dòng, tối đa 120 ký

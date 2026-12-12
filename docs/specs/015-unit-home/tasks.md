@@ -8,7 +8,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0027 and 0028 a
   `introOf`) with unit tests, the field in `src/unit-info.tsx` (textarea, counter, validation,
   save `''` when empty), export row and spec 006 "Sửa đổi" line, tests through the app role —
   covers Hero: default intro, edit, escaped, cleared, 120 limit, non-manager refused, export row
-- [ ] T2 Home numbers: `buildSeries`, `latestWeek`, `averageRate`, `newInWindow`, `dayMonth`,
+- [x] T2 Home numbers: `buildSeries`, `latestWeek`, `averageRate`, `newInWindow`, `dayMonth`,
   `windowWeeks` in `src/unit-home-rules.ts` with unit tests; `src/unit-home.ts` `loadHome` (member
   counts, headcount window, activities year and upcoming) with integration tests incl. two-unit
   isolation and no personal names — covers Số liệu (tiles 1–4, worked example, leaders change,
@@ -21,7 +21,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0027 and 0028 a
   tests and e2e that looked on the home (`join`, `import-routes`, `requests` tests; `import`, `join`,
   `leaders`, `troops`, `export` e2e; `openManage` helper), `guide-content.ts` steps — covers Lối vào
   and Quản lý ACs, waiting-for-delete case
-- [ ] T5 New home page (mock first): hero with intro and lotus watermark
+- [x] T5 New home page (mock first): hero with intro and lotus watermark
   (`public/img/hoa-sen-chim.png`, `styles.css` comment), manager warning, four tiles, chart card,
   "Sắp tới", empty states, "Việc hằng tuần" grid and badge on "Quản lý đơn vị" — covers Hero,
   Số liệu display, empty states, Sắp tới, Lối vào display
