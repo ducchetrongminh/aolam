@@ -4,26 +4,21 @@ description: Pick a UI pattern for a screen or flow (add/assign/edit an item on 
 argument-hint: <screen or flow to design>
 ---
 
-Design from proven patterns, not from scratch. Sources were read on 2026-12-07 and
-2026-12-12 (text and pictures; re-read a page before leaning on a detail). Priority: **Atlassian (D) first**, the
-others only when the PO asks or Atlassian has no answer. PO decision, 07/12/2026: "làm theo D".
+Design from proven patterns, not from scratch. Priority: **Atlassian (D) first**, the others
+only when the PO asks or Atlassian has no answer.
 
-## Sources: references first, fetch optional
+## Sources
 
-Atlassian rules are saved in `references/atlassian/<component>.md` (rules only, 100-230
-words each, source URL and read date in line 2). Read the file for the component you use, not all.
-Pictures sit in `references/atlassian/img/`; open one only if a rule is unclear.
+Atlassian rules: `references/atlassian/<component>.md` (rules only; source URL and read date on
+line 2). Read only the file you need. Pictures in `references/atlassian/img/`; open one only if a
+rule is unclear.
 
-- A component has no file, or a detail is missing, or the PO asks to verify: run
-  `node .claude/skills/uiux/scripts/fetch-atlassian.cjs <component> <outDir>` (renders the
-  JS-only page with Chromium, prints text and saves images; plain WebFetch returns empty).
-  Open the Do/Don't images before writing a rule from them; captions do not say everything.
-- Fetch fails (timeout, empty): no retry loop. Use the saved file, say in the PR
-  "Atlassian page not re-read, snapshot of <date> used".
-- Fetch works and differs: follow the live page, update the file and its date in the same PR.
-- New component: write `references/atlassian/<name>.md` in the same format (rules only: use,
-  don't use, behaviour, content, accessibility) and add a row to the index below.
-- Never block a design on a failed fetch.
+- File missing, detail missing, or PO asks to verify: run
+  `node .claude/skills/uiux/scripts/fetch-atlassian.cjs <component> <outDir>` (Chromium render;
+  plain WebFetch returns empty). View the Do/Don't images before writing a rule from them.
+- Fetch fails: no retry loop; use the saved file, say so in the PR. Never block a design on it.
+- Live page differs: follow it, update the file and its date in the same PR.
+- New component: add `references/atlassian/<name>.md` (rules only) and an index row below.
 
 ## How to use
 
@@ -35,8 +30,6 @@ Pictures sit in `references/atlassian/img/`; open one only if a rule is unclear.
 4. If you deviate from the pattern, say what and why in the PR.
 
 ## D. Atlassian (atlassian.design) — default
-
-Index (read the file, then design). Rules read 2026-12-12.
 
 | Need | File |
 |---|---|
@@ -53,7 +46,7 @@ Index (read the file, then design). Rules read 2026-12-12.
 | Confirm or short task over the page | `modal-dialog.md` |
 | Row actions, "more" menu | `dropdown-menu.md` |
 
-All paths are under `references/atlassian/`. Notes that are ours, not Atlassian's:
+Files are in `references/atlassian/`. Ours, not Atlassian's:
 
 - Empty-state CTA starts with a verb ("Thêm chức vụ"); few CTAs per page.
 - No mobile-specific rules were found; the app's own rules apply (large tap targets).
