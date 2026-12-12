@@ -1,11 +1,11 @@
 # Spec 014: Lunar calendar (Lịch âm)
 
-Trạng thái: Draft
-Phê duyệt: chưa
+Trạng thái: Approved
+Phê duyệt: khi PO merge PR của spec này (PO trả lời câu hỏi mở 12/12/2026; câu 3 và 4 còn hai mặc định ghi ở cuối, PO đổi khi duyệt PR)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/95; spec 012 (hoạt động; chỉ lưu
 ngày dương, lịch âm tách khỏi spec đó theo quyết định PO); issue https://github.com/ducchetrongminh/aolam/issues/96
 (ngày lễ GĐPT, dựa trên spec này); `NQ III.17.4.b` (sinh hoạt vào ngày lễ, Sóc Vọng, vía Phật, vía
-Bồ tát, Chu niên); ADR về cách tính lịch âm (viết ở bước plan, xem Câu hỏi mở).
+Bồ tát, Chu niên); ADR 0023 (cách tính lịch âm và năm Phật lịch).
 Ghi chú: tên tính năng trong mã (English) là `lunar`; trên giao diện gọi là "lịch âm".
 
 ## Tại sao
@@ -21,20 +21,22 @@ biết ngày dương của một ngày âm cố định qua các năm.
 
 ### Đổi ngày
 - **Dương → âm**: nhập ngày dương `dd/mm/yyyy`, ra ngày âm: ngày, tháng, năm âm; tháng nhuận ghi rõ
-  "nhuận"; kèm tên can chi của năm (vd. "Bính Ngọ").
+  "nhuận"; kèm năm Phật lịch (vd. "PL 2570"). Không hiện can chi (PO, 12/12/2026: nếu hiện tên năm thì
+  hiện Phật lịch thay can chi).
 - **Âm → dương**: nhập ngày, tháng âm, năm âm, chọn "tháng nhuận" nếu cần, ra ngày dương. Ngày âm
   không tồn tại (vd. ngày 30 của tháng thiếu, tháng nhuận không có năm đó) thì báo lỗi, không đoán.
 - Tính theo lịch âm Việt Nam, múi giờ UTC+7, ngày tính theo giờ Việt Nam.
 
 ### Hiện ngày âm
-- Ngày dương hiện trong ứng dụng có thể kèm ngày âm dạng "15/4 âm" (mùng 1 hiện "1/4 âm"; ngày đầu
-  tháng nhuận ghi "nhuận"). Nơi hiện: xem Câu hỏi mở 2.
+- Ngày dương kèm ngày âm dạng "15/4 âm" (mùng 1 hiện "1/4 âm"; tháng nhuận ghi "nhuận"). Hiện ở: trang
+  lịch âm riêng; cạnh ngày của hoạt động (spec 012); cạnh ngày sinh hoạt hằng tuần (spec 007). Nơi khác
+  (ngày sinh Đoàn sinh…) làm sau (PO, 12/12/2026).
 - Ngày Sóc (mùng 1 âm) và Vọng (15 âm) được đánh dấu để thấy ngay.
 
 ### Ngày âm lặp lại hằng năm
 - Cho một ngày âm (ngày, tháng, có thể thuộc tháng nhuận hay không), ứng dụng cho ra ngày dương tương
   ứng của từng năm, vd. "Rằm tháng Tư âm" các năm 2026–2030.
-- Cung cấp hàm/dịch vụ này cho các spec khác (ngày lễ GĐPT, #96); spec này không tự tạo ngày lễ.
+- Cung cấp hàm này cho các spec khác (ngày lễ GĐPT, #96); spec này không tự tạo ngày lễ.
 - Danh sách Sóc Vọng của một năm dương hoặc một tháng dương: mỗi dòng ngày dương, ngày âm, "Sóc" hoặc
   "Vọng".
 
@@ -58,7 +60,7 @@ thừa, ranh giới 0 giờ UTC+7.
 Đổi ngày
 - [ ] KHI Huynh trưởng mở trang lịch âm THÌ thấy hai ô đổi: dương → âm, âm → dương.
 - [ ] KHI nhập ngày dương hợp lệ trong khoảng hỗ trợ THÌ ra đúng ngày, tháng, năm âm, "nhuận" nếu có,
-  can chi năm; khớp bảng chuẩn.
+  năm Phật lịch; khớp bảng chuẩn.
 - [ ] KHI nhập ngày âm hợp lệ THÌ ra đúng ngày dương; tháng nhuận chọn được chỉ khi năm đó có tháng
   nhuận đúng tháng đó.
 - [ ] KHI nhập ngày âm không tồn tại (ngày 30 của tháng thiếu; tháng nhuận không có) THÌ không ra kết
@@ -69,7 +71,10 @@ thừa, ranh giới 0 giờ UTC+7.
 - [ ] KHI ngày rơi vào năm Việt Nam khác Trung Quốc THÌ kết quả theo lịch Việt Nam (UTC+7).
 
 Hiện ngày âm và Sóc Vọng
-- [ ] KHI ngày dương hiện ở nơi đã chọn (Câu hỏi mở 2) THÌ kèm ngày âm đúng, dạng ngắn "d/m âm".
+- [ ] KHI ngày dương hiện ở trang lịch âm, trang hoạt động (spec 012) hoặc buổi sinh hoạt hằng tuần
+  (spec 007) THÌ kèm ngày âm đúng, dạng ngắn "d/m âm".
+- [ ] KHI ngày thuộc năm Phật lịch N (đổi năm vào Phật đản, rằm tháng Tư âm) THÌ hiện "PL N"; ngày
+  trước rằm tháng Tư âm hiện năm dương cộng 543, từ ngày đó hiện năm dương cộng 544.
 - [ ] KHI ngày là mùng 1 âm THÌ đánh dấu "Sóc"; là 15 âm THÌ đánh dấu "Vọng"; ngày khác không đánh dấu.
 - [ ] KHI xem danh sách Sóc Vọng của một năm dương THÌ ra đủ mọi mùng 1 và 15 âm rơi trong năm đó, theo
   thứ tự ngày dương, mỗi dòng có ngày dương, thứ, ngày âm, Sóc hoặc Vọng; tháng nhuận có đủ Sóc Vọng.
@@ -77,7 +82,7 @@ Hiện ngày âm và Sóc Vọng
 Lặp lại hằng năm
 - [ ] KHI chọn một ngày âm (tháng thường) và một khoảng năm THÌ ra ngày dương từng năm, đúng bảng chuẩn.
 - [ ] KHI ngày âm là 30 mà năm nào tháng đó chỉ có 29 ngày THÌ năm đó được ghi rõ "không có ngày này",
-  không tự đổi sang 29 (quy tắc thay thế, nếu cần, theo Câu hỏi mở 3).
+  không tự đổi sang 29 (mặc định, xem Câu hỏi mở 3).
 - [ ] KHI chọn tháng nhuận THÌ chỉ ra các năm thật sự có tháng nhuận đó.
 
 Giao diện
@@ -92,15 +97,18 @@ Giao diện
   Calendar (spec 012 chỉ lưu ngày dương; không đổi).
 - Giờ âm, giờ hoàng đạo, tiết khí, xem ngày tốt xấu, tử vi.
 - Lịch âm Trung Quốc hoặc quốc gia khác; múi giờ khác UTC+7.
-- Ngày Phật lịch (năm Phật lịch) nếu PO chưa chọn (Câu hỏi mở 4).
+- Can chi, tên năm âm (PO, 12/12/2026).
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. **Khoảng năm hỗ trợ**: từ năm nào đến năm nào? Gợi ý 1900–2100 (đủ cho ngày sinh Đoàn sinh lớn tuổi
-   và kế hoạch nhiều năm). Ngoài khoảng thì báo lỗi.
-2. **Ngày âm hiện ở đâu** ngoài trang lịch âm? Gợi ý lần này chỉ: trang lịch âm riêng, và cạnh ngày
-   của hoạt động (spec 012) và buổi sinh hoạt (spec 007). Các nơi khác (ngày sinh Đoàn sinh…) làm sau.
-3. **Ngày âm 30 ở tháng thiếu (29 ngày) khi lặp hằng năm**: để trống năm đó (gợi ý), hay dời sang ngày
-   29? Lễ GĐPT hầu hết rơi ngày 1–15 nên ít gặp.
-4. **Hiện năm Phật lịch** (vd. PL 2570) cạnh năm âm không? Gợi ý: không, để spec ngày lễ #96 quyết.
-5. **Cách tính** (quyết ở ADR, bước plan, PO duyệt): thuật toán thiên văn (Hồ Ngọc Đức) hay bảng tra
-   dựng sẵn đã đối chiếu lịch Việt Nam công bố. Đã tìm hiểu xong mới chọn; PO chỉ cần đồng ý lý do.
+PO trả lời ngày 12/12/2026:
+1. Khoảng năm hỗ trợ: **1900–2100**.
+2. Ngày âm hiện ở trang riêng, hoạt động (spec 012), buổi sinh hoạt hằng tuần (spec 007).
+3. **Chưa chốt, mặc định.** Tháng âm chỉ có 29 hoặc 30 ngày. "Ngày 30 tháng Tư âm" chỉ có ở năm tháng
+   đó đủ 30 ngày. Mặc định: năm tháng đó thiếu thì năm đó **không có ngày này** (báo rõ, không tự dời
+   sang 29). PO đổi khi duyệt PR nếu muốn dời.
+4. Không hiện can chi. Chỗ hiện tên năm (kết quả đổi ngày) hiện năm Phật lịch thay can chi; không thêm chỗ hiện Phật lịch nào khác.
+5. Cách tính: ADR 0023 đề xuất thuật toán thiên văn tính trong mã, đối chiếu bảng; PO chấp nhận ADR
+   trước khi `/build`.
+6. **Chưa chốt, mặc định.** Năm Phật lịch đổi vào ngày nào? Mặc định: vào Phật đản (rằm tháng Tư
+   âm), năm PL = năm dương + 544 từ ngày đó, + 543 trước ngày đó (vd. 2025: trước Phật đản PL 2568,
+   từ Phật đản PL 2569). PO đổi khi duyệt PR nếu hội đoàn dùng cách khác (vd. đổi theo Tết).
