@@ -124,7 +124,7 @@ describe("columns and checks (DB)", () => {
       await seedDoanSinh(owner, A, troopA, { name, squadId: s, squadRole: "assistant" });
   });
 
-  it("an exam date needs a bậc date; a passed camp needs a date", async () => {
+  it("an exam date needs a bậc date", async () => {
     const id = await seedDoanSinh(owner, A, troopA);
     await rejects(
       `update member set lv_so_thien_exam_on = '2020-01-01' where id = $1`,
@@ -135,15 +135,6 @@ describe("columns and checks (DB)", () => {
       `update member set lv_so_thien_on = '2019-08-15', lv_so_thien_exam_on = '2020-01-01' where id = $1`,
       [id],
     );
-    await rejects(
-      `update member set camp_tuyet_son_passed = true where id = $1`,
-      [id],
-      /member_camp_tuyet_son_passed/,
-    );
-    await owner.query(
-      `update member set camp_tuyet_son_on = '2020-03-01', camp_tuyet_son_passed = true where id = $1`,
-      [id],
-    );
   });
 });
 
@@ -151,17 +142,17 @@ describe("record columns of spec 009 (S4, S5)", () => {
   it("personal columns, decision numbers and Huynh trưởng training round trip on both kinds", async () => {
     const ds = await seedDoanSinh(owner, A, troopA);
     const ht = await seedLeader(owner, A, "ht@x.vn");
-    for (const id of [ds, ht]) {
+    for (const [i, id] of [ds, ht].entries()) {
       await owner.query(
         `update member set birth_place = 'Huế', address = '1 Lê Lợi', refuge_on = '2015-04-08',
            ordination_master = 'Thầy A', father_name = 'Cha', mother_name = 'Mẹ',
-           family_register_no = 'ĐS-001', bhd_register_no = '12',
+           family_register_no = 'ĐS-00' || $2::text, bhd_register_no = '12',
            lv_mo_mat_on = '2019-09-01', lv_mo_mat_decision_no = '12/QĐ',
            camp_tuyet_son_on = '2020-07-01', camp_tuyet_son_decision_no = '5/QĐ',
            leader_lv_kien_on = '2022-01-01', leader_lv_kien_decision_no = '1/QĐ',
            leader_camp_loc_uyen_on = '2023-01-01', leader_camp_loc_uyen_decision_no = '2/QĐ'
          where id = $1`,
-        [id],
+        [id, i + 1],
       );
       const r = (await owner.query(`select * from member where id = $1`, [id])).rows[0];
       expect(r.birth_place).toBe("Huế");

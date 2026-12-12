@@ -1,8 +1,16 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { commune, province, unit } from "./db/schema";
+import { commune, province, registerSequence, unit } from "./db/schema";
 import { managersOnly } from "./invite";
 import { btnPrimary, btnSecondary, Field, input, Layout, linkBtn, PageTitle } from "./layout";
+import {
+  countMissingRegisterNos,
+  ensureSequence,
+  fillAllRegisterNos,
+  formatRegisterNo,
+  REGISTER_PREFIX_MAX,
+  registerFormat,
+} from "./register-no";
 import type { UnitEnv } from "./unit";
 import { isWeekday, WEEKDAY_LABEL, type Weekday } from "./week";
 
@@ -20,6 +28,7 @@ async function form(
   vals?: Vals,
   errors: Errors = {},
   status: 200 | 400 = 200,
+  seq?: { v: Record<string, string>; e: Record<string, string> },
 ) {
   const u = c.var.unit;
   const row = (await u.tx.select().from(unit))[0];
@@ -39,6 +48,17 @@ async function form(
     weekday: String(row?.meetingWeekday ?? 7),
   };
   const base = `/don-vi/${u.unitId}`;
+  const fmt = await registerFormat(u.tx, u.unitId);
+  const missing = await countMissingRegisterNos(u.tx);
+  const sv = seq?.v ?? {
+    prefix: fmt.prefix,
+    digits: String(fmt.digits),
+    nextNo: String(fmt.nextNo),
+  };
+  const se = seq?.e ?? {};
+  const preview = [0, 1, 2]
+    .map((i) => formatRegisterNo(fmt.prefix, fmt.digits, fmt.nextNo + i))
+    .join(" · ");
   const cls = (e?: string) => (e ? `${input} border-red-700!` : input);
   return c.html(
     <Layout title="Thông tin đơn vị" loggedIn>
@@ -116,6 +136,70 @@ async function form(
           </a>
         </div>
       </form>
+      <section class="mt-10 rounded-2xl border border-stone-200 p-5 md:max-w-xl">
+        <h2 class="text-xl font-bold">Số danh bộ Gia đình</h2>
+        <p class="mt-1 text-stone-600">
+          Tự điền khi Đoàn sinh hoặc Huynh trưởng có ngày phát nguyện. Một dãy số chung cho cả đơn
+          vị.
+        </p>
+        <form method="post" action={`${base}/thong-tin/so-danh-bo`} novalidate>
+          <Field id="prefix" label="Tiền tố" error={se.prefix} hint="Ví dụ ĐS-. Có thể để trống.">
+            <input
+              class={cls(se.prefix)}
+              name="prefix"
+              id="prefix"
+              value={sv.prefix}
+              maxlength={REGISTER_PREFIX_MAX}
+            />
+          </Field>
+          <Field
+            id="digits"
+            label="Số chữ số"
+            error={se.digits}
+            hint="Từ 1 đến 9. 3 chữ số cho ra 001."
+          >
+            <input
+              class={cls(se.digits)}
+              name="digits"
+              id="digits"
+              inputmode="numeric"
+              value={sv.digits}
+              maxlength={1}
+            />
+          </Field>
+          <Field id="nextNo" label="Số kế tiếp" error={se.nextNo}>
+            <input
+              class={cls(se.nextNo)}
+              name="nextNo"
+              id="nextNo"
+              inputmode="numeric"
+              value={sv.nextNo}
+              maxlength={9}
+            />
+          </Field>
+          <p class="mt-4 text-stone-600">Xem trước (theo cài đặt đã lưu)</p>
+          <p class="mt-1 rounded-xl bg-brand-50 p-3 font-mono">{preview}</p>
+          <button type="submit" class={`${btnPrimary} mt-4 w-full md:w-auto`}>
+            Cập nhật định dạng
+          </button>
+        </form>
+        <hr class="my-5 border-stone-200" />
+        {missing > 0 ? (
+          <>
+            <p>
+              <b>{missing} người</b> đã phát nguyện nhưng chưa có số.
+            </p>
+            <a
+              href={`${base}/thong-tin/so-danh-bo/dien`}
+              class={`${btnSecondary} mt-3 w-full md:w-auto`}
+            >
+              Điền số danh bộ cho người chưa có
+            </a>
+          </>
+        ) : (
+          <p class="text-stone-600">Mọi người đã phát nguyện đều có số danh bộ.</p>
+        )}
+      </section>
       <div class="mt-10 -ml-3 flex flex-col items-start">
         <a href={`${base}/xuat-du-lieu`} class={linkBtn}>
           Xuất dữ liệu đơn vị
@@ -156,6 +240,65 @@ unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
       meetingWeekday: weekday,
     })
     .where(eq(unit.id, c.var.unit.unitId));
+  return c.redirect(`/don-vi/${c.var.unit.unitId}/thong-tin?da-luu=1`, 303);
+});
+
+// Số danh bộ Gia đình (spec 009, 3b): the format, and "fill the empty ones".
+unitInfo.post("/don-vi/:unit/thong-tin/so-danh-bo", async (c) => {
+  const body = await c.req.parseBody();
+  const raw = (k: string) => (typeof body[k] === "string" ? (body[k] as string) : "");
+  const v = {
+    prefix: raw("prefix").trim(),
+    digits: raw("digits").trim(),
+    nextNo: raw("nextNo").trim(),
+  };
+  const e: Record<string, string> = {};
+  if (v.prefix.length > REGISTER_PREFIX_MAX) e.prefix = `Dài tối đa ${REGISTER_PREFIX_MAX} ký tự.`;
+  if (!/^[1-9]$/.test(v.digits)) e.digits = "Hãy nhập số từ 1 đến 9.";
+  if (!/^[0-9]{1,9}$/.test(v.nextNo) || Number(v.nextNo) < 1) e.nextNo = "Hãy nhập số từ 1.";
+  if (Object.keys(e).length > 0) return form(c, undefined, {}, 400, { v, e });
+  await ensureSequence(c.var.unit.tx, c.var.unit.unitId);
+  await c.var.unit.tx
+    .update(registerSequence)
+    .set({ prefix: v.prefix, digits: Number(v.digits), nextNo: Number(v.nextNo) })
+    .where(eq(registerSequence.unitId, c.var.unit.unitId));
+  return c.redirect(`/don-vi/${c.var.unit.unitId}/thong-tin?da-luu=1`, 303);
+});
+
+unitInfo.get("/don-vi/:unit/thong-tin/so-danh-bo/dien", async (c) => {
+  const u = c.var.unit;
+  const base = `/don-vi/${u.unitId}/thong-tin`;
+  const n = await countMissingRegisterNos(u.tx);
+  const fmt = await registerFormat(u.tx, u.unitId);
+  return c.html(
+    <Layout title="Điền số danh bộ" loggedIn>
+      <PageTitle eyebrow={u.unitName}>Điền số danh bộ</PageTitle>
+      {n === 0 ? (
+        <p class="mt-4 text-stone-700">Mọi người đã phát nguyện đều có số danh bộ.</p>
+      ) : (
+        <>
+          <p role="status" class="mt-4 rounded-2xl bg-amber-50 p-4 md:max-w-xl">
+            <b>{n} người</b> sẽ được điền số, bắt đầu từ{" "}
+            <b>{formatRegisterNo(fmt.prefix, fmt.digits, fmt.nextNo)}</b>, theo ngày phát nguyện rồi
+            mã. Người đã có số hoặc chưa phát nguyện không đổi. Số nhập tay đã có người giữ được bỏ
+            qua.
+          </p>
+          <form method="post" action={`${base}/so-danh-bo/dien`}>
+            <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
+              Điền số cho {n} người
+            </button>
+          </form>
+        </>
+      )}
+      <a href={base} class={`${btnSecondary} mt-3 w-full md:w-auto`}>
+        Quay lại
+      </a>
+    </Layout>,
+  );
+});
+
+unitInfo.post("/don-vi/:unit/thong-tin/so-danh-bo/dien", async (c) => {
+  await fillAllRegisterNos(c.var.unit.tx, c.var.unit.unitId);
   return c.redirect(`/don-vi/${c.var.unit.unitId}/thong-tin?da-luu=1`, 303);
 });
 

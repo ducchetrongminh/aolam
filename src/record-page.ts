@@ -4,7 +4,6 @@ import {
   CAMPS,
   campDecisionCol,
   campOnCol,
-  campPassedCol,
   LEADER_CAMPS,
   LEADER_LEVELS,
   LEVELS,
@@ -47,6 +46,8 @@ export type RecordContext = {
   unitName: string;
   /** `YYYY-MM-DD`, the day the file is made. */
   exportedOn: string;
+  /** Province or city of the unit, written before the date at the foot ("Huế, ngày …"). */
+  province?: string;
   /** Đoàn sinh: name of the Đoàn, of the Đội/Chúng/Đàn, and the role in it ("Đội trưởng"). */
   troop?: string;
   squad?: string;
@@ -120,13 +121,11 @@ function training(m: Person): Block[] {
   blocks.push({ t: "heading", text: "C. PHẦN TRẠI HUẤN LUYỆN" });
   blocks.push({ t: "subheading", text: "1. Đoàn sinh" });
   for (const k of CAMPS) {
-    const on = m[campOnCol(k.code)];
     blocks.push({
       t: "entry",
       label: `Trúng cách ${k.label}`,
-      on: dateValue(on),
+      on: dateValue(m[campOnCol(k.code)]),
       decision: value(m[campDecisionCol(k.code)]),
-      note: on && !m[campPassedCol(k.code)] ? "(dự, chưa trúng cách)" : undefined,
     });
   }
   blocks.push({ t: "subheading", text: "2. Huynh trưởng" });
@@ -147,7 +146,7 @@ const footer = (c: RecordContext): Block[] => {
     c.exportedOn.slice(8, 10),
   ];
   return [
-    { t: "date", text: `……………, ngày ${Number(d)} tháng ${Number(mo)} năm ${y}` },
+    { t: "date", text: `${c.province ?? "……………"}, ngày ${Number(d)} tháng ${Number(mo)} năm ${y}` },
     { t: "signatures", left: "Gia trưởng", right: "Huynh trưởng lập hồ sơ" },
   ];
 };
@@ -163,7 +162,7 @@ export function doanSinhRecord(m: Person, c: RecordContext): Block[] {
     { t: "photo" },
     ...personal(m),
     pair(f("Đoàn", c.troop), f("Đội/Chúng/Đàn", squad)),
-    pair(f("Phụ huynh", m.guardianName), f("Điện thoại", m.guardianPhone)),
+    field("SĐT phụ huynh", m.guardianPhone),
     ...training(m),
     ...footer(c),
   ];

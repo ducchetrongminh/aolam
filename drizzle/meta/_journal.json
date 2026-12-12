@@ -218,6 +218,13 @@
       "when": 1797047070894,
       "tag": "0030_member_record_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797050088490,
+      "tag": "0031_register_sequence_drop_camp_passed",
+      "breakpoints": true
     }
   ]
 }

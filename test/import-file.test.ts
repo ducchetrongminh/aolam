@@ -488,7 +488,7 @@ describe("helpers", () => {
 
 describe("edge-case files (rules asserted in T2)", () => {
   // test/fixtures/edge-cases.{xlsx,csv}: the same cases, one per row, labelled in "Trường hợp".
-  const caseCol = 28;
+  const caseCol = 25;
   const byCase = (rows: Row[]) =>
     new Map(rows.slice(1).map((r) => [(r.cells[caseCol] as { v: string } | undefined)?.v, r]));
 
@@ -496,9 +496,9 @@ describe("edge-case files (rules asserted in T2)", () => {
     const x = await readTable("edge-cases.xlsx", fixture("edge-cases.xlsx"));
     const c = await readTable("edge-cases.csv", fixture("edge-cases.csv"));
     expect(x[0]?.cells.map((v) => v?.v)).toEqual(c[0]?.cells.map((v) => v?.v));
-    expect(x[0]?.cells).toHaveLength(29);
+    expect(x[0]?.cells).toHaveLength(26);
     expect([...byCase(x).keys()]).toEqual([...byCase(c).keys()]);
-    expect(byCase(x).size).toBe(48);
+    expect(byCase(x).size).toBe(45);
     // The empty row after the third case is skipped, so xlsx row numbers jump by one there.
     expect(x.slice(0, 6).map((r) => r.n)).toEqual([1, 2, 3, 4, 6, 7]);
     expect(c.slice(0, 6).map((r) => r.n)).toEqual([1, 2, 3, 4, 5, 6]);

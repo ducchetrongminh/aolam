@@ -154,18 +154,12 @@ describe("tu học page (T6: E2, E3, E5, L4)", () => {
     });
   });
   it("a camp date follows the same rules as a bậc date (S2b)", () => {
-    const camp = (on?: string, passed = false) => ({
-      levels: {},
-      camps: { tuyet_son: { on, passed } },
-    });
+    const camp = (on?: string) => ({ levels: {}, camps: { tuyet_son: { on } } });
     expect(tuHocErrors(camp(birth), birth, today)).toEqual({});
     expect(tuHocErrors(camp("2012-08-14"), birth, today)).toEqual({
-      tuyet_son_on: "Ngày dự trại không thể trước ngày sinh.",
+      tuyet_son_on: "Ngày trúng cách không thể trước ngày sinh.",
     });
     expect(tuHocErrors(camp("2099-01-01"), birth, today).tuyet_son_on).toContain("tương lai");
-    expect(tuHocErrors(camp(undefined, true), birth, today)).toEqual({
-      tuyet_son_on: "Hãy nhập ngày dự trại.",
-    });
     expect(tuHocErrors(camp(undefined), birth, today)).toEqual({});
   });
   it("proposes after a changed or removed ngày lên bậc, a new exam date; nothing otherwise", () => {
