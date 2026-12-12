@@ -86,7 +86,7 @@ Migration after the latest on main (number taken at build time).
 
 ## Testing
 Vitest against `app.request` and the real database with `test/fake-ai.ts` (extended: connect with a chosen
-scope, call tools), as plan 016. Real AI apps cannot run in CI; the PO checklist covers them (T14).
+scope, call tools), as plan 016. Real AI apps cannot run in CI; the PO checklist covers them (T13).
 Each group's task adds `test/ai-<group>.test.ts`; the web pages' existing tests must stay green (they prove
 the extraction did not change behaviour).
 
@@ -129,7 +129,7 @@ CPU time of the heaviest preview per group (100 rows) and of an upload at `AI_UP
 
 ## Risks
 - **More Huynh trưởng can connect, more children's data reaches AI providers.** Terms and parental-consent
-  wording (spec 016 T7, still open) must be accepted before any real data, and now cover all leaders; T14
+  wording (spec 016 T7, still open) must be accepted before any real data, and now cover all leaders; T13
   blocks on it. Scopes default off.
 - **Guardian name becomes write-only** (spec 017 PII list, narrower than spec 016). AIs that relied on reading
   it stop seeing it; noted in ADR 0034 and the runbook.
@@ -142,4 +142,4 @@ CPU time of the heaviest preview per group (100 rows) and of an upload at `AI_UP
   measured in their PR; 200-item cap on previews.
 - **Extraction churn.** Moving write code out of `.tsx` handlers touches working pages. Mitigation: extraction
   and tool land in one task per group with the page tests unchanged, and no behaviour change in the page.
-- **Provider quirks** still cannot be tested from CI (as plan 016); T14 records which AIs passed.
+- **Provider quirks** still cannot be tested from CI (as plan 016); T13 records which AIs passed.
