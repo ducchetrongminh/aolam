@@ -1,6 +1,8 @@
-// Góp ý / Báo lỗi form (spec 008, ADR 0018). Plain script, loaded only on /gop-y.
+// Góp ý / Báo lỗi form (spec 008, ADR 0018). ES module (shrinking: image-compress.js, spec 013), loaded only on /gop-y.
 // Shrinks each chosen image on the phone (longest side 1280 px, JPEG 0.7 down to 0.5 until
 // <= 300 KB) and puts the result in the form; shows the bug-report data before sending.
+import { shrinkToJpeg } from "/image-compress.js";
+
 (function () {
   var MAX_IMAGES = 3, MAX_ORIGINAL = 10 * 1024 * 1024, TARGET = 300 * 1024, HARD = 400000, SIDE = 1280, MAX_BODY = 4000;
   var $ = function (id) { return document.getElementById(id); };
@@ -68,36 +70,8 @@
     input.tabIndex = left <= 0 ? -1 : 0;
   }
 
-  function load(file) {
-    if (window.createImageBitmap) {
-      return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () { return viaImg(file); });
-    }
-    return viaImg(file);
-  }
-  function viaImg(file) {
-    return new Promise(function (res, rej) {
-      var u = URL.createObjectURL(file), im = new Image();
-      im.onload = function () { URL.revokeObjectURL(u); res(im); };
-      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("decode")); };
-      im.src = u;
-    });
-  }
-  function toBlob(c, q) { return new Promise(function (res) { c.toBlob(res, "image/jpeg", q); }); }
-
   function shrink(file) {
-    return load(file).then(function (src) {
-      var w = src.width, h = src.height, k = Math.min(1, SIDE / Math.max(w, h));
-      var c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-      var g = c.getContext("2d");
-      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); // PNG transparency
-      g.drawImage(src, 0, 0, c.width, c.height);
-      var q = 0.7;
-      return toBlob(c, q).then(function step(b) {
-        if (b && b.size > TARGET && q > 0.5) { q = Math.max(0.5, q - 0.1); return toBlob(c, q).then(step); }
-        return b;
-      });
-    });
+    return shrinkToJpeg(file, { side: SIDE, quality: 0.7, minQuality: 0.5, target: TARGET });
   }
 
   input.addEventListener("change", function () {

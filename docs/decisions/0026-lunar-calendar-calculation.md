@@ -1,4 +1,4 @@
-# 0023. Lunar calendar: compute in code with the astronomical method, UTC+7
+# 0026. Lunar calendar: compute in code with the astronomical method, UTC+7
 
 - Status: Accepted
 - Date: 2026-12-12

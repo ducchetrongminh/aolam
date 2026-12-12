@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
   check,
   customType,
@@ -620,4 +621,109 @@ export const feedbackImage = pgTable(
     bytes: bytea("bytes").notNull(),
   },
   (t) => [check("feedback_image_size", sql`octet_length(${t.bytes}) <= 400000`)],
+);
+
+/**
+ * Drive connection of a unit (spec 013, ADR 0023): one row per unit. Personal data: the Google
+ * account email. `tokenEnc` is the refresh token, AES-256-GCM (`src/drive-crypto.ts`); it is never
+ * read into a response, log, export or debug payload.
+ */
+export const DRIVE_STATUSES = ["ok", "lost"] as const;
+export const driveConnection = pgTable(
+  "drive_connection",
+  {
+    unitId: integer("unit_id")
+      .primaryKey()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    tokenEnc: bytea("token_enc").notNull(),
+    keyVersion: smallint("key_version").notNull().default(1),
+    status: text("status").$type<(typeof DRIVE_STATUSES)[number]>().notNull().default("ok"),
+    rootFolderId: text("root_folder_id").notNull(),
+    // Set to null when that Huynh trưởng is deleted (`set null (connected_by)`).
+    connectedBy: integer("connected_by"),
+    connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("drive_connection_status", sql`${t.status} in ('ok', 'lost')`),
+    foreignKey({
+      columns: [t.unitId, t.connectedBy],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("set null"),
+    isolation(t.unitId),
+  ],
+);
+
+/** Drive folder ids already created, one per unit / Đoàn / Đoàn sinh (ADR 0024). */
+export const driveFolder = pgTable(
+  "drive_folder",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    troopId: integer("troop_id"),
+    memberId: integer("member_id"),
+    driveId: text("drive_id").notNull(),
+  },
+  (t) => [
+    unique("drive_folder_key").on(t.unitId, t.troopId, t.memberId).nullsNotDistinct(),
+    check("drive_folder_member_troop", sql`${t.memberId} is null or ${t.troopId} is not null`),
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.unitId, t.memberId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("cascade"),
+    isolation(t.unitId),
+  ],
+);
+
+export const FILE_KIND_CODES = ["giay_to", "anh", "bien_ban"] as const;
+
+/**
+ * A file the app put on the unit's Drive (spec 013, ADR 0024). Personal data: `name` can name a
+ * child. The bytes are on Drive only. `troopId` falls back to null when its Đoàn is deleted
+ * (`set null (troop_id)`, migration 0032).
+ */
+export const driveFile = pgTable(
+  "drive_file",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    troopId: integer("troop_id"),
+    memberId: integer("member_id"),
+    kind: text("kind").$type<(typeof FILE_KIND_CODES)[number]>().notNull(),
+    driveId: text("drive_id").notNull(),
+    name: text("name").notNull(),
+    mime: text("mime").notNull(),
+    size: bigint("size", { mode: "number" }).notNull(),
+    // Set to null when that Huynh trưởng is deleted (`set null (uploaded_by)`).
+    uploadedBy: integer("uploaded_by"),
+    uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("drive_file_drive_id").on(t.unitId, t.driveId),
+    check("drive_file_kind", sql`${t.kind} in ('giay_to', 'anh', 'bien_ban')`),
+    check("drive_file_giay_to_member", sql`${t.kind} <> 'giay_to' or ${t.memberId} is not null`),
+    check("drive_file_size", sql`${t.size} >= 0`),
+    index("drive_file_unit_uploaded").on(t.unitId, t.uploadedAt),
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("set null"),
+    foreignKey({
+      columns: [t.unitId, t.memberId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.unitId, t.uploadedBy],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("set null"),
+    isolation(t.unitId),
+  ],
 );

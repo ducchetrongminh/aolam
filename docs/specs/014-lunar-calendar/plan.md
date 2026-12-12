@@ -5,7 +5,7 @@ Spec: `./spec.md`
 ## Approach
 A pure module plus one server-rendered page; no database, no new dependency.
 
-- **`src/lunar.ts`** (pure, ADR 0023, **Proposed**): `solarToLunar({y,m,d})` →
+- **`src/lunar.ts`** (pure, ADR 0026, **Proposed**): `solarToLunar({y,m,d})` →
   `{d, m, y, leap, phatLich}`; `lunarToSolar({d,m,y,leap})` → solar date or `undefined` when that
   lunar date does not exist; `lunarYear(y)` → month list (start day, length 29/30, leap flag);
   `sovong(year)` → every 1st and 15th lunar day of a solar year with solar date, weekday, `"soc"|"vong"`;
@@ -62,7 +62,7 @@ sources named in the file), plus round-trip over every day 1900–2100. Integrat
 | No personal data stored or logged | Review: no tables, no logging in the module | T2 |
 
 ## Decisions
-- [ADR 0023](../../decisions/0023-lunar-calendar-calculation.md): compute in code, UTC+7,
+- [ADR 0026](../../decisions/0026-lunar-calendar-calculation.md): compute in code, UTC+7,
   reference-table tests. Accepted by the PO.
 
 ## Risks

@@ -88,7 +88,8 @@ describe("catalog test (ADR 0007)", () => {
     const cols = await owner.query(
       `select table_name, column_name, data_type from information_schema.columns
        where table_schema = 'public' and (column_name = 'id' or column_name like '%\\_id')
-         and table_name not like 'scratch%'`,
+         and table_name not like 'scratch%'
+         and column_name not in ('drive_id', 'root_folder_id')`, // Google Drive ids are text (ADR 0024)
     );
     expect(cols.rows.length).toBeGreaterThan(15);
     expect(cols.rows.filter((r) => r.data_type !== "integer")).toEqual([]);

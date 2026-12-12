@@ -242,7 +242,7 @@ function FormPage(p: {
           </div>
         </form>
       </div>
-      <script src="/feedback.js" defer />
+      <script type="module" src="/feedback.js" />
     </Layout>
   );
 }
