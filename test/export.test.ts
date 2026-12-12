@@ -166,6 +166,7 @@ describe("export file (spec 006)", () => {
       "Tên đơn vị": "GĐPT Thử / A",
       "Tên chùa": "Chùa Test",
       "Địa chỉ chùa": "1 Test",
+      "Giới thiệu đơn vị": "Cùng nhau tu học, sinh hoạt và lớn lên dưới mái nhà áo lam.", // spec 015: the default while never set
     });
     expect(typeof u?.["Phường/xã"]).toBe("string");
     expect(typeof u?.["Tỉnh/thành"]).toBe("string");

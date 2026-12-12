@@ -3,7 +3,7 @@
 Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0027 and 0028 are Accepted
 (PO, 12/12/2026); the PO asked for all tasks in one PR.
 
-- [ ] T1 Giới thiệu đơn vị: migration `0035_unit_intro.sql` (`unit.intro`, check, `GRANT UPDATE
+- [x] T1 Giới thiệu đơn vị: migration `0035_unit_intro.sql` (`unit.intro`, check, `GRANT UPDATE
   ("intro")`), `schema.ts`, `src/unit-home-rules.ts` (`DEFAULT_INTRO`, `INTRO_MAX`, `cleanIntro`,
   `introOf`) with unit tests, the field in `src/unit-info.tsx` (textarea, counter, validation,
   save `''` when empty), export row and spec 006 "Sửa đổi" line, tests through the app role —
