@@ -1,7 +1,6 @@
 # Tasks 013: Drive file storage
 
-Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0023, 0024 and 0025 must be Accepted
-by the PO before T0 (build).
+Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0023, 0024 and 0025 were Accepted 12/12/2026; T0 may start.
 
 - [ ] T0 Spike with real Google (PO provides a test Google account and OAuth client; Operator sets
   `DRIVE_TOKEN_KEY`): script in `scripts/` that gets a `drive.file` refresh token and starts a

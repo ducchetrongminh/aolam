@@ -1,8 +1,8 @@
 # 0023. Drive connection: one per unit, `drive.file`, refresh token encrypted in the database
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #99)
 
 ## Context
 Spec 013: a manager connects **one** Google account (the unit's shared one) so the app can create

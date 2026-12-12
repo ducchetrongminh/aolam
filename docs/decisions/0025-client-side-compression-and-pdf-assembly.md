@@ -1,8 +1,8 @@
 # 0025. Compress and assemble files in the browser; pdf.js only, own small PDF writer
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #99)
 
 ## Context
 Spec 013: images are shrunk before upload (levels Gốc / Vừa / Nhỏ, on by default); a scanned PDF can

@@ -5,7 +5,7 @@ Spec: `./spec.md`
 ## Approach
 Server-rendered Hono modules behind `unitGuard`, reading and writing through `c.var.unit.tx` (row-level
 security, ADR 0006, 0007), plus a few plain scripts in `public/` for the browser work (compress,
-assemble PDF, resumable upload). Three ADRs (Proposed): 0023 connection and token, 0024 file data
+assemble PDF, resumable upload). Three ADRs (Accepted): 0023 connection and token, 0024 file data
 and transfer, 0025 client compression. New dependency: pdf.js, vendored, lazy (ADR 0025).
 
 - **Spike first (T0):** with a real Google test account, prove that the browser can `PUT` chunks to a
@@ -111,12 +111,12 @@ Unit: `test/drive-crypto.test.ts`, `test/drive-rules.test.ts`, `test/image-compr
 
 ## Decisions
 - [ADR 0023](../../decisions/0023-drive-connection-and-token-storage.md): one connection per unit,
-  `drive.file`, refresh token encrypted with a Worker-secret key (Proposed).
+  `drive.file`, refresh token encrypted with a Worker-secret key (Accepted).
 - [ADR 0024](../../decisions/0024-drive-file-data-and-transfer.md): `drive_file` table, resumable
-  upload from the browser, Worker streams views with safe headers (Proposed).
+  upload from the browser, Worker streams views with safe headers (Accepted).
 - [ADR 0025](../../decisions/0025-client-side-compression-and-pdf-assembly.md): compress in the
-  browser, pdf.js + own PDF writer (Proposed).
-The PO must accept all three before `/build`.
+  browser, pdf.js + own PDF writer (Accepted).
+Accepted by the PO 12/12/2026.
 
 ## Risks
 - **CORS on the resumable `PUT`** (ADR 0024): proven or refuted by T0 before any other work.

@@ -1,8 +1,8 @@
 # 0024. Drive files: metadata in our database, browser uploads straight to Google, Worker streams views
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #99)
 
 ## Context
 Spec 013: any leader uploads any file of any size and type; it goes from the browser to Google, not
