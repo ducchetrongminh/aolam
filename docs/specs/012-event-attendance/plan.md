@@ -57,8 +57,8 @@ through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No new dependency.
   `writeWorkbook` (ADR 0016); spec 006 gets a dated Sửa đổi line in the PR that adds them.
 - **Home.** `NavRow` "Hoạt động" next to "Sĩ số", "Điểm danh" in `unit.tsx` (every Huynh trưởng).
 - **Docs.** Glossary ("Hoạt động", "Điểm danh hoạt động") and the actors row for Huynh trưởng khác are
-  updated in the planning PR; managers' delete right is in spec 012 and the Gia trưởng… rows
-  already say "mọi quyền Thường vụ".
+  updated in this planning PR; the manager-only delete needs no actors change (managers are
+  already the "người quản lý").
 - **Screens first:** T1 and T2 start with a mock-up for the PO (`/uiux`), as in plan 007.
 
 ## Data
