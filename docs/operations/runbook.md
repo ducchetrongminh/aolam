@@ -148,26 +148,32 @@ Units keep photos, papers and backups in their own Google Drive. The app asks fo
 `drive.file` scope only (it sees just what it creates). It uses the same Google Cloud project as
 login (step 5).
 
-1. **Redirect URI.** Credentials → the same OAuth client → **Authorized redirect URIs** → add
+1. **Enable the Google Drive API.** Google Cloud → **APIs & Services → Library** → search
+   "Google Drive API" → **Enable** (same project as login). Without it the connection succeeds
+   but every Drive call is refused.
+2. **Add the scope.** **OAuth consent screen / Data Access** → **Add or remove scopes** → add
+   `.../auth/drive.file` (non-sensitive, no Google review).
+3. **Redirect URI.** Credentials → the same OAuth client → **Authorized redirect URIs** → add
    `https://<site>/drive/callback` (next to the login one). It is one fixed address for every unit.
-2. **Browser uploads need nothing else:** files go from the browser straight to Google with a
+4. **Browser uploads need nothing else:** files go from the browser straight to Google with a
    session the Worker starts. **Authorized JavaScript origins** stays empty.
-3. **Publish the consent screen** (Audience → **In production**). `drive.file` is a
+5. **Publish the consent screen** (Audience → **In production**). `drive.file` is a
    non-sensitive scope, so Google does not need to verify the app. While the status is **Testing**
-   Google expires refresh tokens after 7 days and every unit would have to reconnect each week.
-4. **`DRIVE_TOKEN_KEY` secret** (Worker → Settings → Variables and Secrets, type Secret):
+   only the listed **Test users** can connect (any other Google account gets "access denied"), and
+   Google expires refresh tokens after 7 days, so every unit would have to reconnect each week.
+6. **`DRIVE_TOKEN_KEY` secret** (Worker → Settings → Variables and Secrets, type Secret):
    32 random bytes in base64, made once with `openssl rand -base64 32`. It encrypts every unit's
    refresh token (AES-GCM, bound to the unit). Keep a copy in the password manager: if it is
    lost or changed, no stored token decrypts, every unit shows "Mất kết nối Drive" and its
    managers press "Kết nối" again. No file is lost (files live on the units' Drives).
-5. **Rotation.** Set the new key and deploy; all units then reconnect as above. Do it only if
+7. **Rotation.** Set the new key and deploy; all units then reconnect as above. Do it only if
    the key may have leaked. Revoking at Google (myaccount.google.com → Security → Third-party
    access) has the same effect for one unit.
-6. **Request-count watch.** Drive API quota is per project (Google Cloud → APIs & Services →
+8. **Request-count watch.** Drive API quota is per project (Google Cloud → APIs & Services →
    Google Drive API → Metrics). The app asks Drive at most once a minute per open folder plus
    one call per upload start and per view. If **Queries per minute** nears the limit, raise the
    quota request in the same page or lengthen the refresh interval in `src/drive-refresh.ts`.
-7. **Check after deploy:** connect a unit, upload a file of 20 MB or more (more than one 8 MiB
+9. **Check after deploy:** connect a unit, upload a file of 20 MB or more (more than one 8 MiB
    chunk; this also proves Google's CORS for resumed uploads), open it, press "Lưu bản sao lưu lên
    Drive" on the export page.
 
