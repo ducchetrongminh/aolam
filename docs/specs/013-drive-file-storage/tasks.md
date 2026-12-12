@@ -7,7 +7,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0023, 0024 and 0
   resumable session with an `Origin`; a static page uploads a 20 MB file by chunks from a browser.
   Result written in ADR 0024 (confirmed or "fallback needed, back to PO"). No production code —
   covers the risk behind AC 11
-- [x] T1 Data and crypto: migration `0032_drive.sql` (`drive_connection`, `drive_folder`,
+- [x] T1 Data and crypto: migration `0033_drive.sql` (`drive_connection`, `drive_folder`,
   `drive_file`, RLS, grants), `schema.ts`, `src/drive-crypto.ts`, `DRIVE_TOKEN_KEY` in `env.ts`;
   unit and isolation tests — covers AC 5 (encryption part)
 - [ ] T2 Connect and disconnect (mock first): `driveAuthorizationUrl` in `google.ts`,

@@ -45,7 +45,7 @@ Một hoạt động gồm:
 - **Điểm danh cho cả hoạt động, không từng ngày** của hoạt động nhiều ngày.
 - Danh sách để đánh dấu: mọi Đoàn sinh và mọi Huynh trưởng **đang sinh hoạt** của đơn vị, xếp theo
   Đoàn rồi Đội/Chúng/Đàn (như spec 001), Huynh trưởng ở mục riêng. Có ô tìm theo tên, ô lọc theo Đoàn;
-  nút "Chọn cả Đoàn".
+  ô chọn cả Đoàn và cả Đội/Chúng/Đàn (ô tick cha; bỏ bớt một người thì ô cha hiện trạng thái "một phần", PO 12/12/2026).
 - Người đã nghỉ, chuyển đi mà từng được đánh dấu thì vẫn hiện trong bản ghi cũ với dấu cũ; không thêm
   được người đã nghỉ, chuyển đi.
 - Người ngoài đơn vị (khách, Đoàn sinh đơn vị bạn, phụ huynh) **không ghi từng người**; chỉ có một ô
@@ -87,69 +87,69 @@ trưởng ghi được. Xóa hoạt động chỉ người quản lý (Thường
 Mỗi tiêu chí phải kiểm thử được.
 
 Hoạt động
-- [ ] KHI Huynh trưởng mở trang chủ đơn vị THÌ có lối vào "Hoạt động".
-- [ ] KHI tạo hoạt động đủ tên, loại, ngày bắt đầu THÌ lưu được; hiện trong danh sách; địa điểm, ghi chú,
+- [x] KHI Huynh trưởng mở trang chủ đơn vị THÌ có lối vào "Hoạt động".
+- [x] KHI tạo hoạt động đủ tên, loại, ngày bắt đầu THÌ lưu được; hiện trong danh sách; địa điểm, ghi chú,
   ngày kết thúc bỏ trống được.
-- [ ] KHI thiếu tên, loại hoặc ngày bắt đầu, hoặc ngày kết thúc trước ngày bắt đầu, hoặc ngày không
+- [x] KHI thiếu tên, loại hoặc ngày bắt đầu, hoặc ngày kết thúc trước ngày bắt đầu, hoặc ngày không
   hợp lệ THÌ không lưu, báo ô nào sai, dữ liệu đã nhập vẫn còn.
-- [ ] KHI hai hoạt động cùng ngày, hoặc trùng ngày sinh hoạt hằng tuần THÌ vẫn tạo được cả hai.
-- [ ] KHI sửa hoạt động THÌ thay đổi hiện ngay; danh sách tham dự giữ nguyên.
-- [ ] KHI người quản lý xóa hoạt động THÌ hỏi xác nhận; xác nhận thì hoạt động và danh sách tham dự biến
+- [x] KHI hai hoạt động cùng ngày, hoặc trùng ngày sinh hoạt hằng tuần THÌ vẫn tạo được cả hai.
+- [x] KHI sửa hoạt động THÌ thay đổi hiện ngay; danh sách tham dự giữ nguyên.
+- [x] KHI người quản lý xóa hoạt động THÌ hỏi xác nhận; xác nhận thì hoạt động và danh sách tham dự biến
   mất; Huynh trưởng khác không xóa được, kể cả khi gửi yêu cầu trực tiếp.
-- [ ] KHI mở danh sách hoạt động THÌ mới nhất trước; mỗi dòng có tên, loại, ngày, số người tham dự;
+- [x] KHI mở danh sách hoạt động THÌ mới nhất trước; mỗi dòng có tên, loại, ngày, số người tham dự;
   lọc theo loại, theo năm đúng; 20 hoạt động một trang, có nút xem thêm; chưa có hoạt động THÌ nói vậy.
 
 Điểm danh hoạt động
-- [ ] KHI mở điểm danh một hoạt động chưa ghi THÌ thấy mọi Đoàn sinh và Huynh trưởng đang sinh hoạt, xếp
+- [x] KHI mở điểm danh một hoạt động chưa ghi THÌ thấy mọi Đoàn sinh và Huynh trưởng đang sinh hoạt, xếp
   theo Đoàn rồi Đội/Chúng/Đàn rồi "Chưa xếp", Huynh trưởng mục riêng; không ai được đánh dấu sẵn;
   người đã nghỉ, chuyển đi không có trong danh sách.
-- [ ] KHI chạm một người THÌ đổi giữa "Có tham dự" và chưa đánh dấu; dòng cao ít nhất 44px; số tham dự
+- [x] KHI chạm một người THÌ đổi giữa "Có tham dự" và chưa đánh dấu; dòng cao ít nhất 44px; số tham dự
   cập nhật ngay.
-- [ ] KHI bấm "Chọn cả Đoàn" THÌ mọi người của Đoàn đó thành "Có tham dự"; người đã chọn giữ nguyên.
-- [ ] KHI gõ tên vào ô tìm hoặc chọn một Đoàn THÌ danh sách lọc theo; số tham dự vẫn tính cả người đang
+- [x] KHI chạm ô của một Đoàn hoặc một Đội/Chúng/Đàn THÌ mọi người đang hiện của nhóm đó thành "Có tham dự"; chạm lại thì bỏ hết; còn một phần được chọn thì ô nhóm hiện trạng thái "một phần".
+- [x] KHI gõ tên vào ô tìm hoặc chọn một Đoàn THÌ danh sách lọc theo; số tham dự vẫn tính cả người đang
   bị ẩn bởi bộ lọc.
-- [ ] KHI lưu không có ai tham dự THÌ lưu được (hoạt động không ai đến, số khách có thể khác 0).
-- [ ] KHI nhập số khách THÌ chỉ nhận số nguyên từ 0; sai thì không lưu, báo ô sai.
-- [ ] KHI lưu THÌ trang hoạt động hiện "Tham dự X người (Đoàn sinh A, Huynh trưởng B), khách K", ai lưu
+- [x] KHI lưu không có ai tham dự THÌ lưu được (hoạt động không ai đến, số khách có thể khác 0).
+- [x] KHI nhập số khách THÌ chỉ nhận số nguyên từ 0; sai thì không lưu, báo ô sai.
+- [x] KHI lưu THÌ trang hoạt động hiện "Tham dự X người (Đoàn sinh A, Huynh trưởng B), khách K", ai lưu
   lần cuối, lúc nào.
-- [ ] KHI mở lại hoạt động đã điểm danh THÌ thấy dấu đã lưu; sửa, lưu thay bản cũ; mỗi hoạt động chỉ một
+- [x] KHI mở lại hoạt động đã điểm danh THÌ thấy dấu đã lưu; sửa, lưu thay bản cũ; mỗi hoạt động chỉ một
   bản ghi tham dự.
-- [ ] KHI mở lại bản ghi có người nay đã nghỉ, chuyển đi THÌ họ vẫn hiện với dấu cũ, không thêm được
+- [x] KHI mở lại bản ghi có người nay đã nghỉ, chuyển đi THÌ họ vẫn hiện với dấu cũ, không thêm được
   người đã nghỉ, chuyển đi.
-- [ ] KHI hai người cùng mở điểm danh một hoạt động và người thứ hai lưu sau người thứ nhất THÌ bản của
+- [x] KHI hai người cùng mở điểm danh một hoạt động và người thứ hai lưu sau người thứ nhất THÌ bản của
   người thứ nhất không bị ghi đè; người thứ hai được báo đã có người ghi, lựa chọn của họ còn, mở lại
   để xem bản mới (như spec 007).
-- [ ] KHI lưu không được vì mất mạng hoặc lỗi máy chủ THÌ các lựa chọn vẫn còn, có thông báo thử lại.
-- [ ] KHI gửi bản ghi có người không thuộc đơn vị đang mở, hoặc người đã nghỉ, chuyển đi và chưa có
+- [x] KHI lưu không được vì mất mạng hoặc lỗi máy chủ THÌ các lựa chọn vẫn còn, có thông báo thử lại.
+- [x] KHI gửi bản ghi có người không thuộc đơn vị đang mở, hoặc người đã nghỉ, chuyển đi và chưa có
   trong bản cũ THÌ bị từ chối.
-- [ ] KHI đơn vị 150 người THÌ điểm danh một hoạt động được trên một trang cuộn, không treo.
+- [x] KHI đơn vị 150 người THÌ điểm danh một hoạt động được trên một trang cuộn, không treo.
 
 Xem lại
-- [ ] KHI mở trang hoạt động THÌ thấy thông tin hoạt động, danh sách người tham dự theo Đoàn (Huynh trưởng
+- [x] KHI mở trang hoạt động THÌ thấy thông tin hoạt động, danh sách người tham dự theo Đoàn (Huynh trưởng
   mục riêng), số tham dự từng Đoàn.
-- [ ] KHI mở hồ sơ một Đoàn sinh hoặc Huynh trưởng THÌ thấy mục "Hoạt động đã tham dự": 10 hoạt động gần
+- [x] KHI mở hồ sơ một Đoàn sinh hoặc Huynh trưởng THÌ thấy mục "Hoạt động đã tham dự": 10 hoạt động gần
   nhất có tên người đó (tên, loại, ngày), số hoạt động theo loại, nút xem thêm; chưa có THÌ ghi "Chưa
   tham dự hoạt động nào". Hoạt động không có tên họ không hiện.
 
 Cách ly, liên quan spec khác
-- [ ] KHI Huynh trưởng đơn vị A thử xem, tạo, sửa, xóa, điểm danh hoạt động của đơn vị B (sửa đường dẫn,
+- [x] KHI Huynh trưởng đơn vị A thử xem, tạo, sửa, xóa, điểm danh hoạt động của đơn vị B (sửa đường dẫn,
   gửi mã trực tiếp) THÌ bị từ chối, kể cả khi họ cũng là Huynh trưởng của đơn vị B (theo đơn vị đang
   mở, spec 002).
-- [ ] KHI xóa hẳn một Đoàn sinh (spec 001) hoặc Huynh trưởng (spec 002) THÌ dấu tham dự của họ bị xóa,
+- [x] KHI xóa hẳn một Đoàn sinh (spec 001) hoặc Huynh trưởng (spec 002) THÌ dấu tham dự của họ bị xóa,
   số tham dự các hoạt động tính lại không có họ.
-- [ ] KHI chuyển Đoàn một Đoàn sinh THÌ bản ghi hoạt động cũ không đổi; trang hoạt động cũ vẫn xếp họ vào
+- [x] KHI chuyển Đoàn một Đoàn sinh THÌ bản ghi hoạt động cũ không đổi; trang hoạt động cũ vẫn xếp họ vào
   Đoàn lúc ghi (không đổi theo Đoàn mới).
-- [ ] KHI xóa một Đoàn (spec 001) THÌ hoạt động và dấu tham dự không bị xóa; người của Đoàn đó vẫn hiện
+- [x] KHI xóa một Đoàn (spec 001) THÌ hoạt động và dấu tham dự không bị xóa; người của Đoàn đó vẫn hiện
   là "Chưa xếp Đoàn" ở bản ghi cũ.
-- [ ] KHI đơn vị bị xóa thật (spec 005) THÌ mọi hoạt động, dấu tham dự bị xóa theo; trong 7 ngày chờ xóa
+- [x] KHI đơn vị bị xóa thật (spec 005) THÌ mọi hoạt động, dấu tham dự bị xóa theo; trong 7 ngày chờ xóa
   THÌ không ai tạo, sửa, xóa, điểm danh được.
-- [ ] KHI người quản lý tải tệp xuất dữ liệu đơn vị (spec 006) THÌ tệp có thêm sheet "Hoạt động" (mỗi
+- [x] KHI người quản lý tải tệp xuất dữ liệu đơn vị (spec 006) THÌ tệp có thêm sheet "Hoạt động" (mỗi
   hoạt động một dòng: tên, loại, ngày bắt đầu, ngày kết thúc, địa điểm, số khách, ghi chú) và sheet
   "Tham dự hoạt động" (mỗi người mỗi hoạt động một dòng: hoạt động, ngày, Mã, họ tên, Đoàn sinh hay Huynh
   trưởng, Đoàn). Spec 006 thêm dòng Sửa đổi khi phần này được build.
 
 Giao diện
-- [ ] Mọi chữ trên giao diện bằng tiếng Việt; Đội/Chúng/Đàn không bao giờ gọi là "nhóm"; dùng được
+- [x] Mọi chữ trên giao diện bằng tiếng Việt; Đội/Chúng/Đàn không bao giờ gọi là "nhóm"; dùng được
   trên điện thoại (360px) và máy tính (tới 1920px), không cuộn ngang; mọi nút, liên kết bấm được có
   vùng bấm ít nhất 44×44px.
 

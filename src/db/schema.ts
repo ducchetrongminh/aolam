@@ -580,6 +580,69 @@ export const rollCall = pgTable(
   ],
 );
 
+export const ACTIVITY_KINDS = ["camp", "ceremony", "retreat", "other"] as const;
+
+// Hoạt động (spec 012, ADR 0022): trại, lễ, khóa tu… One row per activity; the attendance
+// summary (guests, who saved, when) lives on it, one row per person in `activity_attendee`.
+// `attendance_saved_at` null = not recorded; non-null with no attendees = nobody came.
+// The `created_by` / `attendance_saved_by` foreign keys (`set null`) are in the migration.
+export const activity = pgTable(
+  "activity",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind").$type<(typeof ACTIVITY_KINDS)[number]>().notNull(),
+    startsOn: date("starts_on", { mode: "string" }).notNull(),
+    endsOn: date("ends_on", { mode: "string" }),
+    place: text("place"),
+    note: text("note"),
+    guests: integer("guests").notNull().default(0),
+    createdBy: integer("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    attendanceSavedBy: integer("attendance_saved_by"),
+    attendanceSavedAt: timestamp("attendance_saved_at", { withTimezone: true }),
+  },
+  (t) => [
+    unique("activity_unit_id").on(t.unitId, t.id),
+    check("activity_kind", sql`${t.kind} in ('camp', 'ceremony', 'retreat', 'other')`),
+    check("activity_dates", sql`${t.endsOn} is null or ${t.endsOn} >= ${t.startsOn}`),
+    check("activity_guests", sql`${t.guests} >= 0`),
+    index("activity_unit_starts").on(t.unitId, t.startsOn.desc()),
+    isolation(t.unitId),
+  ],
+);
+
+// Who attended (personal data: children's attendance, constitution VI). `troop_id` is the Đoàn at
+// the time of saving; null for Huynh trưởng and after that Đoàn is deleted (`set null`, migration).
+export const activityAttendee = pgTable(
+  "activity_attendee",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    activityId: integer("activity_id").notNull(),
+    memberId: integer("member_id").notNull(),
+    troopId: integer("troop_id"),
+  },
+  (t) => [
+    unique("activity_attendee_once").on(t.activityId, t.memberId),
+    foreignKey({
+      columns: [t.unitId, t.activityId],
+      foreignColumns: [activity.unitId, activity.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.unitId, t.memberId],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("cascade"),
+    index("activity_attendee_member").on(t.unitId, t.memberId),
+    isolation(t.unitId),
+  ],
+);
+
 const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
   dataType: () => "bytea",
 });
