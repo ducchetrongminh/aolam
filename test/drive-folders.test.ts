@@ -318,7 +318,7 @@ describe("new folder (AC 10)", () => {
     expect(html).toContain(`href="${tep(`/${khac}/thu-muc`)}"`);
     const f = await (await call(tep(`/${khac}/thu-muc`), sess.plain)).text();
     expect(f).toContain("Tên thư mục");
-    expect(f).toContain("Trường có dấu * là bắt buộc");
+    expect(f).not.toContain("là bắt buộc");
     expect(f).toContain('maxlength="200"');
   });
 

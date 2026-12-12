@@ -440,14 +440,9 @@ const NewFolderForm = (p: {
     <PageTitle eyebrow={p.c.var.unit.unitName}>Tạo thư mục</PageTitle>
     <p class="mt-2 text-base text-stone-600">Trong: {p.chain.map((x) => x.name).join(" › ")}</p>
     <form method="post" action={`${tep(p.c)}/${p.f.id}/thu-muc`} class="md:max-w-xl" novalidate>
-      <p class="mt-4 text-sm text-stone-600">Trường có dấu * là bắt buộc.</p>
       <Field
         id="ten"
-        label={
-          <>
-            Tên thư mục <span class="text-red-700">*</span>
-          </>
-        }
+        label="Tên thư mục"
         hint={`Tối đa ${NAME_MAX} ký tự`}
         error={p.error ? `✕ ${p.error}` : undefined}
       >
