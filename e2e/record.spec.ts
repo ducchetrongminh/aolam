@@ -1,9 +1,10 @@
+import { copyFileSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import pg from "pg";
 import { newUnitId, OWNER, seedLeaders } from "./env";
 import { checkPhoneLayout } from "./layout";
 
-// Spec 009 T3–T5, T8 through the browser, as a first-time user: số danh bộ settings, a Đoàn sinh's
+// Spec 009 T3–T5, T8, T9 through the browser, as a first-time user: số danh bộ settings, a Đoàn sinh's
 // lý lịch and tu học, a Huynh trưởng's, "Xuất hồ sơ". SHOTS=<folder> saves one screenshot per
 // screen (fake data only; never committed).
 const SHOTS = process.env.SHOTS;
@@ -83,9 +84,19 @@ test("hồ sơ: số danh bộ, lý lịch, tu học, xuất hồ sơ", async ({
   await expect(page.getByText("Tệp chứa dữ liệu cá nhân")).toBeVisible();
   await shot("5-xuat-ho-so");
   await checkPhoneLayout(page);
+  const pdfDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Tải tệp PDF" }).click();
+  const pdf = await pdfDownload;
+  expect(pdf.suggestedFilename()).toMatch(/^Nguyen-Van-An-\d{4}-\d{2}-\d{2}\.pdf$/);
+  const pdfPath = await pdf.path();
+  expect(pdfPath && readFileSync(pdfPath).subarray(0, 5).toString()).toBe("%PDF-");
+  if (SHOTS && pdfPath) copyFileSync(pdfPath, `${SHOTS}/${p}-doan-sinh.pdf`);
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Tải tệp Word" }).click();
-  expect((await download).suggestedFilename()).toMatch(/^Nguyen-Van-An-\d{4}-\d{2}-\d{2}\.docx$/);
+  const docx = await download;
+  expect(docx.suggestedFilename()).toMatch(/^Nguyen-Van-An-\d{4}-\d{2}-\d{2}\.docx$/);
+  const docxPath = await docx.path();
+  expect(docxPath && readFileSync(docxPath).subarray(0, 2).toString()).toBe("PK");
 
   // Huynh trưởng: lý lịch and tu học.
   await page.goto(`/don-vi/${id}/huynh-truong/${leader}/ly-lich`);
@@ -104,4 +115,15 @@ test("hồ sơ: số danh bộ, lý lịch, tu học, xuất hồ sơ", async ({
   await expect(page.getByText("Huế")).toBeVisible();
   await shot("3c-huynh-truong-chi-tiet");
   await checkPhoneLayout(page);
+
+  // Huynh trưởng's own record as PDF.
+  await page.getByRole("link", { name: "Xuất hồ sơ" }).click();
+  await shot("6-xuat-ho-so-huynh-truong");
+  await checkPhoneLayout(page);
+  const leaderPdf = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Tải tệp PDF" }).click();
+  const lp = await leaderPdf;
+  expect(lp.suggestedFilename()).toMatch(/^Le-Quan-Ly-\d{4}-\d{2}-\d{2}\.pdf$/);
+  const lpPath = await lp.path();
+  if (SHOTS && lpPath) copyFileSync(lpPath, `${SHOTS}/${p}-huynh-truong.pdf`);
 });

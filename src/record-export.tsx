@@ -8,6 +8,7 @@ import { leaderRoles, managerOrSelf, roleData } from "./leaders";
 import { todayVN } from "./member-rules";
 import { recordDocx } from "./record-docx";
 import { doanSinhRecord, leaderRecord, type RecordContext, recordFileName } from "./record-page";
+import { recordPdf } from "./record-pdf";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 
@@ -88,16 +89,19 @@ function routes(kind: "doan_sinh" | "huynh_truong", path: string) {
       <Layout title="Xuất hồ sơ" loggedIn>
         <PageTitle eyebrow={m.fullName}>Xuất hồ sơ</PageTitle>
         <p class="mt-3 text-lg text-stone-700 md:max-w-xl">
-          Hồ sơ đoàn phả một trang A4, tệp Word (.docx) để sửa và in.
+          Hồ sơ đoàn phả một trang A4. PDF để in và gửi, Word (.docx) để sửa trước khi in.
         </p>
         <div class={`${notice} mt-5 md:max-w-xl`}>
           <p class="font-semibold">Tệp chứa dữ liệu cá nhân.</p>
           <p class="mt-1">Chỉ gửi cho người có quyền xem hồ sơ này.</p>
         </div>
         <div class="mt-6 flex flex-col gap-3 md:flex-row">
+          <a href={`${back}/xuat-ho-so/tep?dinh-dang=pdf`} class={`${btnPrimary} w-full md:w-auto`}>
+            Tải tệp PDF
+          </a>
           <a
             href={`${back}/xuat-ho-so/tep?dinh-dang=docx`}
-            class={`${btnPrimary} w-full md:w-auto`}
+            class={`${btnSecondary} w-full md:w-auto`}
           >
             Tải tệp Word
           </a>
@@ -113,10 +117,13 @@ function routes(kind: "doan_sinh" | "huynh_truong", path: string) {
     if (!m) return notFound(c, list(c));
     const ctx = await contextOf(c, m);
     const blocks = kind === "doan_sinh" ? doanSinhRecord(m, ctx) : leaderRecord(m, ctx);
-    const body = recordDocx(blocks);
+    const pdf = c.req.query("dinh-dang") !== "docx";
+    const body = pdf ? recordPdf(blocks) : recordDocx(blocks);
     return c.body(body as Uint8Array<ArrayBuffer>, 200, {
-      "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "Content-Disposition": `attachment; filename="${recordFileName(m.fullName, ctx.exportedOn, "docx")}"`,
+      "Content-Type": pdf
+        ? "application/pdf"
+        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "Content-Disposition": `attachment; filename="${recordFileName(m.fullName, ctx.exportedOn, pdf ? "pdf" : "docx")}"`,
       "Cache-Control": "no-store",
     });
   });
