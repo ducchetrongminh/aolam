@@ -62,18 +62,8 @@ const back = (href: string, label = "Quay lại") => (
   </a>
 );
 
-const denied = (c: Ctx, eyebrow: string, title: string, text: string, href: string) =>
-  c.html(
-    <Page c={c} eyebrow={eyebrow} title={title}>
-      <div class={`${warn} mt-5 md:max-w-xl`}>
-        <p class="font-bold">⚠ {title.replace(/\?$/, "")}</p>
-        <p class="mt-1">{text}</p>
-      </div>
-      {back(href)}
-    </Page>,
-    403,
-  );
-const WHO = "Chỉ Ban Thường vụ hoặc Đoàn trưởng, Đoàn phó của Đoàn này làm được.";
+/** No button is shown to people who may not; a direct request just gets 403. */
+const denied = (c: Ctx) => c.text("Không có quyền.", 403);
 
 /** A Drive failure on a write: nothing was changed; the person is told, or the link is marked lost. */
 async function driveFailed(c: Ctx, e: unknown, href: string, onGone?: () => Promise<void>) {
@@ -156,8 +146,7 @@ driveManage.get("/don-vi/:unit/tep/file/:id/doi-ten", async (c) => {
   const t = await fileTarget(c);
   if (t.res) return t.res;
   const { file } = t.r;
-  if (!t.ok)
-    return denied(c, file.name, "Bạn không đổi tên được file này", WHO, fileUrl(c, file.id));
+  if (!t.ok) return denied(c);
   return c.html(
     <RenameForm
       c={c}
@@ -177,7 +166,7 @@ driveManage.post("/don-vi/:unit/tep/file/:id/doi-ten", async (c) => {
   if (t.res) return t.res;
   const { file } = t.r;
   const here = fileUrl(c, file.id);
-  if (!t.ok) return denied(c, file.name, "Bạn không đổi tên được file này", WHO, here);
+  if (!t.ok) return denied(c);
   const body = await c.req.parseBody();
   const raw = typeof body.ten === "string" ? body.ten : "";
   const again = (error: string) =>
@@ -241,7 +230,7 @@ driveManage.get("/don-vi/:unit/tep/file/:id/xoa", async (c) => {
   const t = await fileTarget(c);
   if (t.res) return t.res;
   const { file, folder } = t.r;
-  if (!t.ok) return denied(c, file.name, "Bạn không xóa được file này", WHO, fileUrl(c, file.id));
+  if (!t.ok) return denied(c);
   return c.html(
     <DeleteFileBody c={c} name={file.name} id={file.id} folderHref={`${tep(c)}/${folder.id}`} />,
   );
@@ -252,7 +241,7 @@ driveManage.post("/don-vi/:unit/tep/file/:id/xoa", async (c) => {
   if (t.res) return t.res;
   const { file, folder } = t.r;
   const here = fileUrl(c, file.id);
-  if (!t.ok) return denied(c, file.name, "Bạn không xóa được file này", WHO, here);
+  if (!t.ok) return denied(c);
   const conn = await connectionOf(c);
   if (conn?.status !== "ok") return driveFailed(c, new DriveLost(), here);
   try {
@@ -269,8 +258,7 @@ driveManage.post("/don-vi/:unit/tep/file/:id/go", async (c) => {
   const r = await load(c);
   if (!r) return notFound(c);
   const here = fileUrl(c, r.file.id);
-  if (!c.var.unit.roles.isManager)
-    return denied(c, r.file.name, "Bạn không gỡ được file này", "Chỉ Ban Thường vụ gỡ được.", here);
+  if (!c.var.unit.roles.isManager) return denied(c);
   if (!r.file.goneAt)
     return c.html(
       <Page c={c} title="Chưa gỡ được">
@@ -295,15 +283,12 @@ async function folderTarget(c: Ctx) {
   return { res: null, f, rows, ok } as const;
 }
 const folderUrl = (c: Ctx, id: number) => `${tep(c)}/${id}`;
-const FOLDER_WHO =
-  "Chỉ thư mục do người dùng tạo, và chỉ Ban Thường vụ hoặc Đoàn trưởng, Đoàn phó của Đoàn này làm được.";
 
 driveManage.get("/don-vi/:unit/tep/:folderId/doi-ten", async (c) => {
   const t = await folderTarget(c);
   if (t.res) return t.res;
   const { f } = t;
-  if (!t.ok)
-    return denied(c, f.name, "Bạn không đổi tên được thư mục này", FOLDER_WHO, folderUrl(c, f.id));
+  if (!t.ok) return denied(c);
   return c.html(
     <RenameForm
       c={c}
@@ -324,7 +309,7 @@ driveManage.post("/don-vi/:unit/tep/:folderId/doi-ten", async (c) => {
   if (t.res) return t.res;
   const { f, rows } = t;
   const here = folderUrl(c, f.id);
-  if (!t.ok) return denied(c, f.name, "Bạn không đổi tên được thư mục này", FOLDER_WHO, here);
+  if (!t.ok) return denied(c);
   const body = await c.req.parseBody();
   const raw = typeof body.ten === "string" ? body.ten : "";
   const again = (error: string) =>
@@ -450,8 +435,7 @@ driveManage.get("/don-vi/:unit/tep/:folderId/xoa", async (c) => {
   const t = await folderTarget(c);
   if (t.res) return t.res;
   const { f, rows } = t;
-  if (!t.ok)
-    return denied(c, f.name, "Bạn không xóa được thư mục này", FOLDER_WHO, folderUrl(c, f.id));
+  if (!t.ok) return denied(c);
   return c.html(
     <DeleteFolder c={c} f={f} chain={chainOf(rows, f)} n={await counts(c, rows, f.id)} />,
   );
@@ -463,7 +447,7 @@ driveManage.post("/don-vi/:unit/tep/:folderId/xoa", async (c) => {
   if (t.res) return t.res;
   const { f, rows } = t;
   const here = folderUrl(c, f.id);
-  if (!t.ok) return denied(c, f.name, "Bạn không xóa được thư mục này", FOLDER_WHO, here);
+  if (!t.ok) return denied(c);
   const body = await c.req.parseBody();
   const n = await counts(c, rows, f.id);
   const empty = n.files === 0 && n.folders === 0;

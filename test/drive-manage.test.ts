@@ -271,7 +271,7 @@ describe("delete a file (AC 11)", () => {
     const f = await addFile(doanSinhFolder, "a.pdf");
     const g = await get(file(f.id, "/xoa"), sess.plain);
     expect(g.status).toBe(403);
-    expect(await g.text()).toContain("Bạn không xóa được file này");
+    expect(await g.text()).not.toContain("Xóa file");
     expect((await post(file(f.id, "/xoa"), sess.lead2)).status).toBe(403);
     expect(drive.items.has(f.driveId)).toBe(true);
     expect(await rows(`select 1 from drive_file`)).toHaveLength(1);
