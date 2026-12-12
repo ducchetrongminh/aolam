@@ -806,13 +806,13 @@ function PickPlace(p: {
           )}
           <a
             href={`/tao-don-vi?tinh=${p.province?.code}&xa=${p.commune.code}&moi=1`}
-            class={`${btnPrimary} mt-6 w-full md:w-auto`}
+            class={`${btnPrimary} mt-6 w-full md:mr-3 md:w-auto`}
           >
             Tạo đơn vị mới
           </a>
         </>
       )}
-      <a href="/don-vi-cua-toi" class={`${btnSecondary} mt-3 w-full md:w-auto`}>
+      <a href="/don-vi-cua-toi" class={`${btnSecondary} mt-3 w-full md:mt-6 md:w-auto`}>
         Quay lại
       </a>
     </Layout>
