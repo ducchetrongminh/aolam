@@ -11,7 +11,7 @@ import {
 
 // Rules of spec 001 that need no database and no Hono, so they are unit-tested on their own and
 // spec 003 (import) reuses them. Dates are plain `YYYY-MM-DD` strings (no time zone, no
-// year-only mode: PO, 08/12/2026); only the year of a camp is a year.
+// year-only mode: PO, 08/12/2026); a camp is a date too (spec 009).
 
 export const MIN_DATE = "1900-01-01";
 
@@ -53,9 +53,6 @@ export const formatDate = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s
 export const yearOf = (date: string) => Number(date.slice(0, 4));
 
 export const compareDates = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-
-/** A date against a camp's year compares by year: the same year counts as the same day. */
-export const compareToYear = (date: string, year: number) => Math.sign(yearOf(date) - year);
 
 /** Age is this year minus the birth year (PO, 06/12/2026). */
 export const ageOf = (birthDate: string, today: string) => yearOf(today) - yearOf(birthDate);
@@ -177,16 +174,16 @@ export function compareNames(a: string, b: string): number {
 
 // ---- Quá trình tu học (T6) ----
 
-/** One Đoàn sinh's tu học as the page edits it: a date pair per bậc, a year and result per camp. */
+/** One Đoàn sinh's tu học as the page edits it: a date pair per bậc, a date and result per camp. */
 export type TuHoc = {
   levels: Partial<Record<LevelCode, { on?: string; exam?: string }>>;
-  camps: Partial<Record<CampCode, { year?: number; passed: boolean }>>;
+  camps: Partial<Record<CampCode, { on?: string; passed: boolean }>>;
 };
 
 /**
- * Errors of a tu học page, keyed by field (`<code>_on`, `<code>_exam`, `<camp>_year`): no date in
+ * Errors of a tu học page, keyed by field (`<code>_on`, `<code>_exam`, `<camp>_on`): no date in
  * the future or before 1900 or before the birth date, a ngày trúng cách needs its ngày lên bậc and
- * is not before it, a camp year is 1900 … this year and not before the birth year (AC E2, E3).
+ * is not before it, a camp date is checked the same way (AC E2, E3).
  */
 export function tuHocErrors(t: TuHoc, birthDate: string, today: string): Record<string, string> {
   const e: Record<string, string> = {};
@@ -209,12 +206,9 @@ export function tuHocErrors(t: TuHoc, birthDate: string, today: string): Record<
   for (const k of CAMPS) {
     const r = t.camps[k.code];
     if (!r) continue;
-    const key = `${k.code}_year`;
-    if (r.year === undefined) {
-      if (r.passed) e[key] = "Hãy nhập năm dự trại.";
-    } else if (r.year < yearOf(MIN_DATE) || r.year > yearOf(today))
-      e[key] = `Năm phải từ ${yearOf(MIN_DATE)} đến ${yearOf(today)}.`;
-    else if (compareToYear(birthDate, r.year) > 0) e[key] = "Năm dự trại không thể trước năm sinh.";
+    if (r.on === undefined) {
+      if (r.passed) e[`${k.code}_on`] = "Hãy nhập ngày dự trại.";
+    } else date(`${k.code}_on`, r.on, "Ngày dự trại");
   }
   return e;
 }

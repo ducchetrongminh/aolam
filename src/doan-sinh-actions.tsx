@@ -23,8 +23,8 @@ import {
   BRANCH_CODES,
   type BranchCode,
   CAMPS,
+  campOnCol,
   campPassedCol,
-  campYearCol,
   isLevel,
   LEVELS,
   type LevelCode,
@@ -102,7 +102,7 @@ export function tuHocOf(m: DoanSinh): TuHoc {
     };
   for (const k of CAMPS)
     t.camps[k.code] = {
-      year: m[campYearCol(k.code)] ?? undefined,
+      on: m[campOnCol(k.code)] ?? undefined,
       passed: m[campPassedCol(k.code)],
     };
   return t;
@@ -118,7 +118,7 @@ const valuesOf = (t: TuHoc): Values => {
   }
   for (const k of CAMPS) {
     const r = t.camps[k.code];
-    v[`${k.code}_year`] = r?.year ? String(r.year) : "";
+    v[`${k.code}_on`] = r?.on ? formatDate(r.on) : "";
     v[`${k.code}_passed`] = r?.passed ? "1" : "";
   }
   return v;
@@ -142,15 +142,9 @@ function parseTuHoc(body: Record<string, unknown>) {
       exam: date(`${l.code}_exam`, "Ngày trúng cách"),
     };
   for (const k of CAMPS) {
-    const key = `${k.code}_year`;
-    v[key] = clean(body[key]).slice(0, 10);
+    const on = date(`${k.code}_on`, "Ngày dự trại");
     v[`${k.code}_passed`] = clean(body[`${k.code}_passed`]) === "1" ? "1" : "";
-    let year: number | undefined;
-    if (v[key]) {
-      if (/^\d{4}$/.test(v[key])) year = Number(v[key]);
-      else e[key] = "Hãy nhập năm có 4 chữ số, ví dụ 2019.";
-    }
-    t.camps[k.code] = { year, passed: v[`${k.code}_passed`] === "1" };
+    t.camps[k.code] = { on, passed: v[`${k.code}_passed`] === "1" };
   }
   return { v, e, t };
 }
@@ -167,7 +161,7 @@ const TuHocPage = (p: {
 }) => {
   const filled = (b: BranchCode) =>
     levelsOf(b).some((l) => p.v[`${l.code}_on`] || p.v[`${l.code}_exam`]) ||
-    CAMPS.some((k) => k.branch === b && p.v[`${k.code}_year`]);
+    CAMPS.some((k) => k.branch === b && p.v[`${k.code}_on`]);
   const hasError = (b: BranchCode) =>
     Object.keys(p.e).some(
       (key) =>
@@ -206,20 +200,12 @@ const TuHocPage = (p: {
             Trại {k.label}
           </p>
           <div class="md:grid md:grid-cols-2 md:items-end md:gap-4">
-            <Field id={`${k.code}_year`} label="Năm dự trại" error={p.e[`${k.code}_year`]}>
-              <input
-                id={`${k.code}_year`}
-                name={`${k.code}_year`}
-                type="text"
-                inputmode="numeric"
-                maxlength={4}
-                placeholder="yyyy"
-                autocomplete="off"
-                value={p.v[`${k.code}_year`]}
-                class={inputCls(p.e[`${k.code}_year`])}
-                aria-invalid={p.e[`${k.code}_year`] ? "true" : undefined}
-              />
-            </Field>
+            <DateField
+              id={`${k.code}_on`}
+              label="Ngày dự trại"
+              value={p.v[`${k.code}_on`] ?? ""}
+              error={p.e[`${k.code}_on`]}
+            />
             <label class="mt-3 flex min-h-12 items-center gap-3 md:mt-0">
               <input
                 type="checkbox"
@@ -300,8 +286,8 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/tu-hoc", async (c) => {
   }
   for (const k of CAMPS) {
     const r = parsed.t.camps[k.code];
-    set[campYearCol(k.code)] = r?.year ?? null;
-    set[campPassedCol(k.code)] = r?.year !== undefined && r.passed;
+    set[campOnCol(k.code)] = r?.on ?? null;
+    set[campPassedCol(k.code)] = r?.on !== undefined && r.passed;
   }
   await c.var.unit.tx.update(member).set(set).where(eq(member.id, m.id));
 

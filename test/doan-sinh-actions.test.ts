@@ -172,7 +172,7 @@ describe("quá trình tu học (T6)", () => {
       tuHoc({
         mo_mat_on: "01/09/2018",
         mo_mat_exam: "2019-06-01",
-        tuyet_son_year: "2021",
+        tuyet_son_on: "10/07/2021",
         tuyet_son_passed: "1",
       }),
     );
@@ -182,11 +182,11 @@ describe("quá trình tu học (T6)", () => {
     let r = await row(ids.an);
     expect(r.lv_mo_mat_on).toBe("2018-09-01");
     expect(r.lv_mo_mat_exam_on).toBe("2019-06-01");
-    expect(r.camp_tuyet_son_year).toBe(2021);
+    expect(r.camp_tuyet_son_on).toBe("2021-07-10");
     expect(r.camp_tuyet_son_passed).toBe(true);
     const page = await (await get(u(`/doan-sinh/${ids.an}/tu-hoc`), CHIEF)).text();
     expect(page).toContain('value="01/09/2018"');
-    expect(page).toContain('value="2021"');
+    expect(page).toContain('value="10/07/2021"');
     const detail = await (await get(u(`/doan-sinh/${ids.an}`), PLAIN)).text();
     expect(detail).toContain("trúng cách 01/06/2019");
     expect(detail).toContain("Trại Tuyết Sơn");
@@ -194,19 +194,19 @@ describe("quá trình tu học (T6)", () => {
     res = await post(
       u(`/doan-sinh/${ids.an}/tu-hoc`),
       CHIEF,
-      tuHoc({ mo_mat_on: "02/09/2018", tuyet_son_year: "2022" }),
+      tuHoc({ mo_mat_on: "02/09/2018", tuyet_son_on: "05/06/2022" }),
     );
     expect(res.status).toBe(200); // saved, with a proposal (Mở Mắt is now the latest bậc)
     r = await row(ids.an);
     expect(r.lv_mo_mat_on).toBe("2018-09-02");
     expect(r.lv_mo_mat_exam_on).toBeNull();
-    expect(r.camp_tuyet_son_year).toBe(2022);
+    expect(r.camp_tuyet_son_on).toBe("2022-06-05");
     expect(r.camp_tuyet_son_passed).toBe(false);
 
     expect((await post(u(`/doan-sinh/${ids.an}/tu-hoc`), CHIEF, tuHoc())).status).toBe(303);
     r = await row(ids.an);
     expect(r.lv_mo_mat_on).toBeNull();
-    expect(r.camp_tuyet_son_year).toBeNull();
+    expect(r.camp_tuyet_son_on).toBeNull();
   });
 
   it("E2, E3, E4: bad, future, out-of-order dates and years are refused; nothing saved", async () => {
@@ -216,9 +216,9 @@ describe("quá trình tu học (T6)", () => {
       { mo_mat_on: "01/01/2011" }, // before the birth date
       { mo_mat_exam: "01/01/2020" }, // exam without its ngày lên bậc
       { mo_mat_on: "01/05/2021", mo_mat_exam: "30/04/2021" },
-      { tuyet_son_year: "2099" },
-      { tuyet_son_year: "2011" }, // before the birth year
-      { tuyet_son_year: "21" },
+      { tuyet_son_on: "01/01/2099" },
+      { tuyet_son_on: "14/08/2012" }, // before the birth date
+      { tuyet_son_on: "2021" }, // a camp takes a full date now (S2b)
       { tuyet_son_passed: "1" },
     ];
     for (const bad of bads) {
@@ -230,14 +230,14 @@ describe("quá trình tu học (T6)", () => {
       expect(res.status, JSON.stringify(bad)).toBe(422);
       expect(await res.text()).toContain("Chưa lưu được");
     }
-    // The spec's example: camp in 2012, born 15/08/2012, saves.
+    // A camp on the birth date saves.
     expect(
-      (await post(u(`/doan-sinh/${ids.an}/tu-hoc`), CHIEF, tuHoc({ tuyet_son_year: "2012" })))
+      (await post(u(`/doan-sinh/${ids.an}/tu-hoc`), CHIEF, tuHoc({ tuyet_son_on: "15/08/2012" })))
         .status,
     ).toBe(303);
     const r = await row(ids.an);
     expect(r.lv_hoa_on).toBeNull();
-    expect(r.camp_tuyet_son_year).toBe(2012);
+    expect(r.camp_tuyet_son_on).toBe("2012-08-15");
   });
 
   it("L4: a new ngày lên bậc or exam date proposes; nothing changes until confirmed", async () => {
@@ -441,7 +441,7 @@ describe("chuyển Đoàn (T8)", () => {
 
   it("E10, E12, L3: group rules, old role dropped, 'Chưa xếp' unless chosen, history kept", async () => {
     await owner.query(
-      `update member set lv_huong_thien_on = '2024-09-01', camp_tuyet_son_year = 2021, current_level = 'so_thien' where id = $1`,
+      `update member set lv_huong_thien_on = '2024-09-01', camp_tuyet_son_on = '2021-07-10', current_level = 'so_thien' where id = $1`,
       [ids.an],
     );
     const form = await (
@@ -463,7 +463,7 @@ describe("chuyển Đoàn (T8)", () => {
     expect(r.squad_id).toBe(sDoi);
     expect(r.squad_role).toBeNull();
     expect(r.lv_huong_thien_on).toBe("2024-09-01");
-    expect(r.camp_tuyet_son_year).toBe(2021);
+    expect(r.camp_tuyet_son_on).toBe("2021-07-10");
     expect(r.current_level).toBe("so_thien");
     // To another ngành without a group: "Chưa xếp".
     res = await post(u(`/doan-sinh/${ids.an}/chuyen-doan`), SECRETARY, { doan: tThanh });

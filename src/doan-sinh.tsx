@@ -620,8 +620,8 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
     t && age !== undefined ? ageWarning(t.branch, age) : undefined,
     t && m.gender ? genderWarning(t.gender, gender) : undefined,
   ].filter((w): w is string => !!w);
-  const years = (code: (typeof CAMPS)[number]["code"]) =>
-    [m[`camp_${code}_year`], m[`camp_${code}_passed`]] as const;
+  const campRow = (code: (typeof CAMPS)[number]["code"]) =>
+    [m[`camp_${code}_on`], m[`camp_${code}_passed`]] as const;
   const levels = LEVELS.map((l) => ({
     l,
     on: m[levelOnCol(l.code)],
@@ -629,9 +629,9 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
   }))
     .filter((r) => r.on)
     .sort((a, b) => (a.on ?? "").localeCompare(b.on ?? ""));
-  const camps = CAMPS.map((k) => ({ k, year: years(k.code)[0], passed: years(k.code)[1] }))
-    .filter((r) => r.year)
-    .sort((a, b) => (a.year ?? 0) - (b.year ?? 0));
+  const camps = CAMPS.map((k) => ({ k, on: campRow(k.code)[0], passed: campRow(k.code)[1] }))
+    .filter((r) => r.on)
+    .sort((a, b) => (a.on ?? "").localeCompare(b.on ?? ""));
   const back = `${base(c)}/doan-sinh${m.status === "active" ? "" : "?trang-thai=da-nghi"}`;
   const self = `${base(c)}/doan-sinh/${m.id}`;
   const canEdit = canEditMember(c.var.unit.roles, m.troopId);
@@ -721,7 +721,8 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
               ))}
               {camps.map((r) => (
                 <li class="border-b border-stone-200 py-3">
-                  <span class="font-semibold">Trại {r.k.label}</span> · {r.year}
+                  <span class="font-semibold">Trại {r.k.label}</span> ·{" "}
+                  {r.on ? formatDate(r.on) : ""}
                   <span class="text-stone-600">
                     {" "}
                     · {r.passed ? "trúng cách" : "chưa trúng cách"}
