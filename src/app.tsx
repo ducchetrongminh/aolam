@@ -1,4 +1,5 @@
 import { type ErrorHandler, Hono } from "hono";
+import { contextStorage } from "hono/context-storage";
 import { HTTPException } from "hono/http-exception";
 import { aiConsent } from "./ai-consent";
 import { aiOauth } from "./ai-oauth";
@@ -56,12 +57,25 @@ export const onAppError: ErrorHandler<AppEnv> = (err, c) => {
   );
 };
 app.onError(onAppError);
+app.notFound((c) =>
+  c.html(
+    <Layout title="Không tìm thấy" loggedIn={!!c.var.email}>
+      <PageTitle>Không tìm thấy trang</PageTitle>
+      <p class="mt-3 mb-6 text-stone-700">Trang này không có hoặc đã được chuyển đi.</p>
+      <a href="/" class={`${btnPrimary} w-full md:w-auto`}>
+        Về trang chính
+      </a>
+    </Layout>,
+    404,
+  ),
+);
 
 // Fail early, with a readable error, when a binding is missing.
 app.use(async (c, next) => {
   c.set("env", parseEnv(c.env));
   await next();
 });
+app.use(contextStorage());
 app.use(sessionMiddleware);
 app.use(sentBanner);
 app.use(recentUnits);

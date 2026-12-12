@@ -6,6 +6,7 @@ import { parseId } from "./ids";
 import { chromeIntent, InAppNotice, inAppBrowser } from "./in-app";
 import {
   btnPrimary,
+  btnSecondary,
   Field,
   input,
   Layout,
@@ -47,6 +48,9 @@ const Invalid = ({ loggedIn }: { loggedIn: boolean }) => (
     <p class="mt-3 text-balance text-stone-600">
       Link đã được đổi hoặc không đúng. Hãy xin link mới từ Huynh trưởng trong đơn vị của bạn.
     </p>
+    <a href="/" class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+      Về trang chính
+    </a>
   </Layout>
 );
 
@@ -87,6 +91,9 @@ join.get("/tham-gia/:token", async (c) => {
           <p class="mt-3 text-lg text-stone-700 md:max-w-xl">
             Đơn vị này đang tạm ngưng nên chưa nhận người mới. Hãy hỏi người gửi link cho bạn.
           </p>
+          <a href="/" class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+            Về trang chính
+          </a>
         </Layout>,
         423,
       );

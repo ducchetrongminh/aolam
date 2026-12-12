@@ -213,6 +213,9 @@ driveConnect.get("/don-vi/:unit/drive", async (c) => {
           </div>
         )}
       </div>
+      <a href={`/don-vi/${u.unitId}`} class={`${btnSecondary} mt-8 w-full md:w-auto`}>
+        Về trang đơn vị
+      </a>
     </Layout>,
   );
 });

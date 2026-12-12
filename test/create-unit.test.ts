@@ -80,22 +80,29 @@ describe("pages (C2, C3)", () => {
     const p1 = await (await get("/tao-don-vi")).text();
     expect((p1.match(/<option value="\d+"/g) ?? []).length).toBe(34);
     expect(p1).toContain("Thành phố Hà Nội");
+    expect(p1).not.toContain("Phường / xã"); // the commune list shows only after a tỉnh
     const p2 = await (await get(`/tao-don-vi?tinh=${HN}`)).text();
-    expect(p2).toContain("Phường Ba Đình");
-    expect(p2).not.toContain("Cao Bằng");
+    expect(p2).toContain("Phường Ba Đình"); // same page: tỉnh stays, phường/xã added
+    expect(p2).toContain(`<option value="${HN}" selected`);
+    expect(p2).toContain("Phường / xã");
     const p3 = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}`)).text();
-    expect(p3).toContain('action="/tao-don-vi"');
-    expect(p3).toContain("Thông tin đơn vị");
+    expect(p3).toContain("Phường / xã"); // still the place page: list of units + "Tạo đơn vị mới"
+    expect(p3).toContain("Tạo đơn vị mới");
+    expect(p3).toContain(`xa=${BA_DINH}&amp;moi=1`);
+    expect(p3).not.toContain("Thông tin đơn vị");
+    const p4 = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}&moi=1`)).text();
+    expect(p4).toContain('action="/tao-don-vi"');
+    expect(p4).toContain("Thông tin đơn vị");
   });
 
   it("the form starts with the six Đoàn (C1)", async () => {
-    const html = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}`)).text();
+    const html = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}&moi=1`)).text();
     for (const n of ["Oanh Vũ Nam", "Oanh Vũ Nữ", "Thiếu Nam", "Thiếu Nữ", "Thanh Nam", "Thanh Nữ"])
       expect(html).toContain(`value="${n}"`);
   });
 
   it("a commune that does not belong to the province falls back to the choice page", async () => {
-    const html = await (await get(`/tao-don-vi?tinh=04&xa=${BA_DINH}`)).text();
+    const html = await (await get(`/tao-don-vi?tinh=04&xa=${BA_DINH}&moi=1`)).text();
     expect(html).toContain("Chọn phường/xã");
     expect(html).not.toContain("Tên đơn vị");
   });
@@ -173,23 +180,23 @@ describe("one page per step", () => {
     expect(r.html).not.toContain("họ và tên của bạn");
   });
 
-  it("shows at most three existing units and the rest behind Xem thêm; hides them on errors", async () => {
+  it("place page lists existing units: three shown, the rest behind Xem thêm; none → note", async () => {
+    const empty = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}`)).text();
+    expect(empty).toContain("Chưa có đơn vị nào");
     for (let i = 0; i < 5; i++) await post(body({ name: `GĐPT Số ${i}` }));
     const info = async () => (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}`)).text();
     const html = await info();
-    const box = html.slice(html.indexOf("Đơn vị của bạn đã có"), html.indexOf('for="name"'));
+    const box = html.slice(html.indexOf("Đơn vị của bạn đã có"));
     expect(box.match(/GĐPT Số \d/g)).toHaveLength(5);
     const [shown, more] = box.split("<details>");
     expect(shown?.match(/GĐPT Số \d/g)).toHaveLength(3);
     expect(more?.match(/GĐPT Số \d/g)).toHaveLength(2);
     expect(more).toContain("Xem thêm 2 đơn vị");
-    // Three or fewer: no Xem thêm.
     await owner.query(`delete from unit where name in ('GĐPT Số 3', 'GĐPT Số 4')`);
     expect(await info()).not.toContain("Xem thêm");
-    // With errors on the page the box is left out, so the errors stay near the top.
-    const bad = (await page({ name: "" })).html;
-    expect(bad).toContain("Hãy nhập tên đơn vị.");
-    expect(bad).not.toContain("Đơn vị của bạn đã có");
+    // The details page no longer shows the list.
+    const form = await (await get(`/tao-don-vi?tinh=${HN}&xa=${BA_DINH}&moi=1`)).text();
+    expect(form).not.toContain("Đơn vị của bạn đã có");
   });
 
   it("the Đoàn page: six compact rows, real labels, one empty Đoàn offered at a time", async () => {
@@ -412,7 +419,7 @@ describe("creating a unit (C1, C4, C5)", () => {
     expect(html).toContain("Đơn vị của bạn đã có? Xin link từ Huynh trưởng");
     // The list, not the example in the form's hint.
     const from = html.indexOf("Đơn vị của bạn đã có");
-    const list = html.slice(from, html.indexOf('for="name"', from));
+    const list = html.slice(from, html.indexOf("</section>", from));
     expect(list.match(/GĐPT Chánh Pháp/g)?.length).toBe(2);
     expect(list).toContain("12 Hàng Bài");
     expect(list).toContain("Chùa Quán Sứ");
@@ -428,8 +435,9 @@ describe("creating a unit (C1, C4, C5)", () => {
     await post(body());
     const html = await (await get(`/tao-don-vi?tinh=${HN}&xa=00008`)).text();
     expect(html).not.toContain("12 Hàng Bài");
-    expect(html).not.toContain("Đơn vị của bạn đã có"); // nothing to show: no box at all
-    expect(html).not.toContain("Chưa có đơn vị nào");
+    expect(html).not.toContain("Đơn vị của bạn đã có"); // nothing to show: no box
+    expect(html).toContain("Chưa có đơn vị nào"); // a plain note and the create button instead
+    expect(html).toContain("Tạo đơn vị mới");
   });
 
   it("a forged commune starts over and creates nothing", async () => {

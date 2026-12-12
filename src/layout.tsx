@@ -1,3 +1,4 @@
+import { getContext } from "hono/context-storage";
 import type { Child } from "hono/jsx";
 import { COLLECTOR } from "./feedback-collector";
 
@@ -112,6 +113,16 @@ export const PageTitle = (p: { eyebrow?: string; plain?: boolean; children?: Chi
  * Shared mobile layout: 360px-first, one column. `loggedIn` adds the menu. Unit pages put the
  * unit's name in their title (`PageTitle`), the first thing on the page.
  */
+// The unit whose page is being rendered (set by `unitGuard`), for the header; none elsewhere.
+function currentUnit(): { id: number; name: string } | undefined {
+  try {
+    const u = (getContext().var as { unit?: { unitId: number; unitName: string } }).unit;
+    return u && { id: u.unitId, name: u.unitName };
+  } catch {
+    return undefined; // no request context (unit tests of a view)
+  }
+}
+
 export function Layout(props: {
   title: string;
   loggedIn?: boolean;
@@ -119,6 +130,7 @@ export function Layout(props: {
   wide?: boolean; // tables use the full width
   children?: Child;
 }) {
+  const unit = props.loggedIn ? currentUnit() : undefined;
   return (
     <html lang="vi">
       <head>
@@ -132,20 +144,22 @@ export function Layout(props: {
         <header class="border-b border-stone-200">
           <div class="flex w-full flex-wrap items-center gap-x-1 px-3 py-2 md:gap-x-2 md:px-8">
             <a
-              href="/"
-              class="mr-auto inline-flex min-h-12 items-center gap-2 pr-1 text-lg font-bold text-brand-700"
+              href={unit ? `/don-vi/${unit.id}` : "/"}
+              class="mr-auto inline-flex min-h-12 min-w-0 items-center gap-2 pr-1 text-lg font-bold text-brand-700"
             >
               <span
-                class="hidden size-3 rounded-full bg-brand-600 md:inline-block"
+                class="hidden size-3 flex-none rounded-full bg-brand-600 md:inline-block"
                 aria-hidden="true"
               />
-              Áo Lam
+              <span class="truncate">{unit ? unit.name : "Áo Lam"}</span>
             </a>
             {props.loggedIn && (
               <nav class="flex items-center text-base font-medium md:gap-1">
-                <a href="/don-vi-cua-toi" class={navLink}>
-                  Đơn vị
-                </a>
+                {!unit && (
+                  <a href="/don-vi-cua-toi" class={navLink}>
+                    Đơn vị
+                  </a>
+                )}
                 <a href="/huong-dan" class={navLink}>
                   Hướng dẫn
                 </a>
@@ -157,6 +171,16 @@ export function Layout(props: {
                     Khác ▾
                   </summary>
                   <div class="absolute right-0 top-12 z-10 min-w-44 rounded-xl border border-stone-300 bg-white p-1 shadow-lg">
+                    {unit && (
+                      <>
+                        <a href="/don-vi-cua-toi" class={menuItem}>
+                          Đơn vị của tôi
+                        </a>
+                        <a href="/" class={menuItem}>
+                          Về dự án
+                        </a>
+                      </>
+                    )}
                     <a href="/gop-y" id="feedback-link" class={menuItem}>
                       Góp ý
                     </a>
