@@ -5,11 +5,7 @@
 
 /** Names from docs/domain/actors.md (test/guide.test.ts checks every one is there). */
 export type ActorLabel =
-  | "Gia trưởng"
-  | "Liên Đoàn trưởng"
-  | "Liên Đoàn phó"
-  | "Thư ký"
-  | "Thủ quỹ"
+  | "Ban Thường vụ" // Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ
   | "Đoàn trưởng"
   | "Đoàn phó"
   | "Huynh trưởng khác"
@@ -37,14 +33,7 @@ export type GuideArticle = {
   notes?: readonly string[];
 };
 
-const MANAGERS: readonly ActorLabel[] = [
-  "Gia trưởng",
-  "Liên Đoàn trưởng",
-  "Liên Đoàn phó",
-  "Thư ký",
-  "Thủ quỹ",
-  "Quản trị viên",
-];
+const MANAGERS: readonly ActorLabel[] = ["Ban Thường vụ", "Quản trị viên"];
 
 export const GUIDE: readonly GuideArticle[] = [
   {
@@ -78,7 +67,7 @@ export const GUIDE: readonly GuideArticle[] = [
     faq: [
       {
         q: "Anh chị không thấy nút Mời Huynh trưởng?",
-        a: "Chỉ người quản lý (Thường vụ, Quản trị viên) mới có. Nhờ Gia trưởng hoặc Thư ký của đơn vị.",
+        a: "Chỉ người quản lý (Ban Thường vụ, Quản trị viên) mới có. Nhờ Gia trưởng hoặc Thư ký của đơn vị.",
       },
     ],
   },

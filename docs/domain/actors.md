@@ -9,6 +9,8 @@ hoạt của đơn vị đăng nhập được, kể cả không giữ chức v�
 06/12/2026). Cột "Là ai" lấy
 từ Nội quy; cột "Cần gì từ ứng dụng" ghi theo các spec đã có.
 
+**Ban Thường vụ** (Thường vụ) gồm Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ; bài hướng dẫn gọi gộp như vậy cho gọn (spec 010).
+
 | Tác nhân | Tên trong mã (English) | Là ai | Cần gì từ ứng dụng |
 |---|---|---|---|
 | Gia trưởng | `UnitHead` | Đứng đầu Ban Huynh trưởng; thu nhận Huynh trưởng, Đoàn sinh (`NQ III.16.4.a`) | Danh sách Đoàn sinh: Thường vụ, chuyển Đoàn (spec 001). Người quản lý: duyệt Huynh trưởng vào, gán chức vụ, phụ trách Đoàn (spec 002); nhập danh sách Đoàn sinh từ Excel/Google Sheets (spec 003); đặt ngày sinh hoạt hằng tuần, ghi sĩ số gia đình, điểm danh mọi Đoàn (spec 007) |
