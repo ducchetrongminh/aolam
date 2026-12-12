@@ -1,6 +1,6 @@
 # 0024. Drive files: metadata in our database, browser uploads straight to Google, Worker streams views
 
-- Status: Accepted
+- Status: Accepted (data model partly superseded by ADR 0027, 12/12/2026)
 - Date: 2026-12-12
 - Decider: product owner (accepted 2026-12-12, PR #99)
 
