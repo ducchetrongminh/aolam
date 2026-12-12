@@ -747,7 +747,14 @@ export const driveConnection = pgTable(
   ],
 );
 
-/** Drive folder ids already created, one per unit / Đoàn / Đoàn sinh (ADR 0024). */
+export const DRIVE_SUBJECTS = ["unit", "troop", "member", "leader"] as const;
+
+/**
+ * A folder of the unit's Drive tree (spec 013, ADR 0027). Personal data: `name` of a Đoàn sinh or
+ * Huynh trưởng folder. `slot` is set on system folders (`src/drive-tree.ts`), null on folders users
+ * made. `driveParentId` is the parent as Drive last knew it, so a moved Đoàn sinh can be caught up.
+ * Deleting a Đoàn or a person removes the rows only; the folders stay on Drive.
+ */
 export const driveFolder = pgTable(
   "drive_folder",
   {
@@ -755,13 +762,45 @@ export const driveFolder = pgTable(
     unitId: integer("unit_id")
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
+    parentId: integer("parent_id"),
+    subject: text("subject").$type<(typeof DRIVE_SUBJECTS)[number]>().notNull(),
     troopId: integer("troop_id"),
     memberId: integer("member_id"),
+    slot: text("slot"),
+    name: text("name").notNull(),
     driveId: text("drive_id").notNull(),
+    driveParentId: text("drive_parent_id").notNull(),
+    managerOnly: boolean("manager_only").notNull().default(false),
+    refreshedAt: timestamp("refreshed_at", { withTimezone: true }),
+    goneAt: timestamp("gone_at", { withTimezone: true }),
+    createdBy: integer("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    unique("drive_folder_key").on(t.unitId, t.troopId, t.memberId).nullsNotDistinct(),
-    check("drive_folder_member_troop", sql`${t.memberId} is null or ${t.troopId} is not null`),
+    unique("drive_folder_unit_id").on(t.unitId, t.id),
+    unique("drive_folder_drive_id").on(t.unitId, t.driveId),
+    // One system folder per place; null subject columns count as equal.
+    uniqueIndex("drive_folder_system")
+      .on(
+        t.unitId,
+        t.subject,
+        sql`coalesce(${t.troopId}, 0)`,
+        sql`coalesce(${t.memberId}, 0)`,
+        t.slot,
+      )
+      .where(sql`${t.slot} is not null`),
+    index("drive_folder_parent").on(t.unitId, t.parentId),
+    check("drive_folder_name", sql`length(${t.name}) > 0`),
+    check(
+      "drive_folder_subject",
+      sql`(${t.subject} = 'unit' and ${t.troopId} is null and ${t.memberId} is null)
+        or (${t.subject} = 'troop' and ${t.troopId} is not null and ${t.memberId} is null)
+        or (${t.subject} in ('member', 'leader') and ${t.memberId} is not null and ${t.troopId} is null)`,
+    ),
+    foreignKey({
+      columns: [t.unitId, t.parentId],
+      foreignColumns: [t.unitId, t.id],
+    }).onDelete("cascade"),
     foreignKey({
       columns: [t.unitId, t.troopId],
       foreignColumns: [troop.unitId, troop.id],
@@ -770,16 +809,17 @@ export const driveFolder = pgTable(
       columns: [t.unitId, t.memberId],
       foreignColumns: [member.unitId, member.id],
     }).onDelete("cascade"),
+    foreignKey({
+      columns: [t.unitId, t.createdBy],
+      foreignColumns: [member.unitId, member.id],
+    }).onDelete("set null"),
     isolation(t.unitId),
   ],
 );
 
-export const FILE_KIND_CODES = ["giay_to", "anh", "bien_ban"] as const;
-
 /**
- * A file the app put on the unit's Drive (spec 013, ADR 0024). Personal data: `name` can name a
- * child. The bytes are on Drive only. `troopId` falls back to null when its Đoàn is deleted
- * (`set null (troop_id)`, migration 0032).
+ * A file the app put on the unit's Drive (spec 013, ADR 0027). Personal data: `name` can name a
+ * child. The bytes are on Drive only; the subject of a file is its folder's.
  */
 export const driveFile = pgTable(
   "drive_file",
@@ -788,9 +828,7 @@ export const driveFile = pgTable(
     unitId: integer("unit_id")
       .notNull()
       .references(() => unit.id, { onDelete: "cascade" }),
-    troopId: integer("troop_id"),
-    memberId: integer("member_id"),
-    kind: text("kind").$type<(typeof FILE_KIND_CODES)[number]>().notNull(),
+    folderId: integer("folder_id").notNull(),
     driveId: text("drive_id").notNull(),
     name: text("name").notNull(),
     mime: text("mime").notNull(),
@@ -798,20 +836,16 @@ export const driveFile = pgTable(
     // Set to null when that Huynh trưởng is deleted (`set null (uploaded_by)`).
     uploadedBy: integer("uploaded_by"),
     uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
+    // Set when Drive no longer has the file (spec 013 "làm mới khi mở thư mục").
+    goneAt: timestamp("gone_at", { withTimezone: true }),
   },
   (t) => [
     unique("drive_file_drive_id").on(t.unitId, t.driveId),
-    check("drive_file_kind", sql`${t.kind} in ('giay_to', 'anh', 'bien_ban')`),
-    check("drive_file_giay_to_member", sql`${t.kind} <> 'giay_to' or ${t.memberId} is not null`),
     check("drive_file_size", sql`${t.size} >= 0`),
-    index("drive_file_unit_uploaded").on(t.unitId, t.uploadedAt),
+    index("drive_file_folder").on(t.unitId, t.folderId),
     foreignKey({
-      columns: [t.unitId, t.troopId],
-      foreignColumns: [troop.unitId, troop.id],
-    }).onDelete("set null"),
-    foreignKey({
-      columns: [t.unitId, t.memberId],
-      foreignColumns: [member.unitId, member.id],
+      columns: [t.unitId, t.folderId],
+      foreignColumns: [driveFolder.unitId, driveFolder.id],
     }).onDelete("cascade"),
     foreignKey({
       columns: [t.unitId, t.uploadedBy],

@@ -1,8 +1,8 @@
 # 0027. Drive folders: a tree by subject, kept in our database; Drive catches up on open
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12)
 
 ## Context
 Spec 013 (revised 12/12/2026) wants the Tệp screen to work like Google Drive: folders, then files.

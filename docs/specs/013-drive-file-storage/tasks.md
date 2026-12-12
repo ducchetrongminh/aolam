@@ -1,7 +1,7 @@
 # Tasks 013: Drive file storage
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0023, 0024, 0025 Accepted 12/12/2026.
-**ADR 0027 (folder tree) is Proposed: the PO accepts it before T2.** Spec revised 12/12/2026 (folder
+ADR 0027 (folder tree) Accepted 12/12/2026. Spec revised 12/12/2026 (folder
 tree, backup, refresh). A0–A3 below were done before the revision and stay valid. The PO
 asked for several tasks in one PR; every task with a screen starts with a mock-up and the PO's OK.
 
@@ -13,7 +13,7 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
 - [x] A2 Browser compression and PDF: `public/image-compress.js`, `pdf-assemble.js`, `pdf-scan.js`,
   pdf.js vendored with licence; unit tests — AC 13, 14, 15, 16, 19
 - [x] A3 Drive module (first version): `src/drive.ts` and the fake Drive — AC 26 (module part)
-- [ ] T2 Tree data and rules: migration `0035_drive_tree.sql` (ADR 0027: drop and recreate
+- [x] T2 Tree data and rules: migration `0035_drive_tree.sql` (ADR 0027: drop and recreate
   `drive_folder`, `drive_file`; RLS; grants), `schema.ts`, `src/drive-tree.ts` (`SYSTEM_TREE`,
   `folderPlan`, `canManageFolder`, `canView`, `canCreateChild`) with unit tests, isolation test
   updated — covers AC 8 (plan part), 11, 20 (rules part)

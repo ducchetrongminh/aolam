@@ -7,8 +7,8 @@ Spec: `./spec.md` (revised and approved 12/12/2026: folder tree, backup, refresh
 Server-rendered Hono modules behind `unitGuard`, reading and writing through `c.var.unit.tx` (row-level
 security, ADR 0006, 0007), plus a few plain scripts in `public/` for the browser work (compress,
 assemble PDF, resumable upload). ADRs: 0023 connection and token, 0024 upload and view (data part
-superseded), 0025 client compression (all Accepted), **0027 folder tree (Proposed; the PO accepts it
-before T2)**. New dependency: pdf.js, vendored, lazy (ADR 0025).
+superseded), 0025 client compression (all Accepted), 0027 folder tree (Accepted 12/12/2026).
+New dependency: pdf.js, vendored, lazy (ADR 0025).
 
 Already done before the revision and kept: the spike (A0: the browser can `PUT` chunks to a session
 started by the server; ADR 0024 has the result), crypto and `drive_connection` (A1), the Drive
@@ -140,7 +140,7 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
 - [ADR 0025](../../decisions/0025-client-side-compression-and-pdf-assembly.md): compress in the
   browser, pdf.js + own PDF writer (Accepted).
 - [ADR 0027](../../decisions/0027-drive-folder-tree-and-subjects.md): folder tree by subject in our
-  database, derived Đoàn sinh placement, refresh on open (**Proposed: the PO accepts before T2**).
+  database, derived Đoàn sinh placement, refresh on open (Accepted 12/12/2026).
 
 ## Risks
 - **OAuth app in "Testing"**: refresh tokens die after 7 days; production publishing is a manual
