@@ -1,8 +1,8 @@
 # 0033. AI scopes per connection, and who may connect
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #121)
 
 ## Context
 Spec 017 opens every web feature to the AI, but the person who connects picks which groups of work the AI

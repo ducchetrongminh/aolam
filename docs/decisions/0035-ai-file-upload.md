@@ -1,8 +1,8 @@
 # 0035. How an AI uploads a file to the unit's Drive
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #121)
 
 ## Context
 Spec 017 (PO, 2026-12-12): the AI may upload a file into the right folder, after a preview and a

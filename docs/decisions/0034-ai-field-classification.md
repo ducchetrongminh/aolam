@@ -1,8 +1,8 @@
 # 0034. What the AI reads: everything except personal data, enforced by a column classification
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
-- Decider: product owner
+- Decider: product owner (accepted 2026-12-12, PR #121)
 
 ## Context
 Spec 017 (PO, 2026-12-12): the AI reads all data the grantor can see **except PII**, and PII is write-only.

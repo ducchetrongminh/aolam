@@ -1,7 +1,7 @@
 # Tasks 017: AI full access
 
 Plan: `./plan.md`. Tick a task in the PR that completes it. AC IDs are from the plan's "Testing" table.
-ADRs 0033–0035 are **Proposed**: the PO accepts them before `/build`. Each task updates
+ADRs 0033–0035 are Accepted (PO, 2026-12-12); tasks can start in order once this plan is merged. Each task updates
 `docs/domain/glossary.md` with the code names it introduces and runs `/security-review` before its PR;
 screen tasks run `/uiux` and the phone/laptop screenshot review (shown in the session, never committed).
 **Grouping:** T1–T3 are the foundation, in order, one PR each. Group tasks T4–T11 are independent of each
@@ -43,7 +43,7 @@ into a shared function (page tests unchanged) + read tools + the group's actions
   `preview_upload`, `confirm_upload`, over-limit message — covers U1, U2
 - [ ] T12 Consent and connection UI: group descriptions and PII sentence, connection list shows groups,
   audit log group filter, Playwright e2e; `/uiux` — covers G1
-- [ ] T13 Lunar conversion `convert_date`: after spec 014 is built — covers R2
+- [ ] T13 Lunar conversion `convert_date`: **blocked until spec 014 is built**; skip it, do the rest; spec 017 stays Approved (not Implemented) until this is done — covers R2
 - [ ] T14 Terms, consent wording and real-client check: extend spec 016 T7 (all leaders can connect; AI sees
   names, attendance, activities of children; PII is write-only) and T8 runbook and PO checklist (each provider:
   connect with a scope, read, preview a write, confirm, upload a small file, revoke; record which tools each

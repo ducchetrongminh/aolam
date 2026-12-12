@@ -3,7 +3,7 @@
 Spec: `./spec.md` (Approved, PO 2026-12-12). Builds on plan 016 (MCP endpoint, OAuth, guard, preview/confirm,
 audit; T1–T6 shipped) and on the plans of the features it opens (001, 002, 007, 011, 012, 013, 014).
 Needs **ADR 0033** (scopes, who may connect), **ADR 0034** (field classification: read all but PII) and
-**ADR 0035** (file upload through MCP), all **Proposed**: the PO accepts them before `/build`.
+**ADR 0035** (file upload through MCP), all **Accepted** (PO, 2026-12-12, PR #121).
 Acceptance criteria are referred to by the IDs in "Testing", in spec order.
 
 ## Approach
