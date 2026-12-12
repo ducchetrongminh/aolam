@@ -5,7 +5,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0022 must be Acc
 - [ ] T1 Activity data, list, form, delete (mock first): migration `activity` and
   `activity_attendee` (ADR 0022) with RLS and grants; `src/activity-rules.ts` (`validateActivity`,
   kinds) with unit tests; `/hoat-dong` list with filters and paging, `/hoat-dong/them`,
-  `/hoat-dong/:id/sua`, manager-only delete with confirm; home row; glossary and actors; isolation
+  `/hoat-dong/:id/sua`, manager-only delete with confirm; home row; isolation
   tests — covers home row, create, validation, same-day, edit, delete, list, A/B
 - [ ] T2 Attendance (mock first): `activityPeople` with unit tests;
   `GET|POST /hoat-dong/:id/diem-danh` (checkboxes, guests, save under row lock, stale `base` → 409,
