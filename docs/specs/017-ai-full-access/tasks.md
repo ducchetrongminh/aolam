@@ -43,8 +43,7 @@ into a shared function (page tests unchanged) + read tools + the group's actions
   `preview_upload`, `confirm_upload`, over-limit message — covers U1, U2
 - [ ] T12 Consent and connection UI: group descriptions and PII sentence, connection list shows groups,
   audit log group filter, Playwright e2e; `/uiux` — covers G1
-- [ ] T13 Lunar conversion `convert_date`: **blocked until spec 014 is built**; skip it, do the rest; spec 017 stays Approved (not Implemented) until this is done — covers R2
-- [ ] T14 Terms, consent wording and real-client check: extend spec 016 T7 (all leaders can connect; AI sees
+- [ ] T13 Terms, consent wording and real-client check: extend spec 016 T7 (all leaders can connect; AI sees
   names, attendance, activities of children; PII is write-only) and T8 runbook and PO checklist (each provider:
   connect with a scope, read, preview a write, confirm, upload a small file, revoke; record which tools each
   provider calls correctly); spec 010 guide article updated — no code AC; gate for real data

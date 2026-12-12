@@ -4,7 +4,7 @@ Trạng thái: Approved
 Phê duyệt: PO, 12/12/2026, trong phiên làm việc với Claude (trả lời mọi câu hỏi mở; duyệt spec và cho lập kế hoạch cùng PR)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/104; spec 016 (nền kết nối AI, giai đoạn 1:
 nhập và sửa Đoàn sinh); ADR 0030 (giao thức), 0031 (dữ liệu và token), 0032 (danh sách trường được phép,
-xem trước rồi xác nhận, nhật ký); ADR 0006 (cách ly đơn vị); các spec 001, 002, 007, 011, 012, 013, 014, 009, 006.
+xem trước rồi xác nhận, nhật ký); ADR 0006 (cách ly đơn vị); các spec 001, 002, 007, 011, 012, 013, 009, 006.
 Ghi chú: tên tính năng trong mã (English) là `ai-full-access`. Spec này **mở rộng spec 016**, không đổi
 cách kết nối, đăng nhập, thu hồi, nhật ký, giới hạn gọi. Kết nối, quyền và an toàn của spec 016 giữ nguyên;
 spec này chỉ thêm *việc* AI làm được. Cách làm (tên công cụ, cấu trúc) chọn ở kế hoạch.
@@ -12,7 +12,7 @@ spec này chỉ thêm *việc* AI làm được. Cách làm (tên công cụ, c�
 ## Tại sao
 Spec 016 chỉ cho AI nhập và sửa Đoàn sinh (giai đoạn 1) và hẹn "web làm được gì thì AI quản lý được cái đó".
 Ứng dụng nay có thêm nhiều chức năng: Đội/Chúng/Đàn, Huynh trưởng, sĩ số và điểm danh, hoạt động, khí mãnh,
-lịch âm, tệp Drive, xuất dữ liệu. Huynh trưởng muốn ra lệnh một chỗ ("ghi sĩ số tuần này", "tạo hoạt động
+tệp Drive, xuất dữ liệu. Huynh trưởng muốn ra lệnh một chỗ ("ghi sĩ số tuần này", "tạo hoạt động
 cắm trại, điểm danh 12 em này", "liệt kê khí mãnh hỏng") thay vì bấm từng trang.
 
 ## Cái gì
@@ -34,7 +34,6 @@ Nguyên tắc chung (từ spec 016, áp dụng cho mọi chức năng mới):
 | Sĩ số và điểm danh tuần (spec 007) | ngày sinh hoạt, sĩ số, điểm danh, lịch sử | ghi sĩ số gia đình, điểm danh Đoàn | spec 007 |
 | Hoạt động (spec 012) | danh sách, chi tiết, điểm danh | tạo, sửa hoạt động; điểm danh hoạt động | spec 012 |
 | Khí mãnh (spec 011) | danh sách, chi tiết, số lượng | thêm, sửa, đổi số lượng | spec 011 |
-| Lịch âm (spec 014) | đổi ngày dương ↔ âm, ngày lễ, rằm, mùng một | không | ai cũng được |
 | Thông tin đơn vị (spec 002) | tên, địa chỉ, giới thiệu, sổ danh bộ | sửa thông tin | người quản lý |
 | Tệp Drive (spec 013) | cây thư mục, tên, loại, ngày của tệp (không đọc nội dung) | tạo thư mục, đổi tên, tải tệp lên (PO, 12/12/2026) | spec 013 |
 | Hướng dẫn (spec 010) | bài hướng dẫn | không | ai cũng được |
@@ -102,7 +101,6 @@ Phạm vi và quyền
 Đọc
 - [ ] KHI AI đọc danh sách (Huynh trưởng, hoạt động, khí mãnh, sĩ số, tệp) THÌ kết quả khớp với trang web
   tương ứng, có phân trang và giới hạn số dòng mỗi lần.
-- [ ] KHI AI đổi ngày dương ↔ âm THÌ kết quả khớp trang lịch âm (spec 014) với cùng ngày.
 
 Ghi qua xem trước + xác nhận (mọi nhóm)
 - [ ] KHI AI gửi thay đổi ở bất kỳ nhóm nào THÌ chỉ nhận kết quả xem trước (cũ → mới từng trường, số bản
@@ -142,6 +140,7 @@ Giao diện
   điện thoại (360px) và máy tính (tới 1920px), không cuộn ngang; nút, liên kết bấm được có vùng bấm ≥ 44×44px.
 
 ## Ngoài phạm vi
+- Lịch âm: spec 014 tự thêm lệnh cho AI khi build (PO, 12/12/2026).
 - Mọi mục "AI không bao giờ làm" ở trên.
 - Xuất đoàn phả ra Google Drive qua AI: chờ tính năng xuất ra Drive trên web có đã.
 - Chức năng chưa có trên web (AI không có việc web không có).

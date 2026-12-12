@@ -1,7 +1,7 @@
 # Plan 017: AI full access
 
 Spec: `./spec.md` (Approved, PO 2026-12-12). Builds on plan 016 (MCP endpoint, OAuth, guard, preview/confirm,
-audit; T1–T6 shipped) and on the plans of the features it opens (001, 002, 007, 011, 012, 013, 014).
+audit; T1–T6 shipped) and on the plans of the features it opens (001, 002, 007, 011, 012, 013).
 Needs **ADR 0033** (scopes, who may connect), **ADR 0034** (field classification: read all but PII) and
 **ADR 0035** (file upload through MCP), all **Accepted** (PO, 2026-12-12, PR #121).
 Acceptance criteria are referred to by the IDs in "Testing", in spec order.
@@ -48,11 +48,10 @@ parts, then one task per group of tools.
 | `assets` | `list_assets`, `get_asset` | `create_asset`, `update_asset`, `set_quantity` | `canEditAsset`, `asset-rules.ts` |
 | `unit_info` | `get_unit` | `update_unit` | managers (`managersOnly`) |
 | `files` | `list_files` | `create_folder`, `rename_folder`, `rename_file`; `preview_upload` / `confirm_upload` (ADR 0035) | `drive-tree.ts` helpers |
-| (no group) | `describe_schema`, `get_guide`, `convert_date` (lunar) | none | none |
+| (no group) | `describe_schema`, `get_guide` | none | none |
 
 No tool exists for: delete, role or position change, assigning a Đoàn's leader, join approval or invite,
 connection management, Drive connect or disconnect, leaving the unit, export, reading file content.
-`convert_date` waits for spec 014 (not built yet): its task is last and may slip without blocking the rest.
 
 **Markers and audit.** `ai_audit` gains `action` (the `action` value of the call, e.g. `set_status`) and
 `group`. A new table `ai_touch (unit_id, audit_id, entity, entity_id, at)` records the ids of rows the AI
@@ -100,7 +99,6 @@ the extraction did not change behaviour).
 | P5 | Tool list fixed | `ai-tools.test.ts`: snapshot of tool names; fails on any delete, role, approve, invite, connection, export, file-read tool |
 | P6 | Reads never contain PII | `ai-schema.test.ts`: every column classified; `ai-pii.test.ts`: seed a value in each `pii` column of each table, call every read tool and every preview and error path, scan all bodies |
 | R1 | Lists match web, paged, capped | per-group tests compare `list_*` with the page's query; limit 100, offset works |
-| R2 | Lunar conversion | `ai-calendar.test.ts` against spec 014's fixtures (when 014 is built) |
 | W1 | Preview writes nothing | kit test: row counts and `updated` stamps unchanged after every `preview_*`, per group |
 | W2 | Stale or expired preview refused; double confirm once | kit test: change between preview and confirm, 1 h clock, altered input, second confirm; per group |
 | W3 | Confirm writes exactly the preview, via the web's validators | per-group tests assert same validation errors and messages as the page's tests (shared fixtures) |
@@ -144,5 +142,4 @@ CPU time of the heaviest preview per group (100 rows) and of an upload at `AI_UP
   measured in their PR; 200-item cap on previews.
 - **Extraction churn.** Moving write code out of `.tsx` handlers touches working pages. Mitigation: extraction
   and tool land in one task per group with the page tests unchanged, and no behaviour change in the page.
-- **Spec 014 (lunar) is not built.** `convert_date` is the last task and may wait.
 - **Provider quirks** still cannot be tested from CI (as plan 016); T14 records which AIs passed.
