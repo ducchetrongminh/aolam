@@ -13,7 +13,7 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADRs 0027 and 0028 a
   counts, headcount window, activities year and upcoming) with integration tests incl. two-unit
   isolation and no personal names — covers Số liệu (tiles 1–4, worked example, leaders change,
   Sắp tới data), no personal data, isolation
-- [ ] T3 Line chart: `src/line-chart.tsx` (SVG lines, HTML labels and markers, legend, hidden
+- [x] T3 Line chart: `src/line-chart.tsx` (SVG lines, HTML labels and markers, legend, hidden
   table, `aria-label`), theme token `--color-chart-2`, unit tests incl. 3:1 contrast and gaps —
   covers Chart ACs
 - [ ] T4 Quản lý đơn vị and moved links: `src/manage.tsx` (`GET /don-vi/:unit/quan-ly`, groups by
