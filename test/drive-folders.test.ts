@@ -289,6 +289,7 @@ describe("isolation", () => {
   });
 
   it("Đoàn sinh page links to the folder", async () => {
+    await connected(A);
     const html = await (await call(`/don-vi/${A}/doan-sinh/${S}`, sess.plain)).text();
     expect(html).toContain(tep(`/di/member/${S}`));
   });

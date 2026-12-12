@@ -397,6 +397,60 @@ driveFiles.get("/don-vi/:unit/tep/di/*", async (c) => {
   }
 });
 
+const MOVES_PER_OPEN = 5;
+
+/**
+ * Đoàn sinh folders follow the Đoàn sinh (ADR 0027, AC 9). The place of a member's folder comes from
+ * `member.troop_id`; Drive catches up here, when someone opens the new Đoàn's list (up to 5 folders)
+ * or anything inside the member's own folder. Returns true when a row moved.
+ */
+async function followMembers(
+  c: Ctx,
+  conn: NonNullable<Awaited<ReturnType<typeof connectionOf>>>,
+  rows: FolderRow[],
+  f: FolderRow,
+) {
+  const u = c.var.unit;
+  const drive = driveOf(c, conn);
+  const plans: Target[] = [];
+  if (f.slot === "doan_sinh" && f.troopId !== null) {
+    const t = (await u.tx.select().from(troop).where(eq(troop.id, f.troopId)))[0];
+    if (!t) return false;
+    const members = await u.tx
+      .select()
+      .from(member)
+      .where(
+        and(
+          eq(member.kind, "doan_sinh"),
+          eq(member.troopId, t.id),
+          ne(member.status, "transferred"),
+        ),
+      );
+    for (const m of members) {
+      const mine = rows.find((r) => r.slot === "member" && r.memberId === m.id);
+      if (mine && mine.parentId !== f.id && plans.length < MOVES_PER_OPEN)
+        plans.push({ kind: "member", member: { id: m.id, name: m.fullName }, troop: t });
+    }
+  } else if (f.subject === "member" && f.memberId !== null) {
+    const m = (await u.tx.select().from(member).where(eq(member.id, f.memberId)))[0];
+    const t = m?.troopId
+      ? (await u.tx.select().from(troop).where(eq(troop.id, m.troopId)))[0]
+      : undefined;
+    const mine = rows.find((r) => r.slot === "member" && r.memberId === f.memberId);
+    const there = mine && rows.find((r) => r.id === mine.parentId);
+    if (m && t && mine && there?.troopId !== t.id)
+      plans.push({ kind: "member", member: { id: m.id, name: m.fullName }, troop: t });
+  }
+  if (plans.length === 0) return false;
+  try {
+    for (const p of plans) await ensurePath(u.tx, drive, u.unitId, folderPlan(p));
+  } catch (e) {
+    if (e instanceof DriveLost) await markLost(c);
+    else throw e;
+  }
+  return true;
+}
+
 driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
   const u = c.var.unit;
   const id = parseId(c.req.param("folderId"));
@@ -407,6 +461,9 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
   if (!canView(u.roles, infoOf(found, null))) return notFound(c);
   let conn = await connectionOf(c);
   let refresh: Refresh = "skipped";
+  if (conn?.status === "ok" && (await followMembers(c, conn, rows, found))) {
+    rows = await allFolders(u.tx);
+  }
   if (conn?.status === "ok") {
     refresh = await refreshFolder(u.tx, driveOf(c, conn), found);
     if (refresh === "lost") {

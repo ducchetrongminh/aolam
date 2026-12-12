@@ -1,7 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Tx } from "./db/client";
 import { driveConnection, driveFile, driveFolder } from "./db/schema";
-import type { Drive } from "./drive";
+import { type Drive, DriveError } from "./drive";
 import type { PlanStep } from "./drive-tree";
 
 // Making the unit's Drive folders on demand and reading the tree (spec 013, ADR 0027). A folder is
@@ -44,6 +44,22 @@ export async function ensurePath(
           ),
         )
     )[0];
+    if (row && parent && row.parentId !== parent.id) {
+      // The place moved (a Đoàn sinh changed Đoàn, ADR 0027): follow it. A Drive failure keeps the
+      // row where it is and the next open tries again; the contents travel with the folder.
+      try {
+        await drive.moveFolder(row.driveId, parent.driveId, row.driveParentId);
+        row = (
+          await tx
+            .update(driveFolder)
+            .set({ parentId: parent.id, driveParentId: parent.driveId })
+            .where(eq(driveFolder.id, row.id))
+            .returning()
+        )[0] as FolderRow;
+      } catch (e) {
+        if (!(e instanceof DriveError)) throw e;
+      }
+    }
     if (!row) {
       const parentDrive: string = parent ? parent.driveId : conn.root;
       const driveId = await drive.ensureFolder(s.name, parentDrive);

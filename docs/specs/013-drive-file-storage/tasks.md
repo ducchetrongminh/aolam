@@ -37,7 +37,7 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   folders refused, buttons only when allowed, manager-only "Gỡ khỏi danh sách" — covers AC 11, 12, 19
 - [x] T9 Refresh on open: `src/drive-refresh.ts` (list, `gone_at`, rename, 60 s limit, Drive-error
   note), hand-made items ignored — covers AC 23, 24
-- [ ] T10 Đoàn sinh follows Đoàn: member folders listed by `member.troop_id`, moved on Drive on open
+- [x] T10 Đoàn sinh follows Đoàn: member folders listed by `member.troop_id`, moved on Drive on open
   (≤ 5 per open), failure tolerated; no change in spec 001's handler — covers AC 9
 - [ ] T11 Backup and links to other work: backup button on `/xuat-du-lieu` and script (mock first);
   unit delete revokes the token best effort (spec 005), Đoàn / Đoàn sinh / Huynh trưởng delete
