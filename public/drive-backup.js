@@ -37,7 +37,12 @@ if (root) {
       });
       const done = await postJson(root.dataset.done, { driveId: id });
       field("done-name").textContent = done.name || "";
-      if (done.id) field("open").href = root.dataset.open + done.id;
+      if (done.driveId) {
+        const a = field("open");
+        a.href = `https://drive.google.com/file/d/${encodeURIComponent(done.driveId)}/view`;
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
       show("done");
     } catch (e) {
       if (e instanceof UploadError && e.code === "lost") fail("⚠ Mất kết nối Drive", "Người quản lý cần kết nối lại Drive.");

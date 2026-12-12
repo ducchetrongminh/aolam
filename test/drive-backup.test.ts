@@ -176,7 +176,7 @@ describe("backup upload (AC 22)", () => {
       await rows(`select f.*, d.slot from drive_file f join drive_folder d on d.id = f.folder_id`)
     )[0];
     expect(row.slot).toBe("sao_luu");
-    expect(((await r.json()) as { id: number }).id).toBe(row.id); // the page links to the file
+    expect(((await r.json()) as { driveId: string }).driveId).toBe(row.drive_id); // the page opens it on Drive
     expect(Number(row.size)).toBe(5000);
     const two = ((await (await start(sess.mgr)).json()) as { sessionUrl: string }).sessionUrl
       .split("/")

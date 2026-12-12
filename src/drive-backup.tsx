@@ -70,7 +70,6 @@ export function BackupArea(p: {
       data-start={`${p.home}/xuat-du-lieu/sao-luu/bat-dau`}
       data-done={`${p.home}/xuat-du-lieu/sao-luu/xong`}
       data-file={`${p.home}/xuat-du-lieu/tep`}
-      data-open={`${p.home}/tep/file/`}
     >
       <div class="mt-6 flex flex-col gap-3 md:flex-row" data-s="idle">
         {p.download as never}
