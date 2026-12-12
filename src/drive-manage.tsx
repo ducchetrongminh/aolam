@@ -14,7 +14,6 @@ import {
   scopeTroop,
   systemChildren,
   tep,
-  warn,
 } from "./drive-files";
 import { allFolders, type FolderRow } from "./drive-folders";
 import {
