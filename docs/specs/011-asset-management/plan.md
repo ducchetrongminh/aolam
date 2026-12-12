@@ -5,7 +5,7 @@ Spec: `./spec.md`
 ## Approach
 One new server-rendered Hono module `src/assets.tsx` under `/don-vi/<unit>/khi-manh`, behind
 `unitGuard`, reading and writing through `c.var.unit.tx` (row-level security, ADR 0006, 0007). No
-new dependency. One table (ADR 0021, Proposed).
+new dependency. One table (ADR 0021, Accepted).
 
 - **Pure rules (`src/asset-rules.ts`):** `ASSET_KINDS` (code → Vietnamese label, fixed order),
   `parseAssetForm(body, troopIds)` → `{ ok, values } | { errors }` (name non-empty after
