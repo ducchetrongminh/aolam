@@ -135,7 +135,7 @@ Unit: `test/drive-crypto.test.ts` (exists), `test/drive-tree.test.ts`, `test/ima
 - [ADR 0023](../../decisions/0023-drive-connection-and-token-storage.md): one connection per unit,
   `drive.file`, refresh token encrypted with a Worker-secret key (Accepted).
 - [ADR 0024](../../decisions/0024-drive-file-data-and-transfer.md): browser uploads straight to
-  Google, Worker streams views with safe headers (Accepted; its data model is superseded by 0027).
+  Google, Worker streams views with safe headers (Accepted; its data model is superseded by 0029).
 - [ADR 0025](../../decisions/0025-client-side-compression-and-pdf-assembly.md): compress in the
   browser, pdf.js + own PDF writer (Accepted).
 - [ADR 0029](../../decisions/0029-drive-folder-tree-and-subjects.md): folder tree by subject in our
