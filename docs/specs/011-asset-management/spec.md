@@ -31,9 +31,13 @@ hoặc **một Đoàn**.
 
 - Một dòng nhiều cái (30 ghế) là một khí mãnh; không theo dõi từng cái (PO).
 - Không có mượn/trả, kiểm kê, người giữ, giá trị, hình (PO).
-- **Danh sách**: lối vào "Khí mãnh" ở trang chủ đơn vị; danh sách tên, Thuộc về, số lượng, vị trí; lọc
-  theo Thuộc về và loại; tìm theo tên. Điện thoại: thẻ; máy tính: bảng. Hiện ai sửa lần cuối, lúc nào.
-- **Sửa trực tiếp**: ô Số lượng đổi ngay trong danh sách (nút +/− và nhập số); thêm, sửa, xóa một khí mãnh.
+- **Danh sách**: lối vào "Khí mãnh" ở trang chủ đơn vị; mỗi lần xem **một Thuộc về** (thẻ chọn "Cả đơn
+  vị", rồi từng Đoàn, kèm số khí mãnh; PO, 12/12/2026, xem mock-up), dữ liệu vẫn một bảng và xuất một sheet.
+  Trong thẻ chọn, khí mãnh **nhóm theo Loại** (thứ tự cố định, nhóm trống ẩn), **sắp theo tên**; tìm theo
+  tên. Điện thoại: thẻ; máy tính: bảng kẻ ô như sheet. Ai sửa lần cuối, lúc nào chỉ hiện ở trang Sửa và khi rê chuột vào dòng bảng (PO, 12/12/2026: bớt chiếm chỗ).
+- **Sửa trực tiếp**: điện thoại: ô Số lượng đổi ngay trong thẻ (nút +/− và nhập số); máy tính: sửa ngay
+  các ô Tên, Loại, Số lượng, Vị trí, Ghi chú trong bảng (không có nút +/−), bấm "Lưu" một lần cho cả
+  bảng, chỉ dòng đổi mới được ghi; đổi Thuộc về ở trang Sửa. Thêm, sửa, xóa một khí mãnh.
 - Xóa khí mãnh có hỏi xác nhận; xóa hẳn, không lưu lịch sử.
 
 ### Quyền (PO xác nhận 12/12/2026)
@@ -55,35 +59,37 @@ một Đoàn khác; không xóa khí mãnh theo.
 
 ## Tiêu chí chấp nhận
 Danh sách
-- [ ] KHI Huynh trưởng mở trang chủ đơn vị THÌ có lối vào "Khí mãnh".
-- [ ] KHI đơn vị chưa có khí mãnh THÌ trang nói chưa có, và có nút "Thêm khí mãnh" nếu người dùng có quyền.
-- [ ] KHI thêm khí mãnh thiếu tên, hoặc số lượng không phải số nguyên ≥ 0 THÌ không lưu, báo ô sai, dữ
+- [x] KHI Huynh trưởng mở trang chủ đơn vị THÌ có lối vào "Khí mãnh".
+- [x] KHI đơn vị chưa có khí mãnh THÌ trang nói chưa có, và có nút "Thêm khí mãnh" nếu người dùng có quyền.
+- [x] KHI thêm khí mãnh thiếu tên, hoặc số lượng không phải số nguyên ≥ 0 THÌ không lưu, báo ô sai, dữ
   liệu đã nhập còn.
-- [ ] KHI chọn "Thuộc về" THÌ chỉ chọn được "Cả đơn vị" hoặc Đoàn của chính đơn vị đó.
-- [ ] KHI lọc theo Thuộc về, loại, hoặc tìm theo tên (không phân biệt hoa thường, dấu) THÌ danh sách đúng.
-- [ ] KHI đổi số lượng trong danh sách THÌ lưu ngay, hiện số mới và ai sửa lần cuối, lúc nào.
-- [ ] KHI xóa khí mãnh THÌ có hỏi xác nhận; xác nhận xong khí mãnh biến mất.
+- [x] KHI chọn "Thuộc về" THÌ chỉ chọn được "Cả đơn vị" hoặc Đoàn của chính đơn vị đó.
+- [x] KHI chọn thẻ "Cả đơn vị" hoặc một Đoàn, hoặc tìm theo tên (không phân biệt hoa thường, dấu) THÌ
+  danh sách đúng, nhóm theo Loại, sắp theo tên.
+- [x] KHI đổi số lượng trong danh sách THÌ lưu ngay (điện thoại) hoặc khi bấm "Lưu" (bảng máy tính), hiện
+  số mới; trang Sửa ghi ai sửa lần cuối, lúc nào.
+- [x] KHI xóa khí mãnh THÌ có hỏi xác nhận; xác nhận xong khí mãnh biến mất.
 
 Xóa Đoàn
-- [ ] KHI xóa một Đoàn còn khí mãnh THÌ hỏi chuyển sang "Cả đơn vị" (mặc định) hoặc Đoàn khác; sau khi
+- [x] KHI xóa một Đoàn còn khí mãnh THÌ hỏi chuyển sang "Cả đơn vị" (mặc định) hoặc Đoàn khác; sau khi
   xóa, khí mãnh nằm đúng nơi đã chọn, không mất khí mãnh nào.
 
 Quyền, cách ly
-- [ ] KHI Huynh trưởng không có quyền thử thêm, sửa, xóa THÌ bị từ chối, kể cả khi gửi yêu cầu trực
+- [x] KHI Huynh trưởng không có quyền thử thêm, sửa, xóa THÌ bị từ chối, kể cả khi gửi yêu cầu trực
   tiếp; giao diện không hiện nút đó.
-- [ ] KHI Huynh trưởng phụ trách Đoàn A thử sửa khí mãnh của Đoàn B hoặc của "Cả đơn vị" THÌ bị từ chối.
-- [ ] KHI Huynh trưởng của đơn vị A thử xem, ghi, sửa khí mãnh của đơn vị B (sửa đường dẫn, gửi mã trực
+- [x] KHI Huynh trưởng phụ trách Đoàn A thử sửa khí mãnh của Đoàn B hoặc của "Cả đơn vị" THÌ bị từ chối.
+- [x] KHI Huynh trưởng của đơn vị A thử xem, ghi, sửa khí mãnh của đơn vị B (sửa đường dẫn, gửi mã trực
   tiếp) THÌ bị từ chối, kể cả khi họ cũng là Huynh trưởng của đơn vị B (theo đơn vị đang mở, ADR 0006).
 
 Liên quan spec khác
-- [ ] KHI đơn vị bị xóa thật (spec 005) THÌ mọi khí mãnh bị xóa theo; trong 7 ngày chờ xóa THÌ không ai
+- [x] KHI đơn vị bị xóa thật (spec 005) THÌ mọi khí mãnh bị xóa theo; trong 7 ngày chờ xóa THÌ không ai
   ghi, sửa được.
-- [ ] KHI người quản lý tải tệp xuất dữ liệu đơn vị (spec 006) THÌ tệp có thêm sheet "Khí mãnh" (mỗi khí
+- [x] KHI người quản lý tải tệp xuất dữ liệu đơn vị (spec 006) THÌ tệp có thêm sheet "Khí mãnh" (mỗi khí
   mãnh một dòng: tên, Thuộc về, loại, số lượng, vị trí, ghi chú). Spec 006 thêm dòng Sửa đổi khi
   phần đó được build.
 
 Giao diện
-- [ ] Mọi chữ trên giao diện bằng tiếng Việt; Đội/Chúng/Đàn không bao giờ gọi là "nhóm"; dùng được trên
+- [x] Mọi chữ trên giao diện bằng tiếng Việt; Đội/Chúng/Đàn không bao giờ gọi là "nhóm"; dùng được trên
   điện thoại (360px) và máy tính (tới 1920px), không cuộn ngang; mọi nút, liên kết bấm được có vùng bấm
   ít nhất 44×44px.
 

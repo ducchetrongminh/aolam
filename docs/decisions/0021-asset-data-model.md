@@ -1,6 +1,6 @@
 # 0021. Asset data model: one table, nullable Đoàn, type as a check constraint
 
-- Status: Proposed
+- Status: Accepted (PO, 12/12/2026)
 - Date: 2026-12-12
 - Decider: product owner
 

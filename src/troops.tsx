@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { BRANCH_LABEL, GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { type BRANCHES, squad, troop } from "./db/schema";
+import { asset, type BRANCHES, squad, troop } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
@@ -462,13 +462,28 @@ const Blocked = (p: { c: Ctx; title: string; why: string; back: string; eyebrow:
     </a>
   </Page>
 );
-const DeleteTroop = (p: { c: Ctx; t: Troop }) => (
+const DeleteTroop = (p: { c: Ctx; t: Troop; assets: number; others: Troop[]; error?: string }) => (
   <Page c={p.c} title="Xóa Đoàn?" eyebrow={p.t.name}>
     <p class="mt-4 text-stone-700">
       Các Đội, Chúng, Đàn, chức vụ Đoàn trưởng, Đoàn phó và việc giao tạm của Đoàn này cũng mất.
       Không hoàn lại được.
     </p>
     <form method="post" action={`${base(p.c)}/doan/${p.t.id}/xoa`}>
+      {p.assets > 0 && (
+        <Field
+          id="chuyen_den"
+          label={`Chuyển ${p.assets} khí mãnh sang`}
+          hint="Khí mãnh của Đoàn không bị xóa."
+          error={p.error}
+        >
+          <select id="chuyen_den" name="chuyen_den" class={input}>
+            <option value="">Cả đơn vị</option>
+            {p.others.map((o) => (
+              <option value={o.id}>{o.name}</option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Actions back={`${base(p.c)}/doan/${p.t.id}`}>
         <button type="submit" class={`${btnDanger} w-full md:w-auto`}>
           Xóa Đoàn
@@ -477,6 +492,16 @@ const DeleteTroop = (p: { c: Ctx; t: Troop }) => (
     </form>
   </Page>
 );
+
+async function deleteInfo(c: Ctx, t: Troop) {
+  const tx = c.var.unit.tx;
+  const assets = (await tx.select({ id: asset.id }).from(asset).where(eq(asset.troopId, t.id)))
+    .length;
+  const others = (await tx.select({ id: troop.id, name: troop.name }).from(troop))
+    .filter((o) => o.id !== t.id)
+    .sort((a, b) => collator.compare(a.name, b.name));
+  return { assets, others: others as Troop[] };
+}
 
 const troopBlocked = (c: Ctx, t: Troop, n: number) =>
   c.html(
@@ -494,7 +519,9 @@ troops.get("/don-vi/:unit/doan/:id/xoa", async (c) => {
   const t = await findTroop(c);
   if (!t) return missing(c, "Đoàn");
   const n = await countInTroop(c.var.unit.tx, t.id);
-  return n > 0 ? troopBlocked(c, t, n) : c.html(<DeleteTroop c={c} t={t} />);
+  return n > 0
+    ? troopBlocked(c, t, n)
+    : c.html(<DeleteTroop c={c} t={t} {...(await deleteInfo(c, t))} />);
 });
 
 troops.post("/don-vi/:unit/doan/:id/xoa", async (c) => {
@@ -502,6 +529,17 @@ troops.post("/don-vi/:unit/doan/:id/xoa", async (c) => {
   if (!t) return missing(c, "Đoàn");
   const n = await countInTroop(c.var.unit.tx, t.id);
   if (n > 0) return troopBlocked(c, t, n);
+  const info = await deleteInfo(c, t);
+  // Khí mãnh move first (spec 011): to Cả đơn vị (empty) or another Đoàn of this unit.
+  const body = await c.req.parseBody();
+  const to = clean(body.chuyen_den);
+  const target = to === "" ? null : info.others.find((o) => String(o.id) === to)?.id;
+  if (target === undefined)
+    return c.html(
+      <DeleteTroop c={c} t={t} {...info} error="Chọn Cả đơn vị hoặc một Đoàn khác của đơn vị." />,
+      400,
+    );
+  await c.var.unit.tx.update(asset).set({ troopId: target }).where(eq(asset.troopId, t.id));
   await c.var.unit.tx.delete(troop).where(eq(troop.id, t.id));
   return c.redirect(`${base(c)}/doan`, 303);
 });

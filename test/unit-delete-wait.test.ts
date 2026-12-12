@@ -65,6 +65,12 @@ async function seedFull(unitId: number, email: string) {
      values ($1, '2026-11-30', $2, '2026-12-06', 10, 8, 1, 2, $3), ($1, '2026-11-30', null, '2026-12-06', 3, null, null, 3, $3)`,
     [unitId, troop, mgr],
   );
+  // Spec 011: an asset of the Đoàn and one of Cả đơn vị, saved by the manager.
+  await owner.query(
+    `insert into asset (unit_id, troop_id, name, kind, saved_by)
+     values ($1, $2, 'Lều', 'camp', $3), ($1, null, 'Trống', 'ritual', $3)`,
+    [unitId, troop, mgr],
+  );
   // Spec 012: an activity with an attendee (a Đoàn sinh) and its saver, so the purge crosses both tables.
   const act = (
     await owner.query(
