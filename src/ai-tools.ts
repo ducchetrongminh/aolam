@@ -6,6 +6,7 @@ import { confirmMemberEdit, previewMemberEdit } from "./ai-edit";
 import { allows, type Scope } from "./ai-groups";
 import { confirmImport, IMPORT_HELP, previewImport } from "./ai-import";
 import { needsWrite } from "./ai-level";
+import { getMember, listSquads, memberWrites, structureWrites } from "./ai-members";
 import { AI_MEMBER_FIELDS, columnsOf, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
 import { done, type Tool } from "./ai-types";
 import { member, squad, troop } from "./db/schema";
@@ -146,10 +147,14 @@ export const TOOLS: Tool[] = [
   describeSchema,
   listTroops,
   listMembers,
+  getMember,
+  listSquads,
   previewImport,
   confirmImport,
   previewMemberEdit,
   confirmMemberEdit,
+  ...memberWrites,
+  ...structureWrites,
 ] as unknown as Tool[];
 
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);
