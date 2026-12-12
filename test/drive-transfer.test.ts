@@ -145,7 +145,9 @@ describe("postJson", () => {
     expect(await postJson("/x", { a: 1 }, reply(200, { ok: 1 }))).toEqual({ ok: 1 });
   });
   it("maps a failure to UploadError with the server text, lost kept", async () => {
-    const e = await postJson("/x", {}, reply(409, { error: "Mất", code: "lost" })).catch((x: unknown) => x);
+    const e = await postJson("/x", {}, reply(409, { error: "Mất", code: "lost" })).catch(
+      (x: unknown) => x,
+    );
     expect(e).toBeInstanceOf(UploadError);
     expect((e as UploadError & { code: string }).code).toBe("lost");
     expect((e as Error).message).toBe("Mất");
