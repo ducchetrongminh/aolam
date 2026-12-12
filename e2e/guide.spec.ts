@@ -30,7 +30,7 @@ test("search keeps only matching articles; clearing shows all; accents do not ma
   await page.goto("/huong-dan");
   const rows = page.locator("[data-guide-row]:visible");
   const all = await rows.count();
-  expect(all).toBe(8);
+  expect(all).toBe(9);
   const box = page.getByLabel("Tìm bài hướng dẫn");
   await box.fill("excel");
   await expect(rows).toHaveCount(1);

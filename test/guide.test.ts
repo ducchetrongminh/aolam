@@ -12,6 +12,7 @@ const SLUGS = [
   "bat-dau",
   "huynh-truong",
   "doan-sinh",
+  "ho-so",
   "nhap-excel",
   "sinh-hoat",
   "xuat-va-xoa-du-lieu",
@@ -102,7 +103,7 @@ describe("user guide (spec 010)", () => {
     }
   });
 
-  it("A7: the eight articles exist, each with at least one step", () => {
+  it("A7: the articles exist (the eight of the spec, plus ho-so from spec 009), each with at least one step", () => {
     expect(GUIDE.map((a) => a.slug)).toEqual(SLUGS);
     for (const a of GUIDE) expect(a.steps.length, a.slug).toBeGreaterThan(0);
   });
@@ -156,7 +157,7 @@ describe("user guide (spec 010)", () => {
       expect(text, p).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
       expect(text, p).not.toMatch(/(?<!\d)0\d{9,10}(?!\d)/);
     }
-    expect(seen).toBeGreaterThanOrEqual(2);
+    expect(seen).toBeGreaterThanOrEqual(4);
   });
 
   it("A14: every link is a fragment with its id or an existing route", async () => {

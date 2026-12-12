@@ -38,7 +38,7 @@ None. No personal data, no cookie. Screenshots use fake data only (constitution 
 
 ## Screens / routes
 - `GET /huong-dan`: index, 200 for everyone.
-- `GET /huong-dan/:slug`: article. First slugs: `bat-dau`, `huynh-truong`, `doan-sinh`, `nhap-excel`,
+- `GET /huong-dan/:slug`: article. First slugs: `bat-dau`, `huynh-truong`, `doan-sinh`, `ho-so` (added with spec 009), `nhap-excel`,
   `sinh-hoat`, `xuat-va-xoa-du-lieu`, `gop-y-bao-loi`, `hoi-dap`.
 - Header link "Hướng dẫn" (logged in), footer link (everyone), intro page link.
 - Links inside articles go to existing routes (`/dang-nhap/google`, `/tao-don-vi`, `/don-vi-cua-toi`,

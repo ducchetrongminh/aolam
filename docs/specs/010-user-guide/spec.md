@@ -12,6 +12,7 @@ Mục **Hướng dẫn sử dụng** bằng tiếng Việt, mở được từ t
 - Bắt đầu: đăng nhập Google, tạo đơn vị hoặc vào đơn vị qua link mời.
 - Huynh trưởng: duyệt người xin vào, gán chức vụ, phụ trách Đoàn (spec 002).
 - Đoàn sinh: xem, thêm, sửa, chuyển Đoàn, đổi trạng thái (spec 001).
+- Hồ sơ và số danh bộ: ghi lý lịch, tu học, đặt số danh bộ, xuất hồ sơ ra Word (spec 009; bài thêm 12/12/2026 khi spec 009 vào).
 - Nhập danh sách Đoàn sinh từ Excel/Google Sheets (spec 003).
 - Sinh hoạt hằng tuần: đặt ngày sinh hoạt, ghi sĩ số, điểm danh (spec 007).
 - Xuất dữ liệu của đơn vị (spec 006) và xóa đơn vị (spec 005).

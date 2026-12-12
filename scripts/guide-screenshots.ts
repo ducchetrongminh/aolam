@@ -86,10 +86,26 @@ try {
 
   await page.goto(`${BASE}/don-vi/${unit}/diem-danh/doan/${troop}`);
   await page.screenshot({ path: `${OUT}/diem-danh.jpg`, type: "jpeg", quality: 70 });
+
+  const person = (
+    await db.query(`select id from member where unit_id = $1 and full_name = 'Trần Minh An'`, [
+      unit,
+    ])
+  ).rows[0].id;
+  await page.goto(`${BASE}/don-vi/${unit}/doan-sinh/${person}/xuat-ho-so`);
+  await page.screenshot({ path: `${OUT}/xuat-ho-so.jpg`, type: "jpeg", quality: 70 });
+
+  await page.goto(`${BASE}/don-vi/${unit}/thong-tin`);
+  // Only the card, with an example prefix typed (not saved).
+  await page.getByLabel("Tiền tố").fill("ĐS-");
+  await page
+    .getByRole("heading", { name: "Số danh bộ Gia đình" })
+    .locator("xpath=ancestor::*[contains(@class,'rounded-2xl')][1]")
+    .screenshot({ path: `${OUT}/so-danh-bo.jpg`, type: "jpeg", quality: 70 });
   await browser.close();
 
   let bad = false;
-  for (const f of ["nhap-excel-xem-truoc", "diem-danh"]) {
+  for (const f of ["nhap-excel-xem-truoc", "diem-danh", "xuat-ho-so", "so-danh-bo"]) {
     const bytes = statSync(`${OUT}/${f}.jpg`).size;
     console.log(`${f}.jpg ${Math.round(bytes / 1024)} KB`);
     if (bytes > MAX_BYTES) {
