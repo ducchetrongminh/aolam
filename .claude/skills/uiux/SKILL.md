@@ -4,20 +4,25 @@ description: Pick a UI pattern for a screen or flow (add/assign/edit an item on 
 argument-hint: <screen or flow to design>
 ---
 
-Design from proven patterns, not from scratch. Sources were read on 2026-12-07 (text
-only; re-read a page before leaning on a detail). Priority: **Atlassian (D) first**, the
+Design from proven patterns, not from scratch. Sources were read on 2026-12-07 and
+2026-12-12 (text and pictures; re-read a page before leaning on a detail). Priority: **Atlassian (D) first**, the
 others only when the PO asks or Atlassian has no answer. PO decision, 07/12/2026: "làm theo D".
 
-## Sources: snapshot first, fetch optional
+## Sources: references first, fetch optional
 
-The rules below are the snapshot. Work from them offline; do not fetch to start.
+Atlassian rules are saved in `references/atlassian/<component>.md` (rules only, 100-230
+words each, source URL and read date in line 2). Read the file for the component you use, not all.
+Pictures sit in `references/atlassian/img/`; open one only if a rule is unclear.
 
-- Fetch (WebFetch) only when a detail is missing from the snapshot or the PO asks to verify.
-  Try the exact component page once (e.g. `https://atlassian.design/components/inline-edit`).
-- Fetch fails (error, timeout, 403, empty/JS-only page): do not retry in a loop. Use the
-  snapshot, and say in the PR "Atlassian page not re-read, snapshot of 2026-12-07 used".
-- Fetch works and differs from the snapshot: follow the live page, then update the rule
-  below and the "read on" date in the same PR.
+- A component has no file, or a detail is missing, or the PO asks to verify: run
+  `node .claude/skills/uiux/scripts/fetch-atlassian.cjs <component> <outDir>` (renders the
+  JS-only page with Chromium, prints text and saves images; plain WebFetch returns empty).
+  Open the Do/Don't images before writing a rule from them; captions do not say everything.
+- Fetch fails (timeout, empty): no retry loop. Use the saved file, say in the PR
+  "Atlassian page not re-read, snapshot of <date> used".
+- Fetch works and differs: follow the live page, update the file and its date in the same PR.
+- New component: write `references/atlassian/<name>.md` in the same format (rules only: use,
+  don't use, behaviour, content, accessibility) and add a row to the index below.
 - Never block a design on a failed fetch.
 
 ## How to use
@@ -31,17 +36,28 @@ The rules below are the snapshot. Work from them offline; do not fetch to start.
 
 ## D. Atlassian (atlassian.design) — default
 
-- **Person** is shown with an avatar (initials), name and email. Avatar tag is for people,
-  teams, projects; use it in moderation, truncate long names with an ellipsis.
-- **Roles / positions / status** are shown as lozenges (read-only labels, sentence case). Tags
-  are for low-priority categories only, never for people or status.
-- **Inline edit**: for data changed often, edit in place: read view and edit view look alike,
-  Save and Cancel stay visible, controls sit at the end of the field. Not inside a long form.
-- **Select**: always a visible label (not a placeholder), one-line options, order by
-  usefulness, group only when every item fits a group.
-- **Empty state**: 1-2 sentences, sentence case, one short CTA starting with a verb
-  ("Thêm chức vụ"); few CTAs per page.
+Index (read the file, then design). Rules read 2026-12-12.
+
+| Need | File |
+|---|---|
+| Person: avatar, initials; tag people | `avatar.md` |
+| Role, position, status label (read-only) | `lozenge.md` |
+| Low-priority category, filter, topic | `tag.md` |
+| Edit one field in place on a record | `inline-edit.md` |
+| Pick one or many from a list | `select.md` |
+| Add or create form, labels, validation, buttons | `form.md`, `text-field.md` |
+| Primary, secondary buttons; labels; disabled | `button.md` |
+| Nothing to show yet, first-use, no results | `empty-state.md` |
+| Message next to a field or item | `inline-message.md` |
+| Message for a section (restricted, warning) | `section-message.md` |
+| Confirm or short task over the page | `modal-dialog.md` |
+| Row actions, "more" menu | `dropdown-menu.md` |
+
+All paths are under `references/atlassian/`. Notes that are ours, not Atlassian's:
+
+- Empty-state CTA starts with a verb ("Thêm chức vụ"); few CTAs per page.
 - No mobile-specific rules were found; the app's own rules apply (large tap targets).
+- Spacing, colour, grid and type come from the app's Tailwind classes, not Atlassian tokens.
 
 ## A. Primer (primer.style) — on request
 
