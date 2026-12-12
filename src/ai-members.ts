@@ -249,13 +249,28 @@ const setStudy: Action<StudyIn> = {
     const body: Record<string, string> = { ...v };
     const touched: string[] = [];
     for (const [code, x] of Object.entries(a.levels ?? {})) {
-      if (x.on !== undefined) (body[`${code}_on`] = x.on), touched.push(`${code}_on`);
-      if (x.exam !== undefined) (body[`${code}_exam`] = x.exam), touched.push(`${code}_exam`);
-      if (x.decision !== undefined) (body[`${code}_dec`] = x.decision), touched.push(`${code}_dec`);
+      if (x.on !== undefined) {
+        body[`${code}_on`] = x.on;
+        touched.push(`${code}_on`);
+      }
+      if (x.exam !== undefined) {
+        body[`${code}_exam`] = x.exam;
+        touched.push(`${code}_exam`);
+      }
+      if (x.decision !== undefined) {
+        body[`${code}_dec`] = x.decision;
+        touched.push(`${code}_dec`);
+      }
     }
     for (const [code, x] of Object.entries(a.camps ?? {})) {
-      if (x.on !== undefined) (body[`${code}_on`] = x.on), touched.push(`${code}_on`);
-      if (x.decision !== undefined) (body[`${code}_dec`] = x.decision), touched.push(`${code}_dec`);
+      if (x.on !== undefined) {
+        body[`${code}_on`] = x.on;
+        touched.push(`${code}_on`);
+      }
+      if (x.decision !== undefined) {
+        body[`${code}_dec`] = x.decision;
+        touched.push(`${code}_dec`);
+      }
     }
     if (touched.length === 0 && a.current_level === undefined)
       return refuse("Cần ít nhất một thay đổi.");
