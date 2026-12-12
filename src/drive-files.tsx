@@ -909,7 +909,7 @@ async function readJson(c: Ctx): Promise<Record<string, unknown> | null> {
 }
 
 /** A Drive failure as the browser gets it: 409 with a code when the connection is gone. */
-async function driveFailure(c: Ctx, e: unknown) {
+export async function driveFailure(c: Ctx, e: unknown) {
   if (e instanceof DriveLost) {
     await markLost(c);
     return bad(c, DriveLostText, 409, "lost");
@@ -918,59 +918,57 @@ async function driveFailure(c: Ctx, e: unknown) {
   throw e;
 }
 
-driveFiles.post("/don-vi/:unit/tep/:folderId/bat-dau", async (c) => {
-  const t = await uploadTarget(c);
-  if ("status" in t)
-    return bad(
-      c,
-      t.status === 404 ? "Không có thư mục này." : "Thư mục này không tải lên được.",
-      t.status,
-    );
+type Conn = NonNullable<Awaited<ReturnType<typeof connectionOf>>>;
+
+/**
+ * Starts the browser's resumable upload into `f`. The caller has already decided the person may.
+ * `fixed`: the name and type are ours (the backup), not the browser's.
+ */
+export async function startUploadIn(
+  c: Ctx,
+  f: FolderRow,
+  fixed?: { name: string; mime: string },
+): Promise<Response> {
   const origin = ownOrigin(c);
   if (!origin) return bad(c, "Yêu cầu không hợp lệ.", 400);
   const conn = await connectionOf(c);
   if (conn?.status !== "ok") return bad(c, "Drive chưa kết nối.", 409, "not_connected");
   const b = await readJson(c);
   if (!b) return bad(c, "Yêu cầu không hợp lệ.", 400);
-  if (typeof b.name !== "string" || !b.name.trim()) return bad(c, "Thiếu tên file.", 400);
+  if (!fixed && (typeof b.name !== "string" || !b.name.trim()))
+    return bad(c, "Thiếu tên file.", 400);
   if (typeof b.size !== "number" || !Number.isSafeInteger(b.size) || b.size < 1)
     return bad(c, "File trống, không tải lên được.", 400);
   try {
-    const sessionUrl = await driveOf(c, conn).startUpload({
-      name: cleanFileName(b.name),
-      mime: safeMime(b.mime),
+    const sessionUrl = await driveOf(c, conn as Conn).startUpload({
+      name: fixed ? fixed.name : cleanFileName(b.name as string),
+      mime: fixed ? fixed.mime : safeMime(b.mime),
       size: b.size,
-      parent: t.f.driveId,
+      parent: f.driveId,
       origin,
     });
     return c.json({ sessionUrl });
   } catch (e) {
     return driveFailure(c, e);
   }
-});
+}
 
-driveFiles.post("/don-vi/:unit/tep/:folderId/xong", async (c) => {
+/** Records what the browser says it finished, from what Drive says is there. Twice is once. */
+export async function finishUploadIn(c: Ctx, f: FolderRow): Promise<Response> {
   const u = c.var.unit;
-  const t = await uploadTarget(c);
-  if ("status" in t)
-    return bad(
-      c,
-      t.status === 404 ? "Không có thư mục này." : "Thư mục này không tải lên được.",
-      t.status,
-    );
   const conn = await connectionOf(c);
   if (conn?.status !== "ok") return bad(c, "Drive chưa kết nối.", 409, "not_connected");
   const b = await readJson(c);
   if (!b || typeof b.driveId !== "string" || !b.driveId || b.driveId.length > 200)
     return bad(c, "Yêu cầu không hợp lệ.", 400);
   try {
-    const meta = await driveOf(c, conn).verifyFile(b.driveId, t.f.driveId);
+    const meta = await driveOf(c, conn as Conn).verifyFile(b.driveId, f.driveId);
     if (!meta) return bad(c, "Drive chưa nhận đủ file. Thử tải lên lại.", 400);
     await u.tx
       .insert(driveFile)
       .values({
         unitId: u.unitId,
-        folderId: t.f.id,
+        folderId: f.id,
         driveId: meta.id,
         name: cleanFileName(meta.name),
         mime: safeMime(meta.mimeType),
@@ -982,4 +980,17 @@ driveFiles.post("/don-vi/:unit/tep/:folderId/xong", async (c) => {
   } catch (e) {
     return driveFailure(c, e);
   }
+}
+
+const refuse = (c: Ctx, status: 403 | 404) =>
+  bad(c, status === 404 ? "Không có thư mục này." : "Thư mục này không tải lên được.", status);
+
+driveFiles.post("/don-vi/:unit/tep/:folderId/bat-dau", async (c) => {
+  const t = await uploadTarget(c);
+  return "status" in t ? refuse(c, t.status) : startUploadIn(c, t.f);
+});
+
+driveFiles.post("/don-vi/:unit/tep/:folderId/xong", async (c) => {
+  const t = await uploadTarget(c);
+  return "status" in t ? refuse(c, t.status) : finishUploadIn(c, t.f);
 });

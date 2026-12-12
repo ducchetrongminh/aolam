@@ -4,6 +4,7 @@ import {
   CHUNK,
   contentRange,
   formatSize,
+  postJson,
   receivedFrom,
   sendChunks,
   UploadError,
@@ -134,5 +135,25 @@ describe("askOffset", () => {
     expect(
       await askOffset("u", 25, { fetchImpl: script([{ status: 308, range: "zzz" }]).fetchImpl }),
     ).toBeNull();
+  });
+});
+
+describe("postJson", () => {
+  const reply = (status: number, body: unknown) => async () =>
+    new Response(JSON.stringify(body), { status });
+  it("returns the JSON body", async () => {
+    expect(await postJson("/x", { a: 1 }, reply(200, { ok: 1 }))).toEqual({ ok: 1 });
+  });
+  it("maps a failure to UploadError with the server text, lost kept", async () => {
+    const e = await postJson("/x", {}, reply(409, { error: "Mất", code: "lost" })).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(UploadError);
+    expect((e as UploadError & { code: string }).code).toBe("lost");
+    expect((e as Error).message).toBe("Mất");
+  });
+  it("network failure is kind network", async () => {
+    const e = await postJson("/x", {}, async () => {
+      throw new TypeError("fail");
+    }).catch((x: unknown) => x);
+    expect((e as { kind: string }).kind).toBe("network");
   });
 });

@@ -2,7 +2,7 @@
 // with every state hidden; this script shows the right one, compresses on the device, starts the
 // session with the Worker, sends the bytes straight to Google and tells the Worker when done.
 import { canCompressImage, compressImage } from "/image-compress.js";
-import { askOffset, dropSession, formatSize, sendChunks, UploadError } from "/drive-transfer.js";
+import { askOffset, dropSession, formatSize, postJson, sendChunks, UploadError } from "/drive-transfer.js";
 
 const root = document.getElementById("du");
 if (root) run(root);
@@ -134,30 +134,6 @@ function run(root) {
     show("error");
   }
 
-  async function post(url, body) {
-    let res;
-    try {
-      res = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-        credentials: "same-origin",
-      });
-    } catch {
-      throw new UploadError("Mất kết nối mạng. Bấm thử lại.", "network");
-    }
-    let data = {};
-    try {
-      data = await res.json();
-    } catch {}
-    if (!res.ok) {
-      const e = new UploadError(data.error || "Có lỗi, thử lại sau.", data.code === "lost" ? "lost" : "drive");
-      e.code = data.code;
-      throw e;
-    }
-    return data;
-  }
-
   const progress = (sent, total) => {
     const pct = Math.floor((sent / total) * 100);
     field("bar").value = pct;
@@ -193,7 +169,7 @@ function run(root) {
       }
       if (!send.driveId) {
         if (!send.sessionUrl) {
-          const r = await post(startUrl, {
+          const r = await postJson(startUrl, {
             name: send.file.name,
             size: send.file.size,
             mime: send.file.type || "application/octet-stream",
@@ -213,7 +189,7 @@ function run(root) {
           send.driveId = await sendChunks(send.sessionUrl, send.file, { from: send.from, onProgress: progress, signal });
       }
       field("busy-text").textContent = "Đang lưu…";
-      const done = await post(doneUrl, { driveId: send.driveId });
+      const done = await postJson(doneUrl, { driveId: send.driveId });
       field("done-name").textContent = done.name || send.file.name;
       send = null;
       show("done");

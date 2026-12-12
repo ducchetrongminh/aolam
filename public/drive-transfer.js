@@ -97,3 +97,28 @@ export async function dropSession(sessionUrl, fetchImpl = fetch) {
     await fetchImpl(sessionUrl, { method: "DELETE" });
   } catch {}
 }
+
+/** POST JSON to our own server; failures become UploadError (kind "lost" when the connection was revoked). */
+export async function postJson(url, body, fetchImpl = fetch) {
+  let res;
+  try {
+    res = await fetchImpl(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new UploadError("Mất kết nối mạng. Bấm thử lại.", "network");
+  }
+  let data = {};
+  try {
+    data = await res.json();
+  } catch {}
+  if (!res.ok) {
+    const e = new UploadError(data.error || "Có lỗi, thử lại sau.", data.code === "lost" ? "lost" : "drive");
+    e.code = data.code;
+    throw e;
+  }
+  return data;
+}
