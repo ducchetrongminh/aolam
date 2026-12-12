@@ -7,20 +7,22 @@ before `/build`** (both Proposed in this PR).
 ## Approach
 Three layers, bottom up.
 
-1. **Data** (T1–T4). New nullable columns on `member` (ADR 0019); the two edit forms get the
-   fields; the Excel export and the data terms list them. No new table.
-2. **Record model** (T5). A pure module `src/record-page.ts`, no database and no Hono: given a
+1. **Data** (T1–T6). New nullable columns on `member` and camp year → date (ADR 0019); one new
+   table for the số danh bộ sequences; the two edit forms get the fields (a Huynh trưởng's form
+   also gets the Đoàn sinh bậc and camps); the Excel export, import template and data terms
+   follow.
+2. **Record model** (T7). A pure module `src/record-page.ts`, no database and no Hono: given a
    member row, its Đoàn, Đội/Chúng/Đàn names and the unit name, it returns the page as a list of
    typed blocks (title, header line with the two danh bộ numbers, section heading, field line
    `label + value`, two-column row, level or camp line `label + date + decision number`, photo
    box, signature row). Two builders, `doanSinhRecord` and `leaderRecord`, so the content of
    each mẫu is unit-tested as text without any file format. Empty value = dotted leader, never
    "Chưa có". Dates `dd/mm/yyyy` with the existing `formatDate` in `member-rules.ts`.
-3. **Files** (T6–T8). Two renderers of the same blocks: `src/record-docx.ts` (through
+3. **Files** (T8–T10). Two renderers of the same blocks: `src/record-docx.ts` (through
    `writeZip`) and `src/record-pdf.ts` (own PDF writer, embedded Tinos subset; ADR 0020). A
    route per person returns the file.
 
-**Layout (designed here, PO reviews a sample from T6 on):** A4 portrait, 20 mm margins, Tinos or
+**Layout (designed here, PO reviews a sample from T8 on):** A4 portrait, 20 mm margins, Tinos or
 Times New Roman 11 pt, headings 12 pt bold capitals. Top: unit name centred; below, "Số danh bộ
 Gia đình: …… Số danh bộ BHD: ……" on one line. Section A: one field per line, label left,
 value over a dotted leader to the right edge; a 30×40 mm photo box at the top right of the
@@ -48,16 +50,33 @@ text, at most 60 characters, allowed only with its date (like exam date needs b�
 
 | Field | Column | Kind |
 |---|---|---|
-| Số danh bộ Gia đình, số danh bộ BHD | `register_no_family`, `register_no_bhd` | both, text |
+| Số danh bộ Gia đình, số danh bộ BHD | `family_register_no`, `bhd_register_no` | both, text |
 | Nơi sinh* | `birth_place` | both, text |
 | Địa chỉ* | `address` | both, text |
 | Ngày Quy y* | `refuge_on` | both, date |
 | Bổn sư truyền giới* | `ordination_master` | both, text |
 | Tên cha*, tên mẹ* | `father_name`, `mother_name` | Đoàn sinh, text |
 | Ngày sinh*, ngày vào, ngày phát nguyện | `birth_date`, `joined_on`, `vow_on` (exist) | Huynh trưởng now fills them |
-| Số quyết định từng bậc, trại | `lv_<code>_no`, `camp_<code>_no` | Đoàn sinh, text, from `LEVELS`, `CAMPS` |
-| Bậc Kiên, Trì, Định, Lực | `ll_<code>_on`, `ll_<code>_no` | Huynh trưởng, from `LEADER_LEVELS` |
-| Trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh | `lc_<code>_on`, `lc_<code>_no` | Huynh trưởng, from `LEADER_CAMPS` |
+| Số quyết định từng bậc, trại | `lv_<code>_decision_no`, `camp_<code>_decision_no` | both, text, from `LEVELS`, `CAMPS` |
+| Ngày trại (thay năm) | `camp_<code>_on` replaces `camp_<code>_year`; `camp_<code>_passed` stays | both, date |
+| Bậc Kiên, Trì, Định, Lực | `leader_lv_<code>_on`, `leader_lv_<code>_decision_no` | Huynh trưởng, from `LEADER_LEVELS` |
+| Trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh | `leader_camp_<code>_on`, `leader_camp_<code>_decision_no` | Huynh trưởng, from `LEADER_CAMPS` |
+
+The existing `lv_*` and `camp_*` columns are used for both kinds: a Huynh trưởng row fills them
+with the bậc and camps of their Đoàn sinh years (no new column for that). Migration of camp
+year: `camp_<code>_on = make_date(camp_<code>_year, 1, 1)`, then drop the year column; the
+`camp_*_passed` check becomes "passed needs a date".
+
+**Số danh bộ sequence** — new table `register_sequence` (`unit_id`, `member_kind`, `prefix`,
+`digits`, `next_no`; primary key `(unit_id, member_kind)`; row-level security and policy as
+every table; composite foreign key to `unit`). Rows for existing units come from the
+migration and for new units from `create_unit` (defaults: prefix empty, 3 digits, next 1).
+"Next number" is `UPDATE register_sequence SET next_no = next_no + 1 … RETURNING`, inside the
+request's transaction, so two people adding at once never get the same number. Formatting
+(`formatRegisterNo(prefix, digits, n)`) and the duplicate check live in `member-rules.ts`.
+A hand-edited number never touches the sequence. "Fill the empty ones" runs in one
+transaction: members of the kind with a null number, ordered by `joined_on` (nulls last) then
+id; each takes the next number. Only the family number is generated; the BHD number is typed.
 
 Existing constraint `member_kind_fields` (a Đoàn sinh has Đoàn, birth date, gender) stays; no
 constraint demands the new fields. New checks: a decision number needs its date (per column,
@@ -65,12 +84,17 @@ generated like the exam-date checks). Row-level security: unchanged, same table.
 tests extend to the new columns.
 
 ## Screens / routes
-- Đoàn sinh edit form: new section "Lý lịch thêm" and a number field next to each bậc, trại.
+- Đoàn sinh edit form: new section "Lý lịch thêm", the số danh bộ field prefilled with the
+  next number on the add form, a number field next to each bậc, trại; trại fields become dates.
 - Huynh trưởng page (`?sua=ten` edit today edits name only): becomes an edit form with the
-  personal fields and a "Tu học" section.
+  personal fields, "Tu học lúc còn là Đoàn sinh" (the same bậc and camp rows as the Đoàn sinh
+  form) and "Tu học Huynh trưởng" (Kiên … Lực, Lộc Uyển … Vạn Hạnh).
+- Unit settings (`unit-info.tsx`): "Số danh bộ" card per kind with prefix, digits, next number,
+  a 3-number preview and the "Điền số cho người chưa có" button (confirmation page shows the
+  count).
 - Detail pages of both: "Xuất hồ sơ" button, shows the new fields.
 - `GET …/xuat-ho-so` (page with warning and two buttons) and `GET …/xuat-ho-so/tep` (file).
-- Data terms page (`/dieu-khoan`) gets the new data categories (T4).
+- Data terms page (`/dieu-khoan`) gets the new data categories (T6).
 
 ## Testing
 Test files: `test/member-data.test.ts` (columns, checks, isolation), `test/doan-sinh-form.test.ts`,
@@ -82,7 +106,7 @@ Test files: `test/member-data.test.ts` (columns, checks, isolation), `test/doan-
 |---|---|
 | X1 PDF for Đoàn sinh with sections A, B, C | record-routes: 200, `application/pdf`, starts `%PDF`; record-pdf: extracted text has the section headings and every field label |
 | X2 Word same content and layout | record-docx: reopen with `readZip`, text of `document.xml` equals the model's text; record-pdf text equals the same; e2e opens the file |
-| X3 Huynh trưởng mẫu | record-page: leader record has Kiên … Lực, Lộc Uyển … Vạn Hạnh, no Đoàn, Đội lines |
+| X3 Huynh trưởng mẫu | record-page: leader record has Kiên … Lực, Lộc Uyển … Vạn Hạnh, no Đoàn, Đội lines; also prints B.1, C.1 from the Đoàn sinh-era columns |
 | X4 nothing of other people | record-page: seed siblings in the same Đội and guardian phone; text of file contains none of their names |
 | X5 unit B → not found | isolation test: id of unit B under unit A's URL, both kinds, both formats → 404, no body |
 | X6 plain Huynh trưởng: self ok, other leader 403, Đoàn sinh ok | record-routes per role (reuse positions of `test/helpers.ts`) |
@@ -94,7 +118,14 @@ Test files: `test/member-data.test.ts` (columns, checks, isolation), `test/doan-
 | X11 warning before download | record-routes: warning page contains the text; the file route is separate |
 | X12 phone and desktop | e2e/layout.spec.ts adds the page to both viewport checks |
 | S1 save new Đoàn sinh fields | doan-sinh-form: round trip all fields, then all empty |
-| S2 save Huynh trưởng fields | leaders: round trip |
+| S2 save Huynh trưởng fields, incl. Đoàn sinh-era bậc and camps | leaders: round trip; record-page prints them |
+| S2b camp as date, old year migrated | member-data: migration test seeds a year, expects 1 January; form takes a date |
+| N1 auto number on add | doan-sinh-actions: add with blank number → `ĐS-001`, next `ĐS-002`; concurrent adds (two transactions) get different numbers |
+| N2 hand edit leaves sequence | doan-sinh-actions: edit to `X-9`, add another → still next of sequence |
+| N3 duplicate warning | doan-sinh-form: same number twice → warning, saved only with `xac-nhan=1` |
+| N4 fill empty | unit-info test: order by joined date then id; existing numbers untouched |
+| N5 format change | unit-info test: old numbers unchanged, new follow new format |
+| N6 who may change format | unit-info test per role; isolation test for unit B |
 | S3 date rules | member-rules / leaders: future join, vow before join |
 | S4 number without date | member-data: check constraint rejects; form shows the message |
 | S5 isolation of new fields | isolation: read and update of unit B's member from unit A fails |
@@ -108,11 +139,11 @@ Test files: `test/member-data.test.ts` (columns, checks, isolation), `test/doan-
 ## Risks
 - **CPU limit (10 ms) for the PDF**: parsing the font and compressing in one request. Mitigation:
   the font is subset by character set on first use and the glyph tables are cached in the
-  isolate; T7 measures first and stops if it fails (ADR 0020).
+  isolate; T9 measures first and stops if it fails (ADR 0020).
 - **Word fidelity**: the `.docx` is checked by reopening it with our reader and by hand in Word
   and Google Docs once (the PO's phone); dotted leaders use tab stops, which both support.
-- **Template differs from what the PO prints in the book**: the first sample (T6) goes to the PO
+- **Template differs from what the PO prints in the book**: the first sample (T8) goes to the PO
   before the PDF is built.
-- **More personal data** (addresses, parents' names): terms updated (T4); open question 3 of
+- **More personal data** (addresses, parents' names): terms updated (T6); open question 3 of
   the spec on re-consent.
 - **Wide `member` table**: accepted in ADR 0019.

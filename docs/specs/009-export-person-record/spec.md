@@ -2,7 +2,8 @@
 
 Trạng thái: Approved
 Phê duyệt: PO duyệt nội dung ngày 11/12/2026 (yêu cầu lập kế hoạch); chính thức khi PO merge PR này
-Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu cho chủ thể dữ liệu); issue https://github.com/ducchetrongminh/aolam/issues/48 (xuất để in đoàn phả); spec 001 (Đoàn sinh); spec 002 (Huynh trưởng); spec 006 (xuất cả đơn vị ra Excel); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0015 (mã số nguyên)
+Sửa đổi 12/12/2026 (PO): Huynh trưởng nhập được quá trình tu học lúc còn là Đoàn sinh; trại Đoàn sinh lưu ngày thay năm; số danh bộ Gia đình tự điền, đơn vị chỉnh định dạng; số quyết định không bắt buộc.
+Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/12 (xuất dữ liệu cho chủ thể dữ liệu); issue https://github.com/ducchetrongminh/aolam/issues/48 (xuất để in đoàn phả); spec 001 (Đoàn sinh); spec 002 (Huynh trưởng); spec 003 (nhập Excel: cột trại đổi từ năm sang ngày); spec 006 (xuất cả đơn vị ra Excel); ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0015 (mã số nguyên)
 
 ## Tại sao
 Hai nhu cầu, cùng một việc: lấy hồ sơ của **một người** ra tệp.
@@ -24,23 +25,34 @@ Tải **hồ sơ một Đoàn sinh hoặc một Huynh trưởng** của đơn v�
 - Không kèm điểm danh; không ghi lại việc đã xuất (PO).
 
 ### 2. Mẫu đoàn phả (Claude thiết kế, PO duyệt qua bản xuất thử)
-Một trang A4 dọc cho mỗi người, chữ có chân, tiêu đề mục chữ hoa đậm, giá trị điền nổi bật trên đường chấm như sổ in sẵn. Hai mẫu: Đoàn sinh, Huynh trưởng. Giá trị nào chưa có để **đường chấm trống** (để viết tay bổ sung), không ghi "Chưa có".
+Một trang A4 dọc cho mỗi người, chữ có chân, tiêu đề mục chữ hoa đậm, giá trị điền nổi bật trên đường chấm như sổ in sẵn. Hai mẫu: Đoàn sinh, Huynh trưởng (khác nhau ở mục A: Đoàn sinh có Đoàn, Đội/Chúng/Đàn, phụ huynh; Huynh trưởng có chức vụ, phụ trách Đoàn; và không in email). Giá trị nào chưa có để **đường chấm trống** (để viết tay bổ sung), không ghi "Chưa có".
 - **Đầu trang**: tên đơn vị; "Số danh bộ Gia đình" và "Số danh bộ BHD" (BHD: Ban Hướng Dẫn).
 - **A. Phần lý lịch**: họ và tên, ngày tháng năm sinh, nơi sinh, pháp danh, địa chỉ, ngày vào đơn vị, ngày phát nguyện, ngày Quy y, Bổn sư truyền giới, tên cha, tên mẹ; **ô ảnh 3×4** để trống (dán ảnh); Đoàn sinh thêm: Đoàn, Đội/Chúng/Đàn, vai trò, phụ huynh (tên, điện thoại) khi khác cha mẹ.
-- **B. Phần tu học trường kỳ**: mỗi bậc một dòng "Vượt bậc <tên> ngày … Quyết định số …". Đoàn sinh: các bậc của mọi ngành, nhóm theo ngành Đồng, Thiếu, Thanh. Huynh trưởng: bậc Kiên, Trì, Định, Lực (Nội quy V.26).
-- **C. Phần trại huấn luyện**: mỗi trại một dòng "Trúng cách <tên> ngày … Quyết định số …". Đoàn sinh: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư. Huynh trưởng: Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh.
+- **B. Phần tu học trường kỳ**, hai nhóm như sổ in sẵn: **1. Đoàn sinh**, mỗi bậc một dòng "Vượt bậc <tên> ngày … Quyết định số …", các bậc của mọi ngành (Đồng, Thiếu, Thanh; xem câu hỏi mở 2); **2. Huynh trưởng**: bậc Kiên, Trì, Định, Lực (Nội quy V.26). **Cả hai mẫu in cả hai nhóm**: Huynh trưởng nào cũng từng là Đoàn sinh, nên nhóm 1 của Huynh trưởng là quá trình tu học lúc còn là Đoàn sinh; nhóm 2 của Đoàn sinh để trống.
+- **C. Phần trại huấn luyện**, hai nhóm tương tự: **1. Đoàn sinh**: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư; **2. Huynh trưởng**: Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh. Mỗi dòng "Trúng cách <tên> ngày … Quyết định số …".
 - **Cuối trang**: ngày xuất, chỗ ký "Gia trưởng" và "Huynh trưởng lập hồ sơ", chỉ là khoảng trống để ký tay.
-- Trại của Đoàn sinh: ứng dụng đang lưu **năm dự** và **đạt hay chưa** (spec 001), không lưu ngày; mẫu in năm và "đạt" ("Trúng cách … năm 2024"). Có đổi sang lưu ngày không: xem câu hỏi mở.
+- Trại (Đoàn sinh và Huynh trưởng): lưu **ngày** (PO, 12/12/2026), thay cho "năm dự" của spec 001; vẫn có "đạt hay chưa" cho trại Đoàn sinh. Dòng trại in ngày; nếu có dự mà chưa trúng cách thì in thêm "(dự, chưa trúng cách)".
 
 ### 3. Lưu thêm thông tin để điền đủ mẫu
-Thêm vào hồ sơ (nhập ở form sửa Đoàn sinh, form sửa Huynh trưởng; mọi trường không bắt buộc):
+Thêm vào hồ sơ (nhập ở form sửa Đoàn sinh và form sửa Huynh trưởng). **Mọi trường mới đều không bắt buộc**, kể cả số quyết định (PO).
 - **Cả hai**: số danh bộ Gia đình, số danh bộ BHD, nơi sinh, địa chỉ, ngày Quy y, Bổn sư truyền giới.
 - **Đoàn sinh**: tên cha, tên mẹ (thêm vào tên phụ huynh có sẵn, không thay).
 - **Huynh trưởng**: ngày sinh, ngày vào đơn vị, ngày phát nguyện (Đoàn sinh đã có hai trường sau; Huynh trưởng chưa có ngày sinh).
-- **Số quyết định** (văn bản) cho từng bậc và từng trại của Đoàn sinh.
-- **Quá trình tu học của Huynh trưởng**: ngày và số quyết định cho từng bậc Kiên, Trì, Định, Lực và từng trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh. Chưa có cấp Tập, Tín, Tấn, Dũng (sách tịch, làm sau).
-- Các trường mới cũng có trong tệp Excel của spec 006.
-- Điều khoản sử dụng (danh mục dữ liệu thu thập) cập nhật thêm: nơi sinh, địa chỉ, tên cha mẹ, Bổn sư, số danh bộ, số quyết định.
+- **Quá trình tu học lúc còn là Đoàn sinh** của Huynh trưởng: nhập được đủ như Đoàn sinh (ngày lên bậc, ngày thi, trại, đạt hay chưa). Hiện form chỉ có cho Đoàn sinh, nên Huynh trưởng không nhập được (PO, 12/12/2026).
+- **Quá trình tu học của Huynh trưởng**: ngày cho từng bậc Kiên, Trì, Định, Lực và từng trại Lộc Uyển, A Dục Sơn, Huyền Trang, Vạn Hạnh. Chưa có cấp Tập, Tín, Tấn, Dũng (sách tịch, làm sau).
+- **Số quyết định** (chữ) cho từng bậc và từng trại của cả hai nhóm.
+- **Trại lưu ngày** (không lưu năm nữa). Dữ liệu cũ: năm dự được đổi thành ngày 1 tháng 1 của năm đó (như quy ước ở spec 001 khi chỉ biết năm); người dùng sửa lại khi biết ngày.
+- Các trường mới có trong tệp Excel (spec 006) và nhập từ Excel (spec 003) chỉ đổi cột trại từ năm sang ngày; các trường khác chưa nhập từ Excel.
+- Điều khoản sử dụng (danh mục dữ liệu thu thập) thêm: nơi sinh, địa chỉ, tên cha mẹ, Bổn sư, số danh bộ, số quyết định.
+
+### 3b. Số danh bộ Gia đình: tự điền, đơn vị chỉnh định dạng, sửa tay được (PO)
+- Đơn vị đặt **định dạng** một lần trong cài đặt đơn vị (Thường vụ, Quản trị viên): tiền tố, số chữ số của phần số, và số bắt đầu. Ví dụ tiền tố "ĐS-", 3 chữ số, bắt đầu 1 cho "ĐS-001, ĐS-002, …". Có xem trước 3 số đầu.
+- Mỗi **loại** (Đoàn sinh, Huynh trưởng) một dãy số riêng, có định dạng riêng (xem câu hỏi mở 4).
+- KHI thêm người mới (thêm tay hoặc nhập Excel) mà để trống số danh bộ THÌ ứng dụng **tự điền** số kế tiếp của dãy; người thêm sửa tay được ngay trên form.
+- Số đã điền **sửa tay được** bất kỳ lúc nào, và xóa trống được. Sửa tay không làm đổi dãy tự động. Nếu số sửa tay trùng số của người khác trong cùng loại, form báo trùng và hỏi "Vẫn lưu" (không chặn, vì đơn vị có thể đang dùng số cũ).
+- Nút **"Điền số danh bộ cho người chưa có"** (người quản lý): điền cho mọi người của loại đó còn trống, theo thứ tự ngày vào đơn vị rồi mã; có hỏi xác nhận kèm số người sẽ được điền.
+- **Số danh bộ BHD** do Ban Hướng Dẫn cấp trên cấp, nhập tay, không tự điền.
+- Đổi định dạng không đổi số đã điền.
 
 ### 4. Sửa lỗi nhãn ở spec 006
 Cột "Ngày Quy y" trong sheet Đoàn sinh của tệp Excel hiện đang là **ngày phát nguyện** (`vow_on`). Sửa nhãn thành "Ngày phát nguyện" và thêm cột "Ngày Quy y" thật.
@@ -69,9 +81,17 @@ Xuất
 
 Lưu thêm
 - [ ] KHI sửa Đoàn sinh THÌ nhập và lưu được các trường mới ở mục 3 (số danh bộ, nơi sinh, địa chỉ, ngày Quy y, Bổn sư, tên cha, tên mẹ, số quyết định từng bậc và trại); để trống vẫn lưu được.
-- [ ] KHI sửa Huynh trưởng THÌ nhập và lưu được ngày sinh, ngày vào, ngày phát nguyện, các trường chung, và bậc, trại Huynh trưởng (ngày, số quyết định).
+- [ ] KHI sửa Huynh trưởng THÌ nhập và lưu được ngày sinh, ngày vào, ngày phát nguyện, các trường chung, bậc và trại Huynh trưởng (ngày, số quyết định), và bậc, trại lúc còn là Đoàn sinh (ngày lên bậc, ngày thi, ngày trại, đạt hay chưa, số quyết định).
+- [ ] KHI Huynh trưởng có bậc, trại lúc còn là Đoàn sinh THÌ hồ sơ xuất ra in ở mục B.1, C.1.
+- [ ] KHI nhập trại THÌ nhập là ngày, không phải năm; dữ liệu cũ có năm 2020 hiển thị 01/01/2020 sau khi chuyển.
 - [ ] KHI nhập ngày vào tương lai, hoặc ngày phát nguyện trước ngày vào, THÌ báo lỗi như Đoàn sinh (spec 001).
-- [ ] KHI số quyết định có mà bậc hoặc trại chưa có ngày THÌ báo lỗi (như ngày thi cần ngày lên bậc).
+- [ ] KHI số quyết định có mà bậc hoặc trại chưa có ngày THÌ báo lỗi (như ngày thi cần ngày lên bậc); số quyết định để trống vẫn lưu được.
+- [ ] KHI đơn vị đặt định dạng "ĐS-" + 3 chữ số, bắt đầu 1, rồi thêm Đoàn sinh mới để trống số THÌ người đó có "ĐS-001"; người kế tiếp "ĐS-002".
+- [ ] KHI sửa tay số danh bộ thành giá trị khác THÌ lưu giá trị đó; dãy tự động không đổi; thêm người kế tiếp vẫn nhận số kế tiếp của dãy.
+- [ ] KHI sửa tay số trùng số của người khác cùng loại THÌ form báo trùng, chỉ lưu khi bấm "Vẫn lưu".
+- [ ] KHI bấm "Điền số danh bộ cho người chưa có" rồi xác nhận THÌ mọi người còn trống của loại đó có số, theo ngày vào đơn vị rồi mã; người đã có số không bị đổi.
+- [ ] KHI đổi định dạng THÌ số của người đã có không đổi; người thêm sau theo định dạng mới.
+- [ ] KHI Huynh trưởng thường (không quản lý) THÌ không đổi được định dạng; đơn vị B không đổi được định dạng của đơn vị A.
 - [ ] Người quản lý đơn vị A không đọc, không sửa được các trường mới của đơn vị B.
 - [ ] Tệp Excel (spec 006) có cột mới; cột "Ngày phát nguyện" là ngày phát nguyện và cột "Ngày Quy y" là ngày Quy y.
 - [ ] Điều khoản sử dụng liệt kê các loại dữ liệu mới.
@@ -80,14 +100,16 @@ Lưu thêm
 - Xuất nhiều người một lần, in cả sổ đoàn phả, danh bộ, báo cáo theo Nội quy.
 - Ảnh chân dung (ô ảnh để trống, dán tay).
 - Cấp Huynh trưởng Tập, Tín, Tấn, Dũng; sách tịch; quyết định thuyên chuyển, khen thưởng, kỷ luật.
-- Nhập các trường mới từ tệp Excel (spec 003); làm sau.
+- Nhập các trường mới từ tệp Excel (spec 003), trừ cột trại đổi sang ngày; làm sau.
+- Bắt đồng ý lại điều khoản khi điều khoản đổi: ứng dụng chỉ ghi phiên bản điều khoản lúc tạo đơn vị, chưa có luồng hỏi lại; nếu PO muốn thì làm spec riêng.
 - Điểm danh trong hồ sơ; ghi lại việc đã xuất (PO, 11/12/2026).
 - Xử lý yêu cầu xóa dữ liệu, đăng xuất khỏi mọi thiết bị: tách spec riêng.
 - Chủ thể dữ liệu tự tải: họ không đăng nhập; Huynh trưởng tải và gửi.
 - Cập nhật hồ sơ đánh giá tác động xử lý dữ liệu (PO, 11/12/2026: khỏi).
 
 ## Câu hỏi mở (PO trả lời trước khi `/build`)
-0. Hồ sơ Huynh trưởng: giữ như trang chi tiết (quản lý hoặc chính người đó), hay cho mọi Huynh trưởng xuất? Cho mọi người nghĩa là mọi Huynh trưởng thấy được các trường mới (địa chỉ, cha mẹ, Bổn sư…) của nhau. Kế hoạch giả định giữ như trang chi tiết.
-1. Trại Đoàn sinh: sổ in ghi **ngày**; ứng dụng đang lưu **năm** (spec 001, PO 08/12/2026). Giữ năm, hay đổi sang ngày? (Kế hoạch giả định giữ năm.)
-2. Ảnh mẫu chỉ có 10 bậc Đoàn sinh (không có Minh, Kiến ngành Thanh, mà Nội quy V.24 có 4 bậc Hòa, Minh, Kiến, Trực; ứng dụng đang lưu cả 4). Kế hoạch in đủ 12 bậc. Có đúng không?
-3. Cập nhật điều khoản sử dụng có buộc người dùng đồng ý lại không, hay chỉ sửa chữ?
+Đã trả lời 12/12/2026: (0) hồ sơ Huynh trưởng giữ như trang chi tiết, quản lý hoặc chính người đó; (1) trại lưu ngày; số quyết định không bắt buộc.
+
+2. **Ngành Thanh có mấy bậc?** Bản Nội quy trong repo (`NQ V.24.3`, bản 2020 lấy từ trang GĐPT An Giang) ghi 4 bậc Hòa, Minh, Kiến, Trực, mỗi bậc 3 năm. Sổ in sẵn của PO chỉ có Hòa và Trực. Me không tìm được văn bản sửa đổi chính thức trên mạng (chỉ thấy một đề xuất năm 2012 của tiểu ban tu chỉnh chương trình, gộp thành hai bậc Hòa, Trực mỗi bậc 2 năm; chưa phải Nội quy). PO xác nhận: ngành Thanh hiện có những bậc nào, và nếu chỉ còn Hòa, Trực thì Minh, Kiến đã lưu cho Đoàn sinh cũ xử lý ra sao (giữ để xem, ẩn khỏi form và mẫu)? Cần cả số năm mỗi bậc nếu ứng dụng dùng để nhắc. Nếu đúng là sửa đổi thì cần bản Nội quy mới để thay `docs/domain/noi-quy-gdpt.md`.
+3. **Điều khoản sử dụng**: nội dung phải đổi (thêm loại dữ liệu mới) nên đổi `TERMS_VERSION`. Ứng dụng hiện chưa có luồng bắt đơn vị đồng ý lại. Làm spec riêng cho việc đó, hay chỉ đổi chữ trước mắt?
+4. **Số danh bộ**: mỗi loại (Đoàn sinh, Huynh trưởng) một dãy riêng, hay một dãy chung cho cả Gia đình? Kế hoạch giả định mỗi loại một dãy. Thêm: dãy có cần đặt lại theo năm (vd. "2026-001") không?
