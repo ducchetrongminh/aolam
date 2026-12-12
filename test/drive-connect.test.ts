@@ -10,6 +10,7 @@ const g = vi.hoisted(() => ({
     scope: "openid email https://www.googleapis.com/auth/drive.file",
   },
   fail: false,
+  seen: "" as string,
 }));
 vi.mock("../src/google", () => ({
   DRIVE_SCOPE: "https://www.googleapis.com/auth/drive.file",
@@ -18,7 +19,8 @@ vi.mock("../src/google", () => ({
   exchange: async () => ({ email: "x@example.com", emailVerified: true }),
   driveAuthorizationUrl: async (_e: unknown, redirect: string) =>
     `https://google.test/drive?r=${redirect}`,
-  exchangeDrive: async () => {
+  exchangeDrive: async (_e: unknown, url: URL) => {
+    g.seen = url.href;
     if (g.fail) throw new Error("bad state");
     return g.grant;
   },
@@ -162,6 +164,13 @@ describe("status page", () => {
 });
 
 describe("connect (AC 1, 3)", () => {
+  it("asks Google to exchange the code with the redirect URI it started with", async () => {
+    await connectAs(MGR);
+    const u = new URL(g.seen);
+    expect(u.pathname).toBe("/drive/callback"); // not the forwarded /don-vi/<id>/drive/phan-hoi
+    expect(u.searchParams.get("state")).toBe("S");
+  });
+
   it("a manager goes to Google with a short-lived HttpOnly flow cookie", async () => {
     const res = await post(`${page()}/ket-noi`, await login(MGR));
     expect(res.status).toBe(303);

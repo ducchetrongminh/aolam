@@ -292,7 +292,11 @@ driveConnect.get("/don-vi/:unit/drive/phan-hoi", managersOnly, async (c) => {
     );
   let grant: Awaited<ReturnType<typeof google.exchangeDrive>>;
   try {
-    grant = await google.exchangeDrive(c.var.env, new URL(c.req.url), flow);
+    // The token request must name the redirect URI used at the start: Google's one fixed address,
+    // not this guarded page the callback forwarded to.
+    const back = new URL("/drive/callback", c.req.url);
+    back.search = new URL(c.req.url).search;
+    grant = await google.exchangeDrive(c.var.env, back, flow);
   } catch {
     return problem(
       c,
