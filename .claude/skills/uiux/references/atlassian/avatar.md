@@ -1,5 +1,5 @@
 # Avatar
-Source: atlassian.design/components/avatar/usage · read 2026-12-12 · pictures: img/avatar-*
+Source: atlassian.design/components/avatar/usage · read 2026-12-12
 
 - Circle = a person. Square = project, repo, space. Hexagon = AI agent.
 - Parts: body (image or initials), status icon top right, presence bottom left (available, away, focused, busy). Add only when they give context.

@@ -10,8 +10,8 @@ only when the PO asks or Atlassian has no answer.
 ## Sources
 
 Atlassian rules: `references/atlassian/<component>.md` (rules only; source URL and read date on
-line 2). Read only the file you need. Pictures in `references/atlassian/img/`; open one only if a
-rule is unclear.
+line 2). Read only the file you need. No images are committed (repo rule); the fetch script
+saves them to `references/atlassian/img/` (gitignored). Open one only if a rule is unclear.
 
 - File missing, detail missing, or PO asks to verify: run
   `node .claude/skills/uiux/scripts/fetch-atlassian.cjs <component> <outDir>` (Chromium render;

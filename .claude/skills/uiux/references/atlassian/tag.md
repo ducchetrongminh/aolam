@@ -1,5 +1,5 @@
 # Tag
-Source: atlassian.design/components/tag/usage · read 2026-12-12 · pictures: img/tag-*
+Source: atlassian.design/components/tag/usage · read 2026-12-12
 
 - Subtle label to categorise: topics, attributes, filters. Lower priority than a lozenge.
 - Don't use for people, teams, projects: use avatar tag (picture: names with avatars as tags = Don't).

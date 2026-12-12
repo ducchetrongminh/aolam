@@ -1,5 +1,5 @@
 # Lozenge
-Source: atlassian.design/components/lozenge/usage · read 2026-12-12 · pictures: img/lozenge-*
+Source: atlassian.design/components/lozenge/usage · read 2026-12-12
 
 - Use for a label that affects action or understanding: workflow status (In progress, Done), system state (Active, Disabled), priority (Urgent, P1), permission (Read only, Private), promo (New).
 - Descriptive metadata that only classifies (Blog, Design): use a tag. Don't use a lozenge.

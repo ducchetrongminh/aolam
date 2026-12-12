@@ -1,5 +1,5 @@
 # Select
-Source: atlassian.design/components/select/usage · read 2026-12-12 · pictures: img/select-*, single-select, multi-select
+Source: atlassian.design/components/select/usage · read 2026-12-12
 
 - Pick one or many from a list. Usually in a form or inline edit. Few actions: dropdown menu instead. On/off: toggle. 2–3 visible options: radio.
 - Visible label above the field + helper text when needed. Don't use placeholder as label (disappears, not accessible).

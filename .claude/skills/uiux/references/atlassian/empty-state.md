@@ -1,5 +1,5 @@
 # Empty state
-Source: atlassian.design/components/empty-state/usage · read 2026-12-12 · pictures: img/empty-state-*, cta-*, illustration-dont
+Source: atlassian.design/components/empty-state/usage · read 2026-12-12
 
 - Shows when a view has nothing to display (new list, cleared inbox, no search results). Says what the user can do next. Full screen or inside panel, table, container.
 - Parts, centred, stacked: illustration (optional), header (required), description (optional), button (optional).

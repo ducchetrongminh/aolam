@@ -1,5 +1,5 @@
 # Section message
-Source: atlassian.design/components/section-message/usage · read 2026-12-12 · pictures: img/section-message-*
+Source: atlassian.design/components/section-message/usage · read 2026-12-12
 
 - Persistent message for one section of a screen; goes away when the user acts or the problem is solved.
 - Use when: an action may be destructive; user must act to keep going; connection or auth problem.
