@@ -90,7 +90,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Điểm danh hoạt động | `ActivityAttendee` | Ai có tham dự một hoạt động (Đoàn sinh, Huynh trưởng) và số khách ngoài đơn vị; chỉ có/không, cả hoạt động (không từng ngày), mỗi hoạt động một bản ghi. Khác "điểm danh Đoàn" hằng tuần (PO, spec 012). |
 | Lịch âm | `lunar` | Lịch âm Việt Nam theo múi giờ UTC+7 (khác lịch Trung Quốc ở một số năm); ngày, tháng (có tháng nhuận), năm âm. Khoảng 1900–2100 (PO, spec 014, ADR 0023). |
 | Sóc, Vọng | `soc`, `vong` | Sóc là mùng 1 âm, Vọng là ngày 15 âm; ngày sinh hoạt, tu học (`NQ III.17.4.b`) (spec 014). |
-| Phật lịch | `phatLich` | Năm Phật lịch, hiện thay can chi; đổi năm vào Phật đản (rằm tháng Tư âm): năm dương cộng 544 từ ngày đó, cộng 543 trước (mặc định, PO xác nhận ở spec 014). |
+| Phật lịch | `phatLich` | Năm Phật lịch, hiện thay can chi; theo chuẩn thế giới (WFB 1950): đổi năm vào Phật đản (rằm tháng Tư âm), năm dương cộng 544 từ ngày đó, cộng 543 trước (PO, spec 014). |
 
 ## Tài sản
 

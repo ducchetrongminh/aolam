@@ -1,7 +1,7 @@
 # Spec 014: Lunar calendar (Lịch âm)
 
 Trạng thái: Approved
-Phê duyệt: khi PO merge PR của spec này (PO trả lời câu hỏi mở 12/12/2026; câu 3 và 4 còn hai mặc định ghi ở cuối, PO đổi khi duyệt PR)
+Phê duyệt: khi PO merge PR của spec này (PO trả lời mọi câu hỏi mở 12/12/2026)
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/95; spec 012 (hoạt động; chỉ lưu
 ngày dương, lịch âm tách khỏi spec đó theo quyết định PO); issue https://github.com/ducchetrongminh/aolam/issues/96
 (ngày lễ GĐPT, dựa trên spec này); `NQ III.17.4.b` (sinh hoạt vào ngày lễ, Sóc Vọng, vía Phật, vía
@@ -81,8 +81,8 @@ Hiện ngày âm và Sóc Vọng
 
 Lặp lại hằng năm
 - [ ] KHI chọn một ngày âm (tháng thường) và một khoảng năm THÌ ra ngày dương từng năm, đúng bảng chuẩn.
-- [ ] KHI ngày âm là 30 mà năm nào tháng đó chỉ có 29 ngày THÌ năm đó được ghi rõ "không có ngày này",
-  không tự đổi sang 29 (mặc định, xem Câu hỏi mở 3).
+- [ ] KHI ngày âm là 30 mà năm nào tháng đó chỉ có 29 ngày THÌ năm đó dời sang ngày 29 và ghi rõ
+  "dời từ 30 sang 29"; năm tháng đó đủ 30 ngày thì giữ ngày 30.
 - [ ] KHI chọn tháng nhuận THÌ chỉ ra các năm thật sự có tháng nhuận đó.
 
 Giao diện
@@ -103,12 +103,9 @@ Giao diện
 PO trả lời ngày 12/12/2026:
 1. Khoảng năm hỗ trợ: **1900–2100**.
 2. Ngày âm hiện ở trang riêng, hoạt động (spec 012), buổi sinh hoạt hằng tuần (spec 007).
-3. **Chưa chốt, mặc định.** Tháng âm chỉ có 29 hoặc 30 ngày. "Ngày 30 tháng Tư âm" chỉ có ở năm tháng
-   đó đủ 30 ngày. Mặc định: năm tháng đó thiếu thì năm đó **không có ngày này** (báo rõ, không tự dời
-   sang 29). PO đổi khi duyệt PR nếu muốn dời.
+3. Ngày 30 âm ở tháng chỉ có 29 ngày: **dời sang ngày 29**, ghi rõ đã dời.
 4. Không hiện can chi. Chỗ hiện tên năm (kết quả đổi ngày) hiện năm Phật lịch thay can chi; không thêm chỗ hiện Phật lịch nào khác.
 5. Cách tính: ADR 0023 đề xuất thuật toán thiên văn tính trong mã, đối chiếu bảng; PO chấp nhận ADR
    trước khi `/build`.
-6. **Chưa chốt, mặc định.** Năm Phật lịch đổi vào ngày nào? Mặc định: vào Phật đản (rằm tháng Tư
-   âm), năm PL = năm dương + 544 từ ngày đó, + 543 trước ngày đó (vd. 2025: trước Phật đản PL 2568,
-   từ Phật đản PL 2569). PO đổi khi duyệt PR nếu hội đoàn dùng cách khác (vd. đổi theo Tết).
+6. Năm Phật lịch theo chuẩn thế giới (WFB 1950, GHPGVN): đổi vào Phật đản (rằm tháng Tư âm), năm
+   dương + 544 từ ngày đó, + 543 trước ngày đó (vd. 2026: trước Phật đản PL 2569, từ Phật đản PL 2570).

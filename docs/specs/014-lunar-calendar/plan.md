@@ -9,9 +9,9 @@ A pure module plus one server-rendered page; no database, no new dependency.
   `{d, m, y, leap, phatLich}`; `lunarToSolar({d,m,y,leap})` → solar date or `undefined` when that
   lunar date does not exist; `lunarYear(y)` → month list (start day, length 29/30, leap flag);
   `sovong(year)` → every 1st and 15th lunar day of a solar year with solar date, weekday, `"soc"|"vong"`;
-  `lunarAcrossYears({d,m,leap}, from, to)` → solar date or "none" per year (for spec #96).
+  `lunarAcrossYears({d,m,leap}, from, to)` → solar date per year, day 30 of a 29-day month moves to 29 with a `shifted` flag (for spec #96).
   Range 1900–2100 (`MIN_YEAR`, `MAX_YEAR`), outside → `RangeError`. Timezone UTC+7 fixed, integers
-  only. `phatLich` follows spec 014 Câu hỏi mở 6.
+  only. `phatLich` follows the WFB rule (spec 014 Câu hỏi mở 6).
 - **Route `src/lunar-page.tsx`**, `GET /don-vi/<unit>/lich-am`, behind `unitGuard` (every Huynh trưởng).
   Pure GET with query strings (no state to save), three blocks on one page:
   1. "Đổi ngày": `?duong=dd/mm/yyyy` → lunar result; `?am=d/m/yyyy&nhuan=1` → solar result. Parse with
@@ -56,18 +56,18 @@ sources named in the file), plus round-trip over every day 1900–2100. Integrat
 | Phật lịch changes at Phật đản | Unit (day before / day of Phật đản, 2025, 2026) | T1 |
 | Sóc Vọng list of a year complete, ordered, leap month included | Unit + integration | T1, T2 |
 | Recurring lunar day across years matches table | Unit + integration | T1, T2 |
-| Day 30 in a 29-day month: "không có ngày này" | Unit + integration | T1, T2 |
+| Day 30 in a 29-day month moves to 29, marked | Unit + integration | T1, T2 |
 | Leap month only in years that have it | Unit | T1 |
 | Vietnamese UI, 360–1920px no horizontal scroll, 44px targets | e2e (`e2e/lunar.spec.ts`, `e2e/layout.spec.ts`) | T4 |
 | No personal data stored or logged | Review: no tables, no logging in the module | T2 |
 
 ## Decisions
 - [ADR 0023](../../decisions/0023-lunar-calendar-calculation.md): compute in code, UTC+7,
-  reference-table tests. **PO must accept before T1.**
+  reference-table tests. Accepted by the PO.
 
 ## Risks
 - A new moon within minutes of 0:00 UTC+7 can land on the wrong day. Mitigation: reference table of
   published Vietnamese dates is built first (T1) and must pass for every row.
 - Reference source: need a trustworthy published Vietnamese calendar; if two sources disagree on a
   year, ask the PO which one the Hội follows.
-- Phật lịch rule (Câu hỏi mở 6) and day-30 rule (Câu hỏi mở 3) are defaults the PO may change.
+- Phật lịch year uses +544 from Phật đản (WFB 1950); the reference table must include Phật đản dates.

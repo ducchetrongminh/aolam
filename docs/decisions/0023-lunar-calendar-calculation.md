@@ -1,6 +1,6 @@
 # 0023. Lunar calendar: compute in code with the astronomical method, UTC+7
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 - Decider: product owner
 
@@ -33,7 +33,7 @@ the wrong day is worse than no calendar; no personal data involved.
    violates "simple and boring"; rejected.
 
 ## Decision
-Option 1, with a safety net from option 2: the **test suite carries a table of known Vietnamese dates**
+PO, 12/12/2026: any method is fine as long as it is correct against the world standard. Option 1, with a safety net from option 2: the **test suite carries a table of known Vietnamese dates**
 (Tết day for every year 1900–2100, the leap-month years, and the years where the Vietnamese and
 Chinese calendars differ) taken from published Vietnamese calendars, and the algorithm must match every
 row. If a row fails, the algorithm is fixed or the exception is added as a documented override in
@@ -41,7 +41,7 @@ row. If a row fails, the algorithm is fixed or the exception is added as a docum
 - `src/lunar.ts`, pure, timezone fixed at UTC+7, dates as `{y, m, d}` integers (no `Date`, so no
   runtime-timezone bug).
 - **Phật lịch year** = solar year + 544 from the day of Phật đản (15th of lunar month 4) onward and
-  solar year + 543 before it (PO may change, spec 014 Câu hỏi mở 6). Lives next to the conversion.
+  solar year + 543 before it (world standard: WFB 1950, GHPGVN; PO, 12/12/2026, spec 014 Câu hỏi mở 6). Lives next to the conversion.
 - Out of range (before 1900 or after 2100) is an error, never a guess.
 
 ## Consequences
