@@ -136,7 +136,7 @@ function records(rows: Row[]): Record<string, Cell["v"] | undefined>[] {
 const cellsOf = (rows: Row[]) => rows.flatMap((r) => r.cells.filter((c): c is Cell => !!c));
 
 describe("export file (spec 006)", () => {
-  it("is an .xlsx attachment, not cached, with exactly sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh, Hoạt động, Tham dự hoạt động", async () => {
+  it("is an .xlsx attachment, not cached, with exactly sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh, Khí mãnh, Hoạt động, Tham dự hoạt động", async () => {
     const { res, file } = await download(await login(MGR));
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe(
@@ -152,6 +152,7 @@ describe("export file (spec 006)", () => {
       "Huynh trưởng",
       "Sĩ số",
       "Điểm danh",
+      "Khí mãnh",
       "Hoạt động",
       "Tham dự hoạt động",
     ]);
@@ -292,6 +293,32 @@ describe("export file (spec 006)", () => {
     expect(String(rows[2]?.["Ngày lưu"])).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it("Khí mãnh sheet (spec 011): one row per asset, Cả đơn vị first, no row of another unit", async () => {
+    await owner.query(
+      `insert into asset (unit_id, troop_id, name, kind, quantity, location, note)
+       values ($1, null, 'Trống lớn', 'ritual', 1, 'Kho sau chùa', null),
+              ($1, $2, 'Lều', 'camp', 6, null, 'hỏng 1'),
+              ($1, null, 'Chuông', 'ritual', 2, null, null)`,
+      [A, troopA],
+    );
+    const rows = records(await readSheet((await download(await login(MGR))).file, 5));
+    expect(Object.keys(rows[0] ?? {})).toEqual([
+      "Tên",
+      "Thuộc về",
+      "Loại",
+      "Số lượng",
+      "Vị trí",
+      "Ghi chú",
+    ]);
+    expect(rows.map((r) => [r.Tên, r["Thuộc về"], r.Loại, r["Số lượng"]])).toEqual([
+      ["Chuông", "Cả đơn vị", "Nghi lễ", 2],
+      ["Trống lớn", "Cả đơn vị", "Nghi lễ", 1],
+      ["Lều", "Oanh Vũ Nam", "Trại và ngoài trời", 6],
+    ]);
+    expect(rows[1]).toMatchObject({ "Vị trí": "Kho sau chùa" });
+    expect(rows[2]).toMatchObject({ "Ghi chú": "hỏng 1" });
+  });
+
   it("Điểm danh sheet (spec 007): one row per person per record, oldest first, Mã like the other sheets", async () => {
     await owner.query(
       `insert into roll_call (unit_id, week_start, troop_id, meeting_on, member_id, status, saved_by)
@@ -424,6 +451,7 @@ describe("export screens and access (spec 006 T4)", () => {
       "Huynh trưởng",
       "Sĩ số",
       "Điểm danh",
+      "Khí mãnh",
       "Hoạt động",
       "Tham dự hoạt động",
     ]);

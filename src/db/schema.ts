@@ -535,6 +535,36 @@ export const headcount = pgTable(
   ],
 );
 
+export const ASSET_KIND_CODES = ["ritual", "activity", "camp", "arts", "books", "other"] as const;
+
+// Khí mãnh (spec 011, ADR 0021): the unit's stock list. `troop_id` null = Cả đơn vị. Deleting a
+// Đoàn keeps its assets (migration: `set null (troop_id)`); the Đoàn delete screen moves them
+// first. Names of things, not personal data. Last save wins.
+export const asset = pgTable(
+  "asset",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    troopId: integer("troop_id"),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ASSET_KIND_CODES }).notNull(),
+    quantity: integer("quantity").notNull().default(1),
+    location: text("location"),
+    note: text("note"),
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("asset_unit_troop").on(t.unitId, t.troopId),
+    check("asset_kind", sql`${t.kind} in ('ritual','activity','camp','arts','books','other')`),
+    check("asset_quantity", sql`${t.quantity} >= 0`),
+    check("asset_name", sql`char_length(btrim(${t.name})) > 0`),
+    isolation(t.unitId),
+  ],
+);
+
 export const ROLL_STATUSES = ["present", "excused", "unexcused"] as const;
 
 // Điểm danh Đoàn (spec 007 part 2, ADR 0017): one row per person per week, in the Đoàn the

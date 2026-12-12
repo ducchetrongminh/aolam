@@ -1,12 +1,14 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { KIND_LABEL } from "./activity-rules";
+import { kindLabel } from "./asset-rules";
 import { GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
 import {
   account,
   activity,
   activityAttendee,
+  asset,
   commune,
   headcount,
   member,
@@ -322,6 +324,43 @@ async function headcountSheet(tx: Tx): Promise<Sheet> {
   };
 }
 
+// Spec 011: khí mãnh, one row per asset: name, Thuộc về, Loại, Số lượng, Vị trí, Ghi chú.
+async function assetSheet(tx: Tx): Promise<Sheet> {
+  const rows = await tx
+    .select({
+      name: asset.name,
+      troop: troop.name,
+      kind: asset.kind,
+      quantity: asset.quantity,
+      location: asset.location,
+      note: asset.note,
+    })
+    .from(asset)
+    .leftJoin(troop, eq(troop.id, asset.troopId));
+  rows.sort(
+    (a, b) =>
+      Number(a.troop !== null) - Number(b.troop !== null) ||
+      collator.compare(a.troop ?? "", b.troop ?? "") ||
+      collator.compare(a.name, b.name),
+  );
+  return {
+    name: "Khí mãnh",
+    rows: [
+      textRow(["Tên", "Thuộc về", "Loại", "Số lượng", "Vị trí", "Ghi chú"]),
+      ...rows.map(
+        (r): Row => [
+          text(r.name),
+          text(r.troop ?? "Cả đơn vị"),
+          text(kindLabel(r.kind)),
+          num(r.quantity),
+          text(r.location ?? ""),
+          text(r.note ?? ""),
+        ],
+      ),
+    ],
+  };
+}
+
 const ROLL_LABEL = { present: "Có mặt", excused: "Vắng có phép", unexcused: "Vắng không phép" };
 
 // Spec 007 part 2: điểm danh, one row per person in each Đoàn's record; oldest first. "Mã" is the
@@ -364,6 +403,7 @@ async function rollCallSheet(tx: Tx): Promise<Sheet> {
   };
 }
 
+/** The unit's export workbook: sheets Đơn vị, Đoàn sinh, Huynh trưởng, Sĩ số, Điểm danh, Khí mãnh. */
 // Spec 012: hoạt động, one row each, oldest first; and who attended, one row per person per
 // activity. "Mã" is the person's Mã in the Đoàn sinh and Huynh trưởng sheets; "Đoàn" is the one at
 // the time of saving (empty for Huynh trưởng and for a Đoàn since deleted).
@@ -445,6 +485,7 @@ export async function unitWorkbook(tx: Tx): Promise<Uint8Array> {
     await leaderSheet(tx),
     await headcountSheet(tx),
     await rollCallSheet(tx),
+    await assetSheet(tx),
     ...(await activitySheets(tx)),
   ]);
 }
