@@ -22,7 +22,7 @@ export const noticeOk =
   "rounded-2xl border border-brand-100 bg-brand-50 p-4 text-base text-stone-800";
 
 const navLink =
-  "inline-flex min-h-12 items-center rounded-xl px-2 text-stone-700 hover:bg-stone-100 md:px-3";
+  "inline-flex min-h-12 items-center rounded-xl px-1.5 text-stone-700 hover:bg-stone-100 md:px-3";
 const menuItem =
   "flex min-h-12 items-center rounded-lg px-3 text-left text-base font-medium text-stone-800 hover:bg-stone-100";
 
@@ -133,9 +133,12 @@ export function Layout(props: {
           <div class="flex w-full flex-wrap items-center gap-x-1 px-3 py-2 md:gap-x-2 md:px-8">
             <a
               href="/"
-              class="mr-auto inline-flex min-h-12 items-center gap-2 text-lg font-bold text-brand-700"
+              class="mr-auto inline-flex min-h-12 items-center gap-2 pr-1 text-lg font-bold text-brand-700"
             >
-              <span class="inline-block size-3 rounded-full bg-brand-600" aria-hidden="true" />
+              <span
+                class="hidden size-3 rounded-full bg-brand-600 md:inline-block"
+                aria-hidden="true"
+              />
               Áo Lam
             </a>
             {props.loggedIn && (

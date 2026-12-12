@@ -62,7 +62,8 @@ test("Khác menu closes on a click outside and on Escape; Góp ý and Đăng xu�
     await page.goto("/huong-dan");
     await checkPhoneLayout(page);
     const header = page.locator("header");
-    // One line of header on a phone: logo and menu share a row.
+    // One line of header on a phone, also in a wide font (DejaVu Sans is what CI falls back to).
+    await page.addStyleTag({ content: "* { font-family: 'DejaVu Sans', sans-serif !important }" });
     const logo = await header.getByRole("link", { name: "Áo Lam" }).boundingBox();
     const more = await header.getByText("Khác").boundingBox();
     expect(Math.abs((logo?.y ?? 0) - (more?.y ?? 99))).toBeLessThan(8);
