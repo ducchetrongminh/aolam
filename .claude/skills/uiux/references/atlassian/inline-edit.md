@@ -1,7 +1,7 @@
 # Inline edit
 
 - Source: https://atlassian.design/components/inline-edit/usage
-- Read: 2026-12-12 (rendered with Chromium; plain fetch returns empty, page is JS-rendered)
+- Read: 2026-12-12 (rendered with Chromium via `scripts/fetch-atlassian.cjs`; plain fetch returns empty, page is JS-rendered). Images viewed, not just captions.
 - Related: inline editable text field, text field, select, datetime picker, form
 
 ## What it is
@@ -24,6 +24,15 @@ Custom input that switches between read view and edit view on the same page.
 - **Read view**: label + field. Field is hidden and aligned with the label. Empty state: custom placeholder text allowed.
 - **Edit view**: label + field + controls. Field snaps to column width, text stays aligned with label. Controls (save, cancel) at the end of the field (bottom right in LTR).
 - Label: concise, sentence case, says what to enter.
+
+## Pictures (from the page, in `img/`)
+
+| Picture | What it shows |
+|---|---|
+| ![read view](img/inline-edit-anatomy.png) | Read view: label "Team name" (1), field text "Design System Team" (2). No box, no buttons. |
+| ![edit view](img/inline-edit-anatomy-edit-view.png) | Edit view: label (1), input with blue focus border (2), tick and cross buttons under the field, right-aligned (3). Input is inside the same column as the label. |
+| ![do](img/inline-edit-do.png) | **Do**: page title in read view, then edit view. Same font size and weight; only a blue border and the two buttons (bottom right) appear. Nothing else shifts. |
+| ![don't](img/inline-edit-dont.png) | **Don't**: edit view text is much smaller and lighter than the title in read view. Layout jumps when entering edit. |
 
 ## Rules
 
