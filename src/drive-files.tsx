@@ -1,0 +1,395 @@
+import { and, asc, desc, eq, ne } from "drizzle-orm";
+import type { Context } from "hono";
+import { Hono } from "hono";
+import { driveConnection, driveFile, member, troop } from "./db/schema";
+import { DriveError, DriveLost, driveFor } from "./drive";
+import { allFolders, ensurePath, type FolderRow, fileCounts } from "./drive-folders";
+import {
+  canView,
+  type FolderInfo,
+  folderPlan,
+  type Slot,
+  SYSTEM_TREE,
+  type Target,
+  UNIT_SLOTS,
+  type UnitSlot,
+} from "./drive-tree";
+import { parseId } from "./ids";
+import { btnSecondary, card, Layout, PageTitle } from "./layout";
+import type { UnitEnv } from "./unit";
+
+// Browsing the unit's files as folders (spec 013, ADR 0027). Every Huynh trưởng may look; what the
+// rules hide (Sao lưu) answers 404 like a folder that does not exist.
+
+type Ctx = Context<UnitEnv>;
+const collator = new Intl.Collator("vi");
+const tep = (c: Ctx) => `/don-vi/${c.var.unit.unitId}/tep`;
+const warn = "rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-800";
+const asLink =
+  "inline-flex min-h-12 items-center rounded-xl font-semibold text-brand-700 underline";
+
+export const driveFiles = new Hono<UnitEnv>();
+
+/** One line of a folder list: where it goes and what it is called. */
+type Entry = { href: string; name: string; count?: number };
+
+const infoOf = (f: FolderRow, scopeTroopId: number | null): FolderInfo => ({
+  slot: f.slot as Slot | null,
+  subject: f.subject,
+  scopeTroopId,
+  managerOnly: f.managerOnly,
+});
+
+const kb = (n: number) =>
+  n >= 1_048_576 ? `${(n / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+const day = (d: Date) =>
+  new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(d);
+
+/** Folders the app derives from the unit's own lists (Đoàn, Đoàn sinh, Huynh trưởng) or fixes by name. */
+async function systemChildren(c: Ctx, slot: Slot | null, f: FolderRow | null): Promise<Entry[]> {
+  const u = c.var.unit;
+  const di = `${tep(c)}/di`;
+  const out: Entry[] = [];
+  if (slot === null) {
+    for (const s of ["hanh_chinh", "doan", "huynh_truong", "hoat_dong", "khac"] as const)
+      out.push({
+        href: `${di}/unit/${s}`,
+        name: SYSTEM_TREE.find((n) => n.slot === s)?.name ?? s,
+      });
+    return out;
+  }
+  if (slot === "doan") {
+    const rows = await u.tx.select().from(troop);
+    return rows
+      .sort((a, b) => collator.compare(a.name, b.name))
+      .map((t) => ({ href: `${di}/troop/${t.id}`, name: t.name }));
+  }
+  if (slot === "doan_sinh" && f?.troopId != null) {
+    const rows = await u.tx
+      .select()
+      .from(member)
+      .where(
+        and(
+          eq(member.kind, "doan_sinh"),
+          eq(member.troopId, f.troopId),
+          ne(member.status, "transferred"),
+        ),
+      );
+    return rows
+      .sort((a, b) => collator.compare(a.fullName, b.fullName))
+      .map((m) => ({ href: `${di}/member/${m.id}`, name: m.fullName }));
+  }
+  if (slot === "huynh_truong") {
+    const rows = await u.tx
+      .select()
+      .from(member)
+      .where(and(eq(member.kind, "huynh_truong"), eq(member.status, "active")));
+    return rows
+      .sort((a, b) => collator.compare(a.fullName, b.fullName))
+      .map((m) => ({ href: `${di}/leader/${m.id}`, name: m.fullName }));
+  }
+  const fixed = SYSTEM_TREE.filter((n) => n.parent === slot && n.name !== null);
+  for (const n of fixed) {
+    if (n.managerOnly && !u.roles.isManager) continue;
+    if (n.slot === "doan_sinh" && f?.troopId != null)
+      out.push({ href: `${di}/troop/${f.troopId}/doan-sinh`, name: n.name as string });
+    else if ((n.slot === "giay_to" || n.slot === "anh") && f?.memberId != null)
+      out.push({ href: `${di}/member/${f.memberId}/${n.slot}`, name: n.name as string });
+    else if ((UNIT_SLOTS as readonly string[]).includes(n.slot))
+      out.push({ href: `${di}/unit/${n.slot}`, name: n.name as string });
+  }
+  return out;
+}
+
+const Crumbs = (p: { c: Ctx; chain: FolderRow[] }) => (
+  <nav aria-label="Đường dẫn" class="mt-2 flex flex-wrap items-center gap-x-1 text-base">
+    <a href={tep(p.c)} class="font-semibold text-brand-700 underline">
+      Tệp
+    </a>
+    {p.chain.map((f, i) => (
+      <>
+        <span aria-hidden="true" class="text-stone-500">
+          ›
+        </span>
+        {i === p.chain.length - 1 ? (
+          <span class="font-semibold">{f.name}</span>
+        ) : (
+          <a href={`${tep(p.c)}/${f.id}`} class="font-semibold text-brand-700 underline">
+            {f.name}
+          </a>
+        )}
+      </>
+    ))}
+  </nav>
+);
+
+const FolderList = (p: { items: Entry[] }) => (
+  <ul class="mt-5 divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white md:max-w-2xl">
+    {p.items.map((e) => (
+      <li>
+        <a
+          href={e.href}
+          class="flex min-h-14 items-center gap-3 px-4 py-3 text-lg font-semibold hover:bg-stone-50"
+        >
+          <span aria-hidden="true">📁</span>
+          <span class="min-w-0 flex-1 break-words">{e.name}</span>
+          {e.count ? <span class="text-base font-normal text-stone-600">{e.count} tệp</span> : null}
+          <span aria-hidden="true" class="text-2xl text-stone-500">
+            ›
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
+type FileRow = typeof driveFile.$inferSelect & { by: string | null };
+
+const FileList = (p: { files: FileRow[] }) => (
+  <>
+    <ul class="mt-5 space-y-3 md:hidden">
+      {p.files.map((f) => (
+        <li class={`${card} ${f.goneAt ? "opacity-60" : ""}`}>
+          <p class="break-words text-lg font-semibold">{f.name}</p>
+          <p class="mt-1 text-base text-stone-600">
+            {kb(f.size)} · {day(f.uploadedAt)}
+            {f.by ? ` · ${f.by}` : ""}
+          </p>
+          {f.goneAt && <p class="mt-1 text-base text-stone-700">Không còn trên Drive</p>}
+        </li>
+      ))}
+    </ul>
+    <table class="mt-5 hidden w-full text-left md:table">
+      <thead>
+        <tr class="border-b border-stone-300 text-sm text-stone-600">
+          <th class="py-2 pr-4 font-semibold">Tên</th>
+          <th class="py-2 pr-4 font-semibold">Dung lượng</th>
+          <th class="py-2 pr-4 font-semibold">Người tải lên</th>
+          <th class="py-2 font-semibold">Ngày</th>
+        </tr>
+      </thead>
+      <tbody>
+        {p.files.map((f) => (
+          <tr class={`border-b border-stone-200 ${f.goneAt ? "opacity-60" : ""}`}>
+            <td class="break-words py-3 pr-4 text-lg font-semibold">
+              {f.name}
+              {f.goneAt && (
+                <span class="ml-2 text-base font-normal text-stone-700">Không còn trên Drive</span>
+              )}
+            </td>
+            <td class="py-3 pr-4">{kb(f.size)}</td>
+            <td class="py-3 pr-4">{f.by ?? "—"}</td>
+            <td class="py-3">{day(f.uploadedAt)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </>
+);
+
+/** Why there is no tree to show, or null when Drive is connected and working. */
+function stateNotice(c: Ctx, status: "ok" | "lost" | null, configured: boolean) {
+  const u = c.var.unit;
+  const link = `/don-vi/${u.unitId}/drive`;
+  if (!configured)
+    return (
+      <div class={warn}>
+        <p class="font-bold">⚠ Drive chưa được cấu hình</p>
+        <p class="mt-1">Báo cho người vận hành ứng dụng.</p>
+      </div>
+    );
+  if (status === null)
+    return (
+      <div class={card}>
+        <p class="text-lg font-bold">Chưa kết nối Drive</p>
+        <p class="mt-2">
+          {u.roles.isManager
+            ? "Kết nối một tài khoản Google chung để lưu giấy tờ, ảnh và biên bản."
+            : "Nhờ người quản lý của đơn vị kết nối Drive trước."}
+        </p>
+        {u.roles.isManager && (
+          <a href={link} class={`${btnSecondary} mt-4 w-full md:w-auto`}>
+            Đến trang Google Drive
+          </a>
+        )}
+      </div>
+    );
+  if (status === "lost")
+    return (
+      <div class={warn}>
+        <p class="font-bold">⚠ Mất kết nối Drive</p>
+        <p class="mt-1">
+          Chưa tải lên và chưa xem file được.{" "}
+          {u.roles.isManager ? "" : "Nhờ người quản lý kết nối lại. "}
+          Danh sách bên dưới là lần cuối ứng dụng ghi nhận.
+        </p>
+        {u.roles.isManager && (
+          <a href={link} class={`${asLink} mt-2`}>
+            Kết nối lại
+          </a>
+        )}
+      </div>
+    );
+  return null;
+}
+
+async function connectionOf(c: Ctx) {
+  return (await c.var.unit.tx.select().from(driveConnection))[0];
+}
+const driveOf = (c: Ctx, conn: NonNullable<Awaited<ReturnType<typeof connectionOf>>>) =>
+  driveFor(c.var.env, {
+    unitId: conn.unitId,
+    keyVersion: conn.keyVersion,
+    tokenEnc: conn.tokenEnc,
+  });
+const configured = (c: Ctx) => {
+  const e = c.var.env;
+  return !!(e.DRIVE_TOKEN_KEY && e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET);
+};
+
+const notFound = (c: Ctx) =>
+  c.html(
+    <Layout title="Không tìm thấy" loggedIn>
+      <PageTitle eyebrow={c.var.unit.unitName}>Không tìm thấy</PageTitle>
+      <p class="mt-3 mb-6 text-stone-700">Không có thư mục này.</p>
+      <a href={tep(c)} class={`${btnSecondary} w-full md:w-auto`}>
+        Về trang Tệp
+      </a>
+    </Layout>,
+    404,
+  );
+
+async function markLost(c: Ctx) {
+  await c.var.unit.tx.update(driveConnection).set({ status: "lost" });
+}
+
+driveFiles.get("/don-vi/:unit/tep", async (c) => {
+  const u = c.var.unit;
+  const conn = await connectionOf(c);
+  const status = conn?.status ?? null;
+  const notice = stateNotice(c, status, configured(c));
+  const items = conn ? await systemChildren(c, null, null) : [];
+  return c.html(
+    <Layout title="Tệp" loggedIn>
+      <PageTitle eyebrow={u.unitName}>Tệp</PageTitle>
+      <div class="mt-4 md:max-w-xl">{notice}</div>
+      {items.length > 0 && <FolderList items={items} />}
+    </Layout>,
+  );
+});
+
+/** Where a path from the lists leads: the folder is made if it is not there yet, then we go to it. */
+driveFiles.get("/don-vi/:unit/tep/di/*", async (c) => {
+  const u = c.var.unit;
+  const parts = c.req.path.split("/di/")[1]?.split("/") ?? [];
+  const [kind, a, b] = parts;
+  let target: Target | undefined;
+  if (kind === "unit" && (UNIT_SLOTS as readonly string[]).includes(a ?? "")) {
+    if (a === "sao_luu" && !u.roles.isManager) return notFound(c);
+    target = { kind: "unit", slot: a as UnitSlot };
+  } else if (kind === "troop" || kind === "member" || kind === "leader") {
+    const id = parseId(a);
+    if (!id) return notFound(c);
+    if (kind === "troop") {
+      const t = (await u.tx.select().from(troop).where(eq(troop.id, id)))[0];
+      if (!t) return notFound(c);
+      target = { kind: "troop", troop: t, students: b === "doan-sinh" };
+    } else {
+      const m = (await u.tx.select().from(member).where(eq(member.id, id)))[0];
+      if (!m) return notFound(c);
+      if (kind === "leader") {
+        if (m.kind !== "huynh_truong") return notFound(c);
+        target = { kind: "leader", leader: { id: m.id, name: m.fullName } };
+      } else {
+        if (m.kind !== "doan_sinh" || m.troopId === null) return notFound(c);
+        const t = (await u.tx.select().from(troop).where(eq(troop.id, m.troopId)))[0];
+        if (!t) return notFound(c);
+        const slot = b === "giay_to" || b === "anh" ? b : undefined;
+        if (b && !slot) return notFound(c);
+        target = {
+          kind: "member",
+          member: { id: m.id, name: m.fullName },
+          troop: t,
+          slot,
+        };
+      }
+    }
+  }
+  if (!target) return notFound(c);
+  const conn = await connectionOf(c);
+  if (conn?.status !== "ok") return c.redirect(tep(c), 303);
+  try {
+    const row = await ensurePath(u.tx, driveOf(c, conn), u.unitId, folderPlan(target));
+    return c.redirect(`${tep(c)}/${row.id}`, 303);
+  } catch (e) {
+    if (e instanceof DriveLost) {
+      await markLost(c);
+      return c.redirect(tep(c), 303);
+    }
+    if (e instanceof DriveError) {
+      return c.html(
+        <Layout title="Tệp" loggedIn>
+          <PageTitle eyebrow={u.unitName}>Chưa mở được thư mục</PageTitle>
+          <p class="mt-3 mb-6 text-stone-700">Drive chưa trả lời. Thử lại sau ít phút.</p>
+          <a href={tep(c)} class={`${btnSecondary} w-full md:w-auto`}>
+            Về trang Tệp
+          </a>
+        </Layout>,
+        502,
+      );
+    }
+    throw e;
+  }
+});
+
+driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
+  const u = c.var.unit;
+  const id = parseId(c.req.param("folderId"));
+  if (!id) return notFound(c);
+  const rows = await allFolders(u.tx);
+  const f = rows.find((r) => r.id === id);
+  if (!f) return notFound(c);
+  if (!canView(u.roles, infoOf(f, null))) return notFound(c);
+  const conn = await connectionOf(c);
+  const chain: FolderRow[] = [];
+  for (let x: FolderRow | undefined = f; x; x = rows.find((r) => r.id === x?.parentId)) {
+    chain.unshift(x);
+    if (chain.length > 20) break;
+  }
+  const counts = await fileCounts(u.tx);
+  const real = rows
+    .filter((r) => r.parentId === f.id && r.slot === null && canView(u.roles, infoOf(r, null)))
+    .sort((a, b) => collator.compare(a.name, b.name))
+    .map((r): Entry => ({ href: `${tep(c)}/${r.id}`, name: r.name, count: counts.get(r.id) }));
+  const items = [...(await systemChildren(c, f.slot as Slot | null, f)), ...real];
+  const files: FileRow[] = (
+    await u.tx
+      .select({ f: driveFile, by: member.fullName })
+      .from(driveFile)
+      .leftJoin(member, eq(member.id, driveFile.uploadedBy))
+      .where(eq(driveFile.folderId, f.id))
+      .orderBy(desc(driveFile.uploadedAt), asc(driveFile.id))
+  ).map((r) => ({ ...r.f, by: r.by }));
+  const notice = stateNotice(c, conn?.status ?? null, configured(c));
+  const empty = items.length === 0 && files.length === 0;
+  return c.html(
+    <Layout title={f.name} loggedIn>
+      <PageTitle eyebrow={u.unitName}>{f.name}</PageTitle>
+      <Crumbs c={c} chain={chain} />
+      {notice && <div class="mt-4 md:max-w-xl">{notice}</div>}
+      {items.length > 0 && <FolderList items={items} />}
+      {files.length > 0 && <FileList files={files} />}
+      {empty && (
+        <div class={`${card} mt-5 md:max-w-xl`}>
+          <p class="text-lg font-bold">Thư mục trống</p>
+          <p class="mt-2">Chưa có tệp nào ở đây.</p>
+        </div>
+      )}
+    </Layout>,
+  );
+});

@@ -699,6 +699,14 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           )}
         </section>
       )}
+      {m.troopId && (
+        <section class="mt-8">
+          <h2 class="text-xl font-bold">Tệp</h2>
+          <a href={`${base(c)}/tep/di/member/${m.id}`} class={`${linkBtn} mt-1`}>
+            Giấy tờ và ảnh
+          </a>
+        </section>
+      )}
       <section class="mt-8">
         <h2 class="text-xl font-bold">Điểm danh</h2>
         {marks.length === 0 ? (

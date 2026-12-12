@@ -20,6 +20,20 @@ export class FakeDrive {
   expiresIn = 3600;
   private n = 0;
 
+  /** A folder made straight in the fake (a connection's root folder). */
+  ensureFolderRaw(name: string): string {
+    const id = `f${++this.n}`;
+    this.items.set(id, {
+      id,
+      name,
+      mimeType: "application/vnd.google-apps.folder",
+      parents: [],
+      size: 0,
+      trashed: false,
+    });
+    return id;
+  }
+
   fetch = async (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const url = new URL(
       typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
@@ -66,6 +80,20 @@ export class FakeDrive {
       const qs = url.searchParams.get("q") ?? "";
       const name = /name = '((?:[^'\\]|\\.)*)'/.exec(qs)?.[1]?.replace(/\\(.)/g, "$1");
       const parent = /'([^']+)' in parents/.exec(qs)?.[1];
+      if (name === undefined) {
+        // listChildren: everything the app made in `parent`
+        const kids = [...this.items.values()].filter(
+          (i) => !i.trashed && i.parents.includes(parent ?? ""),
+        );
+        return json({
+          files: kids.map((i) => ({
+            id: i.id,
+            name: i.name,
+            mimeType: i.mimeType,
+            ...(i.mimeType.endsWith("folder") ? {} : { size: String(i.size) }),
+          })),
+        });
+      }
       const files = [...this.items.values()].filter(
         (i) =>
           i.name === name &&
@@ -96,7 +124,11 @@ export class FakeDrive {
       return new Response(null, { status: 204 });
     }
     if (init.method === "PATCH") {
-      item.name = (JSON.parse(body) as { name: string }).name;
+      const add = url.searchParams.get("addParents");
+      const remove = url.searchParams.get("removeParents");
+      if (add || remove) {
+        item.parents = [...item.parents.filter((p) => p !== remove), ...(add ? [add] : [])];
+      } else item.name = (JSON.parse(body) as { name: string }).name;
       return json({ id });
     }
     if (url.searchParams.get("alt") === "media") {

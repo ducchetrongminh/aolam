@@ -90,6 +90,26 @@ describe("folderPlan: where a file goes (AC 8)", () => {
     expect(p[1]).toMatchObject({ subject: "leader", memberId: 5, troopId: null });
   });
 
+  it.each([
+    ["hanh_chinh", ["Hành chính"]],
+    ["doan", ["Đoàn"]],
+    ["huynh_truong", ["Huynh trưởng"]],
+    ["hoat_dong", ["Hoạt động"]],
+  ] as const)("the folder %s itself", (slot, names) => {
+    expect(folderPlan({ kind: "unit", slot }).map((s) => s.name)).toEqual(names);
+  });
+
+  it("the Đoàn sinh list of a Đoàn, and a Đoàn sinh's own folder", () => {
+    const troop = { id: 2, name: "Oanh Vũ" };
+    expect(folderPlan({ kind: "troop", troop, students: true }).map((s) => s.name)).toEqual([
+      "Đoàn",
+      "Oanh Vũ",
+      "Đoàn sinh",
+    ]);
+    const p = folderPlan({ kind: "member", member: { id: 9, name: "Hạnh" }, troop });
+    expect(p.map((s) => s.slot)).toEqual(["doan", "troop", "doan_sinh", "member"]);
+  });
+
   it("names go through cleanFolderName", () => {
     const p = folderPlan({ kind: "troop", troop: { id: 2, name: " Oanh\u0000 Vũ " } });
     expect(p[1]?.name).toBe("Oanh Vũ");

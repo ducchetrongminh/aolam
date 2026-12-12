@@ -96,6 +96,47 @@ describe("folders and upload", () => {
   });
 });
 
+describe("children and move", () => {
+  it("listChildren returns what the app made in a folder, not trashed, folders marked", async () => {
+    const d = await drive();
+    const root = await d.ensureFolder("Root");
+    const sub = await d.ensureFolder("Sub", root);
+    fake.items.set("file1", {
+      id: "file1",
+      name: "a.pdf",
+      mimeType: "application/pdf",
+      parents: [root],
+      size: 12,
+      trashed: false,
+    });
+    fake.items.set("gone", {
+      id: "gone",
+      name: "b.pdf",
+      mimeType: "application/pdf",
+      parents: [root],
+      size: 1,
+      trashed: true,
+    });
+    const kids = await d.listChildren(root);
+    expect(kids.map((k) => k.name).sort()).toEqual(["Sub", "a.pdf"]);
+    expect(kids.find((k) => k.id === sub)?.isFolder).toBe(true);
+    expect(kids.find((k) => k.name === "a.pdf")).toMatchObject({ isFolder: false, size: 12 });
+    expect(await d.listChildren(sub)).toEqual([]);
+  });
+
+  it("moveFolder changes the parent and keeps the contents", async () => {
+    const d = await drive();
+    const a = await d.ensureFolder("A");
+    const b = await d.ensureFolder("B");
+    const x = await d.ensureFolder("X", a);
+    const inner = await d.ensureFolder("Inner", x);
+    await d.moveFolder(x, b, a);
+    expect((await d.listChildren(a)).map((k) => k.id)).toEqual([]);
+    expect((await d.listChildren(b)).map((k) => k.id)).toEqual([x]);
+    expect((await d.listChildren(x)).map((k) => k.id)).toEqual([inner]);
+  });
+});
+
 describe("view, rename, remove, revoke", () => {
   it("download forwards Range", async () => {
     const d = await drive();

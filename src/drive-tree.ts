@@ -81,13 +81,26 @@ export type PlanStep = {
 };
 
 type Named = { id: number; name: string };
+export const UNIT_SLOTS = [
+  "hanh_chinh",
+  "quyet_dinh",
+  "bien_ban",
+  "tai_chinh",
+  "tai_lieu",
+  "sao_luu",
+  "doan",
+  "huynh_truong",
+  "hoat_dong",
+  "khac",
+] as const;
+export type UnitSlot = (typeof UNIT_SLOTS)[number];
+
 export type Target =
-  | {
-      kind: "unit";
-      slot: "quyet_dinh" | "bien_ban" | "tai_chinh" | "tai_lieu" | "sao_luu" | "khac";
-    }
-  | { kind: "troop"; troop: Named }
-  | { kind: "member"; member: Named; troop: Named; slot: "giay_to" | "anh" }
+  | { kind: "unit"; slot: UnitSlot }
+  /** A Đoàn's folder; `students` = its "Đoàn sinh" list. */
+  | { kind: "troop"; troop: Named; students?: boolean }
+  /** A Đoàn sinh's folder; `slot` = its Giấy tờ or Ảnh. */
+  | { kind: "member"; member: Named; troop: Named; slot?: "giay_to" | "anh" }
   | { kind: "leader"; leader: Named };
 
 /** The folders from the unit's root down to the target; the caller creates what is missing. */
@@ -107,8 +120,12 @@ export function folderPlan(t: Target): PlanStep[] {
     const parent = node(t.slot).parent;
     return [...(parent ? [step(parent)] : []), step(t.slot)];
   }
-  if (t.kind === "troop")
-    return [step("doan"), { ...step("troop", t.troop.name), troopId: t.troop.id }];
+  if (t.kind === "troop") {
+    const troop = { ...step("troop", t.troop.name), troopId: t.troop.id };
+    return t.students
+      ? [step("doan"), troop, { ...step("doan_sinh"), troopId: t.troop.id }]
+      : [step("doan"), troop];
+  }
   if (t.kind === "leader")
     return [step("huynh_truong"), { ...step("leader", t.leader.name), memberId: t.leader.id }];
   return [
@@ -116,7 +133,7 @@ export function folderPlan(t: Target): PlanStep[] {
     { ...step("troop", t.troop.name), troopId: t.troop.id },
     { ...step("doan_sinh"), troopId: t.troop.id },
     { ...step("member", t.member.name), memberId: t.member.id },
-    { ...step(t.slot), memberId: t.member.id },
+    ...(t.slot ? [{ ...step(t.slot), memberId: t.member.id }] : []),
   ];
 }
 

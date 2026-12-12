@@ -64,6 +64,9 @@ const SKEW = 60_000;
 /** Forget the cached access token (on disconnect, reconnect, lost). */
 export const forgetAccessToken = (unitId: number) => cache.delete(unitId);
 
+/** A child of a folder as `listChildren` returns it. */
+export type ChildMeta = { id: string; name: string; isFolder: boolean; size: number };
+
 export type FileMeta = {
   id: string;
   name: string;
@@ -158,6 +161,45 @@ export function driveFor(env: Env, conn: DriveConn, fetchImpl: typeof fetch = fe
         )
       ).json()) as { id: string };
       return made.id;
+    },
+
+    /**
+     * What the app made inside `parent`, not trashed: one `files.list` call (spec 013 "làm mới khi
+     * mở thư mục"). With `drive.file` Drive only lists what the app created.
+     */
+    async listChildren(parent: string): Promise<ChildMeta[]> {
+      const res = await ok(
+        await call(
+          `${API}?${new URLSearchParams({
+            q: `'${q(parent)}' in parents and trashed = false`,
+            fields: "files(id,name,mimeType,size)",
+            pageSize: "1000",
+          })}`,
+        ),
+      );
+      const body = (await res.json()) as {
+        files?: { id: string; name: string; mimeType: string; size?: string }[];
+      };
+      return (body.files ?? []).map((f) => ({
+        id: f.id,
+        name: f.name,
+        isFolder: f.mimeType === FOLDER,
+        size: Number(f.size ?? 0),
+      }));
+    },
+
+    /** Moves a folder (or file) from one parent to another; its contents go with it. */
+    async moveFolder(id: string, newParent: string, oldParent: string): Promise<void> {
+      await ok(
+        await call(
+          `${API}/${encodeURIComponent(id)}?${new URLSearchParams({
+            addParents: newParent,
+            removeParents: oldParent,
+            fields: "id",
+          })}`,
+          { method: "PATCH", headers: { "content-type": "application/json" }, body: "{}" },
+        ),
+      );
     },
 
     /** Starts a resumable session; `origin` lets the browser PUT the bytes later (ADR 0024). Returns the session URL. */

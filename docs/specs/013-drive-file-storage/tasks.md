@@ -21,9 +21,10 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   `src/drive-connect.tsx` (status page, connect, callback, disconnect with confirm and revoke),
   manager-only checks, "mất kết nối" state, home row; integration tests with a fake Google token
   endpoint — covers AC 1, 2, 3, 4, 25, 26 (disconnect part)
-- [ ] T4 Folders and browse (mock first): Drive module `listChildren`, `moveFolder`, fake Drive
-  support; `src/drive-folders.ts` (`ensurePath` under lock, children, `visibleFolders`);
-  `GET /tep`, `GET /tep/<folderId>` with breadcrumb, empty, not-connected and lost states, home row,
+- [x] T4 Folders and browse (mock first): Drive module `listChildren`, `moveFolder`, fake Drive
+  support; `src/drive-folders.ts` (`ensurePath` under lock, file counts); `src/drive-files.tsx`:
+  `GET /tep`, `GET /tep/di/...` (make the folder on first open, then redirect),
+  `GET /tep/<folderId>` with breadcrumb, empty, not-connected and lost states, home row,
   Đoàn sinh page link — covers AC 6, 7, 8 (folders created)
 - [ ] T5 New folder: `POST /tep/<folderId>/thu-muc`, button hidden in `Sao lưu` — covers AC 10
 - [ ] T6 Upload (mock first): `POST /tep/<folderId>/bat-dau|xong`, `GET /tep/<folderId>/tai-len`,
