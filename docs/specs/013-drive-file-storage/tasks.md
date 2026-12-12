@@ -7,21 +7,21 @@ Plan: `./plan.md`. Tick a task in the PR that completes it. ADR 0023, 0024 and 0
   resumable session with an `Origin`; a static page uploads a 20 MB file by chunks from a browser.
   Result written in ADR 0024 (confirmed or "fallback needed, back to PO"). No production code —
   covers the risk behind AC 11
-- [ ] T1 Data and crypto: migration `0032_drive.sql` (`drive_connection`, `drive_folder`,
+- [x] T1 Data and crypto: migration `0034_drive.sql` (`drive_connection`, `drive_folder`,
   `drive_file`, RLS, grants), `schema.ts`, `src/drive-crypto.ts`, `DRIVE_TOKEN_KEY` in `env.ts`;
   unit and isolation tests — covers AC 5 (encryption part)
 - [ ] T2 Connect and disconnect (mock first): `driveAuthorizationUrl` in `google.ts`,
   `src/drive-connect.tsx` (status page, connect, callback, disconnect with confirm and revoke),
   manager-only checks, "mất kết nối" state, home row; integration tests with a fake Google token
   endpoint — covers AC 1, 2, 3, 4, 19 (disconnect part)
-- [ ] T3 Drive module: `src/drive.ts` (token refresh and cache, `DriveLost`, `ensureFolder` under
+- [x] T3 Drive module: `src/drive.ts` (token refresh and cache, `DriveLost`, `ensureFolder` under
   lock, `startUpload`, `verifyFile`, `download`, `thumbnail`, `rename`, `remove`, `revoke`, Vietnamese
   error map) and the fake Drive used by tests — covers AC 12, 18 (module part)
 - [ ] T4 List and upload endpoints (mock first): `src/drive-rules.ts` (`parseUploadStart`,
   `folderPath`) with unit tests; `GET /tep` with filters and empty / not-connected states,
   `POST /tep/bat-dau`, `POST /tep/xong`, home row, Đoàn sinh page link — covers AC 6, 11 (server
   part), 12, 13, 16 (list)
-- [ ] T5 Browser compression and PDF: `public/image-compress.js` (feedback.js refactored onto it,
+- [x] T5 Browser compression and PDF: `public/image-compress.js` (feedback.js refactored onto it,
   feedback e2e stays green), `public/pdf-assemble.js`, `public/pdf-scan.js`, pdf.js vendored under
   `public/vendor/pdfjs/` with licence in `docs/operations/third-party-licences.md`; unit tests in Node
   — covers AC 7, 8, 9, 10, 14

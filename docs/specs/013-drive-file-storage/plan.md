@@ -63,7 +63,7 @@ and transfer, 0025 client compression. New dependency: pdf.js, vendored, lazy (A
 - **Screens first:** T4 and T6 start with a mock-up for the PO (`/uiux` skill).
 
 ## Data
-Migration `0032_drive.sql` (drizzle generate; ADR 0023, 0024): `drive_connection`, `drive_folder`,
+Migration `0034_drive.sql` (drizzle generate; ADR 0023, 0024): `drive_connection`, `drive_folder`,
 `drive_file`, all with `unit_isolation` and grants to the app role. Personal data (constitution VI):
 `drive_file` holds file names, which can name a child (e.g. "Giay-khai-sinh-Nguyen-Van-A.pdf");
 `drive_connection` holds the Google account email of the unit's shared account and the encrypted

@@ -6,6 +6,9 @@ const schema = z.object({
   // Google OAuth client (ADR 0008). Absent in local runs that use the test login.
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // Spec 013, ADR 0023: base64 of 32 random bytes; encrypts Drive refresh tokens. Absent = Drive
+  // screens say "chưa cấu hình".
+  DRIVE_TOKEN_KEY: z.string().optional(),
   APP_ENV: z.string().optional(),
   // "1" enables the test login unless APP_ENV is "production" (ADR 0008).
   TEST_LOGIN: z.string().optional(),
