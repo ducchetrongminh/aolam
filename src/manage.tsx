@@ -74,6 +74,11 @@ manageRoutes.get("/don-vi/:unit/quan-ly", async (c) => {
           count: pending,
         },
         { href: `${base}/nhap-doan-sinh`, title: "Nhập Đoàn sinh từ file", desc: "Excel hoặc CSV" },
+        {
+          href: `${base}/ket-noi-ai`,
+          title: "Kết nối AI",
+          desc: "Cho Claude, ChatGPT, Gemini nhập danh sách giúp",
+        },
       ]
     : [];
   const data: Item[] = [

@@ -16,7 +16,7 @@ approved by the PO and the phone/laptop screenshot review (shown in the session,
   unit, re-check grantor, suspended unit, lazy revoke, rate limit, audit row); `src/mcp.ts` JSON-RPC
   (`initialize`, `tools/list`, `tools/call`, `ping`); read tools `describe_schema`, `list_troops`,
   `list_members` with the allowlist (ADR 0032) — covers K5, Q1, Q2, Q3, Q4, J1, J2, J3
-- [ ] T4 "Kết nối AI" page: guide per AI (Claude, ChatGPT, Gemini), address to paste, connection list with
+- [x] T4 "Kết nối AI" page: guide per AI (Claude, ChatGPT, Gemini), address to paste, connection list with
   state and "Thu hồi", audit log view, unit menu entry, 403 for non-managers; `/uiux` — covers K1, J4, G1
 - [x] T5 Import tools: `commitImport` extracted from `import.tsx`; JSON rows → `Row[]` adapter that drops
   phone and address as write-only fields; `preview_import`, `confirm_import`, `ai_preview`; CPU time of a 100-row preview
