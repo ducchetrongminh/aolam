@@ -1,12 +1,11 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { raw } from "hono/html";
+import { Conflict, type Loaded, load, saveAttendance } from "./activity-data";
 import {
-  type ActivityCandidate,
   type ActivityPerson,
   type ActivityValues,
-  activityPeople,
   countAttendance,
   dateRange,
   groupPeople,
@@ -17,8 +16,7 @@ import {
   validateActivity,
 } from "./activity-rules";
 import { aiTouched } from "./ai-touch";
-import type { Tx } from "./db/client";
-import { activity, activityAttendee, member, squad, troop } from "./db/schema";
+import { activity, activityAttendee } from "./db/schema";
 import { timeVN } from "./headcount";
 import { parseId } from "./ids";
 import {
@@ -33,7 +31,6 @@ import {
 } from "./layout";
 import { canDeleteActivity } from "./member-access";
 import { formatDate, todayVN } from "./member-rules";
-import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
 
 // Hoạt động và điểm danh hoạt động (spec 012, plan 012, ADR 0022). Every Huynh trưởng of the unit
@@ -232,7 +229,7 @@ function ActivityForm(p: {
 }) {
   const { v, e } = p;
   const n = Object.keys(e).length;
-  const err = (k: string) => e[k] && <span class="mt-1 block text-red-700">⚠ {e[k]}</span>;
+  const _err = (k: string) => e[k] && <span class="mt-1 block text-red-700">⚠ {e[k]}</span>;
   return (
     <Layout title={p.title} loggedIn>
       <Back href={p.back}>{p.backLabel}</Back>
@@ -504,68 +501,6 @@ activityRoutes.post("/don-vi/:unit/hoat-dong/:id/xoa", async (c) => {
 });
 
 // ---------------------------------------------------------------- who is listed
-
-type Loaded = {
-  people: ActivityPerson[];
-  troops: { id: number; name: string }[];
-  squads: { id: number; troopId: number; label: string }[];
-  stamp: string; // attendance_saved_at in microseconds, "" when not recorded
-  savedBy: string | undefined; // "" when that Huynh trưởng was deleted
-};
-
-async function load(tx: Tx, a: Row): Promise<Loaded> {
-  const savedRows = await tx
-    .select({ id: activityAttendee.memberId, troopId: activityAttendee.troopId })
-    .from(activityAttendee)
-    .where(eq(activityAttendee.activityId, a.id));
-  const saved = new Map(savedRows.map((r) => [r.id, r.troopId]));
-  const ids = [...saved.keys()];
-  const rows = await tx
-    .select({
-      id: member.id,
-      name: member.fullName,
-      kind: member.kind,
-      status: member.status,
-      troopId: member.troopId,
-      squadId: member.squadId,
-    })
-    .from(member)
-    .where(
-      ids.length > 0
-        ? sql`(${member.status} = 'active' or ${inArray(member.id, ids)})`
-        : eq(member.status, "active"),
-    );
-  const candidates: ActivityCandidate[] = rows;
-  const troops = await tx.select({ id: troop.id, name: troop.name }).from(troop);
-  const squads = (await tx.select().from(squad)).map((s) => ({
-    id: s.id,
-    troopId: s.troopId,
-    label: `${SQUAD_LABEL[s.kind]} ${s.name}`,
-  }));
-  const stamp = (
-    (await tx.execute(
-      sql`select coalesce((extract(epoch from attendance_saved_at) * 1000000)::bigint::text, '') as s
-          from activity where id = ${a.id}`,
-    )) as unknown as { rows: { s: string }[] }
-  ).rows[0]?.s;
-  let savedBy: string | undefined;
-  if (a.attendanceSavedAt)
-    savedBy = a.attendanceSavedBy
-      ? ((
-          await tx
-            .select({ n: member.fullName })
-            .from(member)
-            .where(eq(member.id, a.attendanceSavedBy))
-        )[0]?.n ?? "")
-      : "";
-  return {
-    people: activityPeople({ candidates, saved }),
-    troops,
-    squads,
-    stamp: stamp ?? "",
-    savedBy,
-  };
-}
 
 const savedLine = (a: Row, savedBy: string | undefined) =>
   a.attendanceSavedAt
@@ -937,8 +872,6 @@ activityRoutes.get("/don-vi/:unit/hoat-dong/:id/diem-danh", async (c) => {
   return c.html(<AttendancePage c={c} a={a} l={l} loaded={l.stamp} />);
 });
 
-class Conflict extends Error {}
-
 activityRoutes.post("/don-vi/:unit/hoat-dong/:id/diem-danh", async (c) => {
   const u = c.var.unit;
   const a = await findActivity(c);
@@ -967,46 +900,14 @@ activityRoutes.post("/don-vi/:unit/hoat-dong/:id/diem-danh", async (c) => {
     );
 
   try {
-    await u.tx.transaction(async (sp) => {
-      const x = sp as unknown as Tx;
-      // Lock the activity, then refuse a save made on a copy older than what is stored (ADR 0022).
-      const now = (
-        (await x.execute(
-          sql`select coalesce((extract(epoch from attendance_saved_at) * 1000000)::bigint::text, '') as s
-              from activity where id = ${a.id} for update`,
-        )) as unknown as { rows: { s: string }[] }
-      ).rows[0]?.s;
-      if ((now ?? "") !== loaded) throw new Conflict();
-      const old = new Map(
-        (
-          await x
-            .select({ id: activityAttendee.memberId, troopId: activityAttendee.troopId })
-            .from(activityAttendee)
-            .where(eq(activityAttendee.activityId, a.id))
-        ).map((r) => [r.id, r.troopId]),
-      );
-      const current = new Map(
-        (await x.select({ id: member.id, troopId: member.troopId }).from(member)).map((m) => [
-          m.id,
-          m.troopId,
-        ]),
-      );
-      await x.delete(activityAttendee).where(eq(activityAttendee.activityId, a.id));
-      const rows = [...checked].map((id) => {
-        const isDs = allowed.get(id)?.kind === "doan_sinh";
-        return {
-          unitId: u.unitId,
-          activityId: a.id,
-          memberId: id,
-          // The Đoàn at the time of saving: kept for who was already on the record.
-          troopId: !isDs ? null : old.has(id) ? (old.get(id) ?? null) : (current.get(id) ?? null),
-        };
-      });
-      if (rows.length > 0) await x.insert(activityAttendee).values(rows);
-      await x
-        .update(activity)
-        .set({ guests, attendanceSavedBy: u.leader.id, attendanceSavedAt: sql`now()` })
-        .where(eq(activity.id, a.id));
+    await saveAttendance(u.tx, {
+      unitId: u.unitId,
+      leaderId: u.leader.id,
+      activityId: a.id,
+      checked,
+      kinds: new Map(l.people.map((x) => [x.id, x.kind])),
+      guests,
+      loaded,
     });
   } catch (err) {
     const code =

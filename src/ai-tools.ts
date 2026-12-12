@@ -2,6 +2,8 @@
 // role or position, approves a join, manages connections or exports (test: the names are fixed).
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { activityTools } from "./ai-activities";
+import { attendanceTools } from "./ai-attendance";
 import { confirmMemberEdit, previewMemberEdit } from "./ai-edit";
 import { allows, type Scope } from "./ai-groups";
 import { confirmImport, IMPORT_HELP, previewImport } from "./ai-import";
@@ -155,6 +157,8 @@ export const TOOLS: Tool[] = [
   confirmMemberEdit,
   ...memberWrites,
   ...structureWrites,
+  ...attendanceTools,
+  ...activityTools,
 ] as unknown as Tool[];
 
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);

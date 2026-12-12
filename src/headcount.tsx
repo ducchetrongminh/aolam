@@ -1,93 +1,38 @@
-import { and, countDistinct, eq, inArray, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { Tx } from "./db/client";
-import { headcount, member, position, THUONG_VU, troop, unit } from "./db/schema";
+import {
+  Conflict,
+  headcountHistory,
+  isLater,
+  loadWeek,
+  MAX,
+  NUMBER,
+  replaceHeadcountWeek,
+  type Saved,
+  thuongVuCount,
+  type Week,
+  weekday,
+} from "./headcount-data";
 import { btnPrimary, btnSecondary, input, Layout, linkBtn, notice, PageTitle } from "./layout";
 import { activeCounts } from "./member-queries";
 import { parseDate, todayVN } from "./member-rules";
 import type { UnitEnv } from "./unit";
-import {
-  addDays,
-  dayLabel,
-  defaultWeek,
-  meetingOn,
-  pickWeek,
-  type Weekday,
-  weekStart,
-} from "./week";
+import { addDays, dayLabel } from "./week";
 
 // Sĩ số gia đình (spec 007 part 1, plan 007, ADR 0017). Every Huynh trưởng of the unit may view
 // and save (no role check beyond `unitGuard`). The view page shows numbers only; the entry form
 // is its own page (PO, mock-up; Atlassian: enter data on a dedicated page). One record per week:
 // a save replaces the week, and a save made on a stale copy is refused (409), never merged.
 
+export { weekday };
+
 type Ctx = Context<UnitEnv>;
 export const headcountRoutes = new Hono<UnitEnv>();
 
-const collator = new Intl.Collator("vi");
+const _collator = new Intl.Collator("vi");
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
-const MAX = 9999;
-
-type Saved = typeof headcount.$inferSelect;
-type Week = {
-  week: string; // Monday
-  last: string; // the default week: no later week may be opened or saved
-  meetingOn: string;
-  troops: { id: number; name: string }[];
-  rows: Map<number | null, Saved>; // by troop id; null = Ban Thường vụ
-  stamp: string; // saved_at of the week in microseconds, "" when not saved
-  savedBy: string | undefined; // name; "" when that Huynh trưởng was deleted
-  savedAt: Date | undefined;
-};
-
-export const weekday = async (tx: Tx) =>
-  ((await tx.select({ d: unit.meetingWeekday }).from(unit))[0]?.d ?? 7) as Weekday;
-
-async function loadWeek(tx: Tx, param: unknown): Promise<Week> {
-  const day = await weekday(tx);
-  const today = todayVN();
-  const week = pickWeek(param, today, day);
-  const troops = (await tx.select({ id: troop.id, name: troop.name }).from(troop)).sort((a, b) =>
-    collator.compare(a.name, b.name),
-  );
-  const saved = await tx.select().from(headcount).where(eq(headcount.weekStart, week));
-  const stamp = (
-    await tx.execute(
-      sql`select coalesce(max((extract(epoch from saved_at) * 1000000)::bigint)::text, '') as s
-          from headcount where week_start = ${week}`,
-    )
-  ).rows[0]?.s as string;
-  const first = saved[0];
-  let savedBy: string | undefined;
-  if (first) {
-    savedBy = first.savedBy
-      ? ((
-          await tx.select({ n: member.fullName }).from(member).where(eq(member.id, first.savedBy))
-        )[0]?.n ?? "")
-      : "";
-  }
-  return {
-    week,
-    last: defaultWeek(today, day),
-    meetingOn: first?.meetingOn ?? meetingOn(week, day),
-    troops,
-    rows: new Map(saved.map((r) => [r.troopId, r])),
-    stamp: stamp ?? "",
-    savedBy,
-    savedAt: first?.savedAt,
-  };
-}
-
-/** Distinct active Huynh trưởng holding a Thường vụ position (a person counts once). */
-async function thuongVuCount(tx: Tx): Promise<number> {
-  const rows = await tx
-    .select({ n: countDistinct(position.memberId) })
-    .from(position)
-    .innerJoin(member, eq(member.id, position.memberId))
-    .where(and(inArray(position.kind, [...THUONG_VU]), eq(member.status, "active")));
-  return rows[0]?.n ?? 0;
-}
 
 export const timeVN = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -411,12 +356,6 @@ function EntryPage(p: {
   );
 }
 
-/** A later week than the default one is never opened for entry, nor saved (spec AC). */
-const isLater = (param: unknown, w: Week) => {
-  const d = parseDate(param);
-  return !!d && weekStart(d) > w.last;
-};
-
 headcountRoutes.get("/don-vi/:unit/si-so/ghi", async (c) => {
   const tx = c.var.unit.tx;
   const w = await loadWeek(tx, c.req.query("tuan"));
@@ -425,7 +364,6 @@ headcountRoutes.get("/don-vi/:unit/si-so/ghi", async (c) => {
   return c.html(<EntryPage c={c} w={w} f={await initial(tx, w)} e={{}} base={w.stamp} />);
 });
 
-const NUMBER = /^\d+$/;
 const LABEL: Record<string, string> = {
   cu: "Đoàn sinh cũ",
   moi: "Đoàn sinh mới",
@@ -435,8 +373,6 @@ const LABEL: Record<string, string> = {
   btv_ss: "Sĩ số",
 };
 const num = (v: string) => (v === "" ? 0 : Number(v));
-
-class Conflict extends Error {}
 
 headcountRoutes.post("/don-vi/:unit/si-so/ghi", async (c) => {
   const u = c.var.unit;
@@ -484,27 +420,13 @@ headcountRoutes.post("/don-vi/:unit/si-so/ghi", async (c) => {
     });
 
   try {
-    await tx.transaction(async (sp) => {
-      const t = sp as unknown as Tx;
-      // Lock the week, then refuse a save made on a copy older than what is stored (ADR 0017).
-      const now = (
-        await t.execute(
-          sql`select coalesce(max((extract(epoch from saved_at) * 1000000)::bigint)::text, '') as s
-              from (select saved_at from headcount where week_start = ${w.week} for update) x`,
-        )
-      ).rows[0]?.s as string;
-      if ((now ?? "") !== loaded) throw new Conflict();
-      await t.delete(headcount).where(eq(headcount.weekStart, w.week));
-      if (rows.length > 0)
-        await t.insert(headcount).values(
-          rows.map((r) => ({
-            ...r,
-            unitId: u.unitId,
-            weekStart: w.week,
-            meetingOn: w.meetingOn,
-            savedBy: u.leader.id,
-          })),
-        );
+    await replaceHeadcountWeek(tx, {
+      unitId: u.unitId,
+      leaderId: u.leader.id,
+      week: w.week,
+      meetingOn: w.meetingOn,
+      rows,
+      loaded,
     });
   } catch (err) {
     const code =
@@ -528,24 +450,7 @@ headcountRoutes.get("/don-vi/:unit/si-so/lich-su", async (c) => {
   const u = c.var.unit;
   const asked = Number(c.req.query("trang"));
   const pages = Number.isInteger(asked) && asked >= 1 && asked <= 100 ? asked : 1;
-  const weeks = (
-    await u.tx.execute(sql`
-      select week_start::text as week, max(meeting_on)::text as meeting_on,
-        coalesce(sum(returning_present + new_present) filter (where troop_id is not null), 0)::int as ds,
-        coalesce(sum(enrolled) filter (where troop_id is not null), 0)::int as ss,
-        coalesce(sum(huynh_truong_present) filter (where troop_id is not null), 0)::int as ht,
-        max(huynh_truong_present) filter (where troop_id is null) as btv,
-        max(enrolled) filter (where troop_id is null) as btv_ss
-      from headcount group by week_start order by week_start desc limit ${pages * PAGE + 1}`)
-  ).rows as {
-    week: string;
-    meeting_on: string;
-    ds: number;
-    ss: number;
-    ht: number;
-    btv: number | null;
-    btv_ss: number | null;
-  }[];
+  const weeks = await headcountHistory(u.tx, pages * PAGE + 1);
   const more = weeks.length > pages * PAGE;
   const shown = weeks.slice(0, pages * PAGE);
   return c.html(
