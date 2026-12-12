@@ -162,3 +162,22 @@ export const canChangeFolder = (roles: Roles, f: FolderInfo) =>
 /** "Thư mục mới" here: not in Sao lưu, not in a list the app fills itself. */
 export const canCreateChild = (f: FolderInfo) =>
   !f.managerOnly && !(f.slot !== null && node(f.slot).container);
+
+/** A file name sent to Drive: control characters out, spaces tidied, at most 255 characters. */
+export function cleanFileName(s: string): string {
+  const t = s
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: that is the point
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 255)
+    .trim();
+  return t || "tep";
+}
+
+/** A media type the browser sent, or `application/octet-stream` when it does not look like one. */
+export function safeMime(s: unknown): string {
+  return typeof s === "string" && s.length <= 100 && /^[a-z0-9][\w.+-]*\/[a-z0-9][\w.+-]*$/i.test(s)
+    ? s.toLowerCase()
+    : "application/octet-stream";
+}

@@ -27,8 +27,8 @@ asked for several tasks in one PR; every task with a screen starts with a mock-u
   `GET /tep/<folderId>` with breadcrumb, empty, not-connected and lost states, home row,
   Đoàn sinh page link — covers AC 6, 7, 8 (folders created)
 - [x] T5 New folder: `POST /tep/<folderId>/thu-muc`, button hidden in `Sao lưu` — covers AC 10
-- [ ] T6 Upload (mock first): `POST /tep/<folderId>/bat-dau|xong`, `GET /tep/<folderId>/tai-len`,
-  `public/drive-upload.js` (target is the open folder, level for images, PDF with images compressed
+- [x] T6 Upload (mock first): `POST /tep/<folderId>/bat-dau|xong`, `GET /tep/<folderId>/tai-len`,
+  `public/drive-upload.js` (screen) and `public/drive-transfer.js` (chunks, resume; Node-tested) (target is the open folder, level for images, PDF with images compressed
   automatically with "Giữ bản gốc", chunked resumable `PUT` with progress and retry), Vietnamese errors — covers AC 8,
   16, 17
 - [ ] T7 View: `GET /tep/file/<id>/noi-dung` and `/thu-nho` with `Range`, `viewHeaders`, "không còn

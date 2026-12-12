@@ -7,11 +7,13 @@ import { allFolders, ensurePath, type FolderRow, fileCounts } from "./drive-fold
 import {
   canCreateChild,
   canView,
+  cleanFileName,
   cleanFolderName,
   type FolderInfo,
   folderPlan,
   type Slot,
   SYSTEM_TREE,
+  safeMime,
   type Target,
   UNIT_SLOTS,
   type UnitSlot,
@@ -43,7 +45,9 @@ const infoOf = (f: FolderRow, scopeTroopId: number | null): FolderInfo => ({
 });
 
 const kb = (n: number) =>
-  n >= 1_048_576 ? `${(n / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+  n >= 1_048_576
+    ? `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`
+    : `${Math.max(1, Math.round(n / 1024))} KB`;
 const day = (d: Date) =>
   new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
@@ -385,7 +389,10 @@ driveFiles.get("/don-vi/:unit/tep/:folderId", async (c) => {
       <PageTitle eyebrow={u.unitName}>{f.name}</PageTitle>
       <Crumbs c={c} chain={chain} />
       {canAdd && (
-        <p class="mt-4">
+        <p class="mt-4 flex flex-col gap-3 md:flex-row">
+          <a href={`${tep(c)}/${f.id}/tai-len`} class={`${btnPrimary} w-full md:w-auto`}>
+            Tải lên
+          </a>
           <a href={`${tep(c)}/${f.id}/thu-muc`} class={`${btnSecondary} w-full md:w-auto`}>
             Tạo thư mục
           </a>
@@ -564,5 +571,278 @@ driveFiles.post("/don-vi/:unit/tep/:folderId/thu-muc", async (c) => {
         502,
       );
     throw e;
+  }
+});
+
+// ---- Upload (spec 013, ADR 0024): the browser sends the bytes to Google; we start the session and
+// record the result. Nothing here ever receives file content.
+
+type UploadTarget = { f: FolderRow } | { status: 403 | 404 };
+
+async function uploadTarget(c: Ctx): Promise<UploadTarget> {
+  const id = parseId(c.req.param("folderId"));
+  const u = c.var.unit;
+  const f = id ? (await allFolders(u.tx)).find((r) => r.id === id) : undefined;
+  if (!f || !canView(u.roles, infoOf(f, null))) return { status: 404 };
+  if (!canCreateChild(infoOf(f, null))) return { status: 403 };
+  return { f };
+}
+
+const bad = (c: Ctx, error: string, status: 400 | 403 | 404 | 409 | 502, code?: string) =>
+  c.json({ error, ...(code ? { code } : {}) }, status);
+
+const DriveLostText = "Mất kết nối Drive. Người quản lý cần kết nối lại.";
+
+driveFiles.get("/don-vi/:unit/tep/:folderId/tai-len", async (c) => {
+  const u = c.var.unit;
+  const t = await uploadTarget(c);
+  if ("status" in t) return t.status === 404 ? notFound(c) : cannotHere(c, "Không tải lên được");
+  const conn = await connectionOf(c);
+  const rows = await allFolders(u.tx);
+  const path = chainOf(rows, t.f)
+    .map((x) => x.name)
+    .join(" › ");
+  const notice = conn?.status === "ok" ? null : stateNotice(c, conn?.status ?? null, configured(c));
+  const back = `${tep(c)}/${t.f.id}`;
+  return c.html(
+    <Layout title="Tải lên" loggedIn>
+      <PageTitle eyebrow="Tệp">Tải lên</PageTitle>
+      {notice ? (
+        <div class="mt-5 md:max-w-xl">{notice}</div>
+      ) : (
+        <div
+          id="du"
+          class="mt-5 md:max-w-xl"
+          data-start={`${back}/bat-dau`}
+          data-done={`${back}/xong`}
+          data-back={back}
+        >
+          <section data-s="pick">
+            <p class="font-semibold">Lưu vào</p>
+            <p class="mt-1 rounded-xl border border-stone-300 bg-white px-4 py-3 break-words">
+              {path}
+            </p>
+            <button type="button" data-act="pick" class={`${btnPrimary} mt-5 w-full md:w-auto`}>
+              📁 Chọn file
+            </button>
+            <input id="du-file" type="file" hidden />
+            <p class="mt-4 text-base text-stone-600">
+              Ảnh và PDF scan được nén ngay trên máy trước khi tải lên. PDF chữ và file khác giữ
+              nguyên.
+            </p>
+            <noscript>
+              <p class="mt-4 text-red-700">Cần bật JavaScript để tải lên.</p>
+            </noscript>
+          </section>
+
+          <section data-s="file" hidden>
+            <p class="font-semibold">Lưu vào</p>
+            <p class="mt-1 rounded-xl border border-stone-300 bg-white px-4 py-3 break-words">
+              {path}
+            </p>
+            <div class={`${card} mt-4`}>
+              <p class="break-words text-lg font-bold" data-f="name" />
+              <p class="mt-1 text-base text-stone-600" data-f="meta" />
+              <p class="mt-2">
+                <button type="button" data-act="change" class={asLink}>
+                  Đổi file
+                </button>
+              </p>
+            </div>
+            <fieldset class="mt-5" data-f="levels" hidden>
+              <legend class="font-semibold">Chất lượng ảnh</legend>
+              {(
+                [
+                  ["goc", "Gốc", "Giữ nguyên"],
+                  ["vua", "Vừa (khuyên dùng)", "Cạnh dài 2000 px"],
+                  ["nho", "Nhỏ", "Cạnh dài 1280 px"],
+                ] as const
+              ).map(([v, l, d]) => (
+                <label class="mt-2 flex min-h-12 items-start gap-3 rounded-xl border border-stone-300 bg-white p-3">
+                  <input type="radio" name="level" value={v} checked={v === "vua"} class="mt-1" />
+                  <span>
+                    <b>{l}</b>
+                    <span class="block text-base text-stone-600" data-f={`lv-${v}`}>
+                      {d}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <div class="mt-5" data-f="pdf" hidden>
+              <p data-f="pdf-state" aria-live="polite" />
+              <p class="mt-1 text-base text-stone-600" data-f="pdf-note" />
+              <p class="mt-2">
+                <button type="button" data-act="keep" class={asLink} />
+              </p>
+            </div>
+            <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+              <button type="button" data-act="cancel" class={asLink}>
+                Hủy
+              </button>
+              <button type="button" data-act="upload" class={`${btnPrimary} w-full md:w-auto`}>
+                Tải lên
+              </button>
+            </div>
+          </section>
+
+          <section data-s="busy" hidden>
+            <p class="break-words text-lg font-bold" data-f="busy-name" />
+            <progress class="mt-3 h-3 w-full" max="100" value="0" data-f="bar" />
+            <p class="mt-2" data-f="busy-text" aria-live="polite" />
+            <p class="mt-3">
+              <button type="button" data-act="abort" class={asLink}>
+                Hủy tải lên
+              </button>
+            </p>
+          </section>
+
+          <section data-s="error" hidden>
+            <p class="break-words text-lg font-bold" data-f="err-name" />
+            <div class={`${warn} mt-3`} role="alert">
+              <p class="font-bold" data-f="err-title" />
+              <p class="mt-1" data-f="err-text" />
+              {u.roles.isManager && (
+                <p class="mt-2" data-f="reconnect" hidden>
+                  <a href={`/don-vi/${u.unitId}/drive`} class={asLink}>
+                    Kết nối lại
+                  </a>
+                </p>
+              )}
+            </div>
+            <div class="mt-5 flex flex-wrap items-center justify-end gap-3">
+              <button type="button" data-act="cancel" class={asLink}>
+                Hủy
+              </button>
+              <button type="button" data-act="retry" class={`${btnPrimary} w-full md:w-auto`}>
+                Thử lại
+              </button>
+            </div>
+          </section>
+
+          <section data-s="done" hidden>
+            <p class="text-lg font-bold">✓ Đã lưu lên Drive</p>
+            <p class="mt-1 break-words text-stone-700">
+              <span data-f="done-name" /> · {path}
+            </p>
+            <div class="mt-5 flex flex-col gap-3 md:flex-row">
+              <button type="button" data-act="more" class={`${btnPrimary} w-full md:w-auto`}>
+                Tải thêm file
+              </button>
+              <a href={back} class={`${btnSecondary} w-full md:w-auto`}>
+                Về thư mục
+              </a>
+            </div>
+          </section>
+          <script type="module" src="/drive-upload.js" />
+        </div>
+      )}
+    </Layout>,
+  );
+});
+
+function cannotHere(c: Ctx, title: string) {
+  return c.html(
+    <Layout title={title} loggedIn>
+      <PageTitle eyebrow={c.var.unit.unitName}>{title}</PageTitle>
+      <p class="mt-3 mb-6 text-stone-700">
+        Thư mục này do ứng dụng tự lập, không tải lên được. Vào thư mục con rồi tải lên.
+      </p>
+      <a href={tep(c)} class={`${btnSecondary} w-full md:w-auto`}>
+        Về trang Tệp
+      </a>
+    </Layout>,
+    403,
+  );
+}
+
+/** Google lets this origin upload to the session we start, so it must be ours. */
+const ownOrigin = (c: Ctx) => {
+  const o = c.req.header("origin");
+  return o && o === new URL(c.req.url).origin ? o : null;
+};
+
+async function readJson(c: Ctx): Promise<Record<string, unknown> | null> {
+  try {
+    const b = await c.req.json();
+    return b && typeof b === "object" && !Array.isArray(b) ? (b as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A Drive failure as the browser gets it: 409 with a code when the connection is gone. */
+async function driveFailure(c: Ctx, e: unknown) {
+  if (e instanceof DriveLost) {
+    await markLost(c);
+    return bad(c, DriveLostText, 409, "lost");
+  }
+  if (e instanceof DriveError) return bad(c, e.message, 502, e.kind);
+  throw e;
+}
+
+driveFiles.post("/don-vi/:unit/tep/:folderId/bat-dau", async (c) => {
+  const t = await uploadTarget(c);
+  if ("status" in t)
+    return bad(
+      c,
+      t.status === 404 ? "Không có thư mục này." : "Thư mục này không tải lên được.",
+      t.status,
+    );
+  const origin = ownOrigin(c);
+  if (!origin) return bad(c, "Yêu cầu không hợp lệ.", 400);
+  const conn = await connectionOf(c);
+  if (conn?.status !== "ok") return bad(c, "Drive chưa kết nối.", 409, "not_connected");
+  const b = await readJson(c);
+  if (!b) return bad(c, "Yêu cầu không hợp lệ.", 400);
+  if (typeof b.name !== "string" || !b.name.trim()) return bad(c, "Thiếu tên file.", 400);
+  if (typeof b.size !== "number" || !Number.isSafeInteger(b.size) || b.size < 1)
+    return bad(c, "File trống, không tải lên được.", 400);
+  try {
+    const sessionUrl = await driveOf(c, conn).startUpload({
+      name: cleanFileName(b.name),
+      mime: safeMime(b.mime),
+      size: b.size,
+      parent: t.f.driveId,
+      origin,
+    });
+    return c.json({ sessionUrl });
+  } catch (e) {
+    return driveFailure(c, e);
+  }
+});
+
+driveFiles.post("/don-vi/:unit/tep/:folderId/xong", async (c) => {
+  const u = c.var.unit;
+  const t = await uploadTarget(c);
+  if ("status" in t)
+    return bad(
+      c,
+      t.status === 404 ? "Không có thư mục này." : "Thư mục này không tải lên được.",
+      t.status,
+    );
+  const conn = await connectionOf(c);
+  if (conn?.status !== "ok") return bad(c, "Drive chưa kết nối.", 409, "not_connected");
+  const b = await readJson(c);
+  if (!b || typeof b.driveId !== "string" || !b.driveId || b.driveId.length > 200)
+    return bad(c, "Yêu cầu không hợp lệ.", 400);
+  try {
+    const meta = await driveOf(c, conn).verifyFile(b.driveId, t.f.driveId);
+    if (!meta) return bad(c, "Drive chưa nhận đủ file. Thử tải lên lại.", 400);
+    await u.tx
+      .insert(driveFile)
+      .values({
+        unitId: u.unitId,
+        folderId: t.f.id,
+        driveId: meta.id,
+        name: cleanFileName(meta.name),
+        mime: safeMime(meta.mimeType),
+        size: meta.size,
+        uploadedBy: u.leader.id,
+      })
+      .onConflictDoNothing();
+    return c.json({ ok: true, name: cleanFileName(meta.name) });
+  } catch (e) {
+    return driveFailure(c, e);
   }
 });

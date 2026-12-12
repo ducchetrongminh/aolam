@@ -282,7 +282,7 @@ describe("isolation", () => {
     );
     const html = await (await call(to, sess.plain)).text();
     expect(html).toContain("bien-ban.pdf");
-    expect(html).toContain("2.0 MB");
+    expect(html).toContain("2,0 MB");
     expect(html).toContain("Quản Lý");
     expect(html).toContain("Không còn trên Drive");
     expect(html).not.toContain("Thư mục trống");
