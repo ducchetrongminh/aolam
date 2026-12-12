@@ -5,6 +5,7 @@ import { z } from "zod";
 import { confirmMemberEdit, previewMemberEdit } from "./ai-edit";
 import { allows, type Scope } from "./ai-groups";
 import { confirmImport, IMPORT_HELP, previewImport } from "./ai-import";
+import { getLeader, leaderWrites, listLeaders } from "./ai-leaders";
 import { needsWrite } from "./ai-level";
 import { getMember, listSquads, memberWrites, structureWrites } from "./ai-members";
 import { AI_MEMBER_FIELDS, columnsOf, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
@@ -155,6 +156,9 @@ export const TOOLS: Tool[] = [
   confirmMemberEdit,
   ...memberWrites,
   ...structureWrites,
+  listLeaders,
+  getLeader,
+  ...leaderWrites,
 ] as unknown as Tool[];
 
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);
