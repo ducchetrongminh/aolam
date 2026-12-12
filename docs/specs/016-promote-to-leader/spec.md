@@ -1,8 +1,8 @@
 # Spec 016: Promote a Đoàn sinh to Huynh trưởng (Chuyển Đoàn sinh lên Huynh trưởng)
 
-Trạng thái: Draft
+Trạng thái: Approved
 Trả lời PO 12/12/2026: đã ghi vào spec (xem "Câu hỏi mở").
-Phê duyệt: chưa; chính thức khi PO merge PR của spec này
+Phê duyệt: PO duyệt nội dung ngày 12/12/2026; chính thức khi PO merge PR của spec này
 Liên quan: issue https://github.com/ducchetrongminh/aolam/issues/87; spec 001 (Đoàn sinh); spec 002 (Huynh trưởng, tài khoản, duyệt vào đơn vị); spec 007 (điểm danh); spec 009 (số danh bộ không trùng; hồ sơ, mẫu xuất); issue https://github.com/ducchetrongminh/aolam/issues/12, https://github.com/ducchetrongminh/aolam/issues/48; ADR 0006 (cách ly dữ liệu giữa các đơn vị); ADR 0011 (một bảng `member`, cột `kind`; nối email vào hồ sơ Huynh trưởng chưa có tài khoản để spec sau, nay là spec này)
 
 ## Tại sao
