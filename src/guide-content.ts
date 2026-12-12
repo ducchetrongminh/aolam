@@ -189,7 +189,7 @@ export const GUIDE: readonly GuideArticle[] = [
     summary: "Cho trợ lý AI của mình nhập và sửa danh sách giúp.",
     who: MANAGERS,
     steps: [
-      "Trước hết, đơn vị đã xin đồng ý của phụ huynh theo mẫu có nói về trợ lý AI. Chưa có thì chưa dùng với dữ liệu thật.",
+      "Trước hết, đơn vị đã xin đồng ý của phụ huynh có nói rõ việc dùng trợ lý AI. Chưa có thì chưa dùng với dữ liệu thật.",
       "Vào **Quản lý đơn vị**, bấm **Kết nối AI**, chọn Claude, ChatGPT hoặc Gemini và làm theo hướng dẫn: dán địa chỉ vào AI, đăng nhập, chọn đơn vị rồi bấm đồng ý.",
       'Trong AI, nói việc cần làm, vd. "nhập danh sách Đoàn sinh trong file này". AI cho xem trước. Đọc kỹ rồi mới bảo AI xác nhận; không đúng thì bảo AI sửa lại.',
       "Xong việc, vào lại **Kết nối AI** xem nhật ký, và bấm **Thu hồi** nếu không dùng nữa.",
