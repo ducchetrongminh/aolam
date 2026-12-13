@@ -4,6 +4,9 @@ Trạng thái: Implemented
 Phê duyệt: 09/12/2026, https://github.com/ducchetrongminh/aolam/pull/65
 Sửa đổi: 09/12/2026 — người đã đăng nhập cũng thấy trang giới thiệu ở `/`; nút đăng nhập đổi thành nút
 "Đơn vị của tôi" (PO). Phê duyệt sửa đổi: khi PO merge PR chứa sửa đổi này.
+Sửa đổi: 13/12/2026 — làm mới trang: tính năng cập nhật đến spec 017, thiết kế hiện đại và tươi
+(PO), ảnh xem trước khi chia sẻ link (PO), giữ tĩnh, không hoạt ảnh (PO). Phê duyệt sửa đổi: khi PO
+merge PR chứa sửa đổi này.
 Liên quan: spec 002 (mục "Ngoài phạm vi" và dòng "Phụ thuộc": trang giới thiệu phải xong trước khi
 đơn vị thật dùng ứng dụng); `docs/constitution.md` IV, V, VI, IX; ADR 0006, 0010; NQ không áp dụng.
 
@@ -25,9 +28,12 @@ không còn tự chuyển người đã đăng nhập vào đơn vị.
 Nội dung, theo thứ tự (đề xuất, PO sửa):
 1. **Tiêu đề và một câu mô tả**: ứng dụng giúp đơn vị Gia Đình Phật Tử quản lý danh sách Huynh
    trưởng và Đoàn sinh. Nút "Đăng nhập bằng Google", hoặc "Đơn vị của tôi" nếu đã đăng nhập.
-2. **Ứng dụng làm được gì**, chỉ những việc đã có: danh sách Đoàn sinh theo Đội/Chúng/Đàn và Đoàn,
-   nhập từ file Excel hoặc CSV, phân quyền theo chức vụ. Không nhắc việc chưa làm. Kèm **ảnh chụp
-   màn hình** giao diện, chỉ dùng dữ liệu giả (PO, 09/12/2026).
+2. **Ứng dụng làm được gì**, chỉ những việc đã có, mỗi việc một thẻ ngắn có biểu tượng: danh sách
+   Đoàn sinh và Huynh trưởng theo Đội/Chúng/Đàn và Đoàn; nhập từ file Excel hoặc CSV; điểm danh
+   hằng tuần và hoạt động; Khí mãnh (tài sản); lưu tệp trên Google Drive của đơn vị; xuất hồ sơ và
+   dữ liệu; nhờ trợ lý AI (ChatGPT, Claude, Gemini) làm việc thay mình, luôn xem trước rồi mới xác
+   nhận; phân quyền theo chức vụ. Không nhắc việc chưa làm. Kèm **ảnh chụp màn hình** giao diện,
+   chỉ dùng dữ liệu giả (PO, 09/12/2026).
 3. **Ai dùng**: Huynh trưởng của đơn vị. Đoàn sinh và phụ huynh không đăng nhập.
 4. **Dữ liệu của đơn vị**: mỗi đơn vị có dữ liệu riêng, đơn vị khác không thấy; chỉ Huynh trưởng
    của đơn vị xem được. Link tới trang điều khoản (`/dieu-khoan`).
@@ -67,6 +73,12 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
   cần để đọc được.
 - [ ] KHI trang tải THÌ không dùng ảnh hay phông tải từ bên ngoài (ảnh là tệp của chính ứng dụng), không có dữ liệu cá nhân nào, không
   có cookie mới.
+- [ ] KHI mở trang THÌ phần đầu trang (hero) có nền màu thương hiệu, tiêu đề lớn, nút hành động chính
+  và dòng "không chính thức" nhìn thấy ngay, không phải cuộn (điện thoại 360×640 và laptop).
+- [ ] KHI mở trang THÌ có đủ thẻ cho mọi tính năng ở mục 2; trang không có hoạt ảnh tự chạy; chữ và
+  nút đạt tương phản AA trên mọi nền.
+- [ ] KHI link trang được chia sẻ (Zalo, Facebook) THÌ có ảnh xem trước (`og:image`) là tệp của chính
+  ứng dụng, 1200×630, không có dữ liệu thật; tiêu đề và mô tả xem trước bằng tiếng Việt.
 - [ ] Mọi chữ trên trang bằng tiếng Việt; Đội/Chúng/Đàn không gọi là "nhóm".
 
 ## Ngoài phạm vi
@@ -75,7 +87,8 @@ Nội dung, theo thứ tự (đề xuất, PO sửa):
 - Số liệu thống kê (số đơn vị, số người dùng), lời chứng thực, tên đơn vị đang dùng.
 - Kênh góp ý, báo lỗi: PO sẽ làm trên web của ứng dụng (09/12/2026), thuộc spec riêng; trang này chưa
   ghi địa chỉ liên hệ nào. Đăng ký nhận tin.
-- Tên miền, SEO, mạng xã hội chia sẻ (ảnh xem trước link): để sau nếu PO muốn.
+- Tên miền, SEO nâng cao: để sau nếu PO muốn. (Ảnh xem trước link đã vào phạm vi, 13/12/2026.)
+- Hoạt ảnh, video, lời chứng thực, số liệu (PO giữ trang tĩnh, 13/12/2026).
 
 ## Câu hỏi mở (PO trả lời trước khi phê duyệt)
 Đã trả lời (PO, 09/12/2026):

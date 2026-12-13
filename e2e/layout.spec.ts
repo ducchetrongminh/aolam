@@ -14,6 +14,10 @@ test("intro page: unofficial line without scrolling, 16px text, terms link", asy
   await page.goto("/");
   const line = page.getByText("không phải sản phẩm chính thức").first();
   await expect(line).toBeInViewport({ ratio: 1 });
+  // Spec 004 (13/12/2026): the hero's main button is also in view at once.
+  await expect(page.getByRole("link", { name: "Đăng nhập bằng Google" }).first()).toBeInViewport({
+    ratio: 1,
+  });
   const small = await page.evaluate(
     () =>
       [...document.querySelectorAll("main p, main li")].filter(
