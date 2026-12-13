@@ -672,8 +672,9 @@ export async function commitImport(
   tx: Tx,
   unitId: number,
   preview: Preview,
-): Promise<{ added: number }> {
+): Promise<{ added: number; ids: number[] }> {
   const ids = new Map<string, number>();
+  const newIds: number[] = [];
   if (preview.newSquads.length) {
     const made = await tx
       .insert(squad)
@@ -704,8 +705,9 @@ export async function commitImport(
       .returning({ id: member.id });
     // A new person with a vow date takes the next số danh bộ (spec 009, N1).
     for (const m of made.sort((a, b) => a.id - b.id)) await fillRegisterNo(tx, unitId, m.id);
+    newIds.push(...made.map((m) => m.id));
   }
-  return { added: adds.length };
+  return { added: adds.length, ids: newIds };
 }
 
 const ResultPage = (p: { c: Ctx; unit: UnitData; preview: Preview; added: number }) => {

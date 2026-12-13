@@ -20,6 +20,7 @@ import {
   notice,
   PageTitle,
 } from "./layout";
+import { mayEditLeader } from "./leader-actions";
 import { countDoanSinh } from "./member-queries";
 import type { UnitEnv } from "./unit";
 
@@ -74,6 +75,14 @@ export async function retire(tx: Tx, id: number) {
     .where(and(eq(member.id, id), eq(member.kind, "huynh_truong")));
 }
 
+/** Back as a leader without positions: retiring removed them (AC R2). */
+export async function returnToActive(tx: Tx, id: number) {
+  await tx
+    .update(member)
+    .set({ status: "active" })
+    .where(and(eq(member.id, id), eq(member.kind, "huynh_truong")));
+}
+
 /** Ids of the unit's Huynh trưởng (never a Đoàn sinh). */
 const huynhTruongIds = (tx: Tx) =>
   tx.select({ id: member.id }).from(member).where(eq(member.kind, "huynh_truong"));
@@ -87,12 +96,12 @@ const leaderFields = {
   email: account.email,
   isAdmin: account.isAdmin,
 };
-const selectLeaders = (tx: Tx) =>
+export const selectLeaders = (tx: Tx) =>
   tx
     .select(leaderFields)
     .from(member)
     .innerJoin(account, and(eq(account.unitId, member.unitId), eq(account.memberId, member.id)));
-const leaderWhere = (...more: (ReturnType<typeof eq> | undefined)[]) =>
+export const leaderWhere = (...more: (ReturnType<typeof eq> | undefined)[]) =>
   and(eq(member.kind, "huynh_truong"), ...more);
 
 export const leaders = new Hono<UnitEnv>();
@@ -106,8 +115,8 @@ for (const path of [
 
 /** The leader's own page is open to them; everyone else's is for managers (spec 002, R3). */
 export const managerOrSelf = createMiddleware<UnitEnv>(async (c, next) => {
-  if (c.var.unit.roles.isManager || parseId(c.req.param("id")) === c.var.unit.leader.id)
-    return next();
+  const id = parseId(c.req.param("id"));
+  if (id && mayEditLeader(c.var.unit.roles, id, c.var.unit.leader.id)) return next();
   return managersOnly(c, next);
 });
 
@@ -161,7 +170,7 @@ export const missing = (c: Ctx) =>
 
 const collator = new Intl.Collator("vi");
 /** Given name (last word) first, then the rest, like spec 001. */
-const byGivenName = (a: { fullName: string }, b: { fullName: string }) => {
+export const byGivenName = (a: { fullName: string }, b: { fullName: string }) => {
   const key = (n: string) => {
     const w = n.trim().split(/\s+/);
     return [w.at(-1) ?? "", w.slice(0, -1).join(" ")] as const;
@@ -213,7 +222,7 @@ export function leaderRoles(d: RoleData, id: number) {
 }
 
 /** Position labels, Quản trị viên and giao tạm of every leader, keyed by leader id. */
-async function rolesByLeader(tx: Tx) {
+export async function rolesByLeader(tx: Tx) {
   const d = await roleData(tx);
   return (id: number) => {
     const r = leaderRoles(d, id);
@@ -371,11 +380,7 @@ leaders.get("/don-vi/:unit/huynh-truong/da-nghi", async (c) => {
 leaders.post("/don-vi/:unit/huynh-truong/:id/dua-lai", async (c) => {
   const l = await find(c);
   if (!l) return missing(c);
-  // Back as a leader without positions: retiring removed them (AC R2).
-  await c.var.unit.tx
-    .update(member)
-    .set({ status: "active" })
-    .where(and(eq(member.id, l.id), eq(member.kind, "huynh_truong")));
+  await returnToActive(c.var.unit.tx, l.id);
   return c.redirect(`${list(c)}/da-nghi?da-dua-lai=${l.id}`, 303);
 });
 

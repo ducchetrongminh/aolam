@@ -12,7 +12,7 @@ describe("token hashes stay out of exports, feedback and logs", () => {
   it("the export and feedback code never read an ai_* table", () => {
     for (const f of ["export.tsx", "feedback.tsx", "feedback-debug.ts", "feedback-collector.ts"])
       expect(src(f), f).not.toMatch(
-        /aiConnection|aiClient|aiAuthCode|aiPreview|aiAudit|ai_(connection|client|auth_code|preview|audit)|access_hash|refresh_hash/,
+        /aiConnection|aiClient|aiAuthCode|aiPreview|aiAudit|aiTouch|ai_(connection|client|auth_code|preview|audit|touch)|access_hash|refresh_hash/,
       );
   });
   it("a debug payload with a token is cut to the known keys", () => {

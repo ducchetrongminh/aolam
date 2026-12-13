@@ -171,6 +171,41 @@ export const GUIDE: readonly GuideArticle[] = [
     ],
   },
   {
+    slug: "tro-ly-ai",
+    title: "Dùng trợ lý AI",
+    summary:
+      "Cho Claude, ChatGPT hoặc Gemini làm việc giúp anh chị: xem danh sách, điểm danh, hoạt động, khí mãnh.",
+    who: "all",
+    steps: [
+      "Vào đơn vị, bấm **Quản lý đơn vị**, rồi **Kết nối AI**. Chép địa chỉ ở bước 1.",
+      "Trong ứng dụng AI, thêm kết nối tùy chỉnh và dán địa chỉ đó. Đăng nhập Google, chọn đơn vị.",
+      "Ở màn hình đồng ý, chọn cho từng mục việc: **Tắt**, **Chỉ đọc** hoặc **Đọc và ghi**. Mặc định tắt hết; phải bật ít nhất một mục mới bấm được **Đồng ý kết nối**.",
+      'Nhờ AI làm việc, ví dụ: "ghi sĩ số tuần này", "tạo hoạt động cắm trại, điểm danh 12 em này". Việc ghi luôn có bản xem trước; anh chị xác nhận trong chat thì AI mới ghi.',
+      "Muốn dừng: vào **Kết nối AI**, bấm **Thu hồi**. Có hiệu lực ngay.",
+    ],
+    faq: [
+      {
+        q: "AI làm được nhiều hơn tôi không?",
+        a: "Không. AI chỉ làm được việc mà chính anh chị làm được trên Áo Lam. Đoàn trưởng chỉ sửa được Đoàn mình phụ trách.",
+      },
+      {
+        q: "AI đọc được số điện thoại, địa chỉ của em không?",
+        a: "Không. Số điện thoại, địa chỉ, tên phụ huynh, nơi sinh chỉ ghi được, không đọc lại được. AI thấy tên, ngày sinh, bậc, điểm danh, hoạt động.",
+      },
+      {
+        q: "AI có xóa được không?",
+        a: "Không. AI không xóa, không đổi chức vụ, không duyệt người vào, không xuất dữ liệu, không đổi kết nối.",
+      },
+      {
+        q: "Dòng có chữ Do AI là gì?",
+        a: "Là dòng AI vừa tạo hoặc sửa trong 30 ngày qua (sau khi một Huynh trưởng xác nhận). Mục **Kết nối AI** có nhật ký AI đã làm gì.",
+      },
+    ],
+    notes: [
+      "Dữ liệu AI đọc sẽ đến công ty cung cấp AI đó, có thể ở nước ngoài. Chỉ bật mục việc anh chị cần, và nhớ có sự đồng ý của phụ huynh theo mẫu của đơn vị. Đọc [điều khoản](/dieu-khoan), Điều 8a.",
+    ],
+  },
+  {
     slug: "xuat-va-xoa-du-lieu",
     title: "Xuất và xóa dữ liệu",
     summary: "Tải dữ liệu đơn vị về máy; xóa đơn vị.",
@@ -182,28 +217,6 @@ export const GUIDE: readonly GuideArticle[] = [
       "Đơn vị chờ 7 ngày rồi mới bị xóa thật. Trong 7 ngày đó, người quản lý bấm **Hủy xóa** thì đơn vị dùng lại như cũ.",
     ],
     notes: ["Xóa thật là vĩnh viễn. Hãy tải dữ liệu về trước khi xóa."],
-  },
-  {
-    slug: "tro-ly-ai",
-    title: "Dùng trợ lý AI",
-    summary: "Cho trợ lý AI của mình nhập và sửa danh sách giúp.",
-    who: MANAGERS,
-    steps: [
-      "Trước hết, đơn vị đã xin đồng ý của phụ huynh có nói rõ việc dùng trợ lý AI. Chưa có thì chưa dùng với dữ liệu thật.",
-      "Vào **Quản lý đơn vị**, bấm **Kết nối AI**, chọn Claude, ChatGPT hoặc Gemini và làm theo hướng dẫn: dán địa chỉ vào AI, đăng nhập, chọn đơn vị rồi bấm đồng ý.",
-      'Trong AI, nói việc cần làm, vd. "nhập danh sách Đoàn sinh trong file này". AI cho xem trước. Đọc kỹ rồi mới bảo AI xác nhận; không đúng thì bảo AI sửa lại.',
-      "Xong việc, vào lại **Kết nối AI** xem nhật ký, và bấm **Thu hồi** nếu không dùng nữa.",
-    ],
-    faq: [
-      {
-        q: "AI thấy những gì?",
-        a: "Chỉ các thông tin cơ bản của Đoàn sinh. Số điện thoại phụ huynh và địa chỉ AI không đọc được, chỉ ghi được. Dữ liệu anh chị đưa cho AI (file, tin nhắn) nằm ở nhà cung cấp AI, có thể ở nước ngoài. Nên tắt tùy chọn dùng cuộc trò chuyện để huấn luyện AI. Đọc [điều khoản](/dieu-khoan), Điều 8a.",
-      },
-      {
-        q: "AI có xóa được dữ liệu không?",
-        a: "Không. AI chỉ nhập thêm và sửa, và chỉ sau khi anh chị đồng ý bản xem trước.",
-      },
-    ],
   },
   {
     slug: "gop-y-bao-loi",

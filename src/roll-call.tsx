@@ -1,24 +1,29 @@
-import { and, eq, inArray, ne, or, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { raw } from "hono/html";
-import type { Tx } from "./db/client";
-import { member, position, rollCall, squad, troop, troopAssignment } from "./db/schema";
-import { timeVN, WeekNav, weekday } from "./headcount";
+import { troop } from "./db/schema";
+import { timeVN, WeekNav } from "./headcount";
 import { parseId } from "./ids";
 import { btnPrimary, btnSecondary, Layout, linkBtn, notice, PageTitle } from "./layout";
 import { canEditMember } from "./member-access";
 import { formatDate, parseDate, todayVN } from "./member-rules";
 import {
-  type Candidate,
-  isMark,
-  type Person,
-  type RollStatus,
-  rollCallPeople,
-} from "./roll-call-people";
+  Conflict,
+  isLater,
+  type Loaded,
+  loadPeople,
+  loadRecord,
+  pick,
+  type Record_,
+  rollCallHistory,
+  saveRollCall,
+  type Week,
+} from "./roll-call-data";
+import { isMark, type Person, type RollStatus } from "./roll-call-people";
 import { SQUAD_LABEL } from "./squads";
 import type { UnitEnv } from "./unit";
-import { dayLabel, defaultWeek, meetingOn, pickWeek, weekStart } from "./week";
+import { dayLabel } from "./week";
 
 // Điểm danh Đoàn (spec 007 part 2, plan 007, ADR 0017). Everyone of the unit may view; a manager
 // or the Huynh trưởng in charge of the Đoàn marks. One record per Đoàn per week: a save replaces
@@ -54,19 +59,6 @@ const TAG: Record<RollStatus | "", string> = {
 };
 const MISS = "border-red-600";
 const OK_ROW = "border-transparent";
-
-type Week = { week: string; last: string; meetingOn: string };
-
-async function pick(tx: Tx, param: unknown): Promise<Week> {
-  const day = await weekday(tx);
-  const today = todayVN();
-  const week = pickWeek(param, today, day);
-  return { week, last: defaultWeek(today, day), meetingOn: meetingOn(week, day) };
-}
-const isLater = (param: unknown, w: Week) => {
-  const d = parseDate(param);
-  return !!d && weekStart(d) > w.last;
-};
 
 // ---------------------------------------------------------------- overview
 
@@ -143,120 +135,11 @@ rollCallRoutes.get("/don-vi/:unit/diem-danh", async (c) => {
 // ---------------------------------------------------------------- one Đoàn
 
 type TroopRow = typeof troop.$inferSelect;
-type Record_ = {
-  marks: Map<number, RollStatus>;
-  stamp: string; // saved_at in microseconds, "" when not saved
-  savedBy: string | undefined; // "" when that Huynh trưởng was deleted
-  savedAt: Date | undefined;
-  meetingOn: string | undefined;
-};
-
 async function findTroop(c: Ctx): Promise<TroopRow | undefined> {
   const id = parseId(c.req.param("id"));
   if (!id) return undefined;
   return (await c.var.unit.tx.select().from(troop).where(eq(troop.id, id)))[0];
 }
-
-async function loadRecord(tx: Tx, t: TroopRow, week: string): Promise<Record_> {
-  const rows = await tx
-    .select({
-      id: rollCall.memberId,
-      status: rollCall.status,
-      by: rollCall.savedBy,
-      at: rollCall.savedAt,
-      on: rollCall.meetingOn,
-    })
-    .from(rollCall)
-    .where(and(eq(rollCall.troopId, t.id), eq(rollCall.weekStart, week)));
-  const stamp = (
-    await tx.execute(
-      sql`select coalesce(max((extract(epoch from saved_at) * 1000000)::bigint)::text, '') as s
-          from roll_call where week_start = ${week} and troop_id = ${t.id}`,
-    )
-  ).rows[0]?.s as string;
-  const first = rows[0];
-  let savedBy: string | undefined;
-  if (first)
-    savedBy = first.by
-      ? ((await tx.select({ n: member.fullName }).from(member).where(eq(member.id, first.by)))[0]
-          ?.n ?? "")
-      : "";
-  return {
-    marks: new Map(rows.map((r) => [r.id, r.status])),
-    stamp: stamp ?? "",
-    savedBy,
-    savedAt: first?.at,
-    meetingOn: first?.on,
-  };
-}
-
-async function loadPeople(tx: Tx, t: TroopRow, week: string, on: string, rec: Record_) {
-  const saved = [...rec.marks.keys()];
-  const people = await tx
-    .select({
-      id: member.id,
-      name: member.fullName,
-      kind: member.kind,
-      status: member.status,
-      troopId: member.troopId,
-      squadId: member.squadId,
-      joinedOn: member.joinedOn,
-    })
-    .from(member)
-    .where(
-      or(
-        eq(member.troopId, t.id),
-        eq(member.kind, "huynh_truong"),
-        saved.length > 0 ? inArray(member.id, saved) : undefined,
-      ),
-    );
-  const held = await tx
-    .select({ id: position.memberId })
-    .from(position)
-    .where(
-      and(
-        eq(position.troopId, t.id),
-        inArray(position.kind, ["troop_leader", "assistant_troop_leader"]),
-      ),
-    );
-  const given = await tx
-    .select({ id: troopAssignment.memberId })
-    .from(troopAssignment)
-    .where(eq(troopAssignment.troopId, t.id));
-  const inCharge = new Set([...held, ...given].map((x) => x.id));
-  const elsewhere = new Set(
-    (
-      await tx
-        .select({ id: rollCall.memberId })
-        .from(rollCall)
-        .where(and(eq(rollCall.weekStart, week), ne(rollCall.troopId, t.id)))
-    ).map((x) => x.id),
-  );
-  const candidates: Candidate[] = people.map((m) => ({
-    id: m.id,
-    name: m.name,
-    kind: m.kind,
-    status: m.status,
-    troopId: m.troopId,
-    squadId: m.squadId,
-    joinedOn: m.joinedOn,
-    inCharge: inCharge.has(m.id),
-  }));
-  const squads = (await tx.select().from(squad).where(eq(squad.troopId, t.id))).sort((a, b) =>
-    collator.compare(a.name, b.name),
-  );
-  return {
-    ...rollCallPeople({
-      troopId: t.id,
-      meetingOn: on,
-      candidates,
-      saved: rec.marks,
-      elsewhere,
-    }),
-    squads,
-  };
-}
-type Loaded = Awaited<ReturnType<typeof loadPeople>>;
 
 const byName = (a: Person, b: Person) => collator.compare(a.name, b.name);
 
@@ -551,8 +434,6 @@ rollCallRoutes.get("/don-vi/:unit/diem-danh/doan/:id", async (c) => {
   return c.html(<TroopPage {...(await page(c, t, w))} />);
 });
 
-class Conflict extends Error {}
-
 rollCallRoutes.post("/don-vi/:unit/diem-danh/doan/:id", async (c) => {
   const u = c.var.unit;
   const t = await findTroop(c);
@@ -594,30 +475,14 @@ rollCallRoutes.post("/don-vi/:unit/diem-danh/doan/:id", async (c) => {
   if (rows.length === 0) return c.html(<TroopPage {...v} error="Chưa lưu: chưa chọn ai." />, 400);
 
   try {
-    await u.tx.transaction(async (sp) => {
-      const x = sp as unknown as Tx;
-      // Lock the Đoàn's week, then refuse a save made on a copy older than what is stored (ADR 0017).
-      const now = (
-        await x.execute(
-          sql`select coalesce(max((extract(epoch from saved_at) * 1000000)::bigint)::text, '') as s
-              from (select saved_at from roll_call
-                    where week_start = ${w.week} and troop_id = ${t.id} for update) q`,
-        )
-      ).rows[0]?.s as string;
-      if ((now ?? "") !== loaded) throw new Conflict();
-      await x
-        .delete(rollCall)
-        .where(and(eq(rollCall.weekStart, w.week), eq(rollCall.troopId, t.id)));
-      await x.insert(rollCall).values(
-        rows.map((r) => ({
-          ...r,
-          unitId: u.unitId,
-          weekStart: w.week,
-          troopId: t.id,
-          meetingOn: v.rec.meetingOn ?? w.meetingOn,
-          savedBy: u.leader.id,
-        })),
-      );
+    await saveRollCall(u.tx, {
+      unitId: u.unitId,
+      leaderId: u.leader.id,
+      week: w.week,
+      troopId: t.id,
+      meetingOn: v.rec.meetingOn ?? w.meetingOn,
+      rows,
+      loaded,
     });
   } catch (err) {
     const code =
@@ -640,24 +505,7 @@ rollCallRoutes.get("/don-vi/:unit/diem-danh/doan/:id/lich-su", async (c) => {
   if (!t) return missingTroop(c);
   const asked = Number(c.req.query("trang"));
   const pages = Number.isInteger(asked) && asked >= 1 && asked <= 100 ? asked : 1;
-  const weeks = (
-    await u.tx.execute(sql`
-      select r.week_start::text as week, max(r.meeting_on)::text as on,
-        (count(*) filter (where m.kind = 'doan_sinh'))::int as ds,
-        (count(*) filter (where m.kind = 'doan_sinh' and r.status = 'present'))::int as ds_present,
-        (count(*) filter (where m.kind = 'huynh_truong'))::int as ht,
-        (count(*) filter (where m.kind = 'huynh_truong' and r.status = 'present'))::int as ht_present
-      from roll_call r join member m on m.unit_id = r.unit_id and m.id = r.member_id
-      where r.troop_id = ${t.id}
-      group by r.week_start order by r.week_start desc limit ${pages * PAGE + 1}`)
-  ).rows as {
-    week: string;
-    on: string;
-    ds: number;
-    ds_present: number;
-    ht: number;
-    ht_present: number;
-  }[];
+  const weeks = await rollCallHistory(u.tx, t.id, pages * PAGE + 1);
   const more = weeks.length > pages * PAGE;
   const shown = weeks.slice(0, pages * PAGE);
   return c.html(

@@ -1,15 +1,15 @@
 // Preview → confirm bookkeeping (ADR 0032, option A): a row with hashes only, no personal data.
 import { and, eq, gt, sql } from "drizzle-orm";
-import type { ToolCtx } from "./ai-types";
+import type { ToolCtx, ToolResult } from "./ai-types";
 import { hash, newToken } from "./auth";
-import { aiAudit, aiPreview } from "./db/schema";
+import { aiAudit, aiPreview, aiTouch } from "./db/schema";
 
 export const PREVIEW_MINUTES = 60;
 export const sha = (v: unknown) => hash(JSON.stringify(v));
 
 export async function savePreview(
   ctx: ToolCtx,
-  kind: "import" | "edit",
+  kind: string,
   rowsHash: string,
   resultHash: string,
 ): Promise<string> {
@@ -32,7 +32,7 @@ export async function savePreview(
 export async function takePreview(
   ctx: ToolCtx,
   id: string,
-  kind: "import" | "edit",
+  kind: string,
   rowsHash: string,
 ): Promise<string | undefined> {
   const gone = await ctx.tx
@@ -59,14 +59,30 @@ export async function audit(
   tool: string,
   outcome: "ok" | "refused" | "error",
   affected = 0,
+  extra: { group?: string; action?: string; touched?: ToolResult["touched"] } = {},
 ) {
-  await ctx.tx.insert(aiAudit).values({
-    unitId: ctx.unitId,
-    connectionId: ctx.connection.id,
-    grantorId: ctx.leader.id,
-    clientName: ctx.connection.clientName,
-    tool,
-    outcome,
-    affected,
-  });
+  const [row] = await ctx.tx
+    .insert(aiAudit)
+    .values({
+      unitId: ctx.unitId,
+      connectionId: ctx.connection.id,
+      grantorId: ctx.leader.id,
+      clientName: ctx.connection.clientName,
+      tool,
+      toolGroup: extra.group ?? null,
+      action: extra.action ?? null,
+      outcome,
+      affected,
+    })
+    .returning({ id: aiAudit.id });
+  // Ids of rows the AI wrote, for the "Do AI" mark (30 days).
+  if (outcome === "ok" && extra.touched?.length && row)
+    await ctx.tx.insert(aiTouch).values(
+      extra.touched.map((t) => ({
+        unitId: ctx.unitId,
+        auditId: row.id,
+        entity: t.entity,
+        entityId: t.id,
+      })),
+    );
 }

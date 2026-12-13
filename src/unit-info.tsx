@@ -13,6 +13,12 @@ import {
 } from "./register-no";
 import type { UnitEnv } from "./unit";
 import { cleanIntro, INTRO_MAX, introLength, introOf } from "./unit-home-rules";
+import {
+  checkUnitInfo,
+  type UnitInfoErrors,
+  type UnitInfoVals,
+  unitInfoSet,
+} from "./unit-info-rules";
 import { isWeekday, WEEKDAY_LABEL, type Weekday } from "./week";
 
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
@@ -21,14 +27,8 @@ export const unitInfo = new Hono<UnitEnv>();
 unitInfo.use("/don-vi/:unit/thong-tin", managersOnly);
 unitInfo.use("/don-vi/:unit/thong-tin/*", managersOnly);
 
-type Vals = {
-  name: string;
-  templeName: string;
-  address: string;
-  weekday: string;
-  intro: string;
-};
-type Errors = Partial<Record<keyof Vals, string>>;
+type Vals = UnitInfoVals;
+type Errors = UnitInfoErrors;
 
 async function form(
   c: import("hono").Context<UnitEnv>,
@@ -251,32 +251,11 @@ unitInfo.get("/don-vi/:unit/thong-tin", (c) => form(c));
 
 unitInfo.post("/don-vi/:unit/thong-tin", async (c) => {
   const body = await c.req.parseBody();
-  const v = {
-    name: clean(body.name).slice(0, 200),
-    templeName: clean(body.templeName).slice(0, 200),
-    address: clean(body.address).slice(0, 300),
-    weekday: clean(body.meetingWeekday),
-    intro: cleanIntro(body.intro),
-  };
-  const errors: Errors = {};
-  if (!v.name) errors.name = "Hãy nhập tên đơn vị.";
-  if (!v.templeName) errors.templeName = "Hãy nhập tên tự viện.";
-  if (!v.address) errors.address = "Hãy nhập địa chỉ tự viện.";
-  const weekday = Number(v.weekday);
-  if (!/^[1-7]$/.test(v.weekday) || !isWeekday(weekday))
-    errors.weekday = "Hãy chọn ngày sinh hoạt hằng tuần.";
-  if (introLength(v.intro) > INTRO_MAX)
-    errors.intro = `Giới thiệu dài quá ${INTRO_MAX} ký tự. Hãy rút ngắn.`;
+  const { v, weekday, errors } = checkUnitInfo(body);
   if (Object.keys(errors).length > 0) return form(c, v, errors, 400);
   await c.var.unit.tx
     .update(unit)
-    .set({
-      name: v.name,
-      templeName: v.templeName,
-      templeAddress: v.address,
-      meetingWeekday: weekday,
-      intro: v.intro, // '' when emptied: shows nothing, never the default again (ADR 0027)
-    })
+    .set(unitInfoSet(v, weekday))
     .where(eq(unit.id, c.var.unit.unitId));
   return c.redirect(`/don-vi/${c.var.unit.unitId}/thong-tin?da-luu=1`, 303);
 });

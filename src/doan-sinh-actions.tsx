@@ -21,6 +21,7 @@ import {
 } from "./layout";
 import { BRANCH_CODES, type BranchCode, isLevel, type LevelCode, levelLabel } from "./levels";
 import { canEditMember, canTransfer } from "./member-access";
+import { STATUS_FROM, squadFits, statusSet, troopFits } from "./member-actions";
 import { ageOf, ageWarning, proposeLevel, todayVN } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 import {
@@ -187,12 +188,6 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/bac-dang-hoc", async (c) => {
 
 // ---- Status and delete (T7) ----
 
-const STATUS_FROM = {
-  nghi: "inactive",
-  "chuyen-di": "transferred",
-  "sinh-hoat": "active",
-} as const;
-
 doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/trang-thai", async (c) => {
   const f = await find(c);
   if (!f) return notFound(c);
@@ -204,7 +199,7 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/trang-thai", async (c) => {
     await c.var.unit.tx
       .update(member)
       // Leaving gives up a trưởng/phó role, so the group can name another (the Đội stays).
-      .set(status === "active" ? { status } : { status, squadRole: null })
+      .set(statusSet(status))
       .where(eq(member.id, m.id));
   return c.redirect(detail(c, m), 303);
 });
@@ -256,9 +251,7 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/xoa", async (c) => {
 
 // ---- Chuyển Đoàn (T8) ----
 
-/** Groups of the new Đoàn the member may join: Đội for nam, Chúng for nữ, any Đàn (AC E10). */
-const fits = (s: Squad, gender: string | null) =>
-  s.kind === "dan" || (s.kind === "doi" ? gender === "nam" : gender === "nu");
+const fits = squadFits;
 
 const findTroop = async (c: Ctx, raw: string) => {
   const id = parseId(raw);
@@ -324,9 +317,6 @@ const restingRefused = (c: Ctx, m: DoanSinh) =>
     </Layout>,
     409,
   );
-
-/** Chuyển Đoàn goes only to a Đoàn of the member's gender or a Chung one (PO, 08/12/2026; AC E14). */
-const troopFits = (t: Troop, gender: string | null) => t.gender === "chung" || t.gender === gender;
 
 const groupsFor = async (c: Ctx, to: Troop, gender: string | null) =>
   (await c.var.unit.tx.select().from(squad).where(eq(squad.troopId, to.id)))

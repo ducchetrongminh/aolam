@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { driveFile, driveFolder } from "./db/schema";
 import { DriveError, DriveLost } from "./drive";
+import { fileNameCheck, folderNameCheck } from "./drive-actions";
 import {
   asLink,
   chainOf,
@@ -12,18 +13,10 @@ import {
   markLost,
   notFound,
   scopeTroop,
-  systemChildren,
   tep,
 } from "./drive-files";
 import { allFolders, type FolderRow } from "./drive-folders";
-import {
-  canChangeFolder,
-  canManageInFolder,
-  canView,
-  cleanFileName,
-  cleanFolderName,
-  type Slot,
-} from "./drive-tree";
+import { canChangeFolder, canManageInFolder, canView } from "./drive-tree";
 import { load } from "./drive-view";
 import { parseId } from "./ids";
 import {
@@ -46,7 +39,7 @@ export const driveManage = new Hono<UnitEnv>();
 
 const FILE_MAX = 255;
 const FOLDER_MAX = 200;
-const key = (x: string) => x.normalize("NFC").toLocaleLowerCase("vi");
+const _key = (x: string) => x.normalize("NFC").toLocaleLowerCase("vi");
 
 const Page = (p: { c: Ctx; eyebrow?: string; title: string; children?: unknown }) => (
   <Layout title={p.title} loggedIn>
@@ -190,11 +183,11 @@ driveManage.post("/don-vi/:unit/tep/file/:id/doi-ten", async (c) => {
       />,
       400,
     );
-  if (!raw.trim()) return again("Nhập tên file.");
-  if (raw.trim().length > FILE_MAX) return again(`Tên dài tối đa ${FILE_MAX} ký tự.`);
+  const checked = fileNameCheck(raw);
+  if ("error" in checked) return again(checked.error);
   const conn = await connectionOf(c);
   if (conn?.status !== "ok") return driveFailed(c, new DriveLost(), here);
-  const name = cleanFileName(raw);
+  const name = checked.name;
   try {
     if (name !== file.name) await driveOf(c, conn).rename(file.driveId, name);
     await c.var.unit.tx.update(driveFile).set({ name }).where(eq(driveFile.id, file.id));
@@ -333,24 +326,19 @@ driveManage.post("/don-vi/:unit/tep/:folderId/doi-ten", async (c) => {
       />,
       400,
     );
-  if (!raw.trim()) return again("Nhập tên thư mục.");
-  if (raw.trim().length > FOLDER_MAX) return again(`Tên dài tối đa ${FOLDER_MAX} ký tự.`);
   const conn = await connectionOf(c);
   if (conn?.status !== "ok") return driveFailed(c, new DriveLost(), here);
-  const name = cleanFolderName(raw);
   try {
     await u.tx.select().from(driveFolder).for("update").where(eq(driveFolder.id, f.id)); // one rename at a time
-    const taken = [
-      ...rows.filter((x) => x.parentId === f.parentId && x.id !== f.id).map((x) => x.name),
-      ...(f.parentId
-        ? await systemChildren(
-            c,
-            (rows.find((x) => x.id === f.parentId)?.slot ?? null) as Slot | null,
-            rows.find((x) => x.id === f.parentId) ?? null,
-          ).then((l) => l.map((x) => x.name))
-        : []),
-    ];
-    if (taken.some((n) => key(n) === key(name))) return again("Đã có thư mục tên này.");
+    const checked = await folderNameCheck(
+      u,
+      rows,
+      rows.find((x) => x.id === f.parentId) ?? null,
+      raw,
+      f.id,
+    );
+    if ("error" in checked) return again(checked.error);
+    const name = checked.name;
     if (name !== f.name) await driveOf(c, conn).rename(f.driveId, name);
     await u.tx.update(driveFolder).set({ name }).where(eq(driveFolder.id, f.id));
     return c.redirect(here, 303);

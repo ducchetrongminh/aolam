@@ -48,7 +48,8 @@ export class FakeDrive {
       typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
     );
     const headers = new Headers(init.headers);
-    const body = init.body ? String(init.body) : "";
+    const body =
+      init.body instanceof Blob ? await init.body.text() : init.body ? String(init.body) : "";
     this.calls.push({ method: init.method ?? "GET", url: url.href, headers, body });
     const json = (o: unknown, status = 200, extra: Record<string, string> = {}) =>
       new Response(JSON.stringify(o), {
@@ -72,6 +73,29 @@ export class FakeDrive {
     if (f) return json({ error: { errors: [{ reason: f.reason ?? "" }] } }, f.status);
 
     const path = url.pathname;
+    if (path === "/upload/drive/v3/files" && url.searchParams.get("uploadType") === "multipart") {
+      // One-request upload (spec 017, AI upload): metadata part, then the bytes (ASCII in tests).
+      const m =
+        /^--(\S+)\r\n.*?\r\n\r\n(\{.*?\})\r\n--\1\r\ncontent-type: .*?\r\n\r\n([\s\S]*)\r\n--\1--$/s.exec(
+          body,
+        );
+      if (!m) return json({}, 400);
+      const meta = JSON.parse(m[2] as string) as {
+        name: string;
+        mimeType: string;
+        parents: string[];
+      };
+      const id = `f${++this.n}`;
+      this.items.set(id, {
+        id,
+        name: meta.name,
+        mimeType: meta.mimeType,
+        parents: meta.parents,
+        size: (m[3] as string).length,
+        trashed: false,
+      });
+      return json({ id });
+    }
     if (path === "/upload/drive/v3/files") {
       const meta = JSON.parse(body) as { name: string; mimeType: string; parents: string[] };
       const id = `f${++this.n}`;

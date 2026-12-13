@@ -32,7 +32,6 @@ describe("grantor left (K5)", () => {
   for (const [what, change] of [
     ["set to Đã nghỉ", `update member set status = 'inactive' where id = $1`],
     ["removed from the unit's accounts", `delete from account where member_id = $1`],
-    ["demoted from admin", `update account set is_admin = false where member_id = $1`],
   ] as const)
     it(`${what}: next call 401, connection marked left, and it stays dead`, async () => {
       await owner.query(change, [memberId]);
@@ -41,6 +40,14 @@ describe("grantor left (K5)", () => {
       await owner.query(`update member set status = 'active' where id = $1`, [memberId]);
       expect((await mcpCall(token, "ping")).status).toBe(401);
     });
+});
+
+describe("same rights as the grantor (ADR 0033)", () => {
+  it("a grantor demoted from admin is still an active Huynh trưởng: the connection lives", async () => {
+    await owner.query(`update account set is_admin = false where member_id = $1`, [memberId]);
+    expect((await mcpCall(token, "ping")).status).toBe(200);
+    expect(await reason()).toBeNull();
+  });
 });
 
 describe("unit closed and revoked", () => {

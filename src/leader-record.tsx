@@ -2,10 +2,12 @@ import { and, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { raw } from "hono/html";
+import { aiTouched } from "./ai-touch";
 import { BRANCH_LABEL } from "./create-unit";
 import { member } from "./db/schema";
 import { DATE_SCRIPT, DateField } from "./doan-sinh-form";
 import { btnPrimary, btnSecondary, Layout, notice, PageTitle } from "./layout";
+import { checkLeaderDates } from "./leader-actions";
 import { find, list, managerOrSelf, missing } from "./leaders";
 import { BRANCH_CODES } from "./levels";
 import { formatDate, parseInputDate, profileDateErrors, todayVN } from "./member-rules";
@@ -54,9 +56,12 @@ const ProfilePage = (p: {
   d: Dates;
   v: Profile;
   e: Record<string, string>;
+  ai?: boolean;
 }) => (
   <Layout title="Sửa lý lịch" loggedIn>
-    <PageTitle eyebrow={p.name}>Lý lịch</PageTitle>
+    <PageTitle eyebrow={p.name} ai={p.ai}>
+      Lý lịch
+    </PageTitle>
     {Object.keys(p.e).length > 0 && (
       <p role="alert" class={`${notice} mt-4 md:max-w-xl`}>
         Chưa lưu được. Hãy sửa các ô báo đỏ.
@@ -94,6 +99,7 @@ leaderRecord.get("/don-vi/:unit/huynh-truong/:id/ly-lich", async (c) => {
       d={{ birth: d(m.birthDate), joined: d(m.joinedOn), vow: d(m.vowOn) }}
       v={profileFromRow(m)}
       e={{}}
+      ai={await aiTouched(c.var.unit.tx, "member", l.id)}
     />,
   );
 });
@@ -109,22 +115,7 @@ leaderRecord.post("/don-vi/:unit/huynh-truong/:id/ly-lich", async (c) => {
     vow: clean(body.vow),
   };
   const v = profileFromBody(body);
-  const e: Record<string, string> = {};
-  const dates = {
-    birthDate: parseInputDate(d.birth),
-    joinedOn: parseInputDate(d.joined),
-    vowOn: parseInputDate(d.vow),
-  };
-  if (d.birth && !dates.birthDate) e.birth = "Ngày sinh chưa đúng. Hãy nhập dạng dd/mm/yyyy.";
-  if (d.joined && !dates.joinedOn) e.joined = "Ngày gia nhập chưa đúng. Hãy nhập dạng dd/mm/yyyy.";
-  if (d.vow && !dates.vowOn) e.vow = "Ngày phát nguyện chưa đúng. Hãy nhập dạng dd/mm/yyyy.";
-  const order = profileDateErrors(dates, todayVN());
-  for (const [k, key] of [
-    ["birthDate", "birth"],
-    ["joinedOn", "joined"],
-    ["vowOn", "vow"],
-  ] as const)
-    if (order[k] && !e[key]) e[key] = order[k];
+  const { e, dates } = checkLeaderDates(d);
   const prof = await profileCheck(c.var.unit.tx, v, l.id);
   Object.assign(e, prof.e);
   if (Object.keys(e).length > 0)

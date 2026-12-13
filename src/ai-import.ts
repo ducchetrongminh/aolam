@@ -104,6 +104,8 @@ function describeRow(r: PreviewRow, unit: UnitData, preview: Preview) {
 const previewIn = z.object({ rows: rowsSchema });
 export const previewImport: Tool<typeof previewIn> = {
   name: "preview_import",
+  group: "members",
+  level: "write",
   description:
     "Xem trước việc nhập tối đa 100 Đoàn sinh. Không ghi gì vào danh sách. Trả về preview_id: " +
     "sau khi người dùng đồng ý, gọi confirm_import với đúng các dòng này và preview_id.",
@@ -137,6 +139,8 @@ const confirmIn = z.object({
 });
 export const confirmImport: Tool<typeof confirmIn> = {
   name: "confirm_import",
+  group: "members",
+  level: "write",
   description:
     "Ghi các dòng đã xem trước vào danh sách. Chỉ khi người dùng đã đồng ý. Gửi lại đúng các dòng " +
     "của preview_import và preview_id. Dùng được một lần.",
@@ -148,8 +152,8 @@ export const confirmImport: Tool<typeof confirmIn> = {
     if (!stored) return refuse(REVIEW_AGAIN);
     const { preview, fp } = await classifyRows(ctx, args.rows);
     if (fp !== stored) return refuse(REVIEW_AGAIN);
-    const { added } = await commitImport(ctx.tx, ctx.unitId, preview);
-    return done(
+    const { added, ids } = await commitImport(ctx.tx, ctx.unitId, preview);
+    const result = done(
       {
         added,
         existing_skipped: preview.rows.filter((r) => r.status === "existing").length,
@@ -158,6 +162,11 @@ export const confirmImport: Tool<typeof confirmIn> = {
       },
       added,
     );
+    return {
+      ...result,
+      action: "import",
+      touched: ids.map((id) => ({ entity: "member" as const, id })),
+    };
   },
 };
 

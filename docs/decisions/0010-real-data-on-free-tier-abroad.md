@@ -64,5 +64,5 @@ dossiers are required, write them then; the content is in git history (PR #13 br
 
 ## Note, 12/12/2026 (spec 013)
 Unit files are kept in the unit's own Google Drive, not on the free tiers. The dossiers in
-`docs/legal/` must name Google Drive as a place where unit data lives (terms version 2026-12-12b
+`docs/legal/` must name Google Drive as a place where unit data lives (terms version 2026-12-12b, AI providers since 2026-12-13
 already does). The refresh token is stored encrypted (`DRIVE_TOKEN_KEY`, runbook).

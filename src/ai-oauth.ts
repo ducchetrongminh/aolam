@@ -5,6 +5,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
+import type { Scope } from "./ai-groups";
 import { type AppEnv, hash, newToken } from "./auth";
 import { type Db, withDb, withUnit } from "./db/client";
 import { account, member, position, troopAssignment } from "./db/schema";
@@ -83,7 +84,7 @@ export async function loadAuthorizeRequest(
 }
 
 /** Units where this email is an active manager: the only ones an AI may be connected to (Q2). */
-export async function managerUnits(
+export async function leaderUnits(
   db: Db,
   tokenHash: string,
   email: string,
@@ -92,18 +93,18 @@ export async function managerUnits(
     .rows as { kind: string; unit_id: number; unit_name: string }[];
   const out: { unitId: number; unitName: string }[] = [];
   for (const m of mine.filter((x) => x.kind === "member")) {
-    const id = await managerOf(db, m.unit_id, email);
+    const id = await leaderOf(db, m.unit_id, email);
     if (id) out.push({ unitId: m.unit_id, unitName: m.unit_name });
   }
   return out;
 }
 
-/** The person's member row in this unit if they are an active manager there, else null. */
-export async function managerOf(
+/** The person's member row in this unit if they are an active Huynh trưởng there (ADR 0033), else null. */
+export async function leaderOf(
   db: Db,
   unitId: number,
   email: string,
-): Promise<{ id: number; fullName: string } | null> {
+): Promise<{ id: number; fullName: string; isManager: boolean } | null> {
   return withUnit(db, unitId, async (tx) => {
     const me = (
       await tx
@@ -132,19 +133,20 @@ export async function managerOf(
       held.map((h) => h.kind),
       [...held.map((h) => h.troopId), ...given.map((g) => g.troopId)],
     );
-    return roles.isManager ? { id: me.id, fullName: me.fullName } : null;
+    return { id: me.id, fullName: me.fullName, isManager: roles.isManager };
   });
 }
 
-/** After the manager pressed "Đồng ý": a one-time code bound to unit, grantor and PKCE challenge. */
+/** After the Huynh trưởng pressed "Đồng ý": a one-time code bound to unit, grantor and PKCE challenge. */
 export async function grantCode(
   db: Db,
   email: string,
   unitId: number,
   req: AuthorizeRequest,
   resource: string,
+  scope: Scope,
 ): Promise<string | null> {
-  const memberId = (await managerOf(db, unitId, email))?.id;
+  const memberId = (await leaderOf(db, unitId, email))?.id;
   if (!memberId) return null;
   const code = newToken();
   const ok = await withUnit(
@@ -154,7 +156,8 @@ export async function grantCode(
       (
         await tx.execute(
           sql`select ai_code_issue(${await hash(code)}, ${req.client_id}, ${unitId}, ${memberId},
-            ${req.redirect_uri}, ${resource}, ${req.code_challenge}) as ok`,
+            ${req.redirect_uri}, ${resource}, ${req.code_challenge},
+            p_scope => ${JSON.stringify(scope)}::jsonb) as ok`,
         )
       ).rows[0]?.ok === true,
   );

@@ -20,6 +20,7 @@ import {
 } from "./layout";
 import { canEditMember, canManageStructure } from "./member-access";
 import { activeCounts, countInSquad, countInTroop, countOtherGender } from "./member-queries";
+import { NAME_MAX, nameTaken } from "./name-taken";
 import {
   addLabel,
   type Branch,
@@ -37,7 +38,6 @@ type Ctx = Context<UnitEnv>;
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 const collator = new Intl.Collator("vi");
 const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
-const NAME_MAX = 100;
 
 export const troops = new Hono<UnitEnv>();
 // Manager-only screens and posts (A3). Group create and rename check `canEditMember` for the
@@ -161,28 +161,6 @@ const desc = (t: { branch: string; gender: string }) =>
   `${BRANCH_LABEL[t.branch as Branch]} · ${GENDER_LABEL[t.gender as Gender]}`;
 
 /** Is `name` already used (ignoring case and extra spaces, like the unique index) in `scope`? */
-async function nameTaken(
-  tx: Tx,
-  table: typeof troop | typeof squad,
-  name: string,
-  exceptId?: number,
-  scope?: ReturnType<typeof eq>,
-) {
-  const norm = (v: ReturnType<typeof sql>) =>
-    sql`lower(regexp_replace(btrim(${v}), '[[:space:]]+', ' ', 'g'))`;
-  const rows = await tx
-    .select({ id: table.id })
-    .from(table)
-    .where(
-      and(
-        sql`${norm(sql`${table.name}`)} = ${norm(sql`${name}`)}`,
-        scope,
-        exceptId ? sql`${table.id} <> ${exceptId}` : undefined,
-      ),
-    );
-  return rows.length > 0;
-}
-
 // ---- Đoàn list and create ----
 
 troops.get("/don-vi/:unit/doan", async (c) => {

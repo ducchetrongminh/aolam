@@ -1,5 +1,6 @@
 // A fake AI app (like test/fake-drive.ts): registers, runs authorize with PKCE, exchanges the code.
 // It talks to the Hono app in-process. Real Claude, ChatGPT and Gemini are checked by hand (T8).
+import { GROUP_KEYS, type Scope } from "../src/ai-groups";
 import { challengeOf } from "../src/ai-oauth";
 import { app } from "../src/app";
 import { APP_URL } from "./helpers";
@@ -20,6 +21,9 @@ export const cookieOf = (res: Response) =>
 export async function loginAs(email: string): Promise<string> {
   return cookieOf(await call(`/dang-nhap-thu-nghiem?email=${encodeURIComponent(email)}`));
 }
+
+/** Every group on, read and write: what most tests connect with. */
+export const ALL_WRITE: Scope = Object.fromEntries(GROUP_KEYS.map((g) => [g, "write"]));
 
 export type Tokens = { access_token: string; refresh_token: string };
 
@@ -56,10 +60,16 @@ export class FakeAi {
   }
 
   /** Presses a button on the consent page: allow or deny. Returns the redirect back to the AI. */
-  async decide(cookie: string, unitId: number, decision: "allow" | "deny") {
+  async decide(
+    cookie: string,
+    unitId: number,
+    decision: "allow" | "deny",
+    scope: Scope = ALL_WRITE,
+  ) {
     const page = await this.open(cookie, { unit: String(unitId) });
     const csrf = /name="csrf" value="([0-9a-f]+)"/.exec(await page.text())?.[1] ?? "";
     const form = await this.authorizeQuery({ unit: String(unitId), csrf, decision });
+    for (const [g, level] of Object.entries(scope)) form.set(`g_${g}`, level);
     return call("/oauth/authorize", {
       method: "POST",
       headers: {
@@ -85,9 +95,9 @@ export class FakeAi {
     });
   }
 
-  /** The whole flow for a manager; returns the tokens. */
-  async connect(cookie: string, unitId: number): Promise<Tokens> {
-    const back = await this.decide(cookie, unitId, "allow");
+  /** The whole flow for a Huynh trưởng; returns the tokens. */
+  async connect(cookie: string, unitId: number, scope: Scope = ALL_WRITE): Promise<Tokens> {
+    const back = await this.decide(cookie, unitId, "allow", scope);
     const code = new URL(back.headers.get("location") as string).searchParams.get("code") as string;
     return (await (await this.token(code)).json()) as Tokens;
   }

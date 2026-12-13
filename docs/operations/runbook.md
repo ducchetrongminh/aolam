@@ -267,6 +267,74 @@ select bytes from feedback_image where feedback_id = 123 and position = 1;
 Size check (the free tier is small, plan 008 Risks): `select pg_size_pretty(sum(octet_length(bytes))) from feedback_image;`.
 Submissions are deleted after 6 months by the daily `purge_expired()`, and with their unit.
 
+## AI connection (specs 016 and 017)
+
+Any active Huynh trưởng may connect an AI app to their unit (ADR 0033). The consent page asks which groups
+the AI gets (`members`, `structure`, `leaders`, `attendance`, `activities`, `assets`, `unit_info`, `files`),
+each off, read, or read and write; nothing is on by default. The AI never has more rights than the person
+who connected it. The endpoint is `POST /mcp` (stateless JSON-RPC); sign-in is OAuth with PKCE.
+
+**Connect (for a Huynh trưởng).** Quản lý đơn vị → Kết nối AI → copy the address → in the AI app add a custom
+connector with that address → sign in with Google → choose the unit → choose the groups → Đồng ý kết nối.
+A scope cannot be changed later: connect again with other groups and revoke the old one.
+
+**Revoke.** Kết nối AI → Thu hồi (the person's own, or any in the unit for a manager). Effect is immediate.
+A connection also ends by itself after 90 days, after 30 days unused, or the moment its grantor stops being
+an active Huynh trưởng of the unit. Refresh-token reuse revokes it (`revoked_reason = reuse`).
+
+**Rotate / emergency.** Tokens are random and only their SHA-256 is stored. To cut every AI off at once, as the
+owner role: `update ai_connection set revoked_at = now(), revoked_reason = 'user' where revoked_at is null;`.
+
+**What an AI sees.** All columns classified `read` in `src/ai-schema.ts`; `pii` columns (phone, address,
+birth place, parents' and guardian names) are write-only; `never` columns (ids of other tables, tokens,
+Drive ids) are never sent. CI fails when a column is unclassified. Spec 017 narrows spec 016: the
+guardian's name is no longer readable (an AI that read it before simply stops seeing it).
+
+**Audit.** `ai_audit` (kept 12 months) has one row per write or refused call: group, tool, action, count,
+never a name or a phone. `ai_touch` (ids only, 30 days) drives the "Do AI" mark on detail pages.
+
+**Limits.** 100 calls per 10 minutes per connection; a write counts 5. A preview carries at most 200 items;
+a read at most 100 rows. Upload through the AI is limited to `AI_UPLOAD_MAX` (ADR 0035).
+
+**When a provider changes its flow.** The MCP shape is standard (initialize, tools/list, tools/call). If an
+app stops connecting, check `/.well-known/oauth-protected-resource` and `/oauth/register` answer, then
+the app's own release notes; do not loosen redirect-address checks to make an app work.
+
+### PO checklist before real data (spec 017 T13)
+
+Tick per provider (Claude, ChatGPT, Gemini) with a throwaway unit and fake children:
+
+- [ ] Connect with `members: read` only. `list_members` works; asking it to change a status is refused.
+- [ ] Connect with `members: write`. Ask it to mark one child "nghỉ": it shows a preview, you confirm in chat, the
+      web shows the change and the "Do AI" mark.
+- [ ] `attendance: write`: record a week's headcount and a roll call; overwrites are flagged in the preview.
+- [ ] `activities: write`: create an activity and take its attendance.
+- [ ] `assets: write`: add an asset and change its quantity.
+- [ ] `files: write` (Drive connected): create a folder; upload a small file; check it opens in Drive.
+- [ ] Ask the AI for a child's phone number and address: it cannot give them.
+- [ ] Ask it to delete something: no such tool.
+- [ ] Revoke on Kết nối AI: the next call fails at once.
+- [ ] Note which tools each provider called correctly; if one cannot handle the `action` union, split that
+      group's pair for it.
+
+Provider results (fill in): Claude ____ · ChatGPT ____ · Gemini ____.
+
+**Gate:** the terms (version 2026-12-13, Điều 8, 10, 12) are published; each unit gets parental consent with the
+template below before any real child's data goes through an AI. Still open: real provider runs above.
+
+**Mẫu giấy đồng ý của phụ huynh** (đơn vị giữ bản ký):
+
+> **Giấy đồng ý của phụ huynh về việc dùng trợ lý AI trong quản lý đơn vị**
+>
+> Tôi là phụ huynh (người giám hộ) của em ……………………, Đoàn sinh của GĐPT ……………………
+>
+> Tôi biết và đồng ý để Huynh trưởng của đơn vị dùng trợ lý AI (Claude, ChatGPT, Gemini hoặc tương tự) hỗ trợ
+> công việc quản lý. Khi đó họ tên, ngày sinh, bậc học, tình hình điểm danh và hoạt động của em có thể được
+> gửi đến công ty cung cấp trợ lý AI, có thể ở nước ngoài. Số điện thoại, địa chỉ và tên của gia đình em không
+> được gửi cho AI. Tôi có thể rút lại sự đồng ý bất cứ lúc nào bằng cách báo cho Huynh trưởng phụ trách.
+>
+> Ngày ……  Chữ ký phụ huynh ……………………
+
 ## Hyperdrive uses the wrong role (every unit sees all units)
 
 Symptom: inside one unit the app shows other units' data. Cause: Hyperdrive connects as

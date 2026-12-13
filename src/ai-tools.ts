@@ -2,15 +2,26 @@
 // role or position, approves a join, manages connections or exports (test: the names are fixed).
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { activityTools } from "./ai-activities";
+import { assetWrites, getAsset, listAssets } from "./ai-assets";
+import { attendanceTools } from "./ai-attendance";
 import { confirmMemberEdit, previewMemberEdit } from "./ai-edit";
+import { fileWrites, listFiles } from "./ai-files";
+import { allows, type Scope } from "./ai-groups";
 import { confirmImport, IMPORT_HELP, previewImport } from "./ai-import";
-import { AI_MEMBER_FIELDS, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
+import { getLeader, leaderWrites, listLeaders } from "./ai-leaders";
+import { needsWrite } from "./ai-level";
+import { getMember, listSquads, memberWrites, structureWrites } from "./ai-members";
+import { AI_MEMBER_FIELDS, columnsOf, memberView, WRITE_ONLY_FIELDS } from "./ai-schema";
 import { done, type Tool } from "./ai-types";
+import { getGuide, getUnit, unitWrites } from "./ai-unit";
+import { confirmUpload, previewUpload } from "./ai-upload";
 import { member, squad, troop } from "./db/schema";
 import { nameKey } from "./import-rows";
 import { compareNames, matchesQuery } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
 
+const snake = (k: string) => k.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`);
 const none = z.object({}).strict();
 const describeSchema: Tool<typeof none> = {
   name: "describe_schema",
@@ -23,6 +34,10 @@ const describeSchema: Tool<typeof none> = {
     done({
       readable_member_fields: AI_MEMBER_FIELDS,
       write_only_fields: WRITE_ONLY_FIELDS,
+      not_readable_columns: {
+        note: "Cột chứa dữ liệu cá nhân: AI không đọc được ở bất kỳ công cụ nào (sinh từ bảng phân loại cột).",
+        member: columnsOf("member", "pii").map(snake),
+      },
       write_only_note:
         "Ghi được khi nhập hoặc sửa nhưng không bao giờ đọc lại được; bản xem trước chỉ nói đã có giá trị hay chưa.",
       import: {
@@ -65,6 +80,7 @@ const describeSchema: Tool<typeof none> = {
 
 const listTroops: Tool<typeof none> = {
   name: "list_troops",
+  group: "members",
   description:
     "Danh sách Đoàn của đơn vị, mỗi Đoàn có các Đội/Chúng/Đàn và số Đoàn sinh đang sinh hoạt.",
   schema: none,
@@ -105,6 +121,7 @@ const listIn = z
   .strict();
 const listMembers: Tool<typeof listIn> = {
   name: "list_members",
+  group: "members",
   description:
     "Danh sách Đoàn sinh (không có số điện thoại, địa chỉ). Lọc theo Đoàn, tình trạng, tên.",
   schema: listIn,
@@ -137,24 +154,94 @@ export const TOOLS: Tool[] = [
   describeSchema,
   listTroops,
   listMembers,
+  getMember,
+  listSquads,
   previewImport,
   confirmImport,
   previewMemberEdit,
   confirmMemberEdit,
+  ...memberWrites,
+  ...structureWrites,
+  listAssets,
+  getAsset,
+  ...assetWrites,
+  getUnit,
+  getGuide,
+  ...unitWrites,
+  listLeaders,
+  getLeader,
+  ...leaderWrites,
+  listFiles,
+  ...fileWrites,
+  previewUpload,
+  confirmUpload,
+  ...attendanceTools,
+  ...activityTools,
 ] as unknown as Tool[];
 
 export const toolByName = (name: string) => TOOLS.find((t) => t.name === name);
 
+type Json = Record<string, unknown>;
+const variantsOf = (j: Json) =>
+  Array.isArray(j.oneOf)
+    ? (j.oneOf as Json[])
+    : Array.isArray(j.anyOf)
+      ? (j.anyOf as Json[])
+      : undefined;
+
+/**
+ * The write tools take a union on `action`. AI apps want a top-level `type: "object"`, so the union is
+ * flattened: every field of every action, `action` as an enum. The server still validates with the real
+ * union; `unionHelp` tells the AI which fields each action needs.
+ */
+function flattenUnion(j: Json): Json {
+  const vs = variantsOf(j);
+  if (!vs) return j;
+  const properties: Json = {};
+  const actions: string[] = [];
+  for (const v of vs) {
+    const props = (v.properties ?? {}) as Record<string, Json>;
+    for (const [k, def] of Object.entries(props)) {
+      if (k === "action") actions.push(String(def.const));
+      else if (!(k in properties)) properties[k] = def;
+    }
+  }
+  const everyone = vs.map((v) => (v.required ?? []) as string[]);
+  const common = (everyone[0] ?? []).filter((k) => everyone.every((r) => r.includes(k)));
+  return {
+    type: "object",
+    properties: { action: { type: "string", enum: actions }, ...properties },
+    required: [...new Set(["action", ...common])],
+  };
+}
+
+function unionHelp(j: Json): string {
+  const vs = variantsOf(j);
+  if (!vs) return "";
+  const lines = vs.map((v) => {
+    const props = (v.properties ?? {}) as Record<string, Json>;
+    const need = ((v.required ?? []) as string[]).filter(
+      (k) => k !== "action" && k !== "preview_id",
+    );
+    const opt = Object.keys(props).filter(
+      (k) => k !== "action" && k !== "preview_id" && !need.includes(k),
+    );
+    return `- ${String((props.action ?? {}).const)}: cần ${need.join(", ") || "(không)"}${opt.length ? `; tùy chọn ${opt.join(", ")}` : ""}`;
+  });
+  return `\nCác action:\n${lines.join("\n")}`;
+}
+
 /** What `tools/list` says: JSON Schema from the same zod schema that validates the call. */
-export function listTools() {
-  return TOOLS.map((t) => {
-    const { $schema: _drop, ...inputSchema } = z.toJSONSchema(t.schema, { io: "input" }) as Record<
+export function listTools(scope: Scope) {
+  return TOOLS.filter((t) => allows(scope, t.group, needsWrite(t))).map((t) => {
+    const { $schema: _drop, ...raw } = z.toJSONSchema(t.schema, { io: "input" }) as Record<
       string,
       unknown
     >;
+    const inputSchema = flattenUnion(raw);
     return {
       name: t.name,
-      description: t.description,
+      description: t.description + unionHelp(raw),
       inputSchema,
       annotations: t.write
         ? { readOnlyHint: false, destructiveHint: false, idempotentHint: false }

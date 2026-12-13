@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { raw } from "hono/html";
 import { activityLimit, ProfileActivities, profileActivities } from "./activity-profile";
+import { aiTouched } from "./ai-touch";
 import { BRANCH_LABEL } from "./create-unit";
 import { driveConnection, member, rollCall, squad, troop } from "./db/schema";
 import { parseId } from "./ids";
@@ -631,7 +632,9 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
     (await tx.select({ s: driveConnection.status }).from(driveConnection))[0]?.s === "ok";
   return c.html(
     <Layout title={m.fullName} loggedIn>
-      <PageTitle eyebrow={c.var.unit.unitName}>{m.fullName}</PageTitle>
+      <PageTitle eyebrow={c.var.unit.unitName} ai={await aiTouched(tx, "member", m.id)}>
+        {m.fullName}
+      </PageTitle>
       <p class="mt-2 flex flex-wrap gap-2">
         {m.status !== "active" && <span class={lozenge}>{STATUS_LABEL[m.status]}</span>}
         <span class={lozenge}>{m.vowOn ? "Chính thức" : "Chưa phát nguyện"}</span>

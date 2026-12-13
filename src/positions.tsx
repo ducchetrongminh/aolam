@@ -2,11 +2,13 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { activityLimit, ProfileActivities, profileActivities } from "./activity-profile";
+import { aiTouched } from "./ai-touch";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import { account, member, position, THUONG_VU, TRAINEE, troop, troopAssignment } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
+  AiMark,
   Avatar,
   btnOutline,
   btnPrimary,
@@ -17,6 +19,7 @@ import {
   linkBtn,
   lozenge,
 } from "./layout";
+import { leaderNameChange, mayEditLeader } from "./leader-actions";
 import {
   find,
   keepsManager,
@@ -227,7 +230,10 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
         <Avatar name={l.fullName} size="lg" />
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-2">
-            <h1 class="text-2xl font-extrabold tracking-tight">{l.fullName}</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight">
+              {l.fullName}
+              {(await aiTouched(u.tx, "member", l.id)) && <AiMark />}
+            </h1>
             <a href={`${here}?sua=ten`} class={`${linkBtn} -mt-2 -mr-3 flex-none`}>
               Sửa tên
             </a>
@@ -425,7 +431,7 @@ positions.get("/don-vi/:unit/huynh-truong/:id", async (c) => {
 });
 
 // Editing a name happens on the leader's page (`?sua=ten`); the old address leads there.
-const mayEdit = (c: Ctx, id: number) => c.var.unit.roles.isManager || id === c.var.unit.leader.id;
+const mayEdit = (c: Ctx, id: number) => mayEditLeader(c.var.unit.roles, id, c.var.unit.leader.id);
 const forbidden = (c: Ctx) =>
   c.html(
     <Page c={c} title="Không có quyền" back={list(c)}>
@@ -448,11 +454,9 @@ positions.post("/don-vi/:unit/huynh-truong/:id/sua", async (c) => {
   const body = await c.req.parseBody();
   const fullName = clean(body.fullName);
   const dharmaName = clean(body.dharmaName);
-  if (!fullName) return detail(c, l, { fullName, dharmaName, error: "Hãy nhập họ và tên." }, 400);
-  await c.var.unit.tx
-    .update(member)
-    .set({ fullName: fullName.slice(0, 200), dharmaName: dharmaName.slice(0, 200) || null })
-    .where(huynhTruong(l.id));
+  const change = leaderNameChange(fullName, dharmaName);
+  if ("error" in change) return detail(c, l, { fullName, dharmaName, error: change.error }, 400);
+  await c.var.unit.tx.update(member).set(change.set).where(huynhTruong(l.id));
   return c.redirect(`${list(c)}/${l.id}`, 303);
 });
 

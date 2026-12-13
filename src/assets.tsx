@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { aiTouched } from "./ai-touch";
 import {
   ASSET_KINDS,
   type AssetErrors,
@@ -11,6 +12,7 @@ import {
   parseAssetForm,
   parseQuantity,
 } from "./asset-rules";
+import { insertAsset, saveQuantity, updateAsset } from "./asset-write";
 import { asset, member, troop } from "./db/schema";
 import { parseId } from "./ids";
 import {
@@ -81,9 +83,11 @@ const writable = (c: Ctx, troops: Troop[]) => [
   ...troops.filter((t) => canEditAsset(c.var.unit.roles, t.id)),
 ];
 
-const Page = (p: { c: Ctx; title: string; wide?: boolean; children?: unknown }) => (
+const Page = (p: { c: Ctx; title: string; wide?: boolean; ai?: boolean; children?: unknown }) => (
   <Layout title={p.title} loggedIn wide={p.wide}>
-    <PageTitle eyebrow={p.c.var.unit.unitName}>{p.title}</PageTitle>
+    <PageTitle eyebrow={p.c.var.unit.unitName} ai={p.ai}>
+      {p.title}
+    </PageTitle>
     {p.children as never}
   </Layout>
 );
@@ -553,8 +557,9 @@ const FormPage = (p: {
   e: AssetErrors;
   back: string;
   extra?: unknown;
+  ai?: boolean;
 }) => (
-  <Page c={p.c} title={p.title}>
+  <Page c={p.c} title={p.title} ai={p.ai}>
     <form method="post" action={p.action} novalidate>
       <Field id="ten" label="Tên" error={p.e.name}>
         <input
@@ -687,16 +692,7 @@ assetRoutes.post("/don-vi/:unit/khi-manh/them", async (c) => {
       400,
     );
   const v = parsed.values;
-  await c.var.unit.tx.insert(asset).values({
-    unitId: c.var.unit.unitId,
-    troopId: v.troopId,
-    name: v.name,
-    kind: v.kind,
-    quantity: v.quantity,
-    location: v.location,
-    note: v.note,
-    savedBy: c.var.unit.leader.id,
-  });
+  await insertAsset(c.var.unit.tx, c.var.unit.unitId, c.var.unit.leader.id, v);
   return c.redirect(tabHref(c, v.troopId, ""), 303);
 });
 
@@ -716,6 +712,7 @@ assetRoutes.get("/don-vi/:unit/khi-manh/:id", async (c) => {
     <FormPage
       c={c}
       title="Sửa khí mãnh"
+      ai={await aiTouched(c.var.unit.tx, "asset", r.id)}
       action={`${list(c)}/${r.id}`}
       options={writable(c, troops)}
       f={{
@@ -766,19 +763,7 @@ assetRoutes.post("/don-vi/:unit/khi-manh/:id", async (c) => {
     );
   const v = parsed.values;
   if (!canEditAsset(c.var.unit.roles, v.troopId)) return forbidden(c); // moving into a Thuộc về they may not write
-  await c.var.unit.tx
-    .update(asset)
-    .set({
-      troopId: v.troopId,
-      name: v.name,
-      kind: v.kind,
-      quantity: v.quantity,
-      location: v.location,
-      note: v.note,
-      savedBy: c.var.unit.leader.id,
-      savedAt: new Date(),
-    })
-    .where(eq(asset.id, r.id));
+  await updateAsset(c.var.unit.tx, r.id, c.var.unit.leader.id, v);
   return c.redirect(tabHref(c, v.troopId, ""), 303);
 });
 
@@ -796,10 +781,7 @@ assetRoutes.post("/don-vi/:unit/khi-manh/:id/so-luong", async (c) => {
       ? Math.max(0, r.quantity + Number(step))
       : parseQuantity(body.so_luong);
   if (next === undefined || next > 1_000_000) return c.redirect(tabHref(c, r.troopId, ""), 303);
-  await c.var.unit.tx
-    .update(asset)
-    .set({ quantity: next, savedBy: c.var.unit.leader.id, savedAt: new Date() })
-    .where(eq(asset.id, r.id));
+  await saveQuantity(c.var.unit.tx, r.id, c.var.unit.leader.id, next);
   return c.redirect(tabHref(c, r.troopId, ""), 303);
 });
 

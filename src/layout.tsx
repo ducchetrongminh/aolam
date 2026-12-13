@@ -96,7 +96,22 @@ export const NavRow = (p: { href: string; count?: number; children: Child }) => 
   </a>
 );
 
-export const PageTitle = (p: { eyebrow?: string; plain?: boolean; children?: Child }) => (
+/** The "Do AI" mark (spec 017 W5): shown beside the title of a record an AI created or changed lately. */
+export const AiMark = () => (
+  <span
+    class="ml-2 inline-block rounded-md bg-violet-100 px-2 py-0.5 align-middle text-base font-semibold text-violet-900"
+    title="Dòng này do AI tạo hoặc sửa trong 30 ngày qua, sau khi một Huynh trưởng xác nhận"
+  >
+    Do AI
+  </span>
+);
+
+export const PageTitle = (p: {
+  eyebrow?: string;
+  plain?: boolean;
+  ai?: boolean;
+  children?: Child;
+}) => (
   <div>
     {p.eyebrow && (
       <p class={`text-sm font-semibold text-brand-700 ${p.plain ? "" : "uppercase tracking-wide"}`}>
@@ -105,6 +120,7 @@ export const PageTitle = (p: { eyebrow?: string; plain?: boolean; children?: Chi
     )}
     <h1 class="text-3xl font-bold leading-tight tracking-tight md:text-4xl text-stone-900">
       {p.children}
+      {p.ai && <AiMark />}
     </h1>
   </div>
 );
