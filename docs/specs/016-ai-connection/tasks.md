@@ -23,10 +23,10 @@ approved by the PO and the phone/laptop screenshot review (shown in the session,
   recorded — covers N1, N2, N3, N4, N5, Q5
 - [x] T6 Edit tools: `validateMemberChange` extracted from `doan-sinh-form.tsx`; `preview_member_edit`,
   `confirm_member_edit` with old → new diff and optimistic check — covers S1, S2
-- [ ] T7 Terms and consent: agent drafts the change to `/dieu-khoan` (AI provider as a recipient, user-chosen
-  provider, outside Vietnam) and the parental consent template; PO approves the wording; spec 010 guide
+- [x] T7 Terms and consent: agent drafts the change to `/dieu-khoan` (AI provider as a recipient, user-chosen
+  provider, outside Vietnam); no parental consent template (units own it, PO 12/12/2026); PO approves the wording; spec 010 guide
   article "Dùng trợ lý AI" — no code AC; gate for real data
-- [ ] T8 Real-client check and runbook: `docs/operations/runbook.md` section (connect, revoke, rotate,
+- [x] T8 Real-client check and runbook: `docs/operations/runbook.md` section (connect, revoke, rotate,
   what to do when a provider changes its flow) and the PO checklist for Claude, ChatGPT, Gemini (connect,
   list, import a fixture file, edit, revoke); Playwright e2e of the page and consent screen — covers G1;
   records which AIs passed

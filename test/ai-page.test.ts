@@ -54,6 +54,19 @@ describe("K1: who sees the page", () => {
     ])
       expect(html).toContain(s);
   });
+  it("each AI has its own needs and numbered steps naming the real menu labels", async () => {
+    const html = await (await get(page(), await loginAs(MANAGER))).text();
+    for (const s of [
+      "Add custom connector",
+      "Automatic registration (DCR)",
+      "Add custom MCP server",
+      "Connect to an MCP server",
+    ])
+      expect(html).toContain(s);
+    expect(html).not.toContain("Hướng dẫn đang được thử");
+    expect(html).not.toContain("list the troops");
+    expect(html).toContain("Đặt tên là tên đơn vị: ");
+  });
   it("a Huynh trưởng who is not a manager opens it and sees only their own connections (ADR 0033)", async () => {
     const res = await get(page(), await loginAs(PLAIN));
     expect(res.status).toBe(200);

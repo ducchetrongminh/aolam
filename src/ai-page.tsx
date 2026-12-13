@@ -131,17 +131,45 @@ const mark = { live: "✓ ", soon: "⚠ ", dead: "" };
 
 const COPY = `<script>(function(){var b=document.getElementById("sao-chep");if(!b||!navigator.clipboard)return;b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Đã sao chép"})})})();</script>`;
 
-const STEPS: { ai: string; steps: string[] }[] = [
+const stepsFor = (unitName: string): { ai: string; steps: string[] }[] => [
   {
     ai: "Claude",
     steps: [
-      "Mở Claude, vào Cài đặt › Kết nối.",
-      "Chọn Thêm kết nối tùy chỉnh, dán địa chỉ ở trên.",
-      "Đăng nhập, chọn đơn vị, bấm Đồng ý.",
+      "Sao chép địa chỉ ở trên.",
+      "Mở claude.ai/customize/connectors (hoặc bấm tên bạn › Customize › Connectors).",
+      "Bấm + Add, rồi Add custom connector.",
+      "Dán địa chỉ vừa sao chép, bấm Continue. Tên kết nối cứ để Claude tự điền.",
+      "Ở mục Sign-in method chọn OAuth. Nếu hỏi cách đăng ký, chọn Automatic registration (DCR). Không cần nhập mã nào khác. Bấm Add.",
+      "Bấm Connect. Cửa sổ Áo Lam mở ra: đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
+      "Mở cuộc trò chuyện mới, bấm dấu + ở góc dưới bên trái › Connectors, bật kết nối vừa thêm.",
+      'Thử: gõ "liệt kê các Đoàn trong đơn vị". Thấy danh sách là kết nối xong.',
     ],
   },
-  { ai: "ChatGPT", steps: [] },
-  { ai: "Gemini", steps: [] },
+  {
+    ai: "ChatGPT",
+    steps: [
+      "Sao chép địa chỉ ở trên.",
+      "Vào chatgpt.com, mở Plugins, bấm dấu +, chọn Add custom MCP server.",
+      `Đặt tên là tên đơn vị: ${unitName}. Ô Connection: dán địa chỉ.`,
+      "Phần xác thực (Authentication) chọn OAuth.",
+      "Đọc cảnh báo, tích I understand and want to continue, bấm Create as a plugin. ChatGPT liệt kê các công cụ tìm thấy.",
+      "Bấm kết nối, cửa sổ Áo Lam mở ra: đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
+      "Mở cuộc trò chuyện mới, gõ @ rồi chọn plugin vừa tạo. Mỗi tin nhắn cần dùng Áo Lam đều phải @ lại.",
+      `Thử: gõ "@${unitName} liệt kê các Đoàn trong đơn vị". Khi AI muốn ghi dữ liệu, ChatGPT có thể hỏi xác nhận; đọc bản xem trước rồi mới đồng ý.`,
+    ],
+  },
+  {
+    ai: "Gemini",
+    steps: [
+      "Sao chép địa chỉ ở trên.",
+      "Vào gemini.google.com. Bấm biểu tượng menu (hai gạch ngang) ở góc trái trên, chọn Customize.",
+      "Bấm dấu +. Màn hình Connect to an MCP server hiện ra.",
+      "Dán địa chỉ vào ô MCP Server URL, bấm Next.",
+      "Làm theo màn hình: cửa sổ Áo Lam mở ra, đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
+      "Mở cuộc trò chuyện mới, gõ @ rồi chọn ứng dụng vừa thêm.",
+      'Thử: sau khi chọn ứng dụng, gõ "liệt kê các Đoàn trong đơn vị". Muốn ngắt: vào lại Customize, mở ứng dụng và ngắt kết nối.',
+    ],
+  },
 ];
 
 aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
@@ -205,20 +233,21 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
             </button>
           </div>
           <div class="mt-5 grid gap-2">
-            {STEPS.map((s, i) => (
-              <details open={i === 0} class="rounded-xl border border-stone-200">
+            {stepsFor(u.unitName).map((s, i) => (
+              <details open={i === 0} class="min-w-0 rounded-xl border border-stone-200">
                 <summary class="min-h-12 cursor-pointer px-4 py-3 font-semibold">{s.ai}</summary>
-                {s.steps.length > 0 ? (
-                  <ol class="list-decimal space-y-1 pb-4 pl-9 pr-4 text-stone-700">
+                <div class="space-y-3 break-words px-4 pb-4 text-stone-700">
+                  <ol class="list-decimal space-y-1 pl-5">
                     {s.steps.map((t) => (
                       <li>{t}</li>
                     ))}
                   </ol>
-                ) : (
-                  <p class="px-4 pb-4 text-stone-700">
-                    Hướng dẫn đang được thử với {s.ai}. Cách dán địa chỉ giống Claude.
+                  <p class="text-sm">
+                    Tên nút có thể đổi theo từng thời điểm. Không thấy đúng tên thì tìm mục gần
+                    giống. Kết nối xong, nhớ vào lại trang này để xem nhật ký và Thu hồi khi không
+                    dùng nữa.
                   </p>
-                )}
+                </div>
               </details>
             ))}
           </div>
