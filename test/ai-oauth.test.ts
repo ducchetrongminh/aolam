@@ -114,14 +114,28 @@ describe("registration", () => {
     });
     expect(many.status).toBe(400);
     expect((await call("/oauth/register", { method: "POST", body: "{" })).status).toBe(400);
-    const secret = await call("/oauth/register", {
+    const noCode = await call("/oauth/register", {
+      method: "POST",
+      body: JSON.stringify({ redirect_uris: [CB], grant_types: ["implicit"] }),
+    });
+    expect(noCode.status).toBe(400);
+  });
+  it("accepts what Gemini-style clients ask for and answers with the public client it is", async () => {
+    const res = await call("/oauth/register", {
       method: "POST",
       body: JSON.stringify({
-        redirect_uris: [CB],
-        token_endpoint_auth_method: "client_secret_basic",
+        client_name: "Gemini",
+        redirect_uris: ["https://oauth-redirect.googleusercontent.com/r/abc"],
+        token_endpoint_auth_method: "client_secret_post",
+        grant_types: ["authorization_code", "refresh_token", "urn:other"],
+        response_types: ["code"],
+        scope: "mcp",
+        application_type: "web",
       }),
     });
-    expect(secret.status).toBe(400);
+    expect(res.status).toBe(201);
+    const b = (await res.json()) as Reg;
+    expect(b.token_endpoint_auth_method).toBe("none");
   });
   it("strips markup from the client name shown on the consent page (K2)", async () => {
     const { body } = await register(CB, "<b>Evil</b>\u0000 AI");

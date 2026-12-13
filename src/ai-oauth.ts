@@ -203,9 +203,12 @@ const redirectUri = z
 const registration = z.object({
   client_name: z.string().max(100).optional(),
   redirect_uris: z.array(redirectUri).min(1).max(10),
-  token_endpoint_auth_method: z.literal("none").optional(),
-  grant_types: z.array(z.enum(["authorization_code", "refresh_token"])).optional(),
-  response_types: z.array(z.literal("code")).optional(),
+  // RFC 7591 §3.2.1: the server may answer with values it supports instead of the requested ones.
+  // Gemini and others ask for client_secret_*; every client here is public (PKCE), so the answer is
+  // always "none" and the token endpoint ignores any secret sent.
+  token_endpoint_auth_method: z.string().max(100).optional(),
+  grant_types: z.array(z.string().max(100)).max(20).optional(),
+  response_types: z.array(z.string().max(100)).max(20).optional(),
 });
 // Control characters and angle brackets never reach a page: the name is shown on the consent screen.
 const cleanName = (s: string | undefined) =>
@@ -229,6 +232,10 @@ aiOauth.post("/oauth/register", async (c) => {
       "invalid_redirect_uri",
       "Cần 1–10 địa chỉ https, không có # hay tên đăng nhập.",
     );
+  if (p.data.grant_types && !p.data.grant_types.includes("authorization_code"))
+    return oauthError("invalid_client_metadata", "Cần grant_types có authorization_code.");
+  if (p.data.response_types && !p.data.response_types.includes("code"))
+    return oauthError("invalid_client_metadata", "Cần response_types có code.");
   const clientId = newToken().slice(0, 32);
   const name = cleanName(p.data.client_name);
   const ok = await withDb(
@@ -271,7 +278,13 @@ aiOauth.post("/oauth/token", async (c) => {
   if (len > 10_000) return oauthError("invalid_request", "Quá dài.");
   const form = await c.req.parseBody();
   const s = (k: string) => (typeof form[k] === "string" ? (form[k] as string) : "");
-  const clientId = s("client_id");
+  // client_secret_basic: client_id comes in the Authorization header (the secret is ignored).
+  const basic = /^Basic\s+(\S+)$/i.exec(c.req.header("authorization") ?? "")?.[1];
+  let fromHeader = "";
+  try {
+    fromHeader = basic ? decodeURIComponent(atob(basic).split(":")[0] ?? "") : "";
+  } catch {}
+  const clientId = s("client_id") || fromHeader;
   if (!clientId || clientId.length > 100)
     return oauthError("invalid_client", "Thiếu client_id.", 401);
   if (s("resource") && s("resource") !== resourceOf(c))
