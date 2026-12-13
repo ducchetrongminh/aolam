@@ -31,7 +31,8 @@ async function login(email: string): Promise<string> {
   );
 }
 
-const strip = (h: string) => h.replace(/<a [^>]*>(Đăng nhập bằng Google|Đơn vị của tôi)<\/a>/g, "");
+const strip = (h: string) =>
+  h.replace(/<a [^>]*>(?:<svg.*?<\/svg>)?(Đăng nhập bằng Google|Đơn vị của tôi)<\/a>/gs, "");
 
 describe("intro page (spec 004)", () => {
   it("A1: logged out sees sections 1–7 and the Google button, not the unit button", async () => {
@@ -45,8 +46,8 @@ describe("intro page (spec 004)", () => {
       "Dữ liệu của đơn vị, chỉ của đơn vị",
       "Bắt đầu thế nào",
       "không phải sản phẩm chính thức",
-      "Về Áo Lam",
-      "kho mã nguồn công khai",
+      "Điều khoản về dữ liệu",
+      "Mã nguồn mở",
     ])
       expect(h, t).toContain(t);
     expect(h).toContain('href="/dang-nhap/google"');

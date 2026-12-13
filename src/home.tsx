@@ -9,6 +9,8 @@ const TITLE = "Áo Lam: giữ danh sách và sổ sách cho đơn vị Gia Đìn
 const DESCRIPTION =
   "Áo Lam giúp Huynh trưởng giữ danh sách Đoàn sinh, điểm danh, tài sản và hồ sơ của đơn vị. Miễn phí, do cộng đồng làm ra.";
 
+const footLink =
+  "inline-flex min-h-12 items-center text-base text-stone-300 underline-offset-4 hover:text-white hover:underline";
 const h2 =
   "text-balance text-3xl font-extrabold leading-tight tracking-tight text-stone-900 md:text-4xl";
 const wrap = "mx-auto w-full max-w-6xl px-4 md:px-8";
@@ -17,6 +19,29 @@ const btn =
 const btnOnGreen = `${btn} bg-white text-brand-800 shadow-sm hover:bg-brand-50`;
 const btnGhostOnGreen = `${btn} border border-white/60 text-white hover:bg-white/10`;
 const btnGreen = `${btn} bg-brand-700 text-white hover:bg-brand-800`;
+const btnGoogle = `${btn} gap-3 border border-stone-300 bg-white text-stone-900 shadow-sm hover:bg-stone-50`;
+
+// Google's "G" (four colours), kept inline: no outside image (spec 004).
+const GoogleG = () => (
+  <svg viewBox="0 0 48 48" class="size-5 flex-none" aria-hidden="true">
+    <path
+      fill="#EA4335"
+      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+    />
+    <path
+      fill="#4285F4"
+      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+    />
+    <path
+      fill="#34A853"
+      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+    />
+  </svg>
+);
 
 // Line icons, 24px grid, drawn by `currentColor`; decorative (the card title says it).
 const Icon = (p: { paths: string[] }) => (
@@ -99,7 +124,7 @@ home.get("/", (c) => {
     </>
   );
   return c.html(
-    <Layout title="Trang chủ" loggedIn={loggedIn} footer bleed head={head}>
+    <Layout title="Trang chủ" loggedIn={loggedIn} bleed head={head}>
       <section class="relative overflow-hidden bg-linear-to-br from-brand-800 to-brand-700 text-white">
         <div
           aria-hidden="true"
@@ -126,7 +151,8 @@ home.get("/", (c) => {
                   Đơn vị của tôi
                 </a>
               ) : (
-                <a href="/dang-nhap/google" class={`${btnOnGreen} w-full md:w-auto`}>
+                <a href="/dang-nhap/google" class={`${btnGoogle} w-full md:w-auto`}>
+                  <GoogleG />
                   Đăng nhập bằng Google
                 </a>
               )}
@@ -154,10 +180,10 @@ home.get("/", (c) => {
         </div>
       </section>
 
-      <section class={`${wrap} py-14 md:py-20`}>
+      <section id="tinh-nang" class={`${wrap} scroll-mt-4 py-14 md:py-20`}>
         <h2 class={`${h2} max-w-2xl`}>Mọi việc của đơn vị, trong tầm tay</h2>
         <p class="mt-3 max-w-2xl text-lg text-stone-700">
-          Chỉ những việc đã làm được, dùng được ngay hôm nay.
+          Từ danh sách Đoàn sinh đến điểm danh, tài sản và hồ sơ: mọi thứ ở một chỗ.
         </p>
         <ul class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <li class="flex flex-col rounded-3xl bg-violet-950 p-6 text-white md:col-span-2 lg:row-span-2 lg:p-8">
@@ -245,7 +271,7 @@ home.get("/", (c) => {
         </ul>
       </section>
 
-      <section class="bg-brand-50 py-14 md:py-20">
+      <section id="bat-dau" class="scroll-mt-4 bg-brand-50 py-14 md:py-20">
         <div class={`${wrap} grid gap-10 md:grid-cols-2 md:items-center`}>
           <div>
             <h2 class={h2}>Dữ liệu của đơn vị, chỉ của đơn vị</h2>
@@ -279,7 +305,8 @@ home.get("/", (c) => {
                   Đơn vị của tôi
                 </a>
               ) : (
-                <a href="/dang-nhap/google" class={`${btnGreen} w-full md:w-auto`}>
+                <a href="/dang-nhap/google" class={`${btnGoogle} w-full md:w-auto`}>
+                  <GoogleG />
                   Đăng nhập bằng Google
                 </a>
               )}
@@ -288,19 +315,61 @@ home.get("/", (c) => {
         </div>
       </section>
 
-      <section class={`${wrap} py-12 text-base text-stone-600`}>
-        <h2 class="text-xl font-bold text-stone-900">Về Áo Lam</h2>
-        <p class="mt-2 max-w-2xl">
-          Áo Lam là dự án của cộng đồng, do các bạn tình nguyện vận hành, miễn phí.
-        </p>
-        <p class="mt-2 max-w-2xl">Mã nguồn mở, ai cũng xem được tại:</p>
-        <a
-          href={REPO_URL}
-          class="inline-flex min-h-12 items-center font-semibold text-brand-700 underline"
+      <footer class="bg-stone-900 text-stone-300">
+        <div
+          class={`${wrap} grid grid-cols-2 gap-x-6 gap-y-8 py-12 md:grid-cols-[2fr_1fr_1fr_1fr] md:gap-10`}
         >
-          kho mã nguồn công khai
-        </a>
-      </section>
+          <div class="col-span-2 md:col-span-1">
+            <p class="text-2xl font-extrabold text-white">Áo Lam</p>
+            <p class="mt-3 max-w-sm text-base">
+              Dự án của cộng đồng, do các bạn tình nguyện vận hành, miễn phí.
+            </p>
+            <p class="mt-3 max-w-sm text-base">
+              Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.
+            </p>
+          </div>
+          <nav aria-label="Sử dụng">
+            <h2 class="text-base font-bold text-white">Sử dụng</h2>
+            <ul class="mt-2">
+              <li>
+                <a href="#tinh-nang" class={footLink}>
+                  Tính năng
+                </a>
+              </li>
+              <li>
+                <a href="#bat-dau" class={footLink}>
+                  Bắt đầu thế nào
+                </a>
+              </li>
+              <li>
+                <a href="/huong-dan" class={footLink}>
+                  Hướng dẫn sử dụng
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <nav aria-label="Dữ liệu">
+            <h2 class="text-base font-bold text-white">Dữ liệu</h2>
+            <ul class="mt-2">
+              <li>
+                <a href="/dieu-khoan" class={footLink}>
+                  Điều khoản về dữ liệu
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <nav aria-label="Dự án">
+            <h2 class="text-base font-bold text-white">Dự án</h2>
+            <ul class="mt-2">
+              <li>
+                <a href={REPO_URL} class={footLink}>
+                  Mã nguồn mở
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </footer>
     </Layout>,
   );
 });
