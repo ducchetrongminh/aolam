@@ -100,13 +100,9 @@ const mark = { live: "✓ ", soon: "⚠ ", dead: "" };
 
 const COPY = `<script>(function(){var b=document.getElementById("sao-chep");if(!b||!navigator.clipboard)return;b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Đã sao chép"})})})();</script>`;
 
-const STEPS: { ai: string; need: string[]; steps: string[] }[] = [
+const STEPS: { ai: string; steps: string[] }[] = [
   {
     ai: "Claude",
-    need: [
-      "Tài khoản Claude (gói miễn phí cũng được, nhưng gói miễn phí chỉ thêm được 1 kết nối tùy chỉnh).",
-      "Làm trên máy tính, ở claude.ai.",
-    ],
     steps: [
       "Sao chép địa chỉ ở trên.",
       "Mở claude.ai/customize/connectors (hoặc bấm tên bạn › Customize › Connectors).",
@@ -120,11 +116,6 @@ const STEPS: { ai: string; need: string[]; steps: string[] }[] = [
   },
   {
     ai: "ChatGPT",
-    need: [
-      "Tính năng này của OpenAI hiện ghi cho gói Business, Enterprise hoặc Edu; gói cá nhân có thể chưa có. Không thấy mục thêm máy chủ MCP thì tài khoản của bạn chưa dùng được.",
-      "Trong gói Business, chỉ quản trị viên (admin) của ChatGPT mới thêm và đưa ra cho cả nhóm được.",
-      "Làm trên máy tính, ở chatgpt.com.",
-    ],
     steps: [
       "Sao chép địa chỉ ở trên.",
       "Vào chatgpt.com, mở Plugins, bấm dấu +, chọn Add custom MCP server.",
@@ -138,19 +129,14 @@ const STEPS: { ai: string; need: string[]; steps: string[] }[] = [
   },
   {
     ai: "Gemini",
-    need: [
-      "Từ 18 tuổi, dùng tài khoản Google cá nhân (tài khoản công việc hoặc trường học chưa dùng được).",
-      "Bật Hoạt động (History) trong Gemini; tắt thì không thêm được.",
-      "Chỉ có tiếng Anh. Chỉ thêm được trên máy tính, ở gemini.google.com; sau đó dùng được cả trên điện thoại.",
-    ],
     steps: [
       "Sao chép địa chỉ ở trên.",
-      "Vào gemini.google.com, bấm Settings ở dưới cùng, rồi Connected Apps. Không thấy thì bấm Personal Intelligence rồi Connected Apps.",
-      "Ở mục Custom apps, bấm Add a custom app.",
-      "Dán địa chỉ vào ô, bấm Next. Không cần nhập thêm mã nào.",
+      "Vào gemini.google.com. Bấm biểu tượng menu (hai gạch ngang) ở góc trái trên, chọn Customize.",
+      "Bấm dấu +. Màn hình Connect to an MCP server hiện ra.",
+      "Dán địa chỉ vào ô MCP Server URL, bấm Next.",
       "Làm theo màn hình: cửa sổ Áo Lam mở ra, đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
       "Mở cuộc trò chuyện mới, gõ @ rồi chọn ứng dụng vừa thêm.",
-      'Thử: gõ "@... list the troops in my unit". Muốn ngắt: Settings › Connected Apps › More details › Disconnect.',
+      'Thử: gõ "@... list the troops in my unit". Muốn ngắt: vào lại Customize, mở ứng dụng và ngắt kết nối.',
     ],
   },
 ];
@@ -216,14 +202,6 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
               <details open={i === 0} class="min-w-0 rounded-xl border border-stone-200">
                 <summary class="min-h-12 cursor-pointer px-4 py-3 font-semibold">{s.ai}</summary>
                 <div class="space-y-3 break-words px-4 pb-4 text-stone-700">
-                  <div>
-                    <p class="font-semibold">Cần có</p>
-                    <ul class="list-disc space-y-1 pl-5">
-                      {s.need.map((t) => (
-                        <li>{t}</li>
-                      ))}
-                    </ul>
-                  </div>
                   <ol class="list-decimal space-y-1 pl-5">
                     {s.steps.map((t) => (
                       <li>{t}</li>

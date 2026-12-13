@@ -60,8 +60,7 @@ describe("K1: who sees the page", () => {
       "Add custom connector",
       "Automatic registration (DCR)",
       "Add custom MCP server",
-      "Connected Apps",
-      "Cần có",
+      "Connect to an MCP server",
     ])
       expect(html).toContain(s);
     expect(html).not.toContain("Hướng dẫn đang được thử");
