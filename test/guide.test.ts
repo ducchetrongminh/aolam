@@ -17,7 +17,6 @@ const SLUGS = [
   "sinh-hoat",
   "tro-ly-ai",
   "xuat-va-xoa-du-lieu",
-  "tro-ly-ai",
   "gop-y-bao-loi",
   "hoi-dap",
 ];
