@@ -139,7 +139,7 @@ const STEPS: { ai: string; need: string[]; steps: string[] }[] = [
   {
     ai: "Gemini",
     need: [
-      "Từ 18 tuổi, ở Hoa Kỳ, dùng tài khoản Google cá nhân (tài khoản công việc hoặc trường học chưa dùng được).",
+      "Từ 18 tuổi, dùng tài khoản Google cá nhân (tài khoản công việc hoặc trường học chưa dùng được).",
       "Bật Hoạt động (History) trong Gemini; tắt thì không thêm được.",
       "Chỉ có tiếng Anh. Chỉ thêm được trên máy tính, ở gemini.google.com; sau đó dùng được cả trên điện thoại.",
     ],
