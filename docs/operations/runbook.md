@@ -267,8 +267,21 @@ Tick per provider (Claude, ChatGPT, Gemini) with a throwaway unit and fake child
 
 Provider results (fill in): Claude ____ · ChatGPT ____ · Gemini ____.
 
-**Gate:** terms wording and the parental-consent template (`docs/specs/017-ai-full-access/terms-draft.md`)
-must be approved and published before any real child's data goes through an AI.
+**Gate:** the terms (version 2026-12-13, Điều 8, 10, 12) are published; each unit gets parental consent with the
+template below before any real child's data goes through an AI. Still open: real provider runs above.
+
+**Mẫu giấy đồng ý của phụ huynh** (đơn vị giữ bản ký):
+
+> **Giấy đồng ý của phụ huynh về việc dùng trợ lý AI trong quản lý đơn vị**
+>
+> Tôi là phụ huynh (người giám hộ) của em ……………………, Đoàn sinh của GĐPT ……………………
+>
+> Tôi biết và đồng ý để Huynh trưởng của đơn vị dùng trợ lý AI (Claude, ChatGPT, Gemini hoặc tương tự) hỗ trợ
+> công việc quản lý. Khi đó họ tên, ngày sinh, bậc học, tình hình điểm danh và hoạt động của em có thể được
+> gửi đến công ty cung cấp trợ lý AI, có thể ở nước ngoài. Số điện thoại, địa chỉ và tên của gia đình em không
+> được gửi cho AI. Tôi có thể rút lại sự đồng ý bất cứ lúc nào bằng cách báo cho Huynh trưởng phụ trách.
+>
+> Ngày ……  Chữ ký phụ huynh ……………………
 
 ## Hyperdrive uses the wrong role (every unit sees all units)
 

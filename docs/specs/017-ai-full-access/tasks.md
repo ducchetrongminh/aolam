@@ -48,7 +48,7 @@ into a shared function (page tests unchanged) + read tools + the group's actions
   connect with a scope, read, preview a write, confirm, upload a small file, revoke; record which tools each
   provider calls correctly); spec 010 guide article updated — no code AC; gate for real data
 
-Build notes (PR, 2026-12-12): T13 stays unticked: the terms wording (`terms-draft.md`) needs the PO's approval and the
+Build notes (PR, 2026-12-12): T13 stays unticked: terms applied (version 2026-12-13, Điều 8/10/12; template in the runbook), PO to read the wording; the
 checklist in `docs/operations/runbook.md` needs real provider runs. Deviations: existing `preview_import` and
 `preview_member_edit` stay as their own tools (tests unchanged) beside the kit instead of moving onto it; the
 UI word for a group is "mục" (the repo rule keeps "nhóm" for Đội/Chúng/Đàn); `AI_UPLOAD_MAX` is 100 KB until

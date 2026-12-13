@@ -13,6 +13,7 @@ export const SUMMARY: string[] = [
   "Chỉ Huynh trưởng đang sinh hoạt của đơn vị thấy dữ liệu của đơn vị. Không bán, không quảng cáo.",
   "Ảnh và giấy tờ của đơn vị nằm trong Google Drive của chính đơn vị, không nằm trên máy chủ của dự án. Ứng dụng chỉ thấy những gì nó tạo ra ở đó.",
   "Đơn vị tự xin đồng ý của Đoàn sinh, phụ huynh và giữ bằng chứng.",
+  "Huynh trưởng có thể kết nối trợ lý AI của mình; dữ liệu AI đọc được gửi đến công ty cung cấp AI đó, có thể ở nước ngoài.",
   `Đơn vị đóng hoặc bị xóa thì dữ liệu mất hẳn trong tối đa 3 tháng. Liên hệ: ${CONTACT_EMAIL}.`,
 ];
 
@@ -95,6 +96,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
       "Hiện nay: Neon (cơ sở dữ liệu, Singapore), Cloudflare (chạy ứng dụng, mạng máy chủ toàn cầu), Google (đăng nhập, và Google Drive của đơn vị để lưu tệp), và nơi chạy sao lưu.",
       "Việc lưu và xử lý ở nước ngoài là một phần của dịch vụ này. Khi đồng ý điều khoản, đơn vị đồng ý việc đó.",
       "Dự án được thêm hoặc đổi nhà cung cấp, kể cả phần mềm phân tích dữ liệu, lưu trữ tệp, trí tuệ nhân tạo, với các điều kiện: chỉ để phục vụ mục đích ở Điều 4; nhà cung cấp phải có cam kết bảo mật tương đương và không dùng dữ liệu cho mục đích riêng của họ; dữ liệu nhạy cảm và dữ liệu trẻ em chỉ gửi cho bên có cam kết bằng văn bản; trang này được cập nhật và đơn vị được báo (Điều 14).",
+      "Trợ lý AI do Huynh trưởng chọn (Claude, ChatGPT, Gemini hoặc tương tự): một Huynh trưởng đang sinh hoạt có thể kết nối trợ lý AI của mình với ứng dụng và tự chọn các mục cho AI, xem hoặc xem và ghi: Đoàn sinh, Đội/Chúng/Đàn, Huynh trưởng, điểm danh, hoạt động, khí mãnh, thông tin đơn vị, thư mục và tệp Drive. Dữ liệu AI đọc (họ tên, ngày sinh, bậc, điểm danh, hoạt động…) được gửi đến công ty cung cấp AI đó, có thể ở ngoài Việt Nam. Số điện thoại, địa chỉ, nơi sinh, tên cha mẹ và tên người giám hộ chỉ được ghi vào ứng dụng, không gửi cho AI. AI không xóa, không đổi chức vụ, không duyệt người vào, không xuất dữ liệu; mọi việc ghi đều có bản xem trước và cần Huynh trưởng xác nhận. Mỗi kết nối kéo dài tối đa 90 ngày và thu hồi được bất cứ lúc nào.",
       "Ngoài các bên trên, dữ liệu chỉ đến: người được đơn vị cho phép, đơn vị khi xuất ra, và cơ quan nhà nước có thẩm quyền theo luật.",
     ],
   },
@@ -116,6 +118,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
       "Giữ an toàn tài khoản Google dùng để đăng nhập; không cho người khác dùng.",
       "Không nhập dữ liệu của người khác khi chưa có đồng ý hợp lệ.",
       "Không dùng ứng dụng để thu thập dữ liệu trái phép, vượt quyền, hay cho mục đích ngoài sinh hoạt của đơn vị.",
+      "Chỉ kết nối trợ lý AI và chỉ bật mục cho AI khi đơn vị đã có sự đồng ý của phụ huynh (hoặc của Đoàn sinh người lớn) về việc dữ liệu được gửi đến công ty cung cấp AI, theo Điều 12.",
       "Tôn trọng quyền riêng tư của Đoàn sinh và phụ huynh; không chia sẻ dữ liệu ra ngoài đơn vị khi chưa được phép.",
     ],
   },
@@ -135,6 +138,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
       "Đơn vị tự xin đồng ý trước khi nhập dữ liệu vào ứng dụng và tự giữ bằng chứng (ai đồng ý, lúc nào, nội dung gì).",
       "Cần đồng ý của: Đoàn sinh người lớn; cha mẹ hoặc người giám hộ của Đoàn sinh là trẻ em, và cho chính họ tên, số điện thoại của mình; với trẻ từ đủ 7 tuổi, cả của trẻ.",
       "Khi xin đồng ý, đơn vị nói rõ: dữ liệu gồm những gì và dùng để làm gì; việc sinh hoạt GĐPT và pháp danh là dữ liệu nhạy cảm; dữ liệu được lưu và xử lý ở nước ngoài; người đồng ý được rút lại bất cứ lúc nào.",
+      "Dùng trợ lý AI (Điều 8) cần đồng ý riêng: nói rõ họ tên, ngày sinh, bậc học, điểm danh và hoạt động có thể được gửi đến công ty cung cấp AI, có thể ở nước ngoài; số điện thoại, địa chỉ và tên của gia đình không gửi cho AI; rút lại được bất cứ lúc nào bằng cách báo Huynh trưởng phụ trách. Mẫu giấy: docs/operations/runbook.md.",
       "Ảnh, giấy tờ và dữ liệu thêm sau này cần đồng ý riêng, nêu đúng loại dữ liệu và mục đích.",
       "Người không đồng ý hoặc rút lại đồng ý: đơn vị không nhập dữ liệu của người đó, hoặc xóa khỏi ứng dụng.",
       "Cha mẹ hoặc người giám hộ thực hiện quyền của con mình bằng cách liên hệ đơn vị.",
