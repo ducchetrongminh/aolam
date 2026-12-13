@@ -146,7 +146,7 @@ that set the 100-row limit in plan 003).
   content; writes need a preview the person's AI app asks them to approve; no destructive tool exists.
 - **Open client registration can be spammed.** Capped number of unused clients, purged after 24 hours,
   nothing grants access until a manager consents.
-- **Children's data reaches an AI provider chosen by the Huynh trưởng.** Terms and parental consent
+- **Children's data reaches an AI provider chosen by the Huynh trưởng.** Terms
   text change first (T7); the consent page says it; no real data before the PO accepts the new text
   (ADR 0010's gate, extended).
 - **Workers free CPU (10 ms).** One query set per call like a page; the 100-row import limit stays;

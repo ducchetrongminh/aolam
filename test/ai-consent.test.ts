@@ -142,3 +142,27 @@ describe("consent decision", () => {
     expect((await owner.query(`select 1 from ai_auth_code`)).rowCount).toBe(0);
   });
 });
+
+describe("token endpoint with client_secret_basic (Gemini-style)", () => {
+  it("takes client_id from the Basic header and ignores the secret", async () => {
+    const ai = await new FakeAi().register();
+    const cookie = await loginAs("boss@example.com");
+    const back = await ai.decide(cookie, a, "allow");
+    const code = new URL(back.headers.get("location") as string).searchParams.get("code") as string;
+    const res = await call("/oauth/token", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Basic ${btoa(`${ai.clientId}:ignored-secret`)}`,
+      },
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: CALLBACK,
+        code_verifier: ai.verifier,
+      }).toString(),
+    });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { access_token: string }).access_token).toBeTruthy();
+  });
+});

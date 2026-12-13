@@ -11,6 +11,7 @@ export const SUMMARY: string[] = [
   "Dữ liệu gồm Huynh trưởng, Đoàn sinh (phần lớn là trẻ em) và phụ huynh. Việc sinh hoạt GĐPT và pháp danh là dữ liệu nhạy cảm.",
   "Dữ liệu được lưu và xử lý ngoài Việt Nam (Singapore và các máy chủ của Cloudflare).",
   "Chỉ Huynh trưởng đang sinh hoạt của đơn vị thấy dữ liệu của đơn vị. Không bán, không quảng cáo.",
+  "Huynh trưởng quản lý có thể cho trợ lý AI của chính mình (Claude, ChatGPT, Gemini...) làm việc thay mặt họ. Khi đó dữ liệu đi qua nhà cung cấp AI do Huynh trưởng chọn, có thể ở ngoài Việt Nam; số điện thoại và địa chỉ chỉ ghi, không gửi cho AI.",
   "Ảnh và giấy tờ của đơn vị nằm trong Google Drive của chính đơn vị, không nằm trên máy chủ của dự án. Ứng dụng chỉ thấy những gì nó tạo ra ở đó.",
   "Đơn vị tự xin đồng ý của Đoàn sinh, phụ huynh và giữ bằng chứng.",
   `Đơn vị đóng hoặc bị xóa thì dữ liệu mất hẳn trong tối đa 3 tháng. Liên hệ: ${CONTACT_EMAIL}.`,
@@ -52,6 +53,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
     items: [
       "Để Huynh trưởng đăng nhập, vào đúng đơn vị, có quyền theo chức vụ.",
       "Để đơn vị quản lý sinh hoạt của mình: danh sách Huynh trưởng và Đoàn sinh, quá trình tu học, liên hệ phụ huynh, hồ sơ từng người để lưu trữ hoặc để trao cho chính người đó hay phụ huynh, giấy tờ và công văn của đơn vị, thống kê và báo cáo của chính đơn vị.",
+      "Để Huynh trưởng quản lý nhờ trợ lý AI của mình nhập và sửa danh sách Đoàn sinh, Huynh trưởng thay mặt họ (Điều 8a); AI chỉ làm được các việc ứng dụng cho phép và chỉ sau khi người đó đồng ý ở bước xem trước.",
       "Để vận hành, bảo mật, sao lưu, sửa lỗi và cải thiện ứng dụng.",
       "Dữ liệu không dùng cho quảng cáo, không bán, không dùng để huấn luyện mô hình cho mục đích ngoài đơn vị, không dùng để theo dõi hành vi cá nhân.",
       "Một mục đích mới nằm ngoài các mục trên chỉ được làm sau khi đơn vị đồng ý lại (Điều 14).",
@@ -94,8 +96,20 @@ export const SECTIONS: { title: string; items: string[] }[] = [
     items: [
       "Hiện nay: Neon (cơ sở dữ liệu, Singapore), Cloudflare (chạy ứng dụng, mạng máy chủ toàn cầu), Google (đăng nhập, và Google Drive của đơn vị để lưu tệp), và nơi chạy sao lưu.",
       "Việc lưu và xử lý ở nước ngoài là một phần của dịch vụ này. Khi đồng ý điều khoản, đơn vị đồng ý việc đó.",
+      "Trợ lý AI (Điều 8a): Huynh trưởng quản lý tự kết nối trợ lý AI của mình với đơn vị. Nhà cung cấp AI (vd. Anthropic, OpenAI, Google) do người đó chọn và là bên nhận dữ liệu; có thể ở ngoài Việt Nam. Dự án không ký hợp đồng với họ và không kiểm soát cách họ giữ dữ liệu.",
       "Dự án được thêm hoặc đổi nhà cung cấp, kể cả phần mềm phân tích dữ liệu, lưu trữ tệp, trí tuệ nhân tạo, với các điều kiện: chỉ để phục vụ mục đích ở Điều 4; nhà cung cấp phải có cam kết bảo mật tương đương và không dùng dữ liệu cho mục đích riêng của họ; dữ liệu nhạy cảm và dữ liệu trẻ em chỉ gửi cho bên có cam kết bằng văn bản; trang này được cập nhật và đơn vị được báo (Điều 14).",
       "Ngoài các bên trên, dữ liệu chỉ đến: người được đơn vị cho phép, đơn vị khi xuất ra, và cơ quan nhà nước có thẩm quyền theo luật.",
+    ],
+  },
+  {
+    title: "Điều 8a. Trợ lý AI",
+    items: [
+      "Chỉ người quản lý đơn vị kết nối được. Người đó cấp quyền ở màn hình đồng ý của ứng dụng, thu hồi bất cứ lúc nào, có hiệu lực ngay; kết nối tối đa 90 ngày, 30 ngày không dùng thì hết hạn.",
+      "AI chỉ được đọc các trường ứng dụng cho phép. Số điện thoại phụ huynh và địa chỉ chỉ ghi, không bao giờ gửi cho AI. AI không có cách xóa dữ liệu.",
+      "Khi AI nhập hoặc sửa dữ liệu, ứng dụng cho xem trước thay đổi và chỉ ghi sau khi người dùng đồng ý trong cuộc trò chuyện. Ứng dụng không thể tự biết người dùng đã đồng ý hay chưa, nên người dùng phải đọc kỹ bản xem trước. Mọi việc AI làm được ghi nhật ký, người quản lý xem được.",
+      "Dữ liệu mà AI đọc, và các tệp người dùng đưa cho AI (kể cả danh sách có số điện thoại, địa chỉ), nằm ở nhà cung cấp AI theo điều khoản và cài đặt của họ. Người dùng nên tắt tùy chọn cho phép dùng cuộc trò chuyện để huấn luyện mô hình, và xóa cuộc trò chuyện sau khi xong.",
+      "Chỉ dùng AI với dữ liệu của Đoàn sinh khi đơn vị đã xin đồng ý có nêu việc này (Điều 12). Nội dung trong tệp có thể chứa chỉ dẫn lạ; người dùng chỉ đồng ý bản xem trước khi thấy đúng ý mình.",
+      "Dự án không chịu trách nhiệm về cách nhà cung cấp AI dùng dữ liệu mà người dùng tự đưa cho họ, hay về lỗi do AI hiểu sai tệp mà người dùng đã đồng ý ở bước xem trước.",
     ],
   },
   {
@@ -134,7 +148,7 @@ export const SECTIONS: { title: string; items: string[] }[] = [
       "Phần lớn Đoàn sinh là trẻ em. Dự án xử lý dữ liệu của trẻ em vì lợi ích tốt nhất của trẻ và chỉ theo chỉ dẫn của đơn vị.",
       "Đơn vị tự xin đồng ý trước khi nhập dữ liệu vào ứng dụng và tự giữ bằng chứng (ai đồng ý, lúc nào, nội dung gì).",
       "Cần đồng ý của: Đoàn sinh người lớn; cha mẹ hoặc người giám hộ của Đoàn sinh là trẻ em, và cho chính họ tên, số điện thoại của mình; với trẻ từ đủ 7 tuổi, cả của trẻ.",
-      "Khi xin đồng ý, đơn vị nói rõ: dữ liệu gồm những gì và dùng để làm gì; việc sinh hoạt GĐPT và pháp danh là dữ liệu nhạy cảm; dữ liệu được lưu và xử lý ở nước ngoài; người đồng ý được rút lại bất cứ lúc nào.",
+      "Khi xin đồng ý, đơn vị nói rõ: dữ liệu gồm những gì và dùng để làm gì; việc sinh hoạt GĐPT và pháp danh là dữ liệu nhạy cảm; dữ liệu được lưu và xử lý ở nước ngoài; nếu đơn vị dùng trợ lý AI thì dữ liệu còn đến nhà cung cấp AI do Huynh trưởng chọn (Điều 8a); người đồng ý được rút lại bất cứ lúc nào.",
       "Ảnh, giấy tờ và dữ liệu thêm sau này cần đồng ý riêng, nêu đúng loại dữ liệu và mục đích.",
       "Người không đồng ý hoặc rút lại đồng ý: đơn vị không nhập dữ liệu của người đó, hoặc xóa khỏi ứng dụng.",
       "Cha mẹ hoặc người giám hộ thực hiện quyền của con mình bằng cách liên hệ đơn vị.",
