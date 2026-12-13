@@ -64,6 +64,8 @@ describe("K1: who sees the page", () => {
     ])
       expect(html).toContain(s);
     expect(html).not.toContain("Hướng dẫn đang được thử");
+    expect(html).not.toContain("list the troops");
+    expect(html).toContain("Đặt tên là tên đơn vị: ");
   });
   it("non-manager: 403 and no hint of the connections", async () => {
     const res = await get(page(), await loginAs(PLAIN));

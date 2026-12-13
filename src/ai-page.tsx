@@ -100,7 +100,7 @@ const mark = { live: "✓ ", soon: "⚠ ", dead: "" };
 
 const COPY = `<script>(function(){var b=document.getElementById("sao-chep");if(!b||!navigator.clipboard)return;b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Đã sao chép"})})})();</script>`;
 
-const STEPS: { ai: string; steps: string[] }[] = [
+const stepsFor = (unitName: string): { ai: string; steps: string[] }[] => [
   {
     ai: "Claude",
     steps: [
@@ -119,12 +119,12 @@ const STEPS: { ai: string; steps: string[] }[] = [
     steps: [
       "Sao chép địa chỉ ở trên.",
       "Vào chatgpt.com, mở Plugins, bấm dấu +, chọn Add custom MCP server.",
-      "Đặt tên (vd. Áo Lam). Ô Connection: dán địa chỉ.",
+      `Đặt tên là tên đơn vị: ${unitName}. Ô Connection: dán địa chỉ.`,
       "Phần xác thực (Authentication) chọn OAuth.",
       "Đọc cảnh báo, tích I understand and want to continue, bấm Create as a plugin. ChatGPT liệt kê các công cụ tìm thấy.",
       "Bấm kết nối, cửa sổ Áo Lam mở ra: đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
       "Mở cuộc trò chuyện mới, gõ @ rồi chọn plugin vừa tạo. Mỗi tin nhắn cần dùng Áo Lam đều phải @ lại.",
-      'Thử: gõ "@Áo Lam liệt kê các Đoàn trong đơn vị". Khi AI muốn ghi dữ liệu, ChatGPT có thể hỏi xác nhận; đọc bản xem trước rồi mới đồng ý.',
+      `Thử: gõ "@${unitName} liệt kê các Đoàn trong đơn vị". Khi AI muốn ghi dữ liệu, ChatGPT có thể hỏi xác nhận; đọc bản xem trước rồi mới đồng ý.`,
     ],
   },
   {
@@ -136,7 +136,7 @@ const STEPS: { ai: string; steps: string[] }[] = [
       "Dán địa chỉ vào ô MCP Server URL, bấm Next.",
       "Làm theo màn hình: cửa sổ Áo Lam mở ra, đăng nhập Google, chọn đơn vị, đọc kỹ rồi bấm Đồng ý.",
       "Mở cuộc trò chuyện mới, gõ @ rồi chọn ứng dụng vừa thêm.",
-      'Thử: gõ "@... list the troops in my unit". Muốn ngắt: vào lại Customize, mở ứng dụng và ngắt kết nối.',
+      'Thử: sau khi chọn ứng dụng, gõ "liệt kê các Đoàn trong đơn vị". Muốn ngắt: vào lại Customize, mở ứng dụng và ngắt kết nối.',
     ],
   },
 ];
@@ -198,7 +198,7 @@ aiPage.get("/don-vi/:unit/ket-noi-ai", async (c) => {
             </button>
           </div>
           <div class="mt-5 grid gap-2">
-            {STEPS.map((s, i) => (
+            {stepsFor(u.unitName).map((s, i) => (
               <details open={i === 0} class="min-w-0 rounded-xl border border-stone-200">
                 <summary class="min-h-12 cursor-pointer px-4 py-3 font-semibold">{s.ai}</summary>
                 <div class="space-y-3 break-words px-4 pb-4 text-stone-700">
