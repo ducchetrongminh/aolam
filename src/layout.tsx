@@ -144,6 +144,8 @@ export function Layout(props: {
   loggedIn?: boolean;
   footer?: boolean;
   wide?: boolean; // tables use the full width
+  bleed?: boolean; // the page draws its own full-width sections (intro home, spec 004)
+  head?: Child; // extra <head> tags (share-preview meta of the intro home)
   children?: Child;
 }) {
   const unit = props.loggedIn ? currentUnit() : undefined;
@@ -155,6 +157,7 @@ export function Layout(props: {
         <meta name="theme-color" content="#ffffff" />
         <title>{props.title} · Áo Lam</title>
         <link rel="stylesheet" href="/app.css" />
+        {props.head}
       </head>
       <body class="flex min-h-screen flex-col bg-white text-lg text-stone-900 antialiased">
         <header class="border-b border-stone-200">
@@ -212,7 +215,11 @@ export function Layout(props: {
           </div>
         </header>
         <main
-          class={`mx-auto w-full ${props.wide ? "max-w-none" : "max-w-4xl"} flex-1 px-4 py-8 md:px-8 md:py-14`}
+          class={
+            props.bleed
+              ? "w-full flex-1"
+              : `mx-auto w-full ${props.wide ? "max-w-none" : "max-w-4xl"} flex-1 px-4 py-8 md:px-8 md:py-14`
+          }
         >
           {props.children}
         </main>

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { app } from "../src/app";
@@ -30,7 +31,8 @@ async function login(email: string): Promise<string> {
   );
 }
 
-const strip = (h: string) => h.replace(/<a [^>]*>(Đăng nhập bằng Google|Đơn vị của tôi)<\/a>/g, "");
+const strip = (h: string) =>
+  h.replace(/<a [^>]*>(?:<svg.*?<\/svg>)?(Đăng nhập bằng Google|Đơn vị của tôi)<\/a>/gs, "");
 
 describe("intro page (spec 004)", () => {
   it("A1: logged out sees sections 1–7 and the Google button, not the unit button", async () => {
@@ -38,14 +40,14 @@ describe("intro page (spec 004)", () => {
     const h = await res.text();
     expect(res.status).toBe(200);
     for (const t of [
-      "giữ danh sách cho đơn vị Gia Đình Phật Tử",
-      "Áo Lam giúp được gì",
-      "Dành cho ai",
-      "Dữ liệu của đơn vị mình",
+      "Sổ sách của đơn vị, để Áo Lam lo",
+      "Mọi việc của đơn vị, trong tầm tay",
+      "Các em Đoàn sinh và quý phụ huynh không cần đăng nhập",
+      "Dữ liệu của đơn vị, chỉ của đơn vị",
       "Bắt đầu thế nào",
       "không phải sản phẩm chính thức",
-      "Về Áo Lam",
-      "kho mã nguồn công khai",
+      "Điều khoản về dữ liệu",
+      "Mã nguồn mở",
     ])
       expect(h, t).toContain(t);
     expect(h).toContain('href="/dang-nhap/google"');
@@ -96,6 +98,33 @@ describe("intro page (spec 004)", () => {
     const urls = [...h.matchAll(/(?:href|src|srcset)="(https?:[^"]+)"/g)].map((m) => m[1]);
     expect(urls).toEqual(["https://github.com/ducchetrongminh/aolam"]);
     expect(res.headers.getSetCookie()).toEqual([]);
+  });
+
+  it("A12: a card for every feature, no animation or script", async () => {
+    const h = await (await call("/")).text();
+    for (const t of [
+      "Nhờ trợ lý AI làm giúp",
+      "Danh sách Đoàn sinh và Huynh trưởng",
+      "Nhập từ Excel hoặc CSV",
+      "Điểm danh hằng tuần và hoạt động",
+      "Khí mãnh của đơn vị",
+      "Lưu tệp trên Google Drive",
+      "Xuất hồ sơ và dữ liệu",
+      "Phân quyền theo chức vụ",
+    ])
+      expect(h, t).toContain(t);
+    expect(h).not.toMatch(/animate-|transition-transform|<script/);
+  });
+
+  it("A13: share preview is our own 1200x630 image, Vietnamese title and description", async () => {
+    const h = await (await call("/")).text();
+    expect(h).toContain('property="og:image" content="http://localhost/img/og-ao-lam.png"');
+    expect(h).toContain('property="og:image:width" content="1200"');
+    expect(h).toContain('property="og:image:height" content="630"');
+    expect(h).toMatch(/property="og:title" content="Áo Lam: [^"]+"/);
+    expect(h).toMatch(/property="og:description" content="[^"]{20,}"/);
+    const png = readFileSync("public/img/og-ao-lam.png");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
   it("A11: no word 'nhóm'", async () => {
