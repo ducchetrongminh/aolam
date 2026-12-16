@@ -1,7 +1,7 @@
 # Spec 018: Donate by QR code (Ủng hộ bằng mã QR)
 
-Trạng thái: Draft
-Phê duyệt: chưa
+Trạng thái: Approved
+Phê duyệt: 16/12/2026, PO yêu cầu lập plan sau khi trả lời hết câu hỏi mở; PR https://github.com/ducchetrongminh/aolam/pull/124
 Liên quan: spec 004 (trang chủ), spec 010 (hướng dẫn); `docs/constitution.md` IV, V, VI, IX; ADR 0010.
 
 ## Tại sao
