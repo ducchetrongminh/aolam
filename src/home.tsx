@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Child } from "hono/jsx";
 import type { AppEnv } from "./auth";
+import { DonateCard } from "./donate";
 import { Layout } from "./layout";
 
 export const REPO_URL = "https://github.com/ducchetrongminh/aolam";
@@ -315,6 +316,13 @@ home.get("/", (c) => {
         </div>
       </section>
 
+      <section id="ung-ho" class="scroll-mt-4 py-14 md:py-20">
+        <div class={wrap}>
+          <h2 class={`${h2} mb-8`}>Ủng hộ Áo Lam</h2>
+          <DonateCard compact />
+        </div>
+      </section>
+
       <footer class="bg-stone-900 text-stone-300">
         <div
           class={`${wrap} grid grid-cols-2 gap-x-6 gap-y-8 py-12 md:grid-cols-[2fr_1fr_1fr_1fr] md:gap-10`}
@@ -344,6 +352,11 @@ home.get("/", (c) => {
               <li>
                 <a href="/huong-dan" class={footLink}>
                   Hướng dẫn sử dụng
+                </a>
+              </li>
+              <li>
+                <a href="/ung-ho" class={footLink}>
+                  Ủng hộ
                 </a>
               </li>
             </ul>
