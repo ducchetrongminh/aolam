@@ -5,13 +5,12 @@ Phê duyệt: chưa
 Liên quan: spec 004 (trang chủ), spec 010 (hướng dẫn); `docs/constitution.md` IV, V, VI, IX; ADR 0010.
 
 ## Tại sao
-Ứng dụng miễn phí, do tình nguyện viên vận hành (spec 004). Chi phí duy trì (máy chủ, tên miền) do
-người làm tự trả. Người dùng muốn góp tiền ủng hộ phải hỏi riêng. Cần một chỗ rõ ràng, đơn giản để
+Ứng dụng miễn phí, do tình nguyện viên vận hành (spec 004). Người dùng muốn góp tiền ủng hộ phải hỏi riêng. Cần một chỗ rõ ràng, đơn giản để
 quét mã QR chuyển khoản ủng hộ chính ứng dụng.
 
 ## Cái gì
 Một mã QR ủng hộ cố định của chủ ứng dụng (một ảnh QR do PO cung cấp, là tệp của chính ứng dụng).
-Ủng hộ hoàn toàn tự nguyện, qua app ngân hàng của người ủng hộ; ứng dụng không xử lý tiền, không
+Ủng hộ hoàn toàn tự nguyện, không ràng buộc mục đích sử dụng tiền (PO, 16/12/2026), qua app ngân hàng của người ủng hộ; ứng dụng không xử lý tiền, không
 lưu thông tin người ủng hộ, không đòi hỏi gì để dùng tính năng khác.
 
 Nơi hiện (PO, 16/12/2026: trang chủ và một mục khác ở header):
@@ -23,8 +22,7 @@ Nơi hiện (PO, 16/12/2026: trang chủ và một mục khác ở header):
    có link chia sẻ qua Zalo.
 4. **Chân trang** (mọi trang có chân trang): liên kết "Ủng hộ" tới `/ung-ho`.
 
-Đề xuất thêm (PO chọn): liên kết ở trang Hướng dẫn; không đặt trong màn hình làm việc của đơn vị để
-không làm phiền Huynh trưởng khi đang dùng.
+Không đặt ở trang Hướng dẫn (PO, 16/12/2026) và không đặt trong màn hình làm việc của đơn vị.
 
 ## User stories
 - Là Huynh trưởng thấy ứng dụng hữu ích, tôi muốn quét mã QR để ủng hộ duy trì ứng dụng.
@@ -33,7 +31,7 @@ không làm phiền Huynh trưởng khi đang dùng.
 
 ## Tiêu chí chấp nhận
 - [ ] KHI mở `/` (đã hoặc chưa đăng nhập) THÌ thấy khối ủng hộ với ảnh QR, chữ thay thế (alt) tiếng
-  Việt, tên chủ tài khoản và ngân hàng.
+  Việt, tên chủ tài khoản (có trong ảnh).
 - [ ] KHI người đã đăng nhập mở menu "Khác ▾" THÌ có mục "Ủng hộ" dẫn tới `/ung-ho`.
 - [ ] KHI người chưa đăng nhập mở `/ung-ho` THÌ thấy trang với QR, không bị chuyển sang đăng nhập.
 - [ ] KHI trang có chân trang THÌ có liên kết "Ủng hộ" tới `/ung-ho`.
@@ -49,9 +47,7 @@ không làm phiền Huynh trưởng khi đang dùng.
 - QR theo đơn vị hoặc quyên góp theo đợt (PO chọn QR ủng hộ chính ứng dụng).
 - Sinh QR theo số tiền hay nội dung chuyển khoản.
 
-## Câu hỏi mở (PO trả lời trước khi phê duyệt)
-1. PO gửi ảnh QR (PNG) và tên chủ tài khoản, ngân hàng để hiện bằng chữ. Không ghi số tài khoản
-   nếu PO không muốn.
-2. Có thêm liên kết ở trang Hướng dẫn không?
-3. Câu kêu gọi: đề xuất "Áo Lam miễn phí, do tình nguyện viên vận hành. Nếu thấy hữu ích, bạn có thể
-   góp một chút để duy trì máy chủ."
+## Câu hỏi mở
+Đã trả lời (PO, 16/12/2026): ảnh QR đã gửi; không thêm liên kết ở Hướng dẫn; câu kêu gọi không nêu mục
+đích dùng tiền. Câu kêu gọi đề xuất: "Áo Lam miễn phí, do tình nguyện viên vận hành. Nếu thấy hữu ích,
+bạn có thể ủng hộ tác giả bằng cách quét mã QR bên dưới. Hoàn toàn tự nguyện."
