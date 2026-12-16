@@ -607,10 +607,12 @@ export const studyLesson = pgTable(
 );
 
 export const DOC_KINDS = [
+  "report",
+  "plan",
+  "notice",
   "incoming",
   "outgoing",
   "minutes",
-  "plan",
   "decision",
   "other",
 ] as const;
@@ -619,7 +621,7 @@ export type DocKind = (typeof DOC_KINDS)[number];
 export const DOC_STATUSES = ["draft", "active", "archived"] as const;
 export type DocStatus = (typeof DOC_STATUSES)[number];
 
-/** Sổ Văn thư (công văn đến/đi, biên bản, kế hoạch, quyết định theo Đoàn hoặc cả đơn vị). */
+/** Sổ Văn thư (báo cáo, kế hoạch, thông báo, văn thư đến/đi, biên bản cuộc họp). */
 export const troopDocument = pgTable(
   "troop_document",
   {
@@ -646,10 +648,88 @@ export const troopDocument = pgTable(
     index("troop_document_troop_date").on(t.unitId, t.troopId, t.issuedOn),
     check(
       "troop_document_kind",
-      sql`${t.kind} in ('incoming', 'outgoing', 'minutes', 'plan', 'decision', 'other')`,
+      sql`${t.kind} in ('report', 'notice', 'incoming', 'outgoing', 'minutes', 'plan', 'decision', 'other')`,
     ),
     check("troop_document_status", sql`${t.status} in ('draft', 'active', 'archived')`),
     check("troop_document_title", sql`char_length(btrim(${t.title})) > 0`),
+    isolation(t.unitId),
+  ],
+);
+
+export const FINANCE_BOOK_KINDS = ["main", "event"] as const;
+export type FinanceBookKind = (typeof FINANCE_BOOK_KINDS)[number];
+
+export const FINANCE_ENTRY_KINDS = ["income", "expense"] as const;
+export type FinanceEntryKind = (typeof FINANCE_ENTRY_KINDS)[number];
+
+export const FINANCE_CATEGORIES = [
+  "dues",
+  "donation",
+  "sponsor",
+  "activity",
+  "asset",
+  "food",
+  "other",
+] as const;
+export type FinanceCategory = (typeof FINANCE_CATEGORIES)[number];
+
+/** Sổ Thu chi: 1 sổ quỹ chính (Hiện còn) + các sổ sự kiện (Trại hè, Phật đản...) do Thủ quỹ mở. */
+export const financeBook = pgTable(
+  "finance_book",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    kind: text("kind", { enum: FINANCE_BOOK_KINDS }).notNull().default("event"),
+    openingBalance: integer("opening_balance").notNull().default(0),
+    note: text("note"),
+    isClosed: boolean("is_closed").notNull().default(false),
+    createdBy: integer("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("finance_book_kind", sql`${t.kind} in ('main', 'event')`),
+    check("finance_book_title", sql`char_length(btrim(${t.title})) > 0`),
+    uniqueIndex("finance_book_main_unique").on(t.unitId).where(sql`${t.kind} = 'main'`),
+    uniqueIndex("finance_book_unit_id_id").on(t.unitId, t.id),
+    isolation(t.unitId),
+  ],
+);
+
+/** Từng khoản Thu / Chi trong một sổ Thu chi. */
+export const financeEntry = pgTable(
+  "finance_entry",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    bookId: integer("book_id").notNull(),
+    entryOn: date("entry_on", { mode: "string" }).notNull(),
+    kind: text("kind", { enum: FINANCE_ENTRY_KINDS }).notNull(),
+    amount: integer("amount").notNull(),
+    description: text("description").notNull(),
+    category: text("category", { enum: FINANCE_CATEGORIES }).notNull().default("other"),
+    counterparty: text("counterparty"),
+    note: text("note"),
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.bookId],
+      foreignColumns: [financeBook.unitId, financeBook.id],
+    }).onDelete("cascade"),
+    index("finance_entry_book_date").on(t.unitId, t.bookId, t.entryOn),
+    check("finance_entry_kind", sql`${t.kind} in ('income', 'expense')`),
+    check("finance_entry_amount", sql`${t.amount} > 0`),
+    check("finance_entry_description", sql`char_length(btrim(${t.description})) > 0`),
+    check(
+      "finance_entry_category",
+      sql`${t.category} in ('dues', 'donation', 'sponsor', 'activity', 'asset', 'food', 'other')`,
+    ),
     isolation(t.unitId),
   ],
 );

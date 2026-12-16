@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { account, member, position, THUONG_VU, troop, troopAssignment } from "./db/schema";
+import { account, member, position, troop, troopAssignment } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
@@ -26,17 +26,13 @@ import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
 
-/** Active managers other than `exceptId`; a change that leaves none is refused (spec 002, P8). */
+/** Active system managers (Admin or Thư ký) other than `exceptId`; leaving none is refused. */
 export async function otherManagers(tx: Tx, exceptId: number): Promise<number> {
-  const kinds = sql.join(
-    THUONG_VU.map((k) => sql`${k}`),
-    sql`, `,
-  );
   const r = await tx.execute(sql`
     select count(*)::int as n from member m
     join account a on a.unit_id = m.unit_id and a.member_id = m.id
     where m.kind = 'huynh_truong' and m.status = 'active' and m.id <> ${exceptId}
-      and (a.is_admin or exists (select 1 from "position" p where p.member_id = m.id and p.kind in (${kinds})))`);
+      and (a.is_admin or exists (select 1 from "position" p where p.member_id = m.id and p.kind = 'secretary'))`);
   return Number(r.rows[0]?.n ?? 0);
 }
 

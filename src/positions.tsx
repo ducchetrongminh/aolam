@@ -352,8 +352,8 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
               )}
               {!keyRights && (
                 <p class="mt-3 text-base text-stone-600">
-                  Gia trưởng, Liên Đoàn trưởng, Thư ký và Quản trị viên chỉ do Gia trưởng, Liên Đoàn
-                  trưởng, Thư ký hoặc Quản trị viên gán, gỡ.
+                  Gia trưởng, Liên Đoàn trưởng, Thư ký và Quản trị viên chỉ do Thư ký hoặc Quản trị
+                  viên gán, gỡ.
                 </p>
               )}
               {canAdd && (
@@ -382,8 +382,8 @@ async function detail(c: Ctx, l: Leader, naming?: Naming, status = 200) {
           )}
           {!editing && !keyRights && holds.length > 0 && editable && (
             <p class="mt-3 text-base text-stone-600">
-              Gia trưởng, Liên Đoàn trưởng, Thư ký và Quản trị viên chỉ do Gia trưởng, Liên Đoàn
-              trưởng, Thư ký hoặc Quản trị viên gán, gỡ.
+              Gia trưởng, Liên Đoàn trưởng, Thư ký và Quản trị viên chỉ do Thư ký hoặc Quản trị viên
+              gán, gỡ.
             </p>
           )}
         </section>

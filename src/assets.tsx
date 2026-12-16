@@ -28,6 +28,7 @@ import {
   PageTitle,
 } from "./layout";
 import { canEditAsset } from "./member-access";
+import { matchesQuery } from "./member-rules";
 import type { UnitEnv } from "./unit";
 
 // Khí mãnh (spec 011, plan 011, ADR 0021). Every Huynh trưởng of the unit may view; adding,
@@ -73,7 +74,7 @@ async function loadAssets(c: Ctx, where?: ReturnType<typeof eq>): Promise<Row[]>
 
 const canEditAny = (c: Ctx) => {
   const r = c.var.unit.roles;
-  return r.isManager || r.troopsInCharge.length > 0;
+  return r.isTreasurer || r.troopsInCharge.length > 0;
 };
 /** The Thuộc về this person may write: Cả đơn vị (managers) and the Đoàn they may edit. */
 const writable = (c: Ctx, troops: Troop[]) => [
@@ -105,8 +106,8 @@ const forbidden = (c: Ctx) =>
   c.html(
     <Page c={c} title="Bạn không có quyền làm việc này">
       <p class="mt-3 text-stone-600">
-        Khí mãnh của cả đơn vị do Thường vụ, Quản trị viên sửa; khí mãnh của một Đoàn do Huynh
-        trưởng phụ trách Đoàn đó sửa. Hãy nhờ một trong số họ.
+        Khí mãnh của cả đơn vị do Thủ quỹ sửa; khí mãnh của một Đoàn do Huynh trưởng phụ trách Đoàn
+        đó sửa. Các chức vụ khác chỉ xem.
       </p>
       <a href={list(c)} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
         Quay lại
@@ -122,9 +123,12 @@ const Err = (p: { children?: string }) =>
     </p>
   ) : null;
 
-const tabHref = (c: Ctx, troopId: number | null, q: string) => {
+type TabScope = "all" | number | null;
+
+const tabHref = (c: Ctx, tab: TabScope, q: string) => {
   const p = new URLSearchParams();
-  if (troopId !== null) p.set("doan", String(troopId));
+  if (tab === null) p.set("doan", "don-vi");
+  else if (typeof tab === "number") p.set("doan", String(tab));
   if (q) p.set("q", q);
   const s = p.toString();
   return s ? `${list(c)}?${s}` : list(c);
@@ -136,28 +140,40 @@ const ListPage = (p: {
   c: Ctx;
   troops: Troop[];
   rows: Row[];
-  tab: number | null;
+  tab: TabScope;
   q: string;
   saved?: number;
   over?: Over;
 }) => {
   const { c, troops, rows, tab, q } = p;
   const roles = c.var.unit.roles;
-  const shown = groupAssets(filterAssets(rows, { troop: tab, q }));
-  const count = (id: number | null) => rows.filter((r) => r.troopId === id).length;
-  const u = c.var.unit;
-  const visibleTroops = u.activeTroop
-    ? troops.filter((t) => t.id === u.activeTroop?.id || t.id === tab)
-    : troops;
-  const tabs = u.activeTroop
-    ? [...visibleTroops, { id: null as number | null, name: "Cả đơn vị" }]
-    : [{ id: null as number | null, name: "Cả đơn vị" }, ...visibleTroops];
+  const filteredRows =
+    tab === "all"
+      ? rows.filter(
+          (r) => !q || matchesQuery(q, r.name, r.location, r.note, kindLabel(r.kind)),
+        )
+      : filterAssets(rows, { troop: tab, q });
+  const shown = groupAssets(filteredRows);
+  const count = (id: TabScope) =>
+    id === "all" ? rows.length : rows.filter((r) => r.troopId === id).length;
+  const troopNameById = new Map(troops.map((t) => [t.id, t.name]));
+  const tabs: { id: TabScope; name: string }[] = [
+    { id: "all", name: "Tổng hợp toàn đơn vị" },
+    { id: null, name: "Cả đơn vị" },
+    ...troops.map((t) => ({ id: t.id as TabScope, name: t.name })),
+  ];
   const canAdd = writable(c, troops).length > 0;
-  const editable = canEditAsset(roles, tab);
-  const addHref = `${list(c)}/them${tab === null ? "" : `?doan=${tab}`}`;
+  const editable = tab !== "all" && canEditAsset(roles, tab);
+  const addHref = `${list(c)}/them${typeof tab === "number" ? `?doan=${tab}` : ""}`;
   const errCount = p.over ? [...p.over.values()].filter((o) => Object.keys(o.e).length).length : 0;
+  const title =
+    tab === "all"
+      ? "Khí mãnh · Tổng hợp toàn đơn vị"
+      : tab === null
+        ? "Khí mãnh · Cả đơn vị"
+        : `Khí mãnh · ${troopNameById.get(tab) ?? ""}`;
   return (
-    <Page c={c} title="Khí mãnh" wide>
+    <Page c={c} title={title} wide>
       {p.saved !== undefined && (
         <p role="status" class={`${noticeOk} mt-4`}>
           {p.saved > 0 ? `Đã lưu ${p.saved} khí mãnh.` : "Không có gì thay đổi."}
@@ -171,7 +187,7 @@ const ListPage = (p: {
           <a
             href={tabHref(c, t.id, q)}
             aria-current={t.id === tab ? "page" : undefined}
-            class={`inline-flex min-h-10 flex-none items-center rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap ${
+            class={`inline-flex min-h-10 flex-none items-center justify-center text-center rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap ${
               t.id === tab
                 ? "border-brand-700 bg-brand-100 text-brand-800"
                 : "border-stone-300 text-stone-800 hover:bg-stone-50"
@@ -183,7 +199,8 @@ const ListPage = (p: {
       </nav>
       <div class="mt-3 flex flex-wrap items-center gap-2">
         <form method="get" action={list(c)} class="flex min-w-0 flex-1 gap-2">
-          {tab !== null && <input type="hidden" name="doan" value={tab} />}
+          {tab === null && <input type="hidden" name="doan" value="don-vi" />}
+          {typeof tab === "number" && <input type="hidden" name="doan" value={tab} />}
           <input
             type="search"
             name="q"
@@ -198,7 +215,9 @@ const ListPage = (p: {
         </form>
         {canAdd && (
           <a href={addHref} class={`${btnPrimary} w-full md:w-auto`}>
-            Thêm khí mãnh
+            {roles.isTreasurer && (tab === "all" || tab === null)
+              ? "+ Thêm khí mãnh đơn vị"
+              : "+ Thêm khí mãnh"}
           </a>
         )}
       </div>
@@ -217,7 +236,7 @@ const ListPage = (p: {
               <p class="mt-1">
                 {canAdd
                   ? "Ghi lại đơn vị có gì, bao nhiêu, cất ở đâu."
-                  : "Thường vụ hoặc Huynh trưởng phụ trách sẽ thêm."}
+                  : "Thủ quỹ (cả đơn vị) hoặc Huynh trưởng quản lý Đoàn sẽ thêm."}
               </p>
             </>
           ) : q ? (
@@ -231,14 +250,74 @@ const ListPage = (p: {
             <p>Chưa có khí mãnh nào ở đây.</p>
           )}
         </div>
+      ) : tab === "all" ? (
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+          <table class="w-full min-w-[46rem] border-collapse text-left text-base">
+            <thead>
+              <tr class="border-b border-stone-200 bg-stone-50 text-sm text-stone-600">
+                <th class="w-12 px-3 py-3 text-center font-semibold">STT</th>
+                <th class="min-w-44 px-3 py-3 font-semibold">Tên khí mãnh</th>
+                <th class="w-40 px-3 py-3 font-semibold">Thuộc về</th>
+                <th class="w-40 px-3 py-3 font-semibold">Loại</th>
+                <th class="w-24 px-3 py-3 text-right font-semibold">Số lượng</th>
+                <th class="min-w-36 px-3 py-3 font-semibold">Vị trí</th>
+                <th class="min-w-40 px-3 py-3 font-semibold">Ghi chú</th>
+                <th class="w-24 px-3 py-3 text-right font-semibold">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200">
+              {(() => {
+                let seq = 0;
+                return shown.flatMap((g) =>
+                  g.rows.map((r) => {
+                    seq += 1;
+                    const ownerLabel =
+                      r.troopId === null ? "Cả đơn vị" : (troopNameById.get(r.troopId) ?? "Đoàn");
+                    const rowEditable = canEditAsset(roles, r.troopId);
+                    return (
+                      <tr title={who(r)} class="hover:bg-stone-50/70">
+                        <td class="px-3 py-2.5 text-center tabular-nums text-stone-500">{seq}</td>
+                        <td class="px-3 py-2.5 font-semibold text-stone-900">{r.name}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                          <a
+                            href={tabHref(c, r.troopId, "")}
+                            class="inline-flex min-h-9 items-center justify-center rounded-lg bg-brand-50 px-2.5 py-1 text-center text-xs font-semibold text-brand-800 hover:bg-brand-100"
+                          >
+                            {ownerLabel}
+                          </a>
+                        </td>
+                        <td class="px-3 py-2.5 text-sm text-stone-700">{kindLabel(r.kind)}</td>
+                        <td class="px-3 py-2.5 text-right font-semibold tabular-nums">
+                          {r.quantity}
+                        </td>
+                        <td class="px-3 py-2.5 text-sm text-stone-700">{r.location || "—"}</td>
+                        <td class="px-3 py-2.5 text-sm text-stone-600">{r.note || "—"}</td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                          {rowEditable && (
+                            <a
+                              href={`${list(c)}/${r.id}`}
+                              class="inline-flex min-h-10 items-center justify-center rounded-lg px-2.5 text-center text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                            >
+                              Sửa
+                            </a>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  }),
+                );
+              })()}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <>
           {!editable && (
-            <p class="mt-3 text-stone-600">
+            <p class="mt-3 text-sm text-stone-600">
               Bạn chỉ xem được mục này.{" "}
               {tab === null
-                ? "Khí mãnh của cả đơn vị do Thường vụ, Quản trị viên sửa."
-                : "Khí mãnh của Đoàn do Huynh trưởng phụ trách Đoàn đó, Thường vụ hoặc Quản trị viên sửa."}
+                ? "Khí mãnh của cả đơn vị do Thủ quỹ sửa."
+                : "Khí mãnh của Đoàn do Huynh trưởng phụ trách Đoàn đó sửa."}
             </p>
           )}
           <div class="mt-3">
@@ -383,9 +462,12 @@ const Sheet = (p: {
 
 // ---- list ----
 
-function tabOf(troops: Troop[], v: unknown): number | null {
-  const id = parseId(clean(v));
-  return id && troops.some((t) => t.id === id) ? id : null;
+function tabOf(troops: Troop[], v: unknown): TabScope {
+  const s = clean(v);
+  if (s === "don-vi") return null;
+  if (!s || s === "tong") return "all";
+  const id = parseId(s);
+  return id && troops.some((t) => t.id === id) ? id : "all";
 }
 
 assetRoutes.get("/don-vi/:unit/khi-manh", async (c) => {
@@ -409,7 +491,10 @@ assetRoutes.post("/don-vi/:unit/khi-manh/luu", async (c) => {
   if (!canEditAny(c)) return forbidden(c);
   const body = await c.req.parseBody();
   const troops = await loadTroops(c);
-  const tab = tabOf(troops, body.doan);
+  const tab: number | null = (() => {
+    const t = tabOf(troops, body.doan);
+    return t === "all" ? null : t;
+  })();
   const q = clean(body.q).slice(0, 100);
   const ids = Object.keys(body)
     .map((k) => /^ten_(\d{1,9})$/.exec(k)?.[1])

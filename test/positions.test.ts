@@ -65,13 +65,15 @@ beforeEach(async () => {
 });
 
 describe("assign and remove (P1, P2, P7)", () => {
-  it("P1: a Thường vụ position makes the person a manager from the next request, and removing ends it", async () => {
+  it("P1: Thư ký position makes the person a manager from the next request, and removing ends it; LĐP stays read-only", async () => {
     const cookie = await login(PLAIN);
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(403);
     expect((await act(ADMIN, "plain", "deputy_head_leader", "gan")).status).toBe(303);
     expect(await kinds(id.plain as number)).toEqual(["deputy_head_leader"]);
+    expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(403);
+    expect((await act(ADMIN, "plain", "secretary", "gan")).status).toBe(303);
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(200);
-    expect((await act(ADMIN, "plain", "deputy_head_leader", "go")).status).toBe(303);
+    expect((await act(ADMIN, "plain", "secretary", "go")).status).toBe(303);
     expect((await get(`/don-vi/${A}/yeu-cau`, cookie)).status).toBe(403);
   });
 
@@ -90,8 +92,9 @@ describe("assign and remove (P1, P2, P7)", () => {
     expect((await act(PLAIN, "other", "head_leader", "gan")).status).toBe(303);
   });
 
-  it("the trainee position is given by any manager and carries no rights", async () => {
-    expect((await act(TREAS, "plain", "trainee_leader", "gan")).status).toBe(303);
+  it("the trainee position is given by Thư ký / admin and carries no rights; Thủ quỹ is refused", async () => {
+    expect((await act(TREAS, "plain", "trainee_leader", "gan")).status).toBe(403);
+    expect((await act(ADMIN, "plain", "trainee_leader", "gan")).status).toBe(303);
     expect((await get(`/don-vi/${A}/yeu-cau`, await login(PLAIN))).status).toBe(403);
   });
 
@@ -116,23 +119,22 @@ describe("who may change what (P3, P11)", () => {
     expect(await kinds(id.plain as number)).toEqual([]);
   });
 
-  it("P3: people without key rights cannot give themselves a position, page or post", async () => {
+  it("P3: non-managers (Thủ quỹ, Gia trưởng) cannot give themselves a position, page or post", async () => {
     for (const kind of ["deputy_head_leader", "trainee_leader"])
-      expect((await act(TREAS, "treas", kind, "gan")).status, kind).toBe(409);
+      expect((await act(TREAS, "treas", kind, "gan")).status, kind).toBe(403);
     expect(await kinds(id.treas as number)).toEqual(["treasurer"]);
     const html = await (
       await get(`/don-vi/${A}/huynh-truong/${id.treas}?sua=1`, await login(TREAS))
     ).text();
-    expect(html).toContain("Bạn không tự gán chức vụ cho chính mình được.");
     expect(html).not.toContain(">Gán<");
   });
 
-  it("P3: Gia trưởng, Liên Đoàn trưởng, Thư ký and admins may give themselves a position", async () => {
+  it("P3: Thư ký and admins may give themselves a position; Gia trưởng is read-only", async () => {
     expect((await act(ADMIN, "admin", "deputy_head_leader", "gan")).status).toBe(303);
     expect((await act(ADMIN, "admin", "head_leader", "gan")).status).toBe(303);
     expect(await kinds(id.admin as number)).toEqual(["deputy_head_leader", "head_leader"]);
-    expect((await act(HEAD, "head", "secretary", "gan")).status).toBe(303);
-    expect(await kinds(id.head as number)).toEqual(["secretary", "unit_head"]);
+    expect((await act(HEAD, "head", "secretary", "gan")).status).toBe(403);
+    expect(await kinds(id.head as number)).toEqual(["unit_head"]);
   });
 
   it("P11: a non-manager is refused the page and the post, by direct request", async () => {
@@ -156,11 +158,8 @@ describe("who may change what (P3, P11)", () => {
     expect(offered(forAdmin)).toEqual(
       ["admin", "deputy_head_leader", "head_leader", "secretary", "trainee_leader"].sort(),
     );
-    const forTreas = await (
-      await get(`/don-vi/${A}/huynh-truong/${id.plain}?sua=1`, await login(TREAS))
-    ).text();
-    expect(forTreas).toContain("chỉ do Gia trưởng");
-    expect(offered(forTreas)).toEqual(["deputy_head_leader", "trainee_leader"]); // no key roles
+    const forTreasRes = await get(`/don-vi/${A}/huynh-truong/${id.plain}?sua=1`, await login(TREAS));
+    expect(forTreasRes.status).toBe(403);
   });
 });
 
@@ -190,6 +189,7 @@ describe("single holder (P4)", () => {
   });
 
   it("two managers giving the same position at once: one wins", async () => {
+    await owner.query(`update account set is_admin = true where member_id = $1`, [id.head]);
     const [x, y] = await Promise.all([
       act(ADMIN, "plain", "secretary", "gan"),
       act(HEAD, "other", "secretary", "gan"),
@@ -231,19 +231,19 @@ describe("the last manager (P8, P9)", () => {
   });
 
   it("P8: allowed once another manager exists; removing a position counts too", async () => {
-    await act(ADMIN, "plain", "deputy_head_leader", "gan");
+    await act(ADMIN, "plain", "secretary", "gan");
     expect((await act(ADMIN, "admin", "admin", "go")).status).toBe(303);
-    // plain is now the only manager, through a position
-    const res = await act(PLAIN, "plain", "deputy_head_leader", "go");
+    // plain is now the only manager, through Thư ký position
+    const res = await act(PLAIN, "plain", "secretary", "go");
     expect(res.status).toBe(409);
-    expect(await kinds(id.plain as number)).toEqual(["deputy_head_leader"]);
+    expect(await kinds(id.plain as number)).toEqual(["secretary"]);
   });
 
   it("P9: the only manager is reminded on the unit home; with two, no reminder", async () => {
     const reminder = "Đơn vị chỉ có một người quản lý";
     const cookie = await login(ADMIN);
     expect(await (await get(`/don-vi/${A}/`, cookie)).text()).toContain(reminder);
-    await act(ADMIN, "plain", "deputy_head_leader", "gan");
+    await act(ADMIN, "plain", "secretary", "gan");
     expect(await (await get(`/don-vi/${A}/`, cookie)).text()).not.toContain(reminder);
     expect(await (await get(`/don-vi/${A}/`, await login(PLAIN))).text()).not.toContain(reminder);
   });

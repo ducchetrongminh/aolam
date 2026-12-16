@@ -90,12 +90,18 @@ describe("canEditAsset", () => {
   const r = (o: Partial<Roles>): Roles => ({
     isManager: false,
     canGrantKeyRoles: false,
+    isSecretary: false,
+    isTreasurer: false,
+    isLeadership: false,
+    isThuongVu: false,
     troopsInCharge: [],
     ...o,
   });
-  it("manager edits everything", () => {
-    expect(canEditAsset(r({ isManager: true }), null)).toBe(true);
-    expect(canEditAsset(r({ isManager: true }), 3)).toBe(true);
+  it("Thủ quỹ edits unit assets only; Thư ký / Leadership are read-only", () => {
+    expect(canEditAsset(r({ isTreasurer: true }), null)).toBe(true);
+    expect(canEditAsset(r({ isTreasurer: true }), 3)).toBe(false);
+    expect(canEditAsset(r({ isSecretary: true, isManager: true }), null)).toBe(false);
+    expect(canEditAsset(r({ isLeadership: true }), null)).toBe(false);
   });
   it("in charge edits only own Đoàn", () => {
     const x = r({ troopsInCharge: [2] });

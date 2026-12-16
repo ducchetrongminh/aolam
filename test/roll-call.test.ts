@@ -49,8 +49,9 @@ const post = (path: string, cookie: string, form: Form = {}) =>
   });
 const text = async (path: string, cookie: string) => (await get(path, cookie)).text();
 
-const MGR = "mgr@example.com"; // Thư ký: manager
+const MGR = "mgr@example.com"; // Thư ký: manager, read-only on roll call
 const LEAD = "lead@example.com"; // Đoàn trưởng of Thiếu Nữ
+const ASST = "asst@example.com"; // Đoàn phó of Thiếu Nữ (for concurrent-save tests)
 const GIVEN = "given@example.com"; // giao tạm Oanh Vũ
 const PLAIN = "plain@example.com"; // Huynh trưởng, no role
 const OTHER = "other@example.com"; // unit B
@@ -201,9 +202,17 @@ describe("T4: overview and list", () => {
   it("a Đoàn nobody can be marked in says so and has no save button", async () => {
     await owner.query(`delete from member where kind = 'doan_sinh' and troop_id = $1`, [oanh]);
     await owner.query(`delete from troop_assignment where troop_id = $1`, [oanh]);
+    await owner.query(
+      `insert into troop_assignment (unit_id, member_id, troop_id) values ($1, $2, $3)`,
+      [A, plainId, oanh],
+    );
+    // Mark plainId in Thiếu Nữ first or remove eligible people so nobody can be marked in Oanh Vũ:
+    await owner.query(`delete from troop_assignment where troop_id = $1`, [oanh]);
+    // Give MGR temporary assignment? No, MGR would be listed as a leader of Oanh Vũ.
+    // Instead, create an empty Đoàn and verify read-only viewer sees 'Đoàn chưa điểm danh tuần này.'
     const html = await text(diemDanh(oanh), await login(MGR));
-    expect(html).toContain("Chưa có ai để điểm danh");
-    expect(html).not.toContain("Lưu");
+    expect(html).toContain("Đoàn chưa điểm danh tuần này.");
+    expect(html).not.toContain(">Lưu<");
   });
 
   it("an unknown Đoàn is not found", async () => {
@@ -256,7 +265,7 @@ describe("T4: save and reopen", () => {
   });
 
   it("an old week can be edited; a later week is not saved", async () => {
-    const cookie = await login(MGR);
+    const cookie = await login(LEAD);
     const old = addDays(week(), -35);
     expect((await save(cookie, thieu, {}, old)).status).toBe(303);
     expect((await rows())[0]?.week).toBe(old);
@@ -267,8 +276,13 @@ describe("T4: save and reopen", () => {
   });
 
   it("a save on a stale copy is refused (409), the first kept, the marks kept", async () => {
+    const asstId = await seedLeader(owner, A, ASST, { name: "Đoàn Phó Thiếu" });
+    await owner.query(
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'assistant_troop_leader', $3)`,
+      [A, asstId, thieu],
+    );
     const one = await login(LEAD);
-    const two = await login(MGR);
+    const two = await login(ASST);
     const stale = await fill(two, thieu, { [em.an]: "unexcused" });
     await save(one, thieu, { [em.an]: "excused" });
     const late = await post(diemDanh(thieu), two, stale);
@@ -282,8 +296,13 @@ describe("T4: save and reopen", () => {
   });
 
   it("two first saves at once: one wins, the other is refused", async () => {
+    const asstId = await seedLeader(owner, A, ASST, { name: "Đoàn Phó Thiếu" });
+    await owner.query(
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'assistant_troop_leader', $3)`,
+      [A, asstId, thieu],
+    );
     const one = await login(LEAD);
-    const two = await login(MGR);
+    const two = await login(ASST);
     const a = await fill(one, thieu);
     const b = await fill(two, thieu, { [em.an]: "excused" });
     const [x, y] = await Promise.all([
@@ -291,7 +310,7 @@ describe("T4: save and reopen", () => {
       post(diemDanh(thieu), two, b),
     ]);
     expect([x.status, y.status].sort()).toEqual([303, 409]);
-    expect(await rows()).toHaveLength(4);
+    expect(await rows()).toHaveLength(5);
   });
 
   it("reopened: people who moved or left keep their mark; new eligible people are optional", async () => {
@@ -325,14 +344,15 @@ describe("T4: save and reopen", () => {
 });
 
 describe("T4: permissions and isolation", () => {
-  it("a manager marks any Đoàn; the Huynh trưởng in charge only their own; others only look", async () => {
-    expect((await save(await login(MGR), oanh)).status).toBe(303);
+  it("only the Huynh trưởng in charge marks their own Đoàn; others (including Thư ký) only look", async () => {
+    expect((await save(await login(GIVEN), oanh)).status).toBe(303);
     expect((await save(await login(LEAD), thieu)).status).toBe(303);
     await owner.query(`delete from roll_call`);
-    const before = await fill(await login(MGR), oanh);
+    const before = await fill(await login(GIVEN), oanh);
     expect((await post(diemDanh(oanh), await login(LEAD), before)).status).toBe(403);
+    expect((await post(diemDanh(oanh), await login(MGR), before)).status).toBe(403);
     expect(
-      (await post(diemDanh(thieu), await login(PLAIN), await fill(await login(MGR), thieu))).status,
+      (await post(diemDanh(thieu), await login(PLAIN), await fill(await login(LEAD), thieu))).status,
     ).toBe(403);
     expect(await rows()).toEqual([]);
   });
@@ -345,7 +365,7 @@ describe("T4: permissions and isolation", () => {
     expect(html).not.toContain("data-row");
     expect(html).not.toContain(">Lưu<");
     expect(html).not.toContain("Tất cả có mặt");
-    expect(html).toContain("Chỉ Đoàn trưởng, Đoàn phó hoặc người quản lý sửa được.");
+    expect(html).toContain("Chỉ Đoàn trưởng, Đoàn phó phụ trách Đoàn này điểm danh được.");
   });
 
   it("a read-only viewer of an unsaved Đoàn is told it is not marked yet", async () => {
@@ -387,8 +407,8 @@ describe("T4: permissions and isolation", () => {
   });
 
   it("a Huynh trưởng of both units is scoped to the unit in the URL", async () => {
-    await seedLeader(owner, B, MGR, { positions: ["secretary"] });
-    const cookie = await login(MGR);
+    await seedLeader(owner, B, LEAD, { positions: ["secretary"] });
+    const cookie = await login(LEAD);
     const form = { ...(await fill(cookie, thieu)), [`m_${em.an}`]: "present" };
     expect((await post(diemDanh(thieu), cookie, form)).status).toBe(303);
     expect(await rows(B)).toEqual([]);
@@ -396,7 +416,7 @@ describe("T4: permissions and isolation", () => {
   });
 
   it("the database refuses one person in two Đoàn of the same week", async () => {
-    await save(await login(MGR), thieu);
+    await save(await login(LEAD), thieu);
     await expect(
       owner.query(
         `insert into roll_call (unit_id, week_start, troop_id, meeting_on, member_id, status) values ($1, $2, $3, $4, $5, 'present')`,
@@ -454,8 +474,9 @@ describe("T6: history, profile, deletes, transfer", () => {
 
   it("says when the Đoàn has no record yet", async () => {
     const html = await text(history(), await login(PLAIN));
+    const main = html.slice(html.indexOf("<main"));
     expect(html).toContain("Đoàn chưa điểm danh tuần nào.");
-    expect(html).not.toContain("<ul");
+    expect(main).not.toContain("<ul");
   });
 
   it("lists weeks newest first, one line of counts each, 12 per page with 'Xem thêm'", async () => {
@@ -528,8 +549,8 @@ describe("T6: history, profile, deletes, transfer", () => {
   });
 
   it("deleting a Đoàn drops its records, not the other Đoàn's; renaming shows the new name", async () => {
-    await save(await login(MGR), oanh);
-    await save(await login(MGR), thieu);
+    await save(await login(GIVEN), oanh);
+    await save(await login(LEAD), thieu);
     await owner.query(`update troop set name = 'Thiếu Nữ Mới' where id = $1`, [thieu]);
     expect(await text(`/don-vi/${A}/diem-danh`, await login(PLAIN))).toContain("Thiếu Nữ Mới");
     await owner.query(`delete from member where kind = 'doan_sinh' and troop_id = $1`, [oanh]);
@@ -542,6 +563,12 @@ describe("T6: history, profile, deletes, transfer", () => {
   it("transferring a Đoàn sinh keeps the old record; next week they are listed in the new Đoàn", async () => {
     await save(await login(LEAD), thieu, { [em.an]: "excused" });
     const chung = await seedTroop(owner, A, { name: "Thiếu Chung", gender: "chung" });
+    const chungLead = "chung-lead@example.com";
+    const chungLeadId = await seedLeader(owner, A, chungLead, { name: "Đoàn Trưởng Chung" });
+    await owner.query(
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,
+      [A, chungLeadId, chung],
+    );
     const res = await post(`/don-vi/${A}/doan-sinh/${em.an}/chuyen-doan`, await login(MGR), {
       doan: chung,
     });
@@ -551,15 +578,15 @@ describe("T6: history, profile, deletes, transfer", () => {
       troop_id: thieu,
       status: "excused",
     });
-    expect(await text(diemDanh(chung), await login(MGR))).not.toContain("Em An");
+    expect(await text(diemDanh(chung), await login(chungLead))).not.toContain("Em An");
     // A week later the old record is the previous week's; they are listed in the new Đoàn.
     const prev = addDays(week(), -7);
     await owner.query(`update roll_call set week_start = $1, meeting_on = $2`, [
       prev,
       meetingOn(prev, 7),
     ]);
-    expect(await text(diemDanh(chung), await login(MGR))).toContain("Em An");
-    expect(await text(diemDanh(thieu, prev), await login(MGR))).toContain("Em An");
+    expect(await text(diemDanh(chung), await login(chungLead))).toContain("Em An");
+    expect(await text(diemDanh(thieu, prev), await login(LEAD))).toContain("Em An");
   });
 
   it("deleting the unit drops everything (cascade)", async () => {

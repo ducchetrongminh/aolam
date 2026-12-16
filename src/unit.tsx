@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
@@ -30,6 +30,8 @@ import { positions } from "./positions";
 import { recordExport } from "./record-export";
 import { pendingCount, requests } from "./requests";
 import { rollCallRoutes } from "./roll-call";
+import { soDanhBoRoutes } from "./so-danh-bo";
+import { thuChiRoutes } from "./thu-chi";
 import { troops } from "./troops";
 import { tuHocRoutes } from "./tu-hoc-page";
 import { vanThuRoutes } from "./van-thu";
@@ -37,13 +39,29 @@ import { loadHome } from "./unit-home";
 import { HomePage } from "./unit-home-view";
 import { unitInfo } from "./unit-info";
 
-export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: number[] };
+export type Roles = {
+  /** Quản trị hệ thống tạm thời do Thư ký (hoặc Quản trị viên) đảm nhiệm. */
+  isManager: boolean;
+  /** Cấp/gỡ chức vụ chủ chốt (Thư ký hoặc Quản trị viên). */
+  canGrantKeyRoles: boolean;
+  /** Thư ký (tạm kiêm Quản trị viên): Sổ danh bộ, Văn thư đơn vị, Hoạt động, quản trị hệ thống. */
+  isSecretary: boolean;
+  /** Thủ quỹ: Khí mãnh đơn vị & Thu chi (quỹ chính hiện còn + sự kiện). */
+  isTreasurer: boolean;
+  /** Gia trưởng / Liên Đoàn trưởng / Liên Đoàn phó (xem toàn bộ, không can thiệp sổ sách nghiệp vụ). */
+  isLeadership: boolean;
+  /** Thuộc Ban Thường vụ (Gia trưởng, LĐT, LĐP, Thư ký, Thủ quỹ) hoặc Quản trị viên. */
+  isThuongVu: boolean;
+  /** Các Đoàn mà Huynh trưởng đang phụ trách (Đoàn trưởng, Đoàn phó, Giao tạm). */
+  troopsInCharge: number[];
+};
 
 /**
- * The only role checks (plan 002); later specs reuse them, never recompute them.
- * `is_manager`: Thường vụ position or admin. `can_grant_key_roles`: Gia trưởng, Liên Đoàn
- * trưởng, Thư ký or admin. `troops_in_charge`: the Đoàn (ids) the person is Đoàn trưởng or Đoàn
- * phó of, or has been given giao tạm (spec 001 "phụ trách").
+ * Role matrix matching the 7 GĐPT unit positions:
+ * - Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó: view-only across the entire unit (unless holding another role).
+ * - Thư ký (temporarily also Admin): system admin, Sổ danh bộ, unit Văn thư, Hoạt động.
+ * - Thủ quỹ: unit Khí mãnh (plus overview of all Đoàn assets) & Thu chi (main fund + event ledgers).
+ * - Đoàn trưởng / Đoàn phó / Giao tạm: edit the 5 functions of their own Đoàn only.
  */
 export function rolesOf(
   isAdmin: boolean,
@@ -51,9 +69,16 @@ export function rolesOf(
   troopIds: (number | null)[] = [],
 ): Roles {
   const some = (ks: readonly string[]) => kinds.some((k) => ks.includes(k));
+  const isSecretary = isAdmin || kinds.includes("secretary");
+  const isTreasurer = kinds.includes("treasurer");
+  const isLeadership = some(["unit_head", "head_leader", "deputy_head_leader"]);
   return {
-    isManager: isAdmin || some(THUONG_VU),
-    canGrantKeyRoles: isAdmin || some(["unit_head", "head_leader", "secretary"]),
+    isManager: isSecretary,
+    canGrantKeyRoles: isSecretary,
+    isSecretary,
+    isTreasurer,
+    isLeadership,
+    isThuongVu: isAdmin || some(THUONG_VU),
     troopsInCharge: [...new Set(troopIds.filter((t): t is number => !!t))],
   };
 }
@@ -173,28 +198,17 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           }
         }
         const collator = new Intl.Collator("vi");
-        const allTroops = roles.isManager
-          ? (await tx.select({ id: troop.id, name: troop.name }).from(troop)).sort((a, b) =>
-              collator.compare(a.name, b.name),
-            )
-          : [];
+        const allTroops = (await tx.select({ id: troop.id, name: troop.name }).from(troop)).sort(
+          (a, b) => collator.compare(a.name, b.name),
+        );
         const inChargeTroops =
           roles.troopsInCharge.length > 0
-            ? roles.isManager
-              ? allTroops.filter((t) => roles.troopsInCharge.includes(t.id))
-              : (
-                  await tx
-                    .select({ id: troop.id, name: troop.name })
-                    .from(troop)
-                    .where(inArray(troop.id, roles.troopsInCharge))
-                ).sort((a, b) => collator.compare(a.name, b.name))
+            ? allTroops.filter((t) => roles.troopsInCharge.includes(t.id))
             : [];
-        const switchable = roles.isManager ? allTroops : inChargeTroops;
         const scopeCookie = getCookie(c, `ui_scope_${unitId}`);
-        const pickedTroop = switchable.find((t) => String(t.id) === scopeCookie);
-        const activeTroop = roles.isManager
-          ? pickedTroop
-          : (pickedTroop ?? inChargeTroops[0]);
+        const pickedInCharge = inChargeTroops.find((t) => String(t.id) === scopeCookie);
+        // Active Đoàn for Đoàn trưởng / Đoàn phó's 5-tab bar (their first assigned Đoàn, or chosen one if managing 2+).
+        const activeTroop = pickedInCharge ?? inChargeTroops[0];
         c.set("unit", {
           tx,
           unitId,
@@ -338,6 +352,8 @@ units.route("/", recordExport);
 units.route("/", troops);
 units.route("/", tuHocRoutes);
 units.route("/", vanThuRoutes);
+units.route("/", thuChiRoutes);
+units.route("/", soDanhBoRoutes);
 units.route("/", importRoutes);
 units.route("/", doanSinhForm);
 units.route("/", doanSinhActions);
@@ -356,30 +372,26 @@ units.route("/", driveFiles);
 units.route("/", driveView);
 units.route("/", driveManage);
 
-// Switch UI workspace between Ban Thường vụ (full unit) and an assigned Đoàn.
-// Purely visual preference stored in a per-unit cookie; real authorization always checks DB roles.
+// Select which assigned Đoàn a multi-Đoàn Huynh trưởng's navbar links point to.
 units.post("/don-vi/:unit/che-do", async (c) => {
   const u = c.var.unit;
-  if (!u.roles.isManager && u.inChargeTroops.length === 0) {
-    return c.text("Không có quyền chuyển chế độ.", 403);
+  if (u.inChargeTroops.length === 0) {
+    return c.text("Không có quyền chọn Đoàn.", 403);
   }
   const body = await c.req.parseBody();
   const scope = typeof body.scope === "string" ? body.scope.trim() : "";
   const cookieName = `ui_scope_${u.unitId}`;
   const path = `/don-vi/${u.unitId}`;
-  if (scope === "btv" && u.roles.isManager) {
-    deleteCookie(c, cookieName, { path });
+  const matched = u.inChargeTroops.find((t) => String(t.id) === scope);
+  if (matched) {
+    setCookie(c, cookieName, String(matched.id), {
+      path,
+      httpOnly: true,
+      sameSite: "Lax",
+      maxAge: 30 * 24 * 3600,
+    });
   } else {
-    const switchable = u.roles.isManager ? u.allTroops : u.inChargeTroops;
-    const matched = switchable.find((t) => String(t.id) === scope);
-    if (matched) {
-      setCookie(c, cookieName, String(matched.id), {
-        path,
-        httpOnly: true,
-        sameSite: "Lax",
-        maxAge: 30 * 24 * 3600,
-      });
-    }
+    deleteCookie(c, cookieName, { path });
   }
   return c.redirect(`${path}/`, 303);
 });
@@ -405,13 +417,14 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
           )
       )[0]?.n ?? 0)
     : undefined;
-  const roleBadge = activeTroop
-    ? u.roles.isManager
-      ? `Đang xem chế độ Đoàn: ${activeTroop.name} · Bạn có thể chuyển về Ban Thường vụ bất cứ lúc nào`
-      : `Phụ trách Đoàn: ${activeTroop.name} · Chỉ điều chỉnh thông tin Đoàn phụ trách`
-    : u.roles.isManager
-      ? "Ban Thường vụ · Theo dõi và quản lý toàn bộ các Đoàn"
-      : "Huynh trưởng · Xem thông tin đơn vị";
+  const badges: string[] = [];
+  if (u.roles.isLeadership) badges.push("Ban Lãnh đạo · Xem toàn bộ đơn vị");
+  if (u.roles.isSecretary) badges.push("Thư ký / Quản trị · Sổ danh bộ, Văn thư, Hoạt động");
+  if (u.roles.isTreasurer) badges.push("Thủ quỹ · Khí mãnh & Thu chi");
+  if (u.inChargeTroops.length > 0) {
+    badges.push(`Quản lý Đoàn: ${u.inChargeTroops.map((t) => t.name).join(", ")}`);
+  }
+  const roleBadge = badges.length > 0 ? badges.join(" · ") : "Huynh trưởng · Xem thông tin đơn vị";
   return c.html(
     <Layout title={u.unitName} loggedIn>
       <HomePage
@@ -420,6 +433,8 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
         name={u.unitName}
         intro={intro}
         manager={u.roles.isManager}
+        isSecretary={u.roles.isSecretary}
+        isTreasurer={u.roles.isTreasurer}
         pending={pending}
         alone={alone}
         roleBadge={roleBadge}

@@ -21,7 +21,7 @@ import {
   noticeOk,
   PageTitle,
 } from "./layout";
-import { canEditAsset } from "./member-access";
+import { canEditDocument } from "./member-access";
 import { formatDate, parseInputDate, todayVN } from "./member-rules";
 import type { UnitEnv } from "./unit";
 
@@ -37,10 +37,12 @@ const listPath = (c: Ctx) => `${base(c)}/van-thu`;
 const clean = (s: unknown) => (typeof s === "string" ? s.trim().replace(/\s+/g, " ") : "");
 
 const KIND_LABEL: Record<DocKind, string> = {
-  incoming: "Công văn đến",
-  outgoing: "Công văn đi",
-  minutes: "Biên bản",
+  report: "Báo cáo",
   plan: "Kế hoạch",
+  notice: "Thông báo",
+  incoming: "Văn thư đến",
+  outgoing: "Văn thư đi",
+  minutes: "Biên bản cuộc họp",
   decision: "Quyết định",
   other: "Khác",
 };
@@ -75,28 +77,20 @@ async function loadTroops(c: Ctx): Promise<TroopRow[]> {
   );
 }
 
-function resolveTab(c: Ctx, troops: TroopRow[], raw: string | undefined): number | null {
-  if (raw === "don-vi") return null;
-  if (raw !== undefined) {
-    const id = parseId(raw);
-    if (id && troops.some((t) => t.id === id)) return id;
-  }
-  const active = c.var.unit.activeTroop;
-  if (active && troops.some((t) => t.id === active.id)) return active.id;
+function resolveTab(_c: Ctx, troops: TroopRow[], raw: string | undefined): number | null {
+  if (!raw || raw === "don-vi") return null;
+  const id = parseId(raw);
+  if (id && troops.some((t) => t.id === id)) return id;
   return null;
 }
 
-function tabHref(c: Ctx, tab: number | null, kind?: string, q?: string): string {
+function tabHref(_c: Ctx, tab: number | null, kind?: string, q?: string): string {
   const p = new URLSearchParams();
-  if (tab === null) {
-    if (c.var.unit.activeTroop) p.set("doan", "don-vi");
-  } else {
-    p.set("doan", String(tab));
-  }
+  if (tab !== null) p.set("doan", String(tab));
   if (kind) p.set("loai", kind);
   if (q) p.set("q", q);
   const s = p.toString();
-  return s ? `${listPath(c)}?${s}` : listPath(c);
+  return s ? `${listPath(_c)}?${s}` : listPath(_c);
 }
 
 const forbidden = (c: Ctx, back: string) =>
@@ -104,8 +98,8 @@ const forbidden = (c: Ctx, back: string) =>
     <Layout title="Bạn không có quyền làm việc này" loggedIn>
       <PageTitle eyebrow={c.var.unit.unitName}>Bạn không có quyền làm việc này</PageTitle>
       <p class="mt-3 text-stone-600">
-        Văn thư của cả đơn vị do Ban Thường vụ sửa; văn thư của một Đoàn do Ban Thường vụ hoặc Huynh
-        trưởng phụ trách Đoàn đó sửa.
+        Văn thư của cả đơn vị do Thư ký sửa; văn thư của một Đoàn do Huynh trưởng phụ trách Đoàn đó
+        sửa. Các chức vụ khác chỉ xem.
       </p>
       <a href={back} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
         Quay lại
@@ -155,16 +149,10 @@ vanThuRoutes.get("/don-vi/:unit/van-thu", async (c) => {
     return true;
   });
 
-  // When inside a Đoàn workspace, show only that Đoàn + Cả đơn vị to keep the screen focused.
-  const visibleTroops = u.activeTroop
-    ? troops.filter((t) => t.id === u.activeTroop?.id || t.id === tab)
-    : troops;
-  const tabs: { id: number | null; name: string }[] = u.activeTroop
-    ? [...visibleTroops, { id: null, name: "Cả đơn vị" }]
-    : [{ id: null, name: "Cả đơn vị" }, ...visibleTroops];
+  const tabs: { id: number | null; name: string }[] = [{ id: null, name: "Cả đơn vị" }, ...troops];
 
   const activeTroopName = tab === null ? "Cả đơn vị" : troops.find((t) => t.id === tab)?.name ?? "";
-  const editable = canEditAsset(u.roles, tab);
+  const editable = canEditDocument(u.roles, tab);
   const addHref = `${listPath(c)}/them${tab === null ? "?doan=don-vi" : `?doan=${tab}`}`;
 
   return c.html(
@@ -204,7 +192,7 @@ vanThuRoutes.get("/don-vi/:unit/van-thu", async (c) => {
           <a
             href={tabHref(c, t.id, activeKind, q)}
             aria-current={t.id === tab ? "page" : undefined}
-            class={`inline-flex min-h-11 flex-none items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap ${
+            class={`inline-flex min-h-11 flex-none items-center justify-center rounded-full border px-4 text-center text-sm font-semibold whitespace-nowrap ${
               t.id === tab
                 ? "border-brand-700 bg-brand-100 text-brand-800"
                 : "border-stone-300 text-stone-800 hover:bg-stone-50"
@@ -251,8 +239,8 @@ vanThuRoutes.get("/don-vi/:unit/van-thu", async (c) => {
         <p class="mt-3 text-sm text-stone-600">
           Bạn đang ở chế độ chỉ xem.{" "}
           {tab === null
-            ? "Văn thư cả đơn vị do Ban Thường vụ cập nhật."
-            : "Văn thư của Đoàn do Ban Thường vụ hoặc Huynh trưởng phụ trách Đoàn đó cập nhật."}
+            ? "Văn thư cả đơn vị do Thư ký cập nhật."
+            : "Văn thư của Đoàn do Huynh trưởng phụ trách Đoàn đó cập nhật."}
         </p>
       )}
 
@@ -312,14 +300,14 @@ vanThuRoutes.get("/don-vi/:unit/van-thu", async (c) => {
                         <button
                           type="submit"
                           title="Bấm để đổi trạng thái"
-                          class={`inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3 text-sm font-semibold ${STATUS_STYLE[d.status]}`}
+                          class={`inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full border px-3 text-center text-sm font-semibold ${STATUS_STYLE[d.status]}`}
                         >
                           {STATUS_LABEL[d.status]}
                         </button>
                       </form>
                     ) : (
                       <span
-                        class={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${STATUS_STYLE[d.status]}`}
+                        class={`inline-flex items-center justify-center rounded-full border px-3 py-1 text-center text-sm font-semibold ${STATUS_STYLE[d.status]}`}
                       >
                         {STATUS_LABEL[d.status]}
                       </span>
@@ -329,7 +317,7 @@ vanThuRoutes.get("/don-vi/:unit/van-thu", async (c) => {
                     <td class="px-3 py-3 text-right whitespace-nowrap">
                       <a
                         href={`${listPath(c)}/${d.id}/sua`}
-                        class="inline-flex min-h-10 items-center rounded-lg px-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                        class="inline-flex min-h-10 items-center justify-center rounded-lg px-2.5 text-center text-sm font-semibold text-brand-700 hover:bg-brand-50"
                       >
                         Sửa
                       </a>
@@ -410,10 +398,10 @@ function parseDocForm(
 
 function writableScopes(c: Ctx, troops: TroopRow[]) {
   return [
-    ...(canEditAsset(c.var.unit.roles, null)
+    ...(canEditDocument(c.var.unit.roles, null)
       ? [{ id: null as number | null, name: "Cả đơn vị" }]
       : []),
-    ...troops.filter((t) => canEditAsset(c.var.unit.roles, t.id)),
+    ...troops.filter((t) => canEditDocument(c.var.unit.roles, t.id)),
   ];
 }
 
@@ -612,7 +600,7 @@ vanThuRoutes.get("/don-vi/:unit/van-thu/:id/sua", async (c) => {
   if (!id) return missing(c);
   const row = (await c.var.unit.tx.select().from(troopDocument).where(eq(troopDocument.id, id)))[0];
   if (!row) return missing(c);
-  if (!canEditAsset(c.var.unit.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
+  if (!canEditDocument(c.var.unit.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
   const troops = await loadTroops(c);
   const scopes = writableScopes(c, troops);
   return c.html(
@@ -645,7 +633,7 @@ vanThuRoutes.post("/don-vi/:unit/van-thu/:id/sua", async (c) => {
   if (!id) return missing(c);
   const row = (await u.tx.select().from(troopDocument).where(eq(troopDocument.id, id)))[0];
   if (!row) return missing(c);
-  if (!canEditAsset(u.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
+  if (!canEditDocument(u.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
   const troops = await loadTroops(c);
   const scopes = writableScopes(c, troops);
   const body = (await c.req.parseBody()) as Record<string, unknown>;
@@ -692,7 +680,7 @@ vanThuRoutes.post("/don-vi/:unit/van-thu/:id/trang-thai", async (c) => {
   if (!id) return missing(c);
   const row = (await u.tx.select().from(troopDocument).where(eq(troopDocument.id, id)))[0];
   if (!row) return missing(c);
-  if (!canEditAsset(u.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
+  if (!canEditDocument(u.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
   await u.tx
     .update(troopDocument)
     .set({ status: NEXT_STATUS[row.status], savedBy: u.leader.id, savedAt: new Date() })
@@ -709,7 +697,7 @@ vanThuRoutes.post("/don-vi/:unit/van-thu/:id/xoa", async (c) => {
   if (!id) return missing(c);
   const row = (await u.tx.select().from(troopDocument).where(eq(troopDocument.id, id)))[0];
   if (!row) return missing(c);
-  if (!canEditAsset(u.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
+  if (!canEditDocument(u.roles, row.troopId)) return forbidden(c, tabHref(c, row.troopId));
   await u.tx.delete(troopDocument).where(
     and(
       eq(troopDocument.id, row.id),

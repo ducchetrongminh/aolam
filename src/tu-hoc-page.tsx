@@ -29,7 +29,7 @@ import {
   levelOrder,
   levelsOf,
 } from "./levels";
-import { canEditMember } from "./member-access";
+import { canEditStudyLesson } from "./member-access";
 import { fold, formatDate, parseInputDate, todayVN } from "./member-rules";
 import type { UnitEnv } from "./unit";
 
@@ -151,7 +151,7 @@ function validateLesson(
   const errs: FormErrs = {};
   const t = troops.find((x) => String(x.id) === vals.troopId);
   if (!t) errs.troopId = "Hãy chọn Đoàn.";
-  else if (!canEditMember(roles, t.id)) {
+  else if (!canEditStudyLesson(roles, t.id)) {
     return { ok: false, vals, errs: { troopId: "Bạn không phụ trách Đoàn này." }, forbiddenTroop: true };
   }
   const allowedLevels = t ? levelsOf(t.branch) : [];
@@ -351,20 +351,14 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
   const allTroops = (await u.tx.select().from(troop)).sort((a, b) =>
     collator.compare(a.name, b.name),
   );
-  const scopedTroops =
-    !u.roles.isManager && u.roles.troopsInCharge.length > 0
-      ? allTroops.filter((t) => u.roles.troopsInCharge.includes(t.id))
-      : allTroops;
-
+  const scopedTroops = allTroops;
   const askedTroop = parseId(c.req.query("doan"));
+  const focusedOwnTroop = Boolean(askedTroop && u.activeTroop && askedTroop === u.activeTroop.id);
   const selectedTroop =
-    (u.activeTroop && !askedTroop
-      ? scopedTroops.find((t) => t.id === u.activeTroop?.id)
-      : undefined) ??
     scopedTroops.find((t) => t.id === askedTroop) ??
     (u.activeTroop ? scopedTroops.find((t) => t.id === u.activeTroop?.id) : undefined) ??
     scopedTroops[0];
-  const showTroopTabs = !u.activeTroop && scopedTroops.length > 1;
+  const showTroopTabs = !focusedOwnTroop && scopedTroops.length > 1;
   const levelQ = c.req.query("bac");
   const branchLevels = selectedTroop ? levelsOf(selectedTroop.branch) : [];
   const levelFilter =
@@ -400,7 +394,7 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
         a.id - b.id,
     );
 
-  const editable = selectedTroop ? canEditMember(u.roles, selectedTroop.id) : false;
+  const editable = selectedTroop ? canEditStudyLesson(u.roles, selectedTroop.id) : false;
   const hrefBase = listUrl(c);
   const qs = (over: Record<string, string>) => {
     const p = new URLSearchParams();
@@ -473,7 +467,7 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
                 <a
                   href={qs({ doan: String(t.id), bac: "" })}
                   aria-current={t.id === selectedTroop?.id ? "page" : undefined}
-                  class={`inline-flex min-h-10 flex-none items-center rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap ${
+                  class={`inline-flex min-h-10 flex-none items-center justify-center rounded-full border px-3.5 text-center text-sm font-semibold whitespace-nowrap ${
                     t.id === selectedTroop?.id
                       ? "border-brand-700 bg-brand-100 text-brand-800"
                       : "border-stone-300 bg-white text-stone-800 hover:bg-stone-50"
@@ -490,7 +484,7 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
             <details id="level-menu" class="relative flex-none">
               <summary
                 aria-label="Chọn bậc học"
-                class={`inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden ${
+                class={`inline-flex min-h-10 cursor-pointer list-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 text-center text-sm font-semibold [&::-webkit-details-marker]:hidden ${
                   levelFilter
                     ? "border-brand-700 bg-brand-700 text-white hover:bg-brand-800"
                     : "border-brand-600/40 bg-brand-50 text-brand-800 hover:bg-brand-100"
@@ -704,7 +698,7 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
                             <button
                               type="submit"
                               title="Bấm để chuyển nhanh Chưa học / Đã học"
-                              class={`inline-flex min-h-10 cursor-pointer items-center rounded-full border px-3 text-sm font-semibold transition-colors ${STATUS_STYLE[l.status]}`}
+                              class={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border px-3 text-center text-sm font-semibold transition-colors ${STATUS_STYLE[l.status]}`}
                             >
                               {l.status === "done" ? "✓ " : ""}
                               {STATUS_LABEL[l.status]}
@@ -712,7 +706,7 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
                           </form>
                         ) : (
                           <span
-                            class={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${STATUS_STYLE[l.status]}`}
+                            class={`inline-flex items-center justify-center rounded-full border px-3 py-1 text-center text-sm font-semibold ${STATUS_STYLE[l.status]}`}
                           >
                             {l.status === "done" ? "✓ " : ""}
                             {STATUS_LABEL[l.status]}
@@ -723,7 +717,7 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
                         <td class="border-b border-stone-200 px-3 py-2 whitespace-nowrap">
                           <a
                             href={`${hrefBase}/${l.id}/sua`}
-                            class="inline-flex min-h-10 items-center rounded-lg border border-stone-300 px-3 text-sm font-semibold text-stone-800 hover:bg-stone-100"
+                            class="inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 px-3 text-center text-sm font-semibold text-stone-800 hover:bg-stone-100"
                           >
                             Sửa
                           </a>
@@ -748,11 +742,11 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc/them", async (c) => {
   const allTroops = (await u.tx.select().from(troop)).sort((a, b) =>
     collator.compare(a.name, b.name),
   );
-  const editableTroops = allTroops.filter((t) => canEditMember(u.roles, t.id));
+  const editableTroops = allTroops.filter((t) => canEditStudyLesson(u.roles, t.id));
   if (editableTroops.length === 0) return forbidden(c, listUrl(c));
 
   const askedId = parseId(c.req.query("doan"));
-  if (askedId && allTroops.some((t) => t.id === askedId) && !canEditMember(u.roles, askedId)) {
+  if (askedId && allTroops.some((t) => t.id === askedId) && !canEditStudyLesson(u.roles, askedId)) {
     return forbidden(c, listUrl(c));
   }
   const chosen = editableTroops.find((t) => t.id === askedId) ?? editableTroops[0];
@@ -795,7 +789,7 @@ tuHocRoutes.post("/don-vi/:unit/tu-hoc/them", async (c) => {
   const allTroops = (await u.tx.select().from(troop)).sort((a, b) =>
     collator.compare(a.name, b.name),
   );
-  const editableTroops = allTroops.filter((t) => canEditMember(u.roles, t.id));
+  const editableTroops = allTroops.filter((t) => canEditStudyLesson(u.roles, t.id));
   if (editableTroops.length === 0) return forbidden(c, listUrl(c));
 
   const body = await c.req.parseBody();
@@ -841,7 +835,7 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc/:id/sua", async (c) => {
   const u = c.var.unit;
   const row = await findLesson(c);
   if (!row) return notFound(c);
-  if (!canEditMember(u.roles, row.troopId)) return forbidden(c, listUrl(c));
+  if (!canEditStudyLesson(u.roles, row.troopId)) return forbidden(c, listUrl(c));
   const t = (await u.tx.select().from(troop).where(eq(troop.id, row.troopId)))[0];
   if (!t) return notFound(c);
   return c.html(
@@ -875,7 +869,7 @@ tuHocRoutes.post("/don-vi/:unit/tu-hoc/:id/sua", async (c) => {
   if (!u.roles.isManager && u.roles.troopsInCharge.length === 0) return forbidden(c, listUrl(c));
   const row = await findLesson(c);
   if (!row) return notFound(c);
-  if (!canEditMember(u.roles, row.troopId)) return forbidden(c, listUrl(c));
+  if (!canEditStudyLesson(u.roles, row.troopId)) return forbidden(c, listUrl(c));
   const t = (await u.tx.select().from(troop).where(eq(troop.id, row.troopId)))[0];
   if (!t) return notFound(c);
   const body = await c.req.parseBody();
@@ -910,7 +904,7 @@ tuHocRoutes.post("/don-vi/:unit/tu-hoc/:id/trang-thai", async (c) => {
   if (!u.roles.isManager && u.roles.troopsInCharge.length === 0) return forbidden(c, listUrl(c));
   const row = await findLesson(c);
   if (!row) return notFound(c);
-  if (!canEditMember(u.roles, row.troopId)) return forbidden(c, listUrl(c));
+  if (!canEditStudyLesson(u.roles, row.troopId)) return forbidden(c, listUrl(c));
   const body = await c.req.parseBody();
   const st = body.status;
   if (isStatus(st)) {
@@ -930,7 +924,7 @@ tuHocRoutes.post("/don-vi/:unit/tu-hoc/:id/xoa", async (c) => {
   if (!u.roles.isManager && u.roles.troopsInCharge.length === 0) return forbidden(c, listUrl(c));
   const row = await findLesson(c);
   if (!row) return notFound(c);
-  if (!canEditMember(u.roles, row.troopId)) return forbidden(c, listUrl(c));
+  if (!canEditStudyLesson(u.roles, row.troopId)) return forbidden(c, listUrl(c));
   await u.tx.delete(studyLesson).where(eq(studyLesson.id, row.id));
   return c.redirect(`${listUrl(c)}?doan=${row.troopId}&da=xoa`, 303);
 });

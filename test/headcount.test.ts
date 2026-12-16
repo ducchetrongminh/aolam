@@ -158,7 +158,7 @@ describe("T2: the week page", () => {
   it("every Huynh trưởng finds Sĩ số on the unit home", async () => {
     const html = await text(`/don-vi/${A}/`, await login(TRAINEE));
     expect(html).toContain(`href="/don-vi/${A}/si-so"`);
-    expect(html).toContain(">Sĩ số đơn vị<");
+    expect(html).toContain(">Sĩ số tuần này<");
   });
 
   it("opens the default week, titled with its meeting date; nothing saved yet", async () => {
@@ -217,7 +217,7 @@ describe("T2: the entry form", () => {
   });
 
   it("saves; the week shows totals, each Đoàn, Chưa ghi, who and when", async () => {
-    const cookie = await login("gt@example.com");
+    const cookie = await login("admin@example.com");
     const res = await save(cookie, week(), {
       [`cu_${oanh}`]: "2",
       [`moi_${oanh}`]: "1",
@@ -348,7 +348,7 @@ describe("T2: the entry form", () => {
 
   it("a save on a stale copy is refused, the first one kept, the input kept (409)", async () => {
     const one = await login(MGR);
-    const two = await login("gt@example.com");
+    const two = await login("admin@example.com");
     const stale = await text(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, two);
     await save(one, week(), { [`cu_${oanh}`]: "5" });
     const late = await post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, two, {
@@ -368,7 +368,7 @@ describe("T2: the entry form", () => {
 
   it("two first saves at once: the second meets the unique key and is refused", async () => {
     const one = await login(MGR);
-    const two = await login("gt@example.com");
+    const two = await login("admin@example.com");
     const [a, b] = await Promise.all([
       post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, one, { base: "", [`cu_${oanh}`]: "1" }),
       post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, two, { base: "", [`cu_${oanh}`]: "2" }),
@@ -401,8 +401,8 @@ describe("T2: the entry form", () => {
   });
 
   it("a deleted saver shows as 'Huynh trưởng đã bị xóa'; the week stays", async () => {
-    await save(await login("gt@example.com"), week(), { [`cu_${oanh}`]: "1" });
-    await owner.query(`delete from member where id in (select member_id from account where email = 'gt@example.com')`);
+    await save(await login("admin@example.com"), week(), { [`cu_${oanh}`]: "1" });
+    await owner.query(`delete from member where id in (select member_id from account where email = 'admin@example.com')`);
     expect((await rows(A))[0].saved_by).toBeNull();
     const html = await text(`/don-vi/${A}/si-so`, await login(MGR));
     expect(html).toContain("Lưu lần cuối: Huynh trưởng đã bị xóa,");
@@ -453,9 +453,10 @@ describe("T3: history, deletes", () => {
 
   it("says when no week is saved", async () => {
     const html = await text(`/don-vi/${A}/si-so/lich-su`, await login(TRAINEE));
+    const main = html.slice(html.indexOf("<main"));
     expect(html).toContain("Lịch sử sinh hoạt");
     expect(html).toContain("Chưa ghi sĩ số tuần nào.");
-    expect(html).not.toContain("<ul");
+    expect(main).not.toContain("<ul");
   });
 
   it("lists saved weeks newest first, 12 at a time, with Xem thêm", async () => {

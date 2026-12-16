@@ -6,7 +6,7 @@ import { troop } from "./db/schema";
 import { timeVN, WeekNav } from "./headcount";
 import { parseId } from "./ids";
 import { btnPrimary, btnSecondary, Layout, linkBtn, notice, PageTitle } from "./layout";
-import { canEditMember } from "./member-access";
+import { canEditRollCall } from "./member-access";
 import { formatDate, parseDate, todayVN } from "./member-rules";
 import {
   Conflict,
@@ -57,8 +57,8 @@ const TAG: Record<RollStatus | "", string> = {
   excused: "rounded-md bg-amber-100 px-2 py-1 text-sm font-bold text-amber-900",
   unexcused: "rounded-md bg-red-100 px-2 py-1 text-sm font-bold text-red-800",
 };
-const MISS = "border-red-600";
-const OK_ROW = "border-transparent";
+const MISS = "ring-2 ring-red-600 ring-offset-1";
+const OK_ROW = "ring-0";
 
 // ---------------------------------------------------------------- overview
 
@@ -129,7 +129,7 @@ rollCallRoutes.get("/don-vi/:unit/diem-danh", async (c) => {
                     <td class="px-3 py-3 text-right whitespace-nowrap">
                       <a
                         href={`${base(c)}/diem-danh/doan/${t.id}?tuan=${w.week}`}
-                        class="inline-flex min-h-10 items-center rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+                        class="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100"
                       >
                         {marked ? "Xem / sửa ›" : "Điểm danh ›"}
                       </a>
@@ -203,8 +203,8 @@ const SCRIPT = raw(`<script>
     const chip = r.querySelector("[data-chip]");
     chip.className = C[v];
     chip.textContent = L[v];
-    r.classList.remove("border-red-600");
-    r.classList.add("border-transparent");
+    r.classList.remove("ring-2", "ring-red-600", "ring-offset-1");
+    r.classList.add("ring-0");
   };
   rows.forEach((r) => r.addEventListener("click", () => { set(r, NEXT[val(r)]); count(); }));
   f.querySelectorAll("[data-all]").forEach((all) =>
@@ -259,7 +259,7 @@ function PersonLine(p: {
               type="button"
               data-row
               data-opt={p.optional ? "1" : undefined}
-              class={`inline-flex cursor-pointer items-center rounded-full border-l-4 pl-1 text-left ${p.missing ? MISS : OK_ROW}`}
+              class={`inline-flex cursor-pointer items-center justify-center rounded-full p-0 text-center ${p.missing ? MISS : OK_ROW}`}
             >
               <span data-chip class={CHIP[p.mark]}>
                 {LABEL[p.mark]}
@@ -288,7 +288,7 @@ type View = {
 
 function TroopPage(p: View) {
   const { c, t, w, rec, l } = p;
-  const edit = canEditMember(c.var.unit.roles, t.id);
+  const edit = canEditRollCall(c.var.unit.roles, t.id);
   const groups = groupsOf(l);
   const required = groups.filter((g) => !g.optional).flatMap((g) => g.rows);
   const markOf = (x: Person) => p.marks?.get(x.id) ?? x.mark;
@@ -438,7 +438,7 @@ function TroopPage(p: View) {
             </>
           ) : (
             <p class="mt-4 text-sm text-stone-600">
-              Chỉ Đoàn trưởng, Đoàn phó hoặc người quản lý sửa được.
+              Chỉ Đoàn trưởng, Đoàn phó phụ trách Đoàn này điểm danh được. Các chức vụ khác chỉ xem.
             </p>
           )}
         </form>
@@ -470,8 +470,7 @@ const forbidden = (c: Ctx, back: string) =>
     <Layout title="Không có quyền" loggedIn>
       <PageTitle>Bạn không có quyền làm việc này</PageTitle>
       <p class="mt-3 text-stone-600">
-        Chỉ Thường vụ, Quản trị viên và Huynh trưởng phụ trách Đoàn mới điểm danh được. Bạn vẫn xem
-        được.
+        Chỉ Đoàn trưởng, Đoàn phó phụ trách Đoàn này mới điểm danh được. Bạn vẫn xem được.
       </p>
       <a href={back} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
         Quay lại
@@ -499,7 +498,7 @@ rollCallRoutes.post("/don-vi/:unit/diem-danh/doan/:id", async (c) => {
   const t = await findTroop(c);
   if (!t) return missingTroop(c);
   const w = await pick(u.tx, c.req.query("tuan"));
-  if (!canEditMember(u.roles, t.id))
+  if (!canEditRollCall(u.roles, t.id))
     return forbidden(c, `${base(c)}/diem-danh/doan/${t.id}?tuan=${w.week}`);
   if (!parseDate(c.req.query("tuan")) || isLater(c.req.query("tuan"), w))
     return c.redirect(`${base(c)}/diem-danh/doan/${t.id}?tuan=${w.week}`, 303);

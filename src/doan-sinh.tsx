@@ -19,7 +19,7 @@ import {
   PageTitle,
 } from "./layout";
 import { isLevel, type LevelCode, levelLabel, levelOrder, levelsOf } from "./levels";
-import { canAddMember, canEditMember, canManageStructure, canTransfer } from "./member-access";
+import { canAddMember, canDeleteMember, canEditMember, canTransfer } from "./member-access";
 import {
   ageOf,
   ageWarning,
@@ -794,7 +794,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           Quay lại
         </a>
       </div>
-      {(canEdit || canManageStructure(c.var.unit.roles)) && (
+      {(canEdit || canDeleteMember(c.var.unit.roles, m.troopId)) && (
         <section class="mt-10 border-t border-stone-200 pt-6">
           <h2 class="text-xl font-bold">Trạng thái</h2>
           {canEdit && (
@@ -834,7 +834,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
               )}
             </form>
           )}
-          {canManageStructure(c.var.unit.roles) && (
+          {canDeleteMember(c.var.unit.roles, m.troopId) && (
             <a href={`${self}/xoa`} class={`${linkBtn} mt-2 -ml-3 text-red-700`}>
               Xóa hẳn
             </a>

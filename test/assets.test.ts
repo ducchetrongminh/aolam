@@ -45,17 +45,19 @@ const post = (path: string, cookie: string, form: Form = {}) =>
     body: formBody(form),
   });
 
-const MGR = "mgr@example.com"; // Thư ký: Thường vụ
+const MGR = "mgr@example.com"; // Thư ký: manages unit structure, read-only on Khí mãnh
+const TREAS = "treas@example.com"; // Thủ quỹ: manages Cả đơn vị Khí mãnh
 const CHARGE = "charge@example.com"; // Đoàn trưởng of Oanh Vũ
 const PLAIN = "plain@example.com"; // Huynh trưởng, no Đoàn
 const TRAINEE = "tapsu@example.com";
-const BOTH = "both@example.com"; // Thường vụ of B, plain Huynh trưởng of A
+const BOTH = "both@example.com"; // Thủ quỹ of B, plain Huynh trưởng of A
 let A: number;
 let B: number;
 let oanh: number;
 let thieu: number;
 let troopB: number;
 let mgrId: number;
+let treasId: number;
 const ids = (u: number) => `/don-vi/${u}/khi-manh`;
 
 async function seedAsset(
@@ -71,7 +73,7 @@ async function seedAsset(
       o.kind ?? "ritual",
       o.q ?? 1,
       o.loc ?? null,
-      unitId === A ? mgrId : null,
+      unitId === A ? treasId : null,
     ],
   );
   return rows[0].id as number;
@@ -96,6 +98,10 @@ beforeEach(async () => {
   thieu = await seedTroop(owner, A, { name: "Thiếu Nữ", gender: "nu" });
   troopB = await seedTroop(owner, B, { name: "Đoàn B" });
   mgrId = await seedLeader(owner, A, MGR, { name: "Nguyễn Văn An", positions: ["secretary"] });
+  treasId = await seedLeader(owner, A, TREAS, {
+    name: "Nguyễn Văn An",
+    positions: ["treasurer"],
+  });
   const charge = await seedLeader(owner, A, CHARGE, { name: "Lê Phụ Trách" });
   await owner.query(
     `insert into "position" (unit_id, member_id, kind, troop_id) values ($1,$2,'troop_leader',$3)`,
@@ -104,8 +110,8 @@ beforeEach(async () => {
   await seedLeader(owner, A, PLAIN);
   await seedLeader(owner, A, TRAINEE, { positions: ["trainee_leader"] });
   await seedLeader(owner, A, BOTH);
-  await seedLeader(owner, B, BOTH, { positions: ["unit_head"] });
-  await seedLeader(owner, B, "bmgr@example.com", { positions: ["treasurer"] });
+  await seedLeader(owner, B, BOTH, { positions: ["treasurer"] });
+  await seedLeader(owner, B, "bmgr@example.com", { positions: ["secretary"] });
 });
 
 describe("home and list", () => {
@@ -117,27 +123,33 @@ describe("home and list", () => {
   });
 
   it("empty unit says so; the add button only for who may write", async () => {
-    const m = await (await get(ids(A), await login(MGR))).text();
+    const m = await (await get(ids(A), await login(TREAS))).text();
     expect(m).toContain("Chưa có khí mãnh nào.");
     expect(m).toContain("Thêm khí mãnh");
     const p = await (await get(ids(A), await login(PLAIN))).text();
     expect(p).toContain("Chưa có khí mãnh nào.");
     expect(p).not.toContain("Thêm khí mãnh");
+    const sec = await (await get(ids(A), await login(MGR))).text();
+    expect(sec).not.toContain("Thêm khí mãnh");
   });
 
-  it("tabs show one Thuộc về at a time, grouped by Loại, sorted by name", async () => {
+  it("default tab shows Tổng hợp toàn đơn vị; scope tabs show one Thuộc về at a time, grouped by Loại, sorted by name", async () => {
     await seedAsset(A, { name: "Trống lớn" });
     await seedAsset(A, { name: "Chuông", kind: "ritual" });
     await seedAsset(A, { name: "Loa kéo", kind: "activity" });
     await seedAsset(A, { name: "Lều", kind: "camp", troop: oanh });
     const c = await login(PLAIN);
-    const all = await (await get(ids(A), c)).text();
-    expect(all).toContain("Trống lớn");
-    expect(all).not.toContain("Lều");
-    expect(all.indexOf("Chuông")).toBeLessThan(all.indexOf("Trống lớn"));
-    expect(all.indexOf("Nghi lễ")).toBeLessThan(all.indexOf("Sinh hoạt"));
-    expect(all).toContain("Cả đơn vị (3)");
-    expect(all).toContain("Oanh Vũ Nam (1)");
+    const overview = await (await get(ids(A), c)).text();
+    expect(overview).toContain("Tổng hợp toàn đơn vị (4)");
+    expect(overview).toContain("Trống lớn");
+    expect(overview).toContain("Lều");
+    const unitOnly = await (await get(`${ids(A)}?doan=don-vi`, c)).text();
+    expect(unitOnly).toContain("Trống lớn");
+    expect(unitOnly).not.toContain("Lều");
+    expect(unitOnly.indexOf("Chuông")).toBeLessThan(unitOnly.indexOf("Trống lớn"));
+    expect(unitOnly.indexOf("Nghi lễ")).toBeLessThan(unitOnly.indexOf("Sinh hoạt"));
+    expect(unitOnly).toContain("Cả đơn vị (3)");
+    expect(unitOnly).toContain("Oanh Vũ Nam (1)");
     const t = await (await get(`${ids(A)}?doan=${oanh}`, c)).text();
     expect(t).toContain("Lều");
     expect(t).not.toContain("Trống lớn");
@@ -156,7 +168,7 @@ describe("home and list", () => {
     const list = await (await get(ids(A), await login(PLAIN))).text();
     expect(list).toContain('title="Sửa lần cuối: Nguyễn Văn An');
     expect(list).not.toContain("Sửa lần cuối</th>");
-    expect(await (await get(`${ids(A)}/${id}`, await login(MGR))).text()).toContain(
+    expect(await (await get(`${ids(A)}/${id}`, await login(TREAS))).text()).toContain(
       "Sửa lần cuối: Nguyễn Văn An",
     );
     await owner.query(`update asset set saved_by = null where unit_id = $1`, [A]);
@@ -165,7 +177,7 @@ describe("home and list", () => {
 
   it("a Huynh trưởng without right sees no edit controls", async () => {
     await seedAsset(A);
-    const html = await (await get(ids(A), await login(PLAIN))).text();
+    const html = await (await get(`${ids(A)}?doan=don-vi`, await login(PLAIN))).text();
     expect(html).not.toContain("/so-luong");
     expect(html).not.toContain('name="ten_');
     expect(html).not.toContain("/xoa");
@@ -180,12 +192,16 @@ describe("home and list", () => {
 });
 
 describe("add", () => {
-  it("manager adds for Cả đơn vị and for a Đoàn; who saved is recorded", async () => {
-    const c = await login(MGR);
+  it("Thủ quỹ adds for Cả đơn vị (refused for Đoàn); Đoàn trưởng adds for own Đoàn; who saved is recorded", async () => {
+    const c = await login(TREAS);
     expect((await post(`${ids(A)}/them`, c, valid)).status).toBe(303);
     expect((await post(`${ids(A)}/them`, c, { ...valid, ten: "Lều", thuoc_ve: oanh })).status).toBe(
-      303,
+      403,
     );
+    expect(
+      (await post(`${ids(A)}/them`, await login(CHARGE), { ...valid, ten: "Lều", thuoc_ve: oanh }))
+        .status,
+    ).toBe(303);
     const r = await rowsOf(A);
     expect(r).toMatchObject([
       {
@@ -195,19 +211,19 @@ describe("add", () => {
         quantity: 2,
         location: "Tủ chùa",
         note: null,
-        saved_by: mgrId,
+        saved_by: treasId,
       },
       { name: "Lều", troop_id: oanh },
     ]);
   });
 
   it("the form opens on the tab it came from", async () => {
-    const html = await (await get(`${ids(A)}/them?doan=${thieu}`, await login(MGR))).text();
-    expect(html).toMatch(new RegExp(`<option value="${thieu}" selected`));
+    const html = await (await get(`${ids(A)}/them?doan=${oanh}`, await login(CHARGE))).text();
+    expect(html).toMatch(new RegExp(`<option value="${oanh}" selected`));
   });
 
   it("bad input: not saved, fields named, input kept", async () => {
-    const res = await post(`${ids(A)}/them`, await login(MGR), {
+    const res = await post(`${ids(A)}/them`, await login(TREAS), {
       ...valid,
       ten: " ",
       so_luong: "2,5",
@@ -222,7 +238,7 @@ describe("add", () => {
   });
 
   it("Thuộc về of another unit is refused, nothing saved", async () => {
-    const res = await post(`${ids(A)}/them`, await login(MGR), { ...valid, thuoc_ve: troopB });
+    const res = await post(`${ids(A)}/them`, await login(TREAS), { ...valid, thuoc_ve: troopB });
     expect(res.status).toBe(400);
     expect(await rowsOf(A)).toHaveLength(0);
     expect(await rowsOf(B)).toHaveLength(0);
@@ -249,26 +265,26 @@ describe("add", () => {
 });
 
 describe("edit, quantity, table save, delete", () => {
-  it("edit saves, can move to another Thuộc về, and stamps who and when", async () => {
+  it("edit saves unit asset by Thủ quỹ and stamps who and when", async () => {
     const id = await seedAsset(A, { q: 1 });
     await owner.query(`update asset set saved_at = '2020-01-01', saved_by = null`);
-    const c = await login(MGR);
+    const c = await login(TREAS);
     expect(await (await get(`${ids(A)}/${id}`, c)).text()).toContain('value="Trống lớn"');
     const res = await post(`${ids(A)}/${id}`, c, {
       ...valid,
       ten: "Trống to",
-      thuoc_ve: thieu,
+      thuoc_ve: "",
       so_luong: "3",
     });
     expect(res.status).toBe(303);
     const [r] = await rowsOf(A);
-    expect(r).toMatchObject({ name: "Trống to", troop_id: thieu, quantity: 3, saved_by: mgrId });
+    expect(r).toMatchObject({ name: "Trống to", troop_id: null, quantity: 3, saved_by: treasId });
     expect(r.saved_at.getFullYear()).toBeGreaterThan(2020);
   });
 
   it("edit with bad input keeps the old row and re-shows what was typed", async () => {
     const id = await seedAsset(A);
-    const res = await post(`${ids(A)}/${id}`, await login(MGR), {
+    const res = await post(`${ids(A)}/${id}`, await login(TREAS), {
       ...valid,
       ten: "Mới",
       so_luong: "-1",
@@ -280,7 +296,7 @@ describe("edit, quantity, table save, delete", () => {
 
   it("+ and − change the quantity at once, never below 0; typing sets it", async () => {
     const id = await seedAsset(A, { q: 1 });
-    const c = await login(MGR);
+    const c = await login(TREAS);
     await post(`${ids(A)}/${id}/so-luong?buoc=1`, c, { so_luong: "1" });
     expect((await rowsOf(A))[0].quantity).toBe(2);
     await post(`${ids(A)}/${id}/so-luong?buoc=-1`, c, { so_luong: "2" });
@@ -288,7 +304,7 @@ describe("edit, quantity, table save, delete", () => {
     await post(`${ids(A)}/${id}/so-luong?buoc=-1`, c, { so_luong: "0" });
     expect((await rowsOf(A))[0].quantity).toBe(0);
     await post(`${ids(A)}/${id}/so-luong`, c, { so_luong: "30" });
-    expect((await rowsOf(A))[0]).toMatchObject({ quantity: 30, saved_by: mgrId });
+    expect((await rowsOf(A))[0]).toMatchObject({ quantity: 30, saved_by: treasId });
     await post(`${ids(A)}/${id}/so-luong`, c, { so_luong: "abc" });
     expect((await rowsOf(A))[0].quantity).toBe(30);
   });
@@ -304,7 +320,7 @@ describe("edit, quantity, table save, delete", () => {
       [`vi_tri_${id}`]: "",
       [`ghi_chu_${id}`]: "",
     });
-    const res = await post(`${ids(A)}/luu`, await login(MGR), {
+    const res = await post(`${ids(A)}/luu`, await login(TREAS), {
       q: "",
       ...row(a, { ten: "Chuông", q: "5" }),
       ...row(b, { ten: "Trống", q: "2" }),
@@ -312,7 +328,7 @@ describe("edit, quantity, table save, delete", () => {
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toContain("da-luu=1");
     const r = await rowsOf(A);
-    expect(r[0]).toMatchObject({ quantity: 5, saved_by: mgrId });
+    expect(r[0]).toMatchObject({ quantity: 5, saved_by: treasId });
     expect(r[1]).toMatchObject({ quantity: 2, saved_by: null });
   });
 
@@ -326,7 +342,7 @@ describe("edit, quantity, table save, delete", () => {
       [`vi_tri_${id}`]: "",
       [`ghi_chu_${id}`]: "",
     });
-    const res = await post(`${ids(A)}/luu`, await login(MGR), { ...f(a, "9"), ...f(b, "x") });
+    const res = await post(`${ids(A)}/luu`, await login(TREAS), { ...f(a, "9"), ...f(b, "x") });
     expect(res.status).toBe(400);
     const html = await res.text();
     expect(html).toContain("Số lượng phải là số nguyên");
@@ -336,7 +352,7 @@ describe("edit, quantity, table save, delete", () => {
 
   it("delete asks first, then removes", async () => {
     const id = await seedAsset(A);
-    const c = await login(MGR);
+    const c = await login(TREAS);
     expect(await (await get(`${ids(A)}/${id}/xoa`, c)).text()).toContain(
       "Xóa hẳn, không hoàn lại được",
     );
@@ -392,7 +408,7 @@ describe("edit, quantity, table save, delete", () => {
 describe("isolation between units", () => {
   it("unit A user cannot see or touch unit B's assets, by path or id", async () => {
     const bid = await seedAsset(B, { name: "Của B" });
-    const c = await login(MGR);
+    const c = await login(TREAS);
     expect((await get(ids(B), c)).status).toBe(302); // not a member of B
     expect((await post(`${ids(B)}/them`, c, valid)).status).toBe(302);
     // an id of B through A's own URL: not found

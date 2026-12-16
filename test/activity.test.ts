@@ -72,7 +72,7 @@ beforeEach(async () => {
   thieu = await seedTroop(owner, A, { name: "Thiếu Nữ", gender: "nu" });
   sen = await seedSquad(owner, A, oanh, "Sen", "dan");
   mgrId = await seedLeader(owner, A, MGR, { name: "Nguyễn Văn An", positions: ["secretary"] });
-  await seedLeader(owner, A, MGR2, { name: "Lê Văn Bình", positions: ["unit_head"] });
+  await seedLeader(owner, A, MGR2, { name: "Lê Văn Bình", admin: true });
   await seedLeader(owner, A, TRAINEE, { name: "Trần Tập Sự", positions: ["trainee_leader"] });
   await seedLeader(owner, A, BOTH, { name: "Cả Hai" });
   await seedLeader(owner, B, BOTH, { name: "Cả Hai B" });
@@ -509,7 +509,7 @@ describe("T2: attendance", () => {
       `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,
       [A, oanhLeadId, oanh],
     );
-    const id = await newActivity(A, { name: "Trại Hè Phú Lễ" });
+    const id = await newActivity(A, { name: "Trại Hè Đơn Vị" });
     // Ban Thường vụ records Em Hà (Thiếu Nữ), mgrId (Huynh trưởng), and 7 guests.
     const mgrCookie = await login(MGR);
     await post(`${A_()}/${id}/diem-danh`, mgrCookie, {

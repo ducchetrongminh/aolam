@@ -417,7 +417,7 @@ describe("T4: Quản lý đơn vị", () => {
       expect(h, path).toContain(`/don-vi/${A}/${path}`);
     for (const path of ["doan", "nhap-doan-sinh", "moi", "thong-tin", "roi", "yeu-cau"])
       expect(h, path).not.toContain(`/don-vi/${A}/${path}`);
-    expect(html).toContain("Sĩ số đơn vị");
+    expect(html).toContain("Sĩ số tuần này");
     expect(html).toContain("Quản lý đơn vị");
   });
 
@@ -454,10 +454,11 @@ describe("T5: home page", () => {
 
   it("empty unit: four tiles in order, dashes, both empty states", async () => {
     const html = await text(`/don-vi/${A}/`, await login(MGR));
+    const stats = html.slice(html.indexOf("Sĩ số tổng"));
     const order = ["Sĩ số tổng", "Hiện diện", "Hiện diện 3 tháng", "Hoạt động"].map((s) =>
-      html.indexOf(s),
+      stats.indexOf(s),
     );
-    expect(order.every((i) => i > 0)).toBe(true);
+    expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).toContain("Chưa có sĩ số tuần nào");
     expect(html).toContain("Chưa có hoạt động sắp tới");
@@ -478,7 +479,7 @@ describe("T5: home page", () => {
   it("alone-manager warning shows only while one manager exists", async () => {
     const one = await text(`/don-vi/${A}/`, await login(MGR));
     expect(one).toContain("Gán thêm người quản lý");
-    await seedLeader(owner, A, "second@example.com", { positions: ["unit_head"] });
+    await seedLeader(owner, A, "second@example.com", { admin: true });
     const two = await text(`/don-vi/${A}/`, await login(MGR));
     expect(two).not.toContain("Gán thêm người quản lý");
   });
@@ -509,19 +510,20 @@ describe("T5: home page", () => {
 
     const cookie = await login(leadEmail);
     const home = await text(`/don-vi/${A}/`, cookie);
-    expect(home).toContain('aria-label="Mục chính của Đoàn"');
+    expect(home).toContain('aria-label="Mục chính theo chức vụ"');
     expect(home).toContain('aria-label="Thanh điều hướng dưới"');
-    for (const label of ["Danh sách", "Điểm danh", "Tu học", "Khí mãnh", "Văn thư"])
+    for (const label of ["Trang chủ", "Danh sách", "Điểm danh", "Tu học", "Khí mãnh", "Văn thư"])
       expect(home, label).toContain(label);
     const h = hrefs(home);
+    expect(h).toContain(`/don-vi/${A}/`);
     expect(h).toContain(`/don-vi/${A}/doan-sinh?doan=${oanh}`);
     expect(h).toContain(`/don-vi/${A}/diem-danh/doan/${oanh}`);
     expect(h).toContain(`/don-vi/${A}/tu-hoc?doan=${oanh}`);
     expect(h).toContain(`/don-vi/${A}/khi-manh?doan=${oanh}`);
     expect(h).toContain(`/don-vi/${A}/van-thu?doan=${oanh}`);
-    // Unit-wide manager sections are omitted from the Đoàn leader's home.
-    for (const hidden of ["Sĩ số đơn vị", "Quản lý đơn vị", "Sĩ số tổng", "Hoạt động"])
-      expect(home, hidden).not.toContain(hidden);
+    // All active Huynh trưởng can also view the common unit home tiles (7-role RBAC).
+    for (const common of ["Sĩ số tổng", "Sĩ số tuần này", "Thu chi", "Hoạt động"])
+      expect(home, common).toContain(common);
 
     // /tu-hoc shows curriculum levels for Ngành Đồng (Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay).
     const tuHocEmpty = await text(`/don-vi/${A}/tu-hoc`, cookie);
@@ -596,32 +598,12 @@ describe("T5: home page", () => {
 
     const mgrCookie = await login(MGR);
     const defaultView = await text(`/don-vi/${A}/`, mgrCookie);
-    expect(defaultView).toContain("Vào trang Đoàn Oanh Vũ Nam");
+    expect(defaultView).toContain('aria-label="Mục chính theo chức vụ"');
+    expect(defaultView).toContain("Trang chủ");
+    expect(defaultView).toContain("Sổ danh bộ");
     expect(defaultView).toContain("Quản lý đơn vị");
-
-    // Switch to Oanh Vũ Nam workspace via POST /che-do.
-    const sw = await post(`/don-vi/${A}/che-do`, mgrCookie, { scope: String(oanh) });
-    expect(sw.status).toBe(303);
-    const scopeCookie = sw.headers
-      .getSetCookie()
-      .find((c) => c.startsWith(`ui_scope_${A}=`))
-      ?.split(";")[0];
-    expect(scopeCookie).toBe(`ui_scope_${A}=${oanh}`);
-
-    const troopView = await text(`/don-vi/${A}/`, `${mgrCookie}; ${scopeCookie}`);
-    expect(troopView).toContain('aria-label="Mục chính của Đoàn"');
-    expect(troopView).toContain("Đoàn Oanh Vũ Nam");
-    expect(troopView).toContain("Về Ban Thường vụ");
-    expect(hrefs(troopView)).toContain(`/don-vi/${A}/doan-sinh?doan=${oanh}`);
-
-    // Switch back to Ban Thường vụ.
-    const back = await post(`/don-vi/${A}/che-do`, `${mgrCookie}; ${scopeCookie}`, {
-      scope: "btv",
-    });
-    expect(back.status).toBe(303);
-    expect(back.headers.getSetCookie().join(";")).toMatch(
-      new RegExp(`ui_scope_${A}=.*Max-Age=0`, "i"),
-    );
+    expect(defaultView).toContain("Oanh Vũ Nam");
+    expect(hrefs(defaultView)).toContain(`/don-vi/${A}/doan-sinh?doan=${oanh}`);
 
     // Non-manager in charge of 2 Đoàn can switch between Oanh Vũ Nam and Thiếu Nữ.
     const multiEmail = "hai-doan@example.com";
@@ -635,6 +617,7 @@ describe("T5: home page", () => {
     expect(m1).toContain("Đoàn Oanh Vũ Nam");
     expect(m1).toContain("Đoàn Thiếu Nữ");
     const sw2 = await post(`/don-vi/${A}/che-do`, multiCookie, { scope: String(thieu) });
+    expect(sw2.status).toBe(303);
     const c2 = sw2.headers
       .getSetCookie()
       .find((c) => c.startsWith(`ui_scope_${A}=`))
@@ -643,18 +626,6 @@ describe("T5: home page", () => {
     expect(hrefs(m2)).toContain(`/don-vi/${A}/doan-sinh?doan=${thieu}`);
     expect(hrefs(m2)).toContain(`/don-vi/${A}/tu-hoc?doan=${thieu}`);
     expect(hrefs(m2)).toContain(`/don-vi/${A}/van-thu?doan=${thieu}`);
-
-    // Ban Thường vụ can also enter ANY Đoàn workspace (e.g., Thiếu Nữ even when not its Đoàn trưởng).
-    const swOther = await post(`/don-vi/${A}/che-do`, mgrCookie, { scope: String(thieu) });
-    expect(swOther.status).toBe(303);
-    const otherCookie = swOther.headers
-      .getSetCookie()
-      .find((c) => c.startsWith(`ui_scope_${A}=`))
-      ?.split(";")[0];
-    expect(otherCookie).toBe(`ui_scope_${A}=${thieu}`);
-    const otherView = await text(`/don-vi/${A}/`, `${mgrCookie}; ${otherCookie}`);
-    expect(otherView).toContain("Đoàn Thiếu Nữ");
-    expect(hrefs(otherView)).toContain(`/don-vi/${A}/van-thu?doan=${thieu}`);
 
     // Văn thư per-Đoàn CRUD and strict permissions.
     const docCreate = await post(`/don-vi/${A}/van-thu/them`, `${multiCookie}; ${c2}`, {

@@ -186,6 +186,8 @@ const ICON = {
   leaders:
     "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 010 6M22 20c0-3-2-5-5-5.5",
   members: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-5 4-7 8-7s8 2 8 7",
+  finance: "M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6",
+  registry: "M4 5h16M4 10h16M4 15h10M4 20h7",
   manage:
     "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",
 };
@@ -212,6 +214,8 @@ export const HomePage = (p: {
   name: string;
   intro: string | null;
   manager: boolean;
+  isSecretary?: boolean;
+  isTreasurer?: boolean;
   pending: number;
   alone: boolean;
   roleBadge?: string;
@@ -222,94 +226,106 @@ export const HomePage = (p: {
 }) => {
   const { h, base } = p;
   const troops = p.inChargeTroops ?? [];
-  const allTroops = p.allTroops ?? [];
-  const inChargeIds = new Set(troops.map((t) => t.id));
-  const otherTroops = allTroops.filter((t) => !inChargeIds.has(t.id));
-
-  // Focused Đoàn workspace (either a Huynh trưởng Đoàn, or a dual-role Ban Thường vụ who switched to their Đoàn).
-  if (p.activeTroop) {
-    const active = p.activeTroop;
-    const troopQuery = `?doan=${active.id}`;
-    const rollHref = `${base}/diem-danh/doan/${active.id}`;
-    return (
-      <>
-        <Hero name={p.name} intro={introOf(p.intro)} roleBadge={p.roleBadge} />
-        <section class="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
-          <div class="flex flex-col gap-4">
-            <div>
-              <h2 class="text-xl font-bold">Đoàn {active.name}</h2>
-              <p class="mt-1 text-base text-stone-600">
-                Hiện có <strong class="text-stone-900">{p.troopDoanSinhCount ?? 0} em</strong> Đoàn
-                sinh đang sinh hoạt. Chọn các mục trên thanh điều hướng để quản lý Đoàn.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <a href={rollHref} class={`${btnPrimary} whitespace-nowrap`}>
-                Điểm danh tuần này
-              </a>
-              <a
-                href={`${base}/doan-sinh${troopQuery}`}
-                class="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-              >
-                Mở danh sách
-              </a>
-              {p.manager && (
-                <form method="post" action={`${base}/che-do`}>
-                  <input type="hidden" name="scope" value="btv" />
-                  <button
-                    type="submit"
-                    class="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-brand-600/40 bg-brand-50 px-3.5 text-sm font-semibold text-brand-800 hover:bg-brand-100"
-                  >
-                    <span aria-hidden="true">⇄</span>
-                    <span>Về Ban Thường vụ</span>
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </section>
-      </>
-    );
-  }
-
   const l = h.latest;
+  const isSecretary = p.isSecretary ?? p.manager;
+  const isTreasurer = p.isTreasurer ?? false;
+
   return (
     <>
       <Hero name={p.name} intro={introOf(p.intro)} roleBadge={p.roleBadge} />
-      {p.manager && troops.length > 0 && (
-        <div class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-200 bg-brand-50/70 px-4 py-3">
-          <span class="text-base font-semibold text-stone-800">Đoàn bạn đang kiêm phụ trách:</span>
-          {troops.map((t) => (
-            <form method="post" action={`${base}/che-do`}>
-              <input type="hidden" name="scope" value={String(t.id)} />
-              <button
-                type="submit"
-                class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-brand-700 bg-white px-3.5 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+
+      {/* Đoàn trưởng / Đoàn phó: quick working bar for their own Đoàn right on Trang chủ */}
+      {troops.length > 0 && p.activeTroop && (
+        <section class="mt-4 rounded-2xl border border-brand-200 bg-brand-50/70 p-4">
+          <div class="flex flex-col gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-brand-900">
+                Đoàn bạn quản lý: {p.activeTroop.name}
+              </h2>
+              <p class="mt-0.5 text-sm text-stone-700">
+                Hiện có <strong class="text-stone-900">{p.troopDoanSinhCount ?? 0} em</strong> Đoàn
+                sinh đang sinh hoạt. Bấm nhanh 5 mục quản lý Đoàn bên dưới hoặc trên thanh điều
+                hướng; nút <strong>Trang chủ</strong> luôn đưa bạn về trang xem chung toàn đơn vị
+                này.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href={`${base}/doan-sinh?doan=${p.activeTroop.id}`}
+                class={`${btnPrimary} whitespace-nowrap`}
               >
-                <span aria-hidden="true">⇄</span>
-                <span>Vào trang Đoàn {t.name}</span>
-              </button>
-            </form>
-          ))}
+                Danh sách Đoàn
+              </a>
+              <a
+                href={`${base}/diem-danh/doan/${p.activeTroop.id}`}
+                class="inline-flex min-h-10 items-center justify-center text-center whitespace-nowrap rounded-xl border border-brand-600/40 bg-white px-3.5 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+              >
+                Điểm danh tuần này
+              </a>
+              <a
+                href={`${base}/tu-hoc?doan=${p.activeTroop.id}`}
+                class="inline-flex min-h-10 items-center justify-center text-center whitespace-nowrap rounded-xl border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+              >
+                Tu học
+              </a>
+              <a
+                href={`${base}/khi-manh?doan=${p.activeTroop.id}`}
+                class="inline-flex min-h-10 items-center justify-center text-center whitespace-nowrap rounded-xl border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+              >
+                Khí mãnh Đoàn
+              </a>
+              <a
+                href={`${base}/van-thu?doan=${p.activeTroop.id}`}
+                class="inline-flex min-h-10 items-center justify-center text-center whitespace-nowrap rounded-xl border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+              >
+                Văn thư Đoàn
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Thư ký: dedicated quick bar for Sổ danh bộ, Văn thư đơn vị, Hoạt động */}
+      {isSecretary && (
+        <div class="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 bg-stone-50/80 px-4 py-3">
+          <span class="text-sm font-semibold text-stone-700">Chuyên trách Thư ký:</span>
+          <a
+            href={`${base}/so-danh-bo`}
+            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-600/40 bg-white px-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-50"
+          >
+            Sổ danh bộ (ĐS & HT)
+          </a>
+          <a
+            href={`${base}/van-thu`}
+            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-300 bg-white px-3 text-center text-sm font-semibold text-stone-800 hover:bg-stone-100"
+          >
+            Văn thư đơn vị
+          </a>
+          <a
+            href={`${base}/hoat-dong`}
+            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-300 bg-white px-3 text-center text-sm font-semibold text-stone-800 hover:bg-stone-100"
+          >
+            Hoạt động quý / năm
+          </a>
         </div>
       )}
-      {p.manager && otherTroops.length > 0 && (
-        <div class="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 bg-stone-50/80 px-4 py-3">
-          <span class="text-sm font-semibold text-stone-700">
-            {troops.length > 0 ? "Vào nhanh các Đoàn khác:" : "Vào nhanh trang các Đoàn:"}
-          </span>
-          {otherTroops.map((t) => (
-            <form method="post" action={`${base}/che-do`}>
-              <input type="hidden" name="scope" value={String(t.id)} />
-              <button
-                type="submit"
-                class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:border-brand-600 hover:bg-brand-50 hover:text-brand-800"
-              >
-                <span>{t.name}</span>
-                <span aria-hidden="true">›</span>
-              </button>
-            </form>
-          ))}
+
+      {/* Thủ quỹ: dedicated quick bar for Thu chi & Khí mãnh tổng */}
+      {isTreasurer && (
+        <div class="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-200 bg-brand-50/50 px-4 py-3">
+          <span class="text-sm font-semibold text-stone-700">Chuyên trách Thủ quỹ:</span>
+          <a
+            href={`${base}/thu-chi`}
+            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand-600/40 bg-white px-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100"
+          >
+            Thu chi (Quỹ hiện còn & Sự kiện)
+          </a>
+          <a
+            href={`${base}/khi-manh`}
+            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-300 bg-white px-3 text-center text-sm font-semibold text-stone-800 hover:bg-stone-100"
+          >
+            Khí mãnh tổng hợp đơn vị
+          </a>
         </div>
       )}
       {p.alone && (
@@ -346,26 +362,32 @@ export const HomePage = (p: {
         <ChartCard h={h} base={base} />
         <UpcomingCard h={h} base={base} manager={p.manager} />
       </div>
-      <h2 class="mb-3 mt-8 text-xl font-bold">Việc hằng tuần</h2>
+      <h2 class="mb-3 mt-8 text-xl font-bold">Mục chung toàn đơn vị</h2>
       <nav class="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <Tile
+          href={`${base}/doan-sinh`}
+          icon={ICON.members}
+          title="Danh sách đoàn sinh"
+          sub={`${h.doanSinh} em`}
+        />
         <Tile
           href={`${base}/si-so`}
           icon={ICON.headcount}
-          title="Sĩ số đơn vị"
-          sub="Ghi tuần này"
+          title="Sĩ số tuần này"
+          sub="Sinh hoạt các Đoàn"
         />
         <Tile href={`${base}/diem-danh`} icon={ICON.roll} title="Điểm danh" sub="Theo từng Đoàn" />
         <Tile
           href={`${base}/khi-manh`}
           icon={ICON.asset}
           title="Khí mãnh"
-          sub="Dụng cụ, kinh sách"
+          sub="Tổng hợp đơn vị & Đoàn"
         />
         <Tile
           href={`${base}/hoat-dong`}
           icon={ICON.event}
           title="Hoạt động"
-          sub="Trại, lễ, khóa tu"
+          sub="Quý, năm & dự kiến"
         />
         <Tile
           href={`${base}/huynh-truong`}
@@ -374,24 +396,35 @@ export const HomePage = (p: {
           sub={`${h.huynhTruong} người`}
         />
         <Tile
-          href={`${base}/doan-sinh`}
-          icon={ICON.members}
-          title="Đoàn sinh"
-          sub={`${h.doanSinh} em`}
-        />
-        <Tile
           href={`${base}/tu-hoc`}
           icon={ICON.study}
           title="Tu học"
-          sub="Bậc học, trại huấn luyện"
+          sub="Chương trình các bậc"
         />
         <Tile
           href={`${base}/van-thu`}
           icon={ICON.folder}
           title="Văn thư"
-          sub="Công văn, biên bản, kế hoạch"
+          sub="Báo cáo, kế hoạch, công văn"
         />
-        <Tile href={`${base}/tep`} icon={ICON.folder} title="Tệp" sub="Kho Google Drive đơn vị" />
+        <Tile
+          href={`${base}/tep`}
+          icon={ICON.folder}
+          title="Tệp"
+          sub="Hình ảnh hoạt động, tài liệu"
+        />
+        <Tile
+          href={`${base}/thu-chi`}
+          icon={ICON.finance}
+          title="Thu chi"
+          sub="Quỹ hiện còn & sự kiện"
+        />
+        <Tile
+          href={`${base}/so-danh-bo`}
+          icon={ICON.registry}
+          title="Sổ danh bộ"
+          sub="Mã định danh ĐS & HT"
+        />
       </nav>
       <a
         href={`${base}/quan-ly`}

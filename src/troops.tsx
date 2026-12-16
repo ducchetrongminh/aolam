@@ -190,51 +190,38 @@ troops.get("/don-vi/:unit/doan", async (c) => {
               </tr>
             </thead>
             <tbody class="divide-y divide-stone-200">
-              {rows.map((t, i) => {
-                const canEnter =
-                  u.roles.isManager || u.inChargeTroops.some((it) => it.id === t.id);
-                return (
-                  <tr class="hover:bg-stone-50/70">
-                    <td class="px-3 py-3 tabular-nums text-stone-500">{i + 1}</td>
-                    <td class="px-3 py-3 font-semibold">
+              {rows.map((t, i) => (
+                <tr class="hover:bg-stone-50/70">
+                  <td class="px-3 py-3 tabular-nums text-stone-500">{i + 1}</td>
+                  <td class="px-3 py-3 font-semibold">
+                    <a href={`${base(c)}/doan/${t.id}`} class="text-brand-800 hover:underline">
+                      {t.name}
+                    </a>
+                  </td>
+                  <td class="px-3 py-3 whitespace-nowrap">
+                    <span class={lozenge}>{desc(t)}</span>
+                  </td>
+                  <td class="px-3 py-3 whitespace-nowrap tabular-nums text-stone-700">
+                    {counts.get(t.id) ?? 0} Đoàn sinh
+                  </td>
+                  <td class="px-3 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <a
+                        href={`${base(c)}/doan-sinh?doan=${t.id}`}
+                        class="inline-flex min-h-9 items-center justify-center rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100"
+                      >
+                        Danh sách
+                      </a>
                       <a
                         href={`${base(c)}/doan/${t.id}`}
-                        class="text-brand-800 hover:underline"
+                        class="inline-flex min-h-9 items-center justify-center rounded-xl border border-stone-300 bg-white px-3 text-center text-sm font-semibold text-stone-800 hover:bg-stone-50"
                       >
-                        {t.name}
+                        Đội / Chúng ›
                       </a>
-                    </td>
-                    <td class="px-3 py-3 whitespace-nowrap">
-                      <span class={lozenge}>{desc(t)}</span>
-                    </td>
-                    <td class="px-3 py-3 whitespace-nowrap tabular-nums text-stone-700">
-                      {counts.get(t.id) ?? 0} Đoàn sinh
-                    </td>
-                    <td class="px-3 py-3 text-right whitespace-nowrap">
-                      <div class="inline-flex items-center gap-2">
-                        {canEnter && (
-                          <form method="post" action={`${base(c)}/che-do`}>
-                            <input type="hidden" name="scope" value={String(t.id)} />
-                            <button
-                              type="submit"
-                              class="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-sm font-semibold text-brand-800 hover:bg-brand-100"
-                            >
-                              <span aria-hidden="true">⇄</span>
-                              <span>Vào trang Đoàn</span>
-                            </button>
-                          </form>
-                        )}
-                        <a
-                          href={`${base(c)}/doan/${t.id}`}
-                          class="inline-flex min-h-10 items-center rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:bg-stone-50"
-                        >
-                          Đội / Chúng ›
-                        </a>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -329,20 +316,20 @@ troops.get("/don-vi/:unit/doan/:id", async (c) => {
   return c.html(
     <Layout title={t.name} loggedIn>
       <PageTitle eyebrow={u.unitName}>{t.name}</PageTitle>
-      <div class="mt-3 flex flex-wrap items-center gap-3">
+      <div class="mt-3 flex flex-wrap items-center gap-2">
         <span class={lozenge}>{desc(t)}</span>
-        {(u.roles.isManager || u.inChargeTroops.some((it) => it.id === t.id)) && (
-          <form method="post" action={`${base(c)}/che-do`}>
-            <input type="hidden" name="scope" value={String(t.id)} />
-            <button
-              type="submit"
-              class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-brand-600/40 bg-brand-50 px-3.5 text-sm font-semibold text-brand-800 hover:bg-brand-100"
-            >
-              <span aria-hidden="true">⇄</span>
-              <span>Vào trang Đoàn {t.name}</span>
-            </button>
-          </form>
-        )}
+        <a
+          href={`${base(c)}/doan-sinh?doan=${t.id}`}
+          class="inline-flex min-h-9 items-center justify-center rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100"
+        >
+          Danh sách Đoàn
+        </a>
+        <a
+          href={`${base(c)}/tu-hoc?doan=${t.id}`}
+          class="inline-flex min-h-9 items-center justify-center rounded-xl border border-stone-300 bg-white px-3 text-center text-sm font-semibold text-stone-800 hover:bg-stone-50"
+        >
+          Tu học
+        </a>
       </div>
       <h2 class="mt-8 text-xl font-bold">{squadNoun(t.branch, t.gender)}</h2>
       {groups.length === 0 ? (

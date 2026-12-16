@@ -5,7 +5,7 @@ import { COLLECTOR } from "./feedback-collector";
 // Shared look (PO: bright, clean, minimal, green). Everything is at least 48px tall: users
 // are of all ages, mostly on phones (constitution IX).
 const base =
-  "inline-flex min-h-10 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-colors md:min-h-10";
+  "inline-flex min-h-10 items-center justify-center text-center rounded-xl px-4 text-sm font-semibold transition-colors md:min-h-10";
 export const btnPrimary = `${base} bg-brand-700 text-white hover:bg-brand-800`;
 export const btnSecondary = `${base} border border-stone-300 bg-white text-stone-800 hover:bg-stone-50`;
 export const btnOutline = `${base} border border-brand-700 bg-white text-brand-700 hover:bg-brand-50`;
@@ -23,7 +23,7 @@ export const noticeOk =
   "rounded-2xl border border-brand-100 bg-brand-50 p-4 text-base text-stone-800";
 
 const navLink =
-  "inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-2 text-sm text-stone-700 hover:bg-stone-100 md:px-2.5";
+  "inline-flex min-h-10 items-center justify-center text-center whitespace-nowrap rounded-xl px-2 text-sm text-stone-700 hover:bg-stone-100 md:px-2.5";
 const menuItem =
   "flex min-h-10 items-center rounded-lg px-3 text-left text-sm font-medium text-stone-800 hover:bg-stone-100";
 
@@ -35,7 +35,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")menus.forEac
 
 // A text link that is still a 44px+ tap target.
 export const linkBtn =
-  "inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl px-2.5 text-sm font-semibold text-brand-700 underline";
+  "inline-flex min-h-10 min-w-10 items-center justify-center text-center rounded-xl px-2.5 text-sm font-semibold text-brand-700 underline";
 export const input =
   "mt-1 block min-h-10 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base";
 export const Field = (p: {
@@ -133,6 +133,9 @@ type NavUnit = {
   id: number;
   name: string;
   isManager: boolean;
+  isSecretary: boolean;
+  isTreasurer: boolean;
+  isLeadership: boolean;
   inChargeTroops: { id: number; name: string }[];
   allTroops: { id: number; name: string }[];
   activeTroop?: { id: number; name: string };
@@ -148,7 +151,12 @@ function currentUnit(): NavUnit | undefined {
         unit?: {
           unitId: number;
           unitName: string;
-          roles?: { isManager: boolean };
+          roles?: {
+            isManager: boolean;
+            isSecretary: boolean;
+            isTreasurer: boolean;
+            isLeadership: boolean;
+          };
           inChargeTroops?: { id: number; name: string }[];
           allTroops?: { id: number; name: string }[];
           activeTroop?: { id: number; name: string };
@@ -160,6 +168,9 @@ function currentUnit(): NavUnit | undefined {
       id: u.unitId,
       name: u.unitName,
       isManager: u.roles?.isManager ?? false,
+      isSecretary: u.roles?.isSecretary ?? false,
+      isTreasurer: u.roles?.isTreasurer ?? false,
+      isLeadership: u.roles?.isLeadership ?? false,
       inChargeTroops: u.inChargeTroops ?? [],
       allTroops: u.allTroops ?? [],
       activeTroop: u.activeTroop,
@@ -183,43 +194,122 @@ const BarIcon = (p: { d: string }) => (
   </svg>
 );
 
-function troopNavItems(unit: NavUnit) {
+type RoleNavItem = { label: string; href: string; active: boolean; icon: string };
+
+const NAV_ICON = {
+  home: "M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z",
+  members: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-5 4-7 8-7s8 2 8 7",
+  roll: "M5 12l4 4 10-10",
+  study: "M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z",
+  asset: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
+  folder: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+  registry: "M4 5h16M4 10h16M4 15h10M4 20h7",
+  event: "M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM8 3v4M16 3v4M3 10h18",
+  finance: "M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6",
+} as const;
+
+/**
+ * Role-tailored navigation items matching the 7 GĐPT unit positions:
+ * - Always starts with "Trang chủ" so every role can return to the common unit overview in 1 click.
+ * - Thư ký: Sổ danh bộ, Văn thư, Hoạt động.
+ * - Thủ quỹ: Khí mãnh tổng, Thu chi.
+ * - Đoàn trưởng / Đoàn phó: Danh sách, Điểm danh, Tu học, Khí mãnh, Văn thư (scoped to their Đoàn).
+ */
+function roleNavItems(unit: NavUnit): RoleNavItem[] {
   const base = `/don-vi/${unit.id}`;
+  const path = unit.pathname.replace(/\/+$/, "");
   const active = unit.activeTroop;
+  const hasTroop = Boolean(unit.inChargeTroops.length > 0 && active);
   const troopQuery = active ? `?doan=${active.id}` : "";
-  const path = unit.pathname;
-  return [
+
+  const items: RoleNavItem[] = [
     {
-      label: "Danh sách",
-      href: `${base}/doan-sinh${troopQuery}`,
-      active: path.startsWith(`${base}/doan-sinh`) && !path.endsWith("/tu-hoc"),
-      icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-5 4-7 8-7s8 2 8 7",
-    },
-    {
-      label: "Điểm danh",
-      href: active ? `${base}/diem-danh/doan/${active.id}` : `${base}/diem-danh`,
-      active: path.startsWith(`${base}/diem-danh`),
-      icon: "M5 12l4 4 10-10",
-    },
-    {
-      label: "Tu học",
-      href: `${base}/tu-hoc${troopQuery}`,
-      active: path.startsWith(`${base}/tu-hoc`) || path.endsWith("/tu-hoc"),
-      icon: "M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z",
-    },
-    {
-      label: "Khí mãnh",
-      href: `${base}/khi-manh${troopQuery}`,
-      active: path.startsWith(`${base}/khi-manh`),
-      icon: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
-    },
-    {
-      label: "Văn thư",
-      href: `${base}/van-thu${troopQuery}`,
-      active: path.startsWith(`${base}/van-thu`) || path.startsWith(`${base}/tep`),
-      icon: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+      label: "Trang chủ",
+      href: `${base}/`,
+      active: path === base,
+      icon: NAV_ICON.home,
     },
   ];
+
+  // Thư ký: Sổ danh bộ, Văn thư (đơn vị), Hoạt động
+  if (unit.isSecretary) {
+    items.push({
+      label: "Sổ danh bộ",
+      href: `${base}/so-danh-bo`,
+      active: path.startsWith(`${base}/so-danh-bo`),
+      icon: NAV_ICON.registry,
+    });
+    if (!hasTroop) {
+      items.push({
+        label: "Văn thư",
+        href: `${base}/van-thu`,
+        active: path.startsWith(`${base}/van-thu`),
+        icon: NAV_ICON.folder,
+      });
+    }
+    items.push({
+      label: "Hoạt động",
+      href: `${base}/hoat-dong`,
+      active: path.startsWith(`${base}/hoat-dong`),
+      icon: NAV_ICON.event,
+    });
+  }
+
+  // Thủ quỹ: Khí mãnh tổng, Thu chi
+  if (unit.isTreasurer) {
+    if (!hasTroop) {
+      items.push({
+        label: "Khí mãnh tổng",
+        href: `${base}/khi-manh`,
+        active: path.startsWith(`${base}/khi-manh`),
+        icon: NAV_ICON.asset,
+      });
+    }
+    items.push({
+      label: "Thu chi",
+      href: `${base}/thu-chi`,
+      active: path.startsWith(`${base}/thu-chi`),
+      icon: NAV_ICON.finance,
+    });
+  }
+
+  // Đoàn trưởng / Đoàn phó: 5 chức năng của Đoàn mình
+  if (hasTroop && active) {
+    items.push(
+      {
+        label: "Danh sách",
+        href: `${base}/doan-sinh${troopQuery}`,
+        active: path.startsWith(`${base}/doan-sinh`) && !path.endsWith("/tu-hoc"),
+        icon: NAV_ICON.members,
+      },
+      {
+        label: "Điểm danh",
+        href: `${base}/diem-danh/doan/${active.id}`,
+        active: path.startsWith(`${base}/diem-danh`),
+        icon: NAV_ICON.roll,
+      },
+      {
+        label: "Tu học",
+        href: `${base}/tu-hoc${troopQuery}`,
+        active: path.startsWith(`${base}/tu-hoc`) || path.endsWith("/tu-hoc"),
+        icon: NAV_ICON.study,
+      },
+      {
+        label: "Khí mãnh",
+        href: `${base}/khi-manh${troopQuery}`,
+        active: path.startsWith(`${base}/khi-manh`),
+        icon: NAV_ICON.asset,
+      },
+      {
+        label: "Văn thư",
+        href: `${base}/van-thu${troopQuery}`,
+        active: path.startsWith(`${base}/van-thu`),
+        icon: NAV_ICON.folder,
+      },
+    );
+  }
+
+  return items;
 }
 
 const troopLabel = (name: string) => (/^Đoàn\b/i.test(name) ? name : `Đoàn ${name}`);
@@ -227,92 +317,34 @@ const troopLabel = (name: string) => (/^Đoàn\b/i.test(name) ? name : `Đoàn $
 function ScopeMenuItems(p: { unit: NavUnit }) {
   const { unit } = p;
   const action = `/don-vi/${unit.id}/che-do`;
-  const inChargeIds = new Set(unit.inChargeTroops.map((t) => t.id));
-  const otherTroops = unit.isManager
-    ? unit.allTroops.filter((t) => !inChargeIds.has(t.id))
-    : [];
   return (
     <>
-      {unit.isManager && (
+      {unit.inChargeTroops.map((t) => (
         <form method="post" action={action}>
-          <input type="hidden" name="scope" value="btv" />
+          <input type="hidden" name="scope" value={String(t.id)} />
           <button type="submit" class={`${menuItem} w-full justify-between`}>
-            <span>Ban Thường vụ (Toàn đơn vị)</span>
-            {!unit.activeTroop && <span class="font-bold text-brand-700">✓</span>}
+            <span>{troopLabel(t.name)}</span>
+            {unit.activeTroop?.id === t.id && <span class="font-bold text-brand-700">✓</span>}
           </button>
         </form>
-      )}
-      {unit.inChargeTroops.length > 0 && (
-        <>
-          {unit.isManager && (
-            <p class="mt-1 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-stone-500">
-              Đoàn kiêm phụ trách
-            </p>
-          )}
-          {unit.inChargeTroops.map((t) => (
-            <form method="post" action={action}>
-              <input type="hidden" name="scope" value={String(t.id)} />
-              <button type="submit" class={`${menuItem} w-full justify-between`}>
-                <span>{troopLabel(t.name)}</span>
-                {unit.activeTroop?.id === t.id && <span class="font-bold text-brand-700">✓</span>}
-              </button>
-            </form>
-          ))}
-        </>
-      )}
-      {otherTroops.length > 0 && (
-        <>
-          <p class="mt-1 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-stone-500">
-            {unit.inChargeTroops.length > 0 ? "Các Đoàn khác" : "Vào trang Đoàn"}
-          </p>
-          {otherTroops.map((t) => (
-            <form method="post" action={action}>
-              <input type="hidden" name="scope" value={String(t.id)} />
-              <button type="submit" class={`${menuItem} w-full justify-between`}>
-                <span>{troopLabel(t.name)}</span>
-                {unit.activeTroop?.id === t.id && <span class="font-bold text-brand-700">✓</span>}
-              </button>
-            </form>
-          ))}
-        </>
-      )}
+      ))}
     </>
   );
 }
 
 function ScopeSwitcher(p: { unit: NavUnit }) {
   const { unit } = p;
-  const action = `/don-vi/${unit.id}/che-do`;
-  const switchable = unit.isManager ? unit.allTroops : unit.inChargeTroops;
-  // Unit with exactly 1 Đoàn and a manager: a clean 1-click toggle button.
-  if (unit.isManager && switchable.length === 1) {
-    const only = switchable[0] as { id: number; name: string };
-    const toBtv = Boolean(unit.activeTroop);
-    return (
-      <form method="post" action={action} class="hidden md:block">
-        <input type="hidden" name="scope" value={toBtv ? "btv" : String(only.id)} />
-        <button
-          type="submit"
-          title={toBtv ? "Chuyển về chế độ Ban Thường vụ" : `Chuyển sang trang Đoàn ${only.name}`}
-          class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-sm font-semibold text-brand-800 hover:bg-brand-100"
-        >
-          <span aria-hidden="true">⇄</span>
-          <span>{toBtv ? "Ban Thường vụ" : only.name}</span>
-        </button>
-      </form>
-    );
-  }
-  // Multiple options (Ban Thường vụ + all Đoàn, or Đoàn leader with ≥2 Đoàn): dropdown selector.
-  const currentLabel = unit.activeTroop ? unit.activeTroop.name : "Ban Thường vụ";
+  // Shown ONLY when a Huynh trưởng manages 2+ Đoàn so they can pick which assigned Đoàn their bar opens.
+  if (unit.inChargeTroops.length < 2) return null;
+  const currentLabel = unit.activeTroop ? unit.activeTroop.name : "Chọn Đoàn";
   return (
     <details id="scope-menu" class="relative hidden md:block">
-      <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-sm font-semibold text-brand-800 hover:bg-brand-100 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true">⇄</span>
+      <summary class="inline-flex min-h-9 cursor-pointer list-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-center text-sm font-semibold text-brand-800 hover:bg-brand-100 [&::-webkit-details-marker]:hidden">
         <span>{currentLabel} ▾</span>
       </summary>
-      <div class="absolute right-0 top-12 z-30 max-h-[70vh] min-w-60 overflow-y-auto rounded-xl border border-stone-300 bg-white p-1 shadow-lg">
+      <div class="absolute right-0 top-11 z-30 max-h-[70vh] min-w-52 overflow-y-auto rounded-xl border border-stone-300 bg-white p-1 shadow-lg">
         <p class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">
-          Chuyển không gian làm việc
+          Đoàn bạn quản lý
         </p>
         <ScopeMenuItems unit={unit} />
       </div>
@@ -320,20 +352,23 @@ function ScopeSwitcher(p: { unit: NavUnit }) {
   );
 }
 
-function TroopLeaderDesktopBar(p: { unit: NavUnit }) {
-  const items = troopNavItems(p.unit);
+function TroopLeaderDesktopBar(p: { items: RoleNavItem[] }) {
+  const { items } = p;
+  const compact = items.length > 6;
   return (
     <nav
-      aria-label="Mục chính của Đoàn"
+      aria-label="Mục chính theo chức vụ"
       class="hidden md:order-3 md:flex md:w-full md:justify-center md:border-t md:border-stone-100 md:pt-1.5 lg:order-2 lg:w-auto lg:border-0 lg:pt-0 xl:justify-self-center"
     >
-      <ul class="flex items-center gap-0.5 xl:gap-1">
+      <ul class="flex flex-wrap items-center justify-center gap-0.5 xl:gap-1">
         {items.map((item) => (
           <li class="flex-none">
             <a
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              class={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 xl:px-3 xl:text-base ${
+              class={`inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${
+                compact ? "px-2 text-xs xl:px-2.5 xl:text-sm" : "px-2.5 text-sm xl:px-3 xl:text-base"
+              } ${
                 item.active
                   ? "bg-brand-50 font-bold text-brand-800 ring-1 ring-brand-600/30"
                   : "font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900"
@@ -349,20 +384,32 @@ function TroopLeaderDesktopBar(p: { unit: NavUnit }) {
   );
 }
 
-function TroopLeaderMobileBar(p: { unit: NavUnit }) {
-  const items = troopNavItems(p.unit);
+function TroopLeaderMobileBar(p: { items: RoleNavItem[] }) {
+  const { items } = p;
+  const gridCls =
+    items.length === 2
+      ? "grid grid-cols-2"
+      : items.length === 3
+        ? "grid grid-cols-3"
+        : items.length === 4
+          ? "grid grid-cols-4"
+          : items.length === 5
+            ? "grid grid-cols-5"
+            : items.length === 6
+              ? "grid grid-cols-6"
+              : "flex overflow-x-auto";
   return (
     <nav
       aria-label="Thanh điều hướng dưới"
       class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] backdrop-blur-sm pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul class="grid grid-cols-5">
+      <ul class={gridCls}>
         {items.map((item) => (
-          <li>
+          <li class={items.length > 6 ? "min-w-[4.5rem] flex-none" : ""}>
             <a
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              class={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 px-1 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-700 ${
+              class={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 px-1 py-1.5 text-center text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-700 ${
                 item.active
                   ? "border-brand-700 bg-brand-50/70 font-bold text-brand-800"
                   : "border-transparent font-medium text-stone-600 hover:text-stone-900"
@@ -388,11 +435,11 @@ export function Layout(props: {
   children?: Child;
 }) {
   const unit = props.loggedIn ? currentUnit() : undefined;
-  const hasTroopBar = Boolean(unit?.activeTroop);
-  const switchableCount = unit ? (unit.isManager ? unit.allTroops.length : unit.inChargeTroops.length) : 0;
-  const canSwitchScope = Boolean(
-    unit && ((unit.isManager && switchableCount > 0) || (!unit.isManager && switchableCount > 1)),
-  );
+  const navItems = unit ? roleNavItems(unit) : [];
+  const hasDesktopBar = Boolean(unit && navItems.length > 0);
+  const hasMobileBar = Boolean(unit && navItems.length >= 2);
+  const hasTroopBar = hasDesktopBar;
+  const canSwitchScope = Boolean(unit && unit.inChargeTroops.length > 1);
   return (
     <html lang="vi">
       <head>
@@ -405,7 +452,7 @@ export function Layout(props: {
       </head>
       <body
         class={`flex min-h-screen flex-col bg-white text-base text-stone-900 antialiased ${
-          hasTroopBar ? "pb-16 md:pb-0" : ""
+          hasMobileBar ? "pb-16 md:pb-0" : ""
         }`}
       >
         <header class="relative z-30 border-b border-stone-200 bg-white">
@@ -428,7 +475,7 @@ export function Layout(props: {
               />
               <span class="truncate">{unit ? unit.name : "Áo Lam"}</span>
             </a>
-            {hasTroopBar && unit && <TroopLeaderDesktopBar unit={unit} />}
+            {hasDesktopBar && <TroopLeaderDesktopBar items={navItems} />}
             {props.loggedIn ? (
               <nav
                 class={`flex items-center text-base font-medium md:gap-1 ${
@@ -495,7 +542,7 @@ export function Layout(props: {
                 </a>
                 <a
                   href="/dang-ky"
-                  class="inline-flex min-h-10 items-center rounded-xl bg-brand-700 px-3.5 text-base font-semibold text-white hover:bg-brand-800"
+                  class="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-700 px-3.5 text-center text-base font-semibold text-white hover:bg-brand-800"
                 >
                   Đăng ký
                 </a>
@@ -525,7 +572,7 @@ export function Layout(props: {
             <p>Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.</p>
           </footer>
         )}
-        {hasTroopBar && unit && <TroopLeaderMobileBar unit={unit} />}
+        {hasMobileBar && <TroopLeaderMobileBar items={navItems} />}
       </body>
     </html>
   );

@@ -75,7 +75,7 @@ beforeEach(async () => {
   sq.s2 = await addSquad(A, t.t2 as number, "Chúng Mai", "chung");
   sq.inB = await addSquad(B, t.inB as number, "Đội B", "doi");
   await seedLeader(owner, A, ADMIN, { admin: true });
-  await seedLeader(owner, A, TREAS, { positions: ["treasurer"] });
+  await seedLeader(owner, A, TREAS, { positions: ["secretary"] });
   const chief = await seedLeader(owner, A, CHIEF);
   await owner.query(
     `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,

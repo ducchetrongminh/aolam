@@ -356,12 +356,15 @@ describe("status and delete (T7)", () => {
     ).toBe(403);
   });
 
-  it("S2, A3: delete for good after a second page, managers only; nothing of the person left", async () => {
-    for (const who of [CHIEF, PLAIN]) {
+  it("S2, A3: delete for good after a second page, managers and own Đoàn leaders; others refused; nothing of the person left", async () => {
+    for (const who of [OTHER_CHIEF, PLAIN]) {
       expect((await get(u(`/doan-sinh/${ids.an}/xoa`), who)).status, who).toBe(403);
       expect((await post(u(`/doan-sinh/${ids.an}/xoa`), who)).status, who).toBe(403);
       expect(await (await get(u(`/doan-sinh/${ids.an}`), who)).text()).not.toContain("/xoa");
     }
+    // Own Đoàn trưởng can also open the delete confirmation page (7-role RBAC).
+    expect((await get(u(`/doan-sinh/${ids.an}/xoa`), CHIEF)).status).toBe(200);
+    expect(await (await get(u(`/doan-sinh/${ids.an}`), CHIEF)).text()).toContain("/xoa");
     expect(await (await get(u(`/doan-sinh/${ids.an}`), SECRETARY)).text()).toContain("/xoa");
     const confirm = await get(u(`/doan-sinh/${ids.an}/xoa`), SECRETARY);
     expect(confirm.status).toBe(200);
@@ -421,7 +424,11 @@ describe("chuyển Đoàn (T8)", () => {
       );
     }
     expect((await row(ids.an)).troop_id).toBe(t1);
-    for (const who of [HEAD, LDT, SECRETARY, ADMIN]) {
+    for (const who of [HEAD, LDT]) {
+      expect((await get(u(`/doan-sinh/${ids.an}/chuyen-doan`), who)).status, who).toBe(403);
+      expect(await (await get(u(`/doan-sinh/${ids.an}`), who)).text()).not.toContain("/chuyen-doan");
+    }
+    for (const who of [SECRETARY, ADMIN]) {
       expect((await get(u(`/doan-sinh/${ids.an}/chuyen-doan`), who)).status, who).toBe(200);
       expect(await (await get(u(`/doan-sinh/${ids.an}`), who)).text()).toContain("/chuyen-doan");
     }
