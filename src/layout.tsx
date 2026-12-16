@@ -200,6 +200,9 @@ export function Layout(props: {
                         </a>
                       </>
                     )}
+                    <a href="/ung-ho" class={menuItem}>
+                      Ủng hộ
+                    </a>
                     <a href="/gop-y" id="feedback-link" class={menuItem}>
                       Góp ý
                     </a>
@@ -232,6 +235,13 @@ export function Layout(props: {
               class="inline-flex min-h-12 items-center font-semibold text-brand-700 underline"
             >
               Hướng dẫn sử dụng
+            </a>{" "}
+            ·{" "}
+            <a
+              href="/ung-ho"
+              class="inline-flex min-h-12 items-center font-semibold text-brand-700 underline"
+            >
+              Ủng hộ
             </a>
             <p>Ứng dụng cộng đồng, không phải sản phẩm chính thức của Gia Đình Phật Tử.</p>
           </footer>
