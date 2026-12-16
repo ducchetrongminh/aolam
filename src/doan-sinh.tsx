@@ -19,7 +19,7 @@ import {
   PageTitle,
 } from "./layout";
 import { isLevel, type LevelCode, levelLabel, levelOrder, levelsOf } from "./levels";
-import { canEditMember, canManageStructure, canTransfer } from "./member-access";
+import { canAddMember, canEditMember, canManageStructure, canTransfer } from "./member-access";
 import {
   ageOf,
   ageWarning,
@@ -102,6 +102,12 @@ const COLUMNS: {
     sort: (m) => fold(m.dharmaName ?? ""),
   },
   {
+    key: "ngay-sinh",
+    label: "Ngày sinh",
+    cell: (m) => (m.birthDate ? formatDate(m.birthDate) : ""),
+    sort: (m) => m.birthDate ?? "~",
+  },
+  {
     key: "tuoi",
     label: "Tuổi",
     cell: (m, r) => (m.birthDate ? String(ageOf(m.birthDate, r.today)) : ""),
@@ -161,7 +167,16 @@ const COLUMNS: {
     sort: (m) => m.guardianPhone ?? "",
   },
 ];
-const DEFAULT_COLUMNS = ["dharma", "tuoi", "doan", "nhom", "bac", "dien-thoai"];
+const DEFAULT_COLUMNS = [
+  "dharma",
+  "ngay-sinh",
+  "tuoi",
+  "gioi-tinh",
+  "doan",
+  "nhom",
+  "bac",
+  "dien-thoai",
+];
 // Closes the Lọc and Cột panels on a click outside, on Escape, or when the other one opens.
 const POPOVER_SCRIPT = `
 const pops = [...document.querySelectorAll("details[data-popover]")];
@@ -193,7 +208,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
       sameSite: "Lax",
       httpOnly: true,
     });
-  const view = (picked ?? getCookie(c, "ds-dang")) === "bang" ? "bang" : "ds";
+  const view = (picked ?? getCookie(c, "ds-dang")) === "ds" ? "ds" : "bang";
   const askedCols = c.req.queries("cot");
   if (askedCols)
     setCookie(c, "ds-cot", askedCols.join(","), {
@@ -250,7 +265,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
   const iconBtn =
     "relative inline-flex size-12 flex-none cursor-pointer list-none items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 [&::-webkit-details-marker]:hidden";
   const panel =
-    "absolute inset-x-0 top-full z-10 mt-2 rounded-xl border border-stone-200 bg-white p-4 shadow-lg";
+    "absolute inset-x-0 top-full z-30 mt-2 rounded-xl border border-stone-200 bg-white p-4 shadow-lg";
   const Icon = (p: { d: string }) => (
     <svg
       viewBox="0 0 24 24"
@@ -311,10 +326,12 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
             return (x < y ? -1 : x > y ? 1 : 0) || compareNames(a.fullName, b.fullName);
           })() * (desc ? -1 : 1),
       );
-      const head = (key: string, label: string) => (
+      const head = (key: string, label: string, sticky = false) => (
         <th
           scope="col"
-          class="border-b border-stone-300 bg-stone-50 p-0 text-left text-base font-semibold"
+          class={`border-b border-stone-300 bg-stone-50 p-0 text-left text-base font-semibold ${
+            sticky ? "sticky left-0 z-20 border-r border-stone-200" : ""
+          }`}
         >
           <a
             href={qs({ sx: key, h: sortKey === key && !desc ? "giam" : "" })}
@@ -326,22 +343,43 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         </th>
       );
       tableEl = (
-        <div class="mt-4 overflow-x-auto rounded-xl border border-stone-200">
-          <p class="px-3 py-2 text-base text-stone-600">{rows.length} Đoàn sinh</p>
-          <table class="w-full min-w-max border-collapse text-left text-base">
-            <thead>
+        <section
+          tabindex={0}
+          aria-labelledby="doan-sinh-table-caption"
+          class="mt-4 max-h-[80vh] overflow-auto rounded-2xl border border-stone-200 bg-white shadow-sm"
+        >
+          <table class="w-full min-w-max border-separate border-spacing-0 text-left text-base">
+            <caption
+              id="doan-sinh-table-caption"
+              class="caption-top border-b border-stone-200 bg-stone-50 px-4 py-2.5 text-left text-sm font-semibold text-stone-600"
+            >
+              {rows.length} Đoàn sinh
+            </caption>
+            <thead class="sticky top-0 z-10 bg-stone-50">
               <tr>
-                {head("ten", "Họ và tên")}
+                <th
+                  scope="col"
+                  class="w-12 border-b border-stone-300 bg-stone-50 px-3 py-3 text-center text-base font-semibold text-stone-600"
+                >
+                  STT
+                </th>
+                {head("ten", "Họ và tên", true)}
                 {cols.map((col) => head(col.key, col.label))}
               </tr>
             </thead>
             <tbody>
-              {rows.map((m) => (
-                <tr class="border-b border-stone-200 hover:bg-stone-50">
-                  <th scope="row" class="p-0 text-left font-semibold">
+              {rows.map((m, idx) => (
+                <tr class="group hover:bg-stone-50">
+                  <td class="border-b border-stone-200 px-3 py-2 text-center text-stone-500 tabular-nums">
+                    {idx + 1}
+                  </td>
+                  <th
+                    scope="row"
+                    class="sticky left-0 z-[1] border-r border-b border-stone-200 bg-white p-0 text-left font-semibold group-hover:bg-stone-50"
+                  >
                     <a
                       href={`${hrefBase}/${m.id}`}
-                      class="flex min-h-12 items-center px-3 py-2 text-brand-800 underline"
+                      class="flex min-h-12 items-center whitespace-nowrap px-3 py-2 text-brand-800 underline"
                     >
                       {m.fullName}
                     </a>
@@ -349,7 +387,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
                       <span class="block px-3 pb-2 text-stone-600">{STATUS_LABEL[m.status]}</span>
                     )}
                     {!resting && needsVowReminder(m, today) && (
-                      <span class="mb-2 ml-3 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">
+                      <span class="mb-2 ml-3 inline-block whitespace-nowrap rounded-md bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900">
                         Đủ 3 tháng, chưa phát nguyện
                       </span>
                     )}
@@ -357,7 +395,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
                   {cols.map((col) => {
                     const text = col.cell(m, ref);
                     return (
-                      <td class="px-3 py-2 whitespace-nowrap">
+                      <td class="border-b border-stone-200 px-3 py-2 whitespace-nowrap">
                         {col.key === "dien-thoai" && text ? (
                           <a
                             href={`tel:${text.replace(/[^\d+]/g, "")}`}
@@ -365,8 +403,12 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
                           >
                             {text}
                           </a>
+                        ) : col.key === "bac" && text ? (
+                          <span class={lozenge}>{text}</span>
+                        ) : col.key === "nhom" && !text ? (
+                          <span class="text-stone-400">Chưa xếp</span>
                         ) : (
-                          text
+                          text || <span class="text-stone-400">—</span>
                         )}
                       </td>
                     );
@@ -375,7 +417,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       );
     }
     const groups = troops
@@ -439,23 +481,21 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         ))}
       </section>
     ));
-    body =
-      view === "bang" ? (
-        <>
-          <div class="hidden md:block">{tableEl as never}</div>
-          <div class="md:hidden">{listEl}</div>
-        </>
-      ) : (
-        listEl
-      );
+    body = view === "bang" ? tableEl : listEl;
   }
 
   return c.html(
     <Layout title={resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"} loggedIn wide={view === "bang"}>
       <div class="flex items-end justify-between gap-4">
-        <PageTitle eyebrow={u.unitName}>{resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"}</PageTitle>
-        {canManageStructure(u.roles) && !resting && (
-          <a href={`${hrefBase}/them`} class={`${btnPrimary} flex-none`}>
+        <PageTitle eyebrow={u.unitName}>
+          {resting
+            ? "Đã nghỉ / chuyển đi"
+            : filter && ref.troops.get(filter)
+              ? `Đoàn sinh · ${ref.troops.get(filter)?.name}`
+              : "Đoàn sinh"}
+        </PageTitle>
+        {canAddMember(u.roles) && !resting && (
+          <a href={`${hrefBase}/them${filter ? `?doan=${filter}` : ""}`} class={`${btnPrimary} flex-none`}>
             Thêm
           </a>
         )}
@@ -495,7 +535,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
               </svg>
             </button>
           </div>
-          <details data-popover open={activeFilters > 0}>
+          <details data-popover>
             <summary class={iconBtn} aria-label="Lọc" title="Lọc">
               <Icon d={ICON.filter} />
               {activeFilters > 0 && (
@@ -548,13 +588,13 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
             </div>
           </details>
           {view === "bang" && (
-            <details data-popover class="hidden md:block">
+            <details data-popover>
               <summary class={iconBtn} aria-label="Chọn cột" title="Chọn cột">
                 <Icon d={ICON.columns} />
               </summary>
               <div class={panel}>
                 <input type="hidden" name="cot" value="" />
-                <div class="grid gap-x-6 md:grid-cols-3">
+                <div class="grid gap-x-6 sm:grid-cols-2 md:grid-cols-3">
                   {COLUMNS.map((col) => (
                     <label class="flex min-h-12 items-center gap-3">
                       <input
@@ -575,9 +615,9 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
             </details>
           )}
         </form>
-        <div class="hidden flex-none overflow-hidden rounded-xl border border-stone-300 md:inline-flex">
-          {toggle("Xem dạng danh sách", "ds", ICON.list)}
+        <div class="inline-flex flex-none overflow-hidden rounded-xl border border-stone-300">
           {toggle("Xem dạng bảng", "bang", ICON.table)}
+          {toggle("Xem dạng danh sách", "ds", ICON.list)}
         </div>
       </div>
       {body as never}

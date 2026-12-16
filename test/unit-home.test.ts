@@ -495,4 +495,191 @@ describe("T5: home page", () => {
     expect(html).toContain("1 em");
     expect(html).not.toContain("Đơn vị B");
   });
+
+  it("Huynh trưởng Đoàn home shows only the 5 main sections in the bar and /tu-hoc manages per-Đoàn lesson schedules", async () => {
+    const oanh = await seedTroop(owner, A, { name: "Oanh Vũ Nam", branch: "dong", gender: "nam" });
+    const thieu = await seedTroop(owner, A, { name: "Thiếu Nữ", branch: "thieu", gender: "nu" });
+    await seedDoanSinh(owner, A, oanh, { name: "Em Oanh Vũ", level: "mo_mat" });
+    const leadEmail = "doantruong@example.com";
+    const leadId = await seedLeader(owner, A, leadEmail, { name: "Đoàn trưởng Oanh" });
+    await owner.query(
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,
+      [A, leadId, oanh],
+    );
+
+    const cookie = await login(leadEmail);
+    const home = await text(`/don-vi/${A}/`, cookie);
+    expect(home).toContain('aria-label="Mục chính của Đoàn"');
+    expect(home).toContain('aria-label="Thanh điều hướng dưới"');
+    for (const label of ["Danh sách", "Điểm danh", "Tu học", "Khí mãnh", "Văn thư"])
+      expect(home, label).toContain(label);
+    const h = hrefs(home);
+    expect(h).toContain(`/don-vi/${A}/doan-sinh?doan=${oanh}`);
+    expect(h).toContain(`/don-vi/${A}/diem-danh/doan/${oanh}`);
+    expect(h).toContain(`/don-vi/${A}/tu-hoc?doan=${oanh}`);
+    expect(h).toContain(`/don-vi/${A}/khi-manh?doan=${oanh}`);
+    expect(h).toContain(`/don-vi/${A}/van-thu?doan=${oanh}`);
+    // Unit-wide manager sections are omitted from the Đoàn leader's home.
+    for (const hidden of ["Sĩ số đơn vị", "Quản lý đơn vị", "Sĩ số tổng", "Hoạt động"])
+      expect(home, hidden).not.toContain(hidden);
+
+    // /tu-hoc shows curriculum levels for Ngành Đồng (Mở Mắt, Cánh Mềm, Chân Cứng, Tung Bay).
+    const tuHocEmpty = await text(`/don-vi/${A}/tu-hoc`, cookie);
+    expect(tuHocEmpty).toContain("Chương trình tu học");
+    expect(tuHocEmpty).toContain("Bậc Mở Mắt");
+    expect(tuHocEmpty).toContain("Bậc Tung Bay");
+    expect(tuHocEmpty).toContain('aria-current="page"');
+
+    // Đoàn leader cannot add a lesson for another Đoàn (Thiếu Nữ -> 403).
+    const forbiddenAdd = await post(`/don-vi/${A}/tu-hoc/them`, cookie, {
+      troopId: String(thieu),
+      level: "huong_thien",
+      subject: "phat_phap",
+      title: "Bài lấn sân",
+      scheduledOn: "15/12/2026",
+      status: "planned",
+    });
+    expect(forbiddenAdd.status).toBe(403);
+
+    // Đoàn leader adds a lesson for Oanh Vũ Nam and toggles it to Đã học.
+    const addOk = await post(`/don-vi/${A}/tu-hoc/them`, cookie, {
+      troopId: String(oanh),
+      level: "mo_mat",
+      subject: "phat_phap",
+      title: "Bài 1: Lược sử Đức Phật",
+      scheduledOn: "15/12/2026",
+      instructor: "Đoàn trưởng Oanh",
+      status: "planned",
+      note: "Mang vở ghi chép",
+    });
+    expect(addOk.status).toBe(303);
+    const tuHoc = await text(`/don-vi/${A}/tu-hoc?doan=${oanh}`, cookie);
+    expect(tuHoc).toContain("<table");
+    expect(tuHoc).toContain("Bài 1: Lược sử Đức Phật");
+    expect(tuHoc).toContain("15/12/2026");
+    expect(tuHoc).toContain("Phật pháp");
+    expect(tuHoc).toContain("(0/1)");
+
+    const lessonId = (
+      await owner.query(`select id from study_lesson where unit_id = $1`, [A])
+    ).rows[0].id as number;
+    const toggle = await post(`/don-vi/${A}/tu-hoc/${lessonId}/trang-thai`, cookie, {
+      status: "done",
+      back: `/don-vi/${A}/tu-hoc?doan=${oanh}`,
+    });
+    expect(toggle.status).toBe(303);
+    const afterDone = await text(`/don-vi/${A}/tu-hoc?doan=${oanh}`, cookie);
+    expect(afterDone).toContain("✓ Đã học");
+    expect(afterDone).toContain("(1/1)");
+
+    // Ban Thường vụ sees all Đoàn on /tu-hoc and can view the lesson.
+    const mgrTuHoc = await text(`/don-vi/${A}/tu-hoc?doan=${oanh}`, await login(MGR));
+    expect(mgrTuHoc).toContain("Bài 1: Lược sử Đức Phật");
+    expect(mgrTuHoc).toContain("Thiếu Nữ");
+  });
+
+  it("dual-role Ban Thường vụ + Đoàn leader and multi-Đoàn leader can switch workspaces cleanly", async () => {
+    const oanh = await seedTroop(owner, A, { name: "Oanh Vũ Nam", branch: "dong", gender: "nam" });
+    const thieu = await seedTroop(owner, A, { name: "Thiếu Nữ", branch: "thieu", gender: "nu" });
+
+    // Give MGR (Thư ký) an additional Đoàn trưởng position on Oanh Vũ Nam.
+    const mgrId = (
+      await owner.query(
+        `select member_id from account where unit_id = $1 and email = $2`,
+        [A, MGR],
+      )
+    ).rows[0].member_id as number;
+    await owner.query(
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,
+      [A, mgrId, oanh],
+    );
+
+    const mgrCookie = await login(MGR);
+    const defaultView = await text(`/don-vi/${A}/`, mgrCookie);
+    expect(defaultView).toContain("Vào trang Đoàn Oanh Vũ Nam");
+    expect(defaultView).toContain("Quản lý đơn vị");
+
+    // Switch to Oanh Vũ Nam workspace via POST /che-do.
+    const sw = await post(`/don-vi/${A}/che-do`, mgrCookie, { scope: String(oanh) });
+    expect(sw.status).toBe(303);
+    const scopeCookie = sw.headers
+      .getSetCookie()
+      .find((c) => c.startsWith(`ui_scope_${A}=`))
+      ?.split(";")[0];
+    expect(scopeCookie).toBe(`ui_scope_${A}=${oanh}`);
+
+    const troopView = await text(`/don-vi/${A}/`, `${mgrCookie}; ${scopeCookie}`);
+    expect(troopView).toContain('aria-label="Mục chính của Đoàn"');
+    expect(troopView).toContain("Đoàn Oanh Vũ Nam");
+    expect(troopView).toContain("Về Ban Thường vụ");
+    expect(hrefs(troopView)).toContain(`/don-vi/${A}/doan-sinh?doan=${oanh}`);
+
+    // Switch back to Ban Thường vụ.
+    const back = await post(`/don-vi/${A}/che-do`, `${mgrCookie}; ${scopeCookie}`, {
+      scope: "btv",
+    });
+    expect(back.status).toBe(303);
+    expect(back.headers.getSetCookie().join(";")).toMatch(
+      new RegExp(`ui_scope_${A}=.*Max-Age=0`, "i"),
+    );
+
+    // Non-manager in charge of 2 Đoàn can switch between Oanh Vũ Nam and Thiếu Nữ.
+    const multiEmail = "hai-doan@example.com";
+    const multiId = await seedLeader(owner, A, multiEmail, { name: "Phụ Trách Hai Đoàn" });
+    await owner.query(
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'assistant_troop_leader', $3), ($1, $2, 'troop_leader', $4)`,
+      [A, multiId, oanh, thieu],
+    );
+    const multiCookie = await login(multiEmail);
+    const m1 = await text(`/don-vi/${A}/`, multiCookie);
+    expect(m1).toContain("Đoàn Oanh Vũ Nam");
+    expect(m1).toContain("Đoàn Thiếu Nữ");
+    const sw2 = await post(`/don-vi/${A}/che-do`, multiCookie, { scope: String(thieu) });
+    const c2 = sw2.headers
+      .getSetCookie()
+      .find((c) => c.startsWith(`ui_scope_${A}=`))
+      ?.split(";")[0];
+    const m2 = await text(`/don-vi/${A}/`, `${multiCookie}; ${c2}`);
+    expect(hrefs(m2)).toContain(`/don-vi/${A}/doan-sinh?doan=${thieu}`);
+    expect(hrefs(m2)).toContain(`/don-vi/${A}/tu-hoc?doan=${thieu}`);
+    expect(hrefs(m2)).toContain(`/don-vi/${A}/van-thu?doan=${thieu}`);
+
+    // Ban Thường vụ can also enter ANY Đoàn workspace (e.g., Thiếu Nữ even when not its Đoàn trưởng).
+    const swOther = await post(`/don-vi/${A}/che-do`, mgrCookie, { scope: String(thieu) });
+    expect(swOther.status).toBe(303);
+    const otherCookie = swOther.headers
+      .getSetCookie()
+      .find((c) => c.startsWith(`ui_scope_${A}=`))
+      ?.split(";")[0];
+    expect(otherCookie).toBe(`ui_scope_${A}=${thieu}`);
+    const otherView = await text(`/don-vi/${A}/`, `${mgrCookie}; ${otherCookie}`);
+    expect(otherView).toContain("Đoàn Thiếu Nữ");
+    expect(hrefs(otherView)).toContain(`/don-vi/${A}/van-thu?doan=${thieu}`);
+
+    // Văn thư per-Đoàn CRUD and strict permissions.
+    const docCreate = await post(`/don-vi/${A}/van-thu/them`, `${multiCookie}; ${c2}`, {
+      troop_id: String(thieu),
+      code: "01/KH-TN",
+      kind: "plan",
+      title: "Kế hoạch trại hè Thiếu Nữ",
+      issued_on: "15/12/2026",
+      correspondent: "Ban Thường vụ",
+      status: "active",
+      note: "Chuẩn bị lều bạt",
+    });
+    expect(docCreate.status).toBe(303);
+    const vanThuHtml = await text(`/don-vi/${A}/van-thu?doan=${thieu}`, `${multiCookie}; ${c2}`);
+    expect(vanThuHtml).toContain("Kế hoạch trại hè Thiếu Nữ");
+    expect(vanThuHtml).toContain("01/KH-TN");
+
+    // Non-manager cannot create a document for Cả đơn vị (422 invalid scope).
+    const badScope = await post(`/don-vi/${A}/van-thu/them`, multiCookie, {
+      troop_id: "don-vi",
+      kind: "incoming",
+      title: "Công văn trái phép",
+      issued_on: "15/12/2026",
+      status: "active",
+    });
+    expect(badScope.status).toBe(422);
+  });
 });

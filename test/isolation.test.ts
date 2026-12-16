@@ -9,6 +9,8 @@ const APP_FUNCTIONS = [
   "session_create",
   "session_email",
   "session_delete",
+  "credential_create",
+  "credential_hash",
   "my_units",
   "units_in_commune",
   "unit_by_token",

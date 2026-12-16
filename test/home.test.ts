@@ -32,7 +32,10 @@ async function login(email: string): Promise<string> {
 }
 
 const strip = (h: string) =>
-  h.replace(/<a [^>]*>(?:<svg.*?<\/svg>)?(Đăng nhập bằng Google|Đơn vị của tôi)<\/a>/gs, "");
+  h.replace(
+    /<a [^>]*>(?:<svg.*?<\/svg>)?(Đăng nhập bằng Google|Đăng ký tài khoản|Đăng nhập bằng email|Đơn vị của tôi)<\/a>/gs,
+    "",
+  );
 
 describe("intro page (spec 004)", () => {
   it("A1: logged out sees sections 1–7 and the Google button, not the unit button", async () => {

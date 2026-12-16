@@ -99,26 +99,47 @@ rollCallRoutes.get("/don-vi/:unit/diem-danh", async (c) => {
           )}
         </div>
       ) : (
-        <ul class="mt-4 border-t border-stone-200 md:max-w-2xl">
-          {troops.map((t) => (
-            <li>
-              <a
-                href={`${base(c)}/diem-danh/doan/${t.id}?tuan=${w.week}`}
-                class="flex min-h-14 items-center gap-3 border-b border-stone-200 py-3 hover:bg-stone-50"
-              >
-                <span class="min-w-0 flex-1">
-                  <span class="block font-semibold">{t.name}</span>
-                  <span class="block text-sm text-stone-600">
-                    {lineOf(by(t.id, "doan_sinh"), by(t.id, "huynh_truong"))}
-                  </span>
-                </span>
-                <span aria-hidden="true" class="text-2xl text-stone-500">
-                  ›
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+          <table class="w-full min-w-[36rem] border-collapse text-left text-base">
+            <thead>
+              <tr class="border-b border-stone-200 bg-stone-50 text-sm text-stone-600">
+                <th class="w-12 px-3 py-3 font-semibold">STT</th>
+                <th class="px-3 py-3 font-semibold">Đoàn</th>
+                <th class="px-3 py-3 font-semibold">Tình hình hiện diện</th>
+                <th class="w-36 px-3 py-3 text-right font-semibold">Điểm danh</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200">
+              {troops.map((t, i) => {
+                const ds = by(t.id, "doan_sinh");
+                const ht = by(t.id, "huynh_truong");
+                const marked = Boolean(ds || ht);
+                return (
+                  <tr class="hover:bg-stone-50/70">
+                    <td class="px-3 py-3 tabular-nums text-stone-500">{i + 1}</td>
+                    <td class="px-3 py-3 font-semibold text-stone-900">
+                      <a
+                        href={`${base(c)}/diem-danh/doan/${t.id}?tuan=${w.week}`}
+                        class="text-brand-800 hover:underline"
+                      >
+                        {t.name}
+                      </a>
+                    </td>
+                    <td class="px-3 py-3 tabular-nums text-stone-700">{lineOf(ds, ht)}</td>
+                    <td class="px-3 py-3 text-right whitespace-nowrap">
+                      <a
+                        href={`${base(c)}/diem-danh/doan/${t.id}?tuan=${w.week}`}
+                        class="inline-flex min-h-10 items-center rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+                      >
+                        {marked ? "Xem / sửa ›" : "Điểm danh ›"}
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
       <p class="mt-4 text-sm text-stone-600">
         Điểm danh không bắt buộc. Đoàn không điểm danh thì ghi số ở Sĩ số.
@@ -186,13 +207,14 @@ const SCRIPT = raw(`<script>
     r.classList.add("border-transparent");
   };
   rows.forEach((r) => r.addEventListener("click", () => { set(r, NEXT[val(r)]); count(); }));
-  const all = f.querySelector("[data-all]");
-  if (all) all.addEventListener("click", () => { rows.forEach((r) => { if (val(r) === "") set(r, "present"); }); count(); });
+  f.querySelectorAll("[data-all]").forEach((all) =>
+    all.addEventListener("click", () => { rows.forEach((r) => { if (val(r) === "") set(r, "present"); }); count(); }),
+  );
   const err = f.querySelector("[data-neterr]");
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const b = f.querySelector("[data-save]");
-    b.disabled = true;
+    const btns = [...f.querySelectorAll("[data-save]")];
+    btns.forEach((b) => { b.disabled = true; });
     err.hidden = true;
     try {
       const res = await fetch(f.action, { method: "POST", body: new URLSearchParams(new FormData(f)) });
@@ -202,7 +224,7 @@ const SCRIPT = raw(`<script>
       document.open(); document.write(html); document.close();
     } catch (_) {
       err.hidden = false;
-      b.disabled = false;
+      btns.forEach((b) => { b.disabled = false; });
       err.scrollIntoView({ block: "center" });
     }
   });
@@ -211,6 +233,8 @@ const SCRIPT = raw(`<script>
 </script>`);
 
 function PersonLine(p: {
+  idx: number;
+  groupTitle: string;
   person: Person;
   mark: RollStatus | "";
   edit: boolean;
@@ -218,34 +242,34 @@ function PersonLine(p: {
   optional?: boolean;
 }) {
   const { person: x } = p;
-  const name = (
-    <span class="min-w-0">
-      <span class="block font-semibold leading-tight">{x.name}</span>
-      {x.note && <span class="block text-xs text-stone-600">{x.note}</span>}
-    </span>
-  );
-  if (!p.edit)
-    return (
-      <li class="flex min-h-14 items-center justify-between gap-3 border-b border-stone-200 py-2">
-        {name}
-        <span class={TAG[p.mark]}>{LABEL[p.mark].replace(/^[✓–✕] /, "")}</span>
-      </li>
-    );
   return (
-    <li>
-      <button
-        type="button"
-        data-row
-        data-opt={p.optional ? "1" : undefined}
-        class={`flex min-h-[3.75rem] w-full items-center justify-between gap-3 border-b border-l-4 border-b-stone-200 py-2 pl-2 text-left ${p.missing ? MISS : OK_ROW}`}
-      >
-        {name}
-        <span data-chip class={CHIP[p.mark]}>
-          {LABEL[p.mark]}
-        </span>
-      </button>
-      <input type="hidden" name={`m_${x.id}`} value={p.mark} />
-    </li>
+    <tr class="hover:bg-stone-50/70">
+      <td class="w-12 px-3 py-2.5 text-center tabular-nums text-stone-500">{p.idx}</td>
+      <td class="px-3 py-2.5">
+        <span class="block font-semibold leading-tight text-stone-900">{x.name}</span>
+        {x.note && <span class="block text-xs text-stone-600">{x.note}</span>}
+      </td>
+      <td class="px-3 py-2.5 whitespace-nowrap text-sm text-stone-600">{p.groupTitle}</td>
+      <td class="px-3 py-2.5 text-right whitespace-nowrap">
+        {!p.edit ? (
+          <span class={TAG[p.mark]}>{LABEL[p.mark].replace(/^[✓–✕] /, "")}</span>
+        ) : (
+          <div class="inline-flex items-center justify-end">
+            <button
+              type="button"
+              data-row
+              data-opt={p.optional ? "1" : undefined}
+              class={`inline-flex cursor-pointer items-center rounded-full border-l-4 pl-1 text-left ${p.missing ? MISS : OK_ROW}`}
+            >
+              <span data-chip class={CHIP[p.mark]}>
+                {LABEL[p.mark]}
+              </span>
+            </button>
+            <input type="hidden" name={`m_${x.id}`} value={p.mark} />
+          </div>
+        )}
+      </td>
+    </tr>
   );
 }
 
@@ -283,15 +307,18 @@ function TroopPage(p: View) {
   const empty = required.length === 0 && l.added.length === 0;
   const view = !edit && !rec.savedAt;
   return (
-    <Layout title={`Điểm danh ${t.name}`} loggedIn>
-      <a href={back} class={`${linkBtn} -ml-3`}>
-        ‹ Điểm danh
-      </a>
-      <PageTitle eyebrow={c.var.unit.unitName}>{t.name}</PageTitle>
+    <Layout title={`Điểm danh ${t.name}`} loggedIn wide>
+      {!c.var.unit.activeTroop && (
+        <a href={back} class={`${linkBtn} -ml-3`}>
+          ‹ Điểm danh
+        </a>
+      )}
+      <PageTitle eyebrow={c.var.unit.unitName}>{`Điểm danh · ${t.name}`}</PageTitle>
       <p class="mt-2 text-base text-stone-600">
         {dayLabel(rec.meetingOn ?? w.meetingOn)}
         {saved}
       </p>
+      <WeekNav c={c} w={w} path={`/diem-danh/doan/${t.id}`} />
       {p.conflict !== undefined && (
         <p
           role="alert"
@@ -334,29 +361,62 @@ function TroopPage(p: View) {
           class="mt-2"
         >
           <input type="hidden" name="base" value={p.loaded} />
-          <div class="sticky top-0 z-10 border-b border-stone-200 bg-white py-2 font-bold tabular-nums">
+          <div class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-white py-2.5 font-bold tabular-nums">
             <span data-count>
               Có mặt {here}/{total}
             </span>
+            {edit && (
+              <div class="flex items-center gap-2">
+                <button type="button" data-all class={`${btnSecondary} min-h-10 px-3 text-sm`}>
+                  Tất cả có mặt
+                </button>
+                <button type="submit" data-save class={`${btnPrimary} min-h-10 px-4 text-sm`}>
+                  Lưu
+                </button>
+              </div>
+            )}
           </div>
-          {groups.map((g) => (
-            <section>
-              <h2 class="mt-4 border-b-2 border-stone-300 py-1 text-sm font-bold text-stone-600">
-                {g.title}
-              </h2>
-              <ul>
-                {g.rows.map((x) => (
-                  <PersonLine
-                    person={x}
-                    mark={markOf(x)}
-                    edit={edit}
-                    optional={g.optional}
-                    missing={!!p.missing?.has(x.id)}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
+          <div class="mt-3 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+            <table class="w-full min-w-[34rem] border-collapse text-left text-base">
+              <thead>
+                <tr class="border-b border-stone-200 bg-stone-50 text-sm text-stone-600">
+                  <th class="w-12 px-3 py-3 text-center font-semibold">STT</th>
+                  <th class="px-3 py-3 font-semibold">Họ và tên</th>
+                  <th class="w-44 px-3 py-3 font-semibold">Đội / Chúng / Đàn</th>
+                  <th class="w-48 px-3 py-3 text-right font-semibold">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200">
+                {(() => {
+                  let seq = 0;
+                  return groups.flatMap((g) => [
+                    <tr class="bg-stone-50/90">
+                      <td
+                        colspan={4}
+                        class="px-3 py-2 text-xs font-bold uppercase tracking-wide text-stone-600"
+                      >
+                        {g.title}
+                      </td>
+                    </tr>,
+                    ...g.rows.map((x) => {
+                      seq += 1;
+                      return (
+                        <PersonLine
+                          idx={seq}
+                          groupTitle={g.title}
+                          person={x}
+                          mark={markOf(x)}
+                          edit={edit}
+                          optional={g.optional}
+                          missing={!!p.missing?.has(x.id)}
+                        />
+                      );
+                    }),
+                  ]);
+                })()}
+              </tbody>
+            </table>
+          </div>
           {hid.length > 0 && (
             <p class="mt-3 text-sm text-stone-600">
               {l.hidden.joinedLater + l.hidden.elsewhere} người không hiện: {hid.join(", ")}.

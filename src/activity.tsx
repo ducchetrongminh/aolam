@@ -29,7 +29,12 @@ import {
   linkBtn,
   PageTitle,
 } from "./layout";
-import { canDeleteActivity } from "./member-access";
+import {
+  canDeleteActivity,
+  canEditActivityPerson,
+  canManageActivity,
+  canTakeActivityAttendance,
+} from "./member-access";
 import { formatDate, todayVN } from "./member-rules";
 import type { UnitEnv } from "./unit";
 
@@ -120,9 +125,11 @@ activityRoutes.get("/don-vi/:unit/hoat-dong", async (c) => {
       <PageTitle eyebrow={u.unitName}>Hoạt động</PageTitle>
       {any || filtered ? (
         <>
-          <a href={`${base(c)}/them`} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
-            Thêm hoạt động
-          </a>
+          {canManageActivity(u.roles) && (
+            <a href={`${base(c)}/them`} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
+              Thêm hoạt động
+            </a>
+          )}
           <form method="get" class="mt-4 flex flex-col gap-3 md:max-w-xl md:flex-row md:items-end">
             <div class="flex-1">
               <label for="f-loai" class="block font-semibold">
@@ -170,11 +177,11 @@ activityRoutes.get("/don-vi/:unit/hoat-dong", async (c) => {
             <a href={base(c)} class={`${btnSecondary} mt-4 w-full md:w-auto`}>
               Bỏ lọc
             </a>
-          ) : (
+          ) : canManageActivity(u.roles) ? (
             <a href={`${base(c)}/them`} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
               Thêm hoạt động
             </a>
-          )}
+          ) : null}
         </div>
       ) : (
         <>
@@ -372,8 +379,9 @@ const fromRow = (r: Row): FormValues => ({
   note: r.note ?? "",
 });
 
-activityRoutes.get("/don-vi/:unit/hoat-dong/them", (c) =>
-  c.html(
+activityRoutes.get("/don-vi/:unit/hoat-dong/them", (c) => {
+  if (!canManageActivity(c.var.unit.roles)) return c.html(<NoManage c={c} />, 403);
+  return c.html(
     <ActivityForm
       c={c}
       title="Thêm hoạt động"
@@ -383,11 +391,12 @@ activityRoutes.get("/don-vi/:unit/hoat-dong/them", (c) =>
       v={{ name: "", kind: "", startsOn: formatDate(todayVN()), endsOn: "", place: "", note: "" }}
       e={{}}
     />,
-  ),
-);
+  );
+});
 
 activityRoutes.post("/don-vi/:unit/hoat-dong/them", async (c) => {
   const u = c.var.unit;
+  if (!canManageActivity(u.roles)) return c.html(<NoManage c={c} />, 403);
   const body = await c.req.parseBody();
   const r = validateActivity(body);
   if (!r.ok)
@@ -411,6 +420,7 @@ activityRoutes.post("/don-vi/:unit/hoat-dong/them", async (c) => {
 });
 
 activityRoutes.get("/don-vi/:unit/hoat-dong/:id/sua", async (c) => {
+  if (!canManageActivity(c.var.unit.roles)) return c.html(<NoManage c={c} />, 403);
   const a = await findActivity(c);
   if (!a) return notFound(c);
   return c.html(
@@ -427,6 +437,7 @@ activityRoutes.get("/don-vi/:unit/hoat-dong/:id/sua", async (c) => {
 });
 
 activityRoutes.post("/don-vi/:unit/hoat-dong/:id/sua", async (c) => {
+  if (!canManageActivity(c.var.unit.roles)) return c.html(<NoManage c={c} />, 403);
   const a = await findActivity(c);
   if (!a) return notFound(c);
   const body = await c.req.parseBody();
@@ -450,6 +461,26 @@ activityRoutes.post("/don-vi/:unit/hoat-dong/:id/sua", async (c) => {
 });
 
 // ---------------------------------------------------------------- delete
+
+const NoManage = (p: { c: Ctx }) => (
+  <Layout title="Không có quyền" loggedIn>
+    <Back href={base(p.c)}>Hoạt động</Back>
+    <PageTitle eyebrow={p.c.var.unit.unitName}>Bạn không có quyền sửa hoạt động</PageTitle>
+    <p class={infoBox}>
+      Chỉ Ban Thường vụ hoặc Quản trị viên mới thêm, sửa hoặc xóa hoạt động chung của đơn vị.
+    </p>
+  </Layout>
+);
+
+const NoAttendance = (p: { c: Ctx; back: string }) => (
+  <Layout title="Không có quyền" loggedIn>
+    <Back href={p.back}>Hoạt động</Back>
+    <PageTitle eyebrow={p.c.var.unit.unitName}>Bạn không có quyền điểm danh</PageTitle>
+    <p class={infoBox}>
+      Chỉ Ban Thường vụ hoặc Huynh trưởng phụ trách Đoàn mới điểm danh được hoạt động này.
+    </p>
+  </Layout>
+);
 
 const NoDelete = (p: { c: Ctx }) => (
   <Layout title="Không có quyền" loggedIn>
@@ -543,12 +574,16 @@ activityRoutes.get("/don-vi/:unit/hoat-dong/:id", async (c) => {
         </p>
       )}
       <div class="mt-4 flex flex-col gap-3 md:max-w-md">
-        <a href={`${base(c)}/${a.id}/diem-danh`} class={btnPrimary}>
-          {a.attendanceSavedAt ? "Sửa điểm danh" : "Điểm danh"}
-        </a>
-        <a href={`${base(c)}/${a.id}/sua`} class={btnSecondary}>
-          Sửa thông tin
-        </a>
+        {canTakeActivityAttendance(u.roles) && (
+          <a href={`${base(c)}/${a.id}/diem-danh`} class={btnPrimary}>
+            {a.attendanceSavedAt ? "Sửa điểm danh" : "Điểm danh"}
+          </a>
+        )}
+        {canManageActivity(u.roles) && (
+          <a href={`${base(c)}/${a.id}/sua`} class={btnSecondary}>
+            Sửa thông tin
+          </a>
+        )}
         {canDeleteActivity(u.roles) && (
           <a href={`${base(c)}/${a.id}/xoa`} class={btnSecondary}>
             Xóa hoạt động
@@ -740,12 +775,15 @@ type AttView = {
 
 function AttendancePage(p: AttView) {
   const { c, a, l } = p;
+  const roles = c.var.unit.roles;
+  const scoped = !roles.isManager;
+  const visible = scoped ? l.people.filter((x) => canEditActivityPerson(roles, x)) : l.people;
   const on = (x: ActivityPerson) => (p.checked ? p.checked.has(x.id) : x.checked);
-  const people = l.people.map((x) => ({ ...x, checked: on(x) }));
+  const people = visible.map((x) => ({ ...x, checked: on(x) }));
   const g = groupPeople(people, l.troops, l.squads);
   const n = countAttendance(
     people.filter((x) => x.checked),
-    a.guests,
+    scoped ? 0 : a.guests,
   );
   const guests = p.guests ?? String(a.guests);
   const empty = people.length === 0;
@@ -758,6 +796,12 @@ function AttendancePage(p: AttView) {
         {dateRange(a.startsOn, a.endsOn)}
         {a.attendanceSavedAt ? ` · ${savedLine(a, l.savedBy)}` : ""}
       </p>
+      {scoped && (
+        <p class={infoBox}>
+          Bạn đang điểm danh cho Đoàn mình phụ trách. Điểm danh của các Đoàn khác, Huynh trưởng và
+          khách mời được giữ nguyên.
+        </p>
+      )}
       {p.conflict !== undefined && (
         <p role="alert" class={errBox}>
           <b>⚠ Lỗi: {p.conflict || "một người khác"} vừa lưu hoạt động này trước bạn.</b> Lựa chọn
@@ -835,21 +879,23 @@ function AttendancePage(p: AttView) {
               ))}
             </section>
           )}
-          <div class="mt-5">
-            <label for="guests" class="block font-semibold">
-              Khách, người ngoài đơn vị
-            </label>
-            <input
-              id="guests"
-              name="guests"
-              value={guests}
-              inputmode="numeric"
-              autocomplete="off"
-              class={`${inputCls} md:max-w-32`}
-              aria-invalid={p.guestsError ? "true" : undefined}
-            />
-            {p.guestsError && <span class="mt-1 block text-red-700">⚠ {p.guestsError}</span>}
-          </div>
+          {!scoped && (
+            <div class="mt-5">
+              <label for="guests" class="block font-semibold">
+                Khách, người ngoài đơn vị
+              </label>
+              <input
+                id="guests"
+                name="guests"
+                value={guests}
+                inputmode="numeric"
+                autocomplete="off"
+                class={`${inputCls} md:max-w-32`}
+                aria-invalid={p.guestsError ? "true" : undefined}
+              />
+              {p.guestsError && <span class="mt-1 block text-red-700">⚠ {p.guestsError}</span>}
+            </div>
+          )}
           <p data-neterr hidden role="alert" class={errBox}>
             <b>⚠ Lỗi: chưa lưu được.</b> Kiểm tra mạng rồi bấm Lưu lại. Lựa chọn của bạn vẫn còn.
           </p>
@@ -868,6 +914,8 @@ function AttendancePage(p: AttView) {
 activityRoutes.get("/don-vi/:unit/hoat-dong/:id/diem-danh", async (c) => {
   const a = await findActivity(c);
   if (!a) return notFound(c);
+  if (!canTakeActivityAttendance(c.var.unit.roles))
+    return c.html(<NoAttendance c={c} back={`${base(c)}/${a.id}`} />, 403);
   const l = await load(c.var.unit.tx, a);
   return c.html(<AttendancePage c={c} a={a} l={l} loaded={l.stamp} />);
 });
@@ -876,28 +924,48 @@ activityRoutes.post("/don-vi/:unit/hoat-dong/:id/diem-danh", async (c) => {
   const u = c.var.unit;
   const a = await findActivity(c);
   if (!a) return notFound(c);
+  if (!canTakeActivityAttendance(u.roles))
+    return c.html(<NoAttendance c={c} back={`${base(c)}/${a.id}`} />, 403);
   const body = await c.req.parseBody();
   const loaded = typeof body.base === "string" ? body.base : "";
   const l = await load(u.tx, a);
   const view = (extra: Partial<AttView> = {}) => (
     <AttendancePage c={c} a={a} l={l} loaded={loaded} {...extra} />
   );
+  const scoped = !u.roles.isManager;
   const allowed = new Map(l.people.map((x) => [x.id, x]));
-  const checked = new Set<number>();
+  const editableIds = new Set(
+    l.people.filter((x) => canEditActivityPerson(u.roles, x)).map((x) => x.id),
+  );
+  const submitted = new Set<number>();
   for (const [k, v] of Object.entries(body)) {
     if (!k.startsWith("p_")) continue;
     const id = parseId(k.slice(2));
     // Only who the page lists is accepted: someone else, or someone who left and was not on the old record, is refused.
     if (!id || !allowed.has(id) || v !== "1")
       return c.html(view({ error: "không lưu được, dữ liệu không hợp lệ." }), 400);
-    checked.add(id);
+    if (!editableIds.has(id))
+      return c.html(view({ error: "bạn chỉ điểm danh được cho Đoàn mình phụ trách." }), 403);
+    submitted.add(id);
   }
-  const guests = parseGuests(body.guests);
+  const guests = scoped ? a.guests : parseGuests(body.guests);
   if (guests === undefined)
     return c.html(
-      view({ checked, guests: str(body.guests), guestsError: "Nhập số nguyên từ 0 đến 9999." }),
+      view({
+        checked: submitted,
+        guests: str(body.guests),
+        guestsError: "Nhập số nguyên từ 0 đến 9999.",
+      }),
       400,
     );
+
+  // Merge: preserve attendance for other Đoàn & Huynh trưởng outside the caller's scope.
+  const checked = new Set<number>(submitted);
+  if (scoped) {
+    for (const x of l.people) {
+      if (!editableIds.has(x.id) && x.checked) checked.add(x.id);
+    }
+  }
 
   try {
     await saveAttendance(u.tx, {
@@ -922,7 +990,7 @@ activityRoutes.post("/don-vi/:unit/hoat-dong/:id/diem-danh", async (c) => {
         a={fresh}
         l={lf}
         loaded={loaded}
-        checked={checked}
+        checked={submitted}
         guests={String(guests)}
         conflict={lf.savedBy ?? ""}
       />,

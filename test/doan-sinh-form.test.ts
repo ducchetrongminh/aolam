@@ -250,15 +250,45 @@ describe("add (T4)", () => {
     expect(noGroup.status).toBe(422);
   });
 
-  it("A3: only managers add; others are refused on the page and on a direct post", async () => {
-    for (const who of [CHIEF, TEMP, PLAIN]) {
-      expect((await get(u("/doan-sinh/them"), cookie[who])).status, who).toBe(403);
+  it("A3: Đoàn leader/giao tạm adds to their own Đoàn only; another Đoàn and plain leaders are refused (403)", async () => {
+    const otherTroop = await seedTroop(owner, A, { name: "Thiếu Nữ", gender: "nu" });
+    // Plain leader (no troop) cannot open or post /doan-sinh/them.
+    expect((await get(u("/doan-sinh/them"), cookie[PLAIN])).status).toBe(403);
+    expect(
+      (await post(u("/doan-sinh/them"), cookie[PLAIN] as string, valid({ name: "Từ PLAIN" })))
+        .status,
+    ).toBe(403);
+    expect(await rowsNamed("Từ PLAIN")).toHaveLength(0);
+
+    // CHIEF & TEMP (in charge of `troop` only) can add to `troop`, but get 403 for `otherTroop`.
+    for (const who of [CHIEF, TEMP]) {
+      expect((await get(u(`/doan-sinh/them?doan=${otherTroop}`), cookie[who])).status, who).toBe(
+        403,
+      );
       expect(
-        (await post(u("/doan-sinh/them"), cookie[who] as string, valid({ name: `Từ ${who}` })))
-          .status,
+        (
+          await post(
+            u("/doan-sinh/them"),
+            cookie[who] as string,
+            valid({ doan: otherTroop, name: `Sai Đoàn ${who}` }),
+          )
+        ).status,
         who,
       ).toBe(403);
-      expect(await rowsNamed(`Từ ${who}`)).toHaveLength(0);
+      expect(await rowsNamed(`Sai Đoàn ${who}`)).toHaveLength(0);
+
+      expect((await get(u("/doan-sinh/them"), cookie[who])).status, who).toBe(200);
+      expect(
+        (
+          await post(
+            u("/doan-sinh/them"),
+            cookie[who] as string,
+            valid({ name: `Đúng Đoàn ${who}` }),
+          )
+        ).status,
+        who,
+      ).toBe(303);
+      expect(await rowsNamed(`Đúng Đoàn ${who}`)).toHaveLength(1);
     }
   });
 

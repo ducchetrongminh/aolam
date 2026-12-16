@@ -131,17 +131,19 @@ describe("Đoàn sinh changes Đoàn (AC 9)", () => {
     expect((await folder(gt)).parent_id).toBe(mrow.id);
     expect(parents(fileDrive)).toEqual([(await folder(gt)).drive_id]);
     const page = await (await get(tep(`/${gt}`), cookie)).text();
-    expect(page).toContain("ho-khau.pdf");
-    expect(page).toContain("Đoàn Hai");
-    expect(page).not.toContain("Đoàn Một");
+    const main = page.match(/<main[\s\S]*?<\/main>/)?.[0] ?? page;
+    expect(main).toContain("ho-khau.pdf");
+    expect(main).toContain("Đoàn Hai");
+    expect(main).not.toContain("Đoàn Một");
   });
 
   it("a member's inner folder opened directly catches up too (breadcrumb)", async () => {
     const { s, gt } = await withFolder();
     await transfer(s, T2);
     const page = await (await get(tep(`/${gt}`), cookie)).text();
-    expect(page).toContain("Đoàn Hai");
-    expect(page).not.toContain("Đoàn Một");
+    const main = page.match(/<main[\s\S]*?<\/main>/)?.[0] ?? page;
+    expect(main).toContain("Đoàn Hai");
+    expect(main).not.toContain("Đoàn Một");
     const mrow = (
       await rows(`select * from drive_folder where slot = 'member' and member_id = $1`, [s])
     )[0];

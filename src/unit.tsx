@@ -1,6 +1,6 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { getCookie } from "hono/cookie";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
 import { activityRoutes } from "./activity";
 import { aiPage } from "./ai-page";
@@ -8,7 +8,7 @@ import { assetRoutes } from "./assets";
 import type { AppEnv } from "./auth";
 import { requireLogin } from "./auth";
 import { type Tx, withDb, withUnit } from "./db/client";
-import { account, member, position, THUONG_VU, troopAssignment, unit } from "./db/schema";
+import { account, member, position, THUONG_VU, troop, troopAssignment, unit } from "./db/schema";
 import { deleteUnit } from "./delete-unit";
 import { doanSinh } from "./doan-sinh";
 import { doanSinhActions } from "./doan-sinh-actions";
@@ -31,6 +31,8 @@ import { recordExport } from "./record-export";
 import { pendingCount, requests } from "./requests";
 import { rollCallRoutes } from "./roll-call";
 import { troops } from "./troops";
+import { tuHocRoutes } from "./tu-hoc-page";
+import { vanThuRoutes } from "./van-thu";
 import { loadHome } from "./unit-home";
 import { HomePage } from "./unit-home-view";
 import { unitInfo } from "./unit-info";
@@ -102,6 +104,12 @@ export type UnitContext = {
   deleteRequestedAt: Date | null;
   leader: { id: number; fullName: string };
   roles: Roles;
+  /** Every Đoàn the signed-in Huynh trưởng is in charge of (including dual-role Ban Thường vụ). */
+  inChargeTroops: { id: number; name: string }[];
+  /** Every Đoàn in the unit (populated for Ban Thường vụ so they can enter any Đoàn workspace). */
+  allTroops: { id: number; name: string }[];
+  /** Currently focused Đoàn workspace (undefined = Ban Thường vụ full unit view or unassigned leader). */
+  activeTroop?: { id: number; name: string };
 };
 export const Suspended = (p: { name: string }) => (
   <Layout title="Đơn vị tạm ngưng" loggedIn>
@@ -164,6 +172,29 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
             throw new Rollback();
           }
         }
+        const collator = new Intl.Collator("vi");
+        const allTroops = roles.isManager
+          ? (await tx.select({ id: troop.id, name: troop.name }).from(troop)).sort((a, b) =>
+              collator.compare(a.name, b.name),
+            )
+          : [];
+        const inChargeTroops =
+          roles.troopsInCharge.length > 0
+            ? roles.isManager
+              ? allTroops.filter((t) => roles.troopsInCharge.includes(t.id))
+              : (
+                  await tx
+                    .select({ id: troop.id, name: troop.name })
+                    .from(troop)
+                    .where(inArray(troop.id, roles.troopsInCharge))
+                ).sort((a, b) => collator.compare(a.name, b.name))
+            : [];
+        const switchable = roles.isManager ? allTroops : inChargeTroops;
+        const scopeCookie = getCookie(c, `ui_scope_${unitId}`);
+        const pickedTroop = switchable.find((t) => String(t.id) === scopeCookie);
+        const activeTroop = roles.isManager
+          ? pickedTroop
+          : (pickedTroop ?? inChargeTroops[0]);
         c.set("unit", {
           tx,
           unitId,
@@ -171,6 +202,9 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           deleteRequestedAt: waiting,
           leader: { id: me.id, fullName: me.fullName },
           roles,
+          inChargeTroops,
+          allTroops,
+          activeTroop,
         });
         await next();
         if (c.error) throw new Rollback(); // handler failed: undo its writes
@@ -302,6 +336,8 @@ units.route("/", positions);
 units.route("/", leaderRecord);
 units.route("/", recordExport);
 units.route("/", troops);
+units.route("/", tuHocRoutes);
+units.route("/", vanThuRoutes);
 units.route("/", importRoutes);
 units.route("/", doanSinhForm);
 units.route("/", doanSinhActions);
@@ -320,12 +356,62 @@ units.route("/", driveFiles);
 units.route("/", driveView);
 units.route("/", driveManage);
 
+// Switch UI workspace between Ban Thường vụ (full unit) and an assigned Đoàn.
+// Purely visual preference stored in a per-unit cookie; real authorization always checks DB roles.
+units.post("/don-vi/:unit/che-do", async (c) => {
+  const u = c.var.unit;
+  if (!u.roles.isManager && u.inChargeTroops.length === 0) {
+    return c.text("Không có quyền chuyển chế độ.", 403);
+  }
+  const body = await c.req.parseBody();
+  const scope = typeof body.scope === "string" ? body.scope.trim() : "";
+  const cookieName = `ui_scope_${u.unitId}`;
+  const path = `/don-vi/${u.unitId}`;
+  if (scope === "btv" && u.roles.isManager) {
+    deleteCookie(c, cookieName, { path });
+  } else {
+    const switchable = u.roles.isManager ? u.allTroops : u.inChargeTroops;
+    const matched = switchable.find((t) => String(t.id) === scope);
+    if (matched) {
+      setCookie(c, cookieName, String(matched.id), {
+        path,
+        httpOnly: true,
+        sameSite: "Lax",
+        maxAge: 30 * 24 * 3600,
+      });
+    }
+  }
+  return c.redirect(`${path}/`, 303);
+});
+
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
   const pending = u.roles.isManager ? await pendingCount(u.tx) : 0;
   const alone = u.roles.isManager && (await managerCount(u.tx)) === 1;
   const h = await loadHome(u.tx);
   const intro = (await u.tx.select({ intro: unit.intro }).from(unit))[0]?.intro ?? null;
+  const activeTroop = u.activeTroop;
+  const troopDoanSinhCount = activeTroop
+    ? ((
+        await u.tx
+          .select({ n: count() })
+          .from(member)
+          .where(
+            and(
+              eq(member.kind, "doan_sinh"),
+              eq(member.status, "active"),
+              eq(member.troopId, activeTroop.id),
+            ),
+          )
+      )[0]?.n ?? 0)
+    : undefined;
+  const roleBadge = activeTroop
+    ? u.roles.isManager
+      ? `Đang xem chế độ Đoàn: ${activeTroop.name} · Bạn có thể chuyển về Ban Thường vụ bất cứ lúc nào`
+      : `Phụ trách Đoàn: ${activeTroop.name} · Chỉ điều chỉnh thông tin Đoàn phụ trách`
+    : u.roles.isManager
+      ? "Ban Thường vụ · Theo dõi và quản lý toàn bộ các Đoàn"
+      : "Huynh trưởng · Xem thông tin đơn vị";
   return c.html(
     <Layout title={u.unitName} loggedIn>
       <HomePage
@@ -336,6 +422,11 @@ const home = async (c: import("hono").Context<UnitEnv>) => {
         manager={u.roles.isManager}
         pending={pending}
         alone={alone}
+        roleBadge={roleBadge}
+        inChargeTroops={u.inChargeTroops}
+        allTroops={u.allTroops}
+        activeTroop={activeTroop}
+        troopDoanSinhCount={troopDoanSinhCount}
       />
     </Layout>,
   );

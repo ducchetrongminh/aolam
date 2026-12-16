@@ -122,8 +122,8 @@ describe("access (A1, A2, A8)", () => {
 });
 
 describe("list (V1, V2, V3)", () => {
-  it("V1: active only, Đoàn → group → Chưa xếp, counts, sorted by name then family name, with bậc", async () => {
-    const html = await (await get(u("/doan-sinh"), cookie)).text();
+  it("V1: active only, Đoàn → group → Chưa xếp, counts, sorted by name then family name, with bậc (list view)", async () => {
+    const html = await (await get(u("/doan-sinh?dang=ds"), cookie)).text();
     expect(html).not.toContain("Phạm Nghỉ");
     expect(html).toContain("Đội Sen · 2");
     expect(html).toContain("Chưa xếp · 1");
@@ -254,11 +254,20 @@ describe("detail (V4, V5, V6, E4)", () => {
 describe("table view, columns, filters, sort (PO, 08/12/2026)", () => {
   const bang = (qs = "") => get(u(`/doan-sinh?dang=bang${qs}`), cookie);
 
-  it("the table shows one row per person with the default columns; the list stays the default", async () => {
-    expect(await (await get(u("/doan-sinh"), cookie)).text()).not.toContain("<table");
-    const html = await (await bang()).text();
+  it("the table is the default view and shows one row per person with the default horizontal columns", async () => {
+    const html = await (await get(u("/doan-sinh"), cookie)).text();
     expect(html).toContain("<table");
-    for (const head of ["Họ và tên", "Pháp danh", "Tuổi", "Đoàn", "Đội/Chúng/Đàn", "Bậc đang học"])
+    for (const head of [
+      "STT",
+      "Họ và tên",
+      "Pháp danh",
+      "Ngày sinh",
+      "Tuổi",
+      "Giới tính",
+      "Đoàn",
+      "Đội/Chúng/Đàn",
+      "Bậc đang học",
+    ])
       expect(html, head).toContain(head);
     expect(html).not.toContain("Phạm Nghỉ"); // resting ones are not in the active table
     expect(html).toContain("4 Đoàn sinh");

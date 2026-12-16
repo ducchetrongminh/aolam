@@ -145,10 +145,15 @@ const ListPage = (p: {
   const roles = c.var.unit.roles;
   const shown = groupAssets(filterAssets(rows, { troop: tab, q }));
   const count = (id: number | null) => rows.filter((r) => r.troopId === id).length;
-  const tabs = [{ id: null as number | null, name: "Cả đơn vị" }, ...troops];
+  const u = c.var.unit;
+  const visibleTroops = u.activeTroop
+    ? troops.filter((t) => t.id === u.activeTroop?.id || t.id === tab)
+    : troops;
+  const tabs = u.activeTroop
+    ? [...visibleTroops, { id: null as number | null, name: "Cả đơn vị" }]
+    : [{ id: null as number | null, name: "Cả đơn vị" }, ...visibleTroops];
   const canAdd = writable(c, troops).length > 0;
   const editable = canEditAsset(roles, tab);
-  const here = tabHref(c, tab, q);
   const addHref = `${list(c)}/them${tab === null ? "" : `?doan=${tab}`}`;
   const errCount = p.over ? [...p.over.values()].filter((o) => Object.keys(o.e).length).length : 0;
   return (
@@ -158,12 +163,15 @@ const ListPage = (p: {
           {p.saved > 0 ? `Đã lưu ${p.saved} khí mãnh.` : "Không có gì thay đổi."}
         </p>
       )}
-      <nav aria-label="Thuộc về" class="mt-4 flex gap-2 overflow-x-auto pb-1">
+      <nav
+        aria-label="Thuộc về"
+        class="mt-4 flex flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible"
+      >
         {tabs.map((t) => (
           <a
             href={tabHref(c, t.id, q)}
             aria-current={t.id === tab ? "page" : undefined}
-            class={`inline-flex min-h-12 flex-none items-center rounded-full border px-4 font-semibold whitespace-nowrap ${
+            class={`inline-flex min-h-10 flex-none items-center rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap ${
               t.id === tab
                 ? "border-brand-700 bg-brand-100 text-brand-800"
                 : "border-stone-300 text-stone-800 hover:bg-stone-50"
@@ -233,81 +241,12 @@ const ListPage = (p: {
                 : "Khí mãnh của Đoàn do Huynh trưởng phụ trách Đoàn đó, Thường vụ hoặc Quản trị viên sửa."}
             </p>
           )}
-          <div class="md:hidden">
-            {shown.map((g) => (
-              <section>
-                <h2 class="mt-6 text-lg font-bold text-stone-700">
-                  {g.label} <span class="font-normal text-stone-500">({g.rows.length})</span>
-                </h2>
-                {g.rows.map((r) => (
-                  <Card c={c} r={r} editable={editable} here={here} />
-                ))}
-              </section>
-            ))}
-          </div>
-          <div class="hidden md:block">
+          <div class="mt-3">
             <Sheet c={c} groups={shown} editable={editable} tab={tab} q={q} over={p.over} />
           </div>
         </>
       )}
     </Page>
-  );
-};
-
-const Card = (p: { c: Ctx; r: Row; editable: boolean; here: string }) => {
-  const { c, r } = p;
-  return (
-    <div class="mt-2 rounded-xl border border-stone-200 p-3">
-      <div class="flex items-start justify-between gap-2">
-        <h3 class="min-w-0 text-lg font-bold break-words">{r.name}</h3>
-        {p.editable && (
-          <a href={`${list(c)}/${r.id}`} class={`${linkBtn} -mt-2 -mr-2 flex-none`}>
-            Sửa
-          </a>
-        )}
-      </div>
-      {(r.location || r.note) && (
-        <p class="text-stone-600">
-          {[r.location && `Vị trí: ${r.location}`, r.note].filter(Boolean).join(" · ")}
-        </p>
-      )}
-      {p.editable ? (
-        <form
-          method="post"
-          action={`${list(c)}/${r.id}/so-luong`}
-          class="mt-2 flex items-center gap-1"
-        >
-          <button type="submit" hidden tabindex={-1} aria-label="Lưu số lượng" />
-          <button
-            type="submit"
-            formaction={`${list(c)}/${r.id}/so-luong?buoc=-1`}
-            aria-label={`Giảm ${r.name}`}
-            disabled={r.quantity === 0}
-            class={`${btnSecondary} w-12 px-0 disabled:opacity-40`}
-          >
-            −
-          </button>
-          <input
-            type="text"
-            inputmode="numeric"
-            name="so_luong"
-            value={r.quantity}
-            aria-label={`Số lượng ${r.name}`}
-            class={`${input} mt-0 w-20 text-center`}
-          />
-          <button
-            type="submit"
-            formaction={`${list(c)}/${r.id}/so-luong?buoc=1`}
-            aria-label={`Tăng ${r.name}`}
-            class={`${btnSecondary} w-12 px-0`}
-          >
-            +
-          </button>
-        </form>
-      ) : (
-        <p class="mt-2 font-semibold">Số lượng: {r.quantity}</p>
-      )}
-    </div>
   );
 };
 

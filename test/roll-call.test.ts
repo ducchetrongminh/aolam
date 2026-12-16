@@ -421,7 +421,7 @@ describe("T5: sĩ số prefilled from the roll call", () => {
 
   it("fills Đoàn sinh cũ and Huynh trưởng with the 'Có mặt' counts; a Đoàn without roll call stays empty", async () => {
     await save(await login(LEAD), thieu, { [em.an]: "excused", [em.chi]: "unexcused" });
-    const html = await entry(await login(PLAIN));
+    const html = await entry(await login(MGR));
     expect(field(html, `cu_${thieu}`)).toBe("1"); // Em Bình only
     expect(field(html, `moi_${thieu}`)).toBe("");
     expect(field(html, `ht_${thieu}`)).toBe("1");
@@ -431,7 +431,7 @@ describe("T5: sĩ số prefilled from the roll call", () => {
 
   it("does not override numbers already saved for the Đoàn", async () => {
     await save(await login(LEAD), thieu);
-    const cookie = await login(PLAIN);
+    const cookie = await login(LEAD);
     const page = await entry(cookie);
     const form: Form = { base: baseOf(page), [`cu_${thieu}`]: "7", [`ht_${thieu}`]: "2" };
     expect((await post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, cookie, form)).status).toBe(303);

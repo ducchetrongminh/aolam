@@ -112,7 +112,7 @@ describe("home and list", () => {
   it("home has the Khí mãnh row for every Huynh trưởng", async () => {
     for (const e of [MGR, CHARGE, PLAIN, TRAINEE]) {
       const html = await (await get(`/don-vi/${A}`, await login(e))).text();
-      expect(html).toContain(`href="/don-vi/${A}/khi-manh"`);
+      expect(html).toContain(`href="/don-vi/${A}/khi-manh`);
     }
   });
 

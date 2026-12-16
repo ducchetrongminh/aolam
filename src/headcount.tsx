@@ -16,6 +16,7 @@ import {
   weekday,
 } from "./headcount-data";
 import { btnPrimary, btnSecondary, input, Layout, linkBtn, notice, PageTitle } from "./layout";
+import { canEditHeadcount, canEditHeadcountTroop } from "./member-access";
 import { activeCounts } from "./member-queries";
 import { parseDate, todayVN } from "./member-rules";
 import type { UnitEnv } from "./unit";
@@ -128,9 +129,11 @@ headcountRoutes.get("/don-vi/:unit/si-so", async (c) => {
       {w.rows.size === 0 ? (
         <>
           <p class="mt-6">Tuần này chưa ghi sĩ số.</p>
-          <a href={entry} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
-            Ghi sĩ số
-          </a>
+          {canEditHeadcount(u.roles) && (
+            <a href={entry} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
+              Ghi sĩ số
+            </a>
+          )}
         </>
       ) : (
         <>
@@ -164,9 +167,11 @@ headcountRoutes.get("/don-vi/:unit/si-so", async (c) => {
             />
           </ul>
           <p class="mt-4 text-sm text-stone-600">{savedLine(w)}</p>
-          <a href={entry} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
-            Sửa sĩ số
-          </a>
+          {canEditHeadcount(u.roles) && (
+            <a href={entry} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+              Sửa sĩ số
+            </a>
+          )}
         </>
       )}
       <div class="mt-4 -ml-3">
@@ -276,10 +281,13 @@ function EntryPage(p: {
   conflict?: string; // name of who saved first
 }) {
   const { c, w, f, e } = p;
-  const troopsWithErrors = w.troops.filter((t) =>
+  const roles = c.var.unit.roles;
+  const editableTroops = w.troops.filter((t) => canEditHeadcountTroop(roles, t.id));
+  const canBtv = roles.isManager;
+  const troopsWithErrors = editableTroops.filter((t) =>
     ["cu", "moi", "ht", "ss"].some((k) => e[`${k}_${t.id}`]),
   );
-  const btvError = !!(e.btv_ht || e.btv_ss);
+  const btvError = canBtv && !!(e.btv_ht || e.btv_ss);
   const where = [
     ...troopsWithErrors.map((t) => `Đoàn ${t.name}`),
     ...(btvError ? ["Ban Thường vụ"] : []),
@@ -290,6 +298,12 @@ function EntryPage(p: {
       <p class="mt-3 text-base text-stone-600">
         Nhập số có mặt. Đoàn để trống là chưa ghi; không ai đến thì ghi 0.
       </p>
+      {!roles.isManager && (
+        <p class={`${notice} mt-4`}>
+          Bạn chỉ ghi hoặc sửa sĩ số cho Đoàn mình phụ trách. Sĩ số của các Đoàn khác và Ban Thường
+          vụ được giữ nguyên.
+        </p>
+      )}
       {p.conflict !== undefined && (
         <p role="alert" class={`${notice} mt-4`}>
           <b>Chưa lưu: {p.conflict || "một Huynh trưởng khác"} vừa lưu tuần này trước bạn.</b> Số
@@ -310,7 +324,7 @@ function EntryPage(p: {
       {w.troops.length === 0 && <NoTroop c={c} />}
       <form method="post" action={`${base(c)}/si-so/ghi?tuan=${w.week}`} novalidate class="mt-2">
         <input type="hidden" name="base" value={p.base} />
-        {w.troops.map((t) => (
+        {editableTroops.map((t) => (
           <fieldset class="border-b border-stone-200 py-5">
             <legend class="contents">
               <h2 class="text-lg font-bold">{t.name}</h2>
@@ -331,18 +345,20 @@ function EntryPage(p: {
             <FieldErrors names={[`ss_${t.id}`]} e={e} />
           </fieldset>
         ))}
-        <fieldset class="py-5">
-          <legend class="contents">
-            <h2 class="text-lg font-bold">Ban Thường vụ</h2>
-          </legend>
-          <p class="text-sm text-stone-600">Người đếm ở đây thì không đếm lại ở Đoàn.</p>
-          <div class="mt-2 grid max-w-md grid-cols-3 gap-2">
-            <NumField name="btv_ht" label="Có mặt" f={f} e={e} />
-          </div>
-          <FieldErrors names={["btv_ht"]} e={e} />
-          <Enrolled name="btv_ss" label="Sĩ số" aria="Sĩ số Ban Thường vụ" f={f} e={e} />
-          <FieldErrors names={["btv_ss"]} e={e} />
-        </fieldset>
+        {canBtv && (
+          <fieldset class="py-5">
+            <legend class="contents">
+              <h2 class="text-lg font-bold">Ban Thường vụ</h2>
+            </legend>
+            <p class="text-sm text-stone-600">Người đếm ở đây thì không đếm lại ở Đoàn.</p>
+            <div class="mt-2 grid max-w-md grid-cols-3 gap-2">
+              <NumField name="btv_ht" label="Có mặt" f={f} e={e} />
+            </div>
+            <FieldErrors names={["btv_ht"]} e={e} />
+            <Enrolled name="btv_ss" label="Sĩ số" aria="Sĩ số Ban Thường vụ" f={f} e={e} />
+            <FieldErrors names={["btv_ss"]} e={e} />
+          </fieldset>
+        )}
         <div class="mt-4 flex flex-col gap-3 md:flex-row">
           <button type="submit" class={`${btnPrimary} w-full md:w-auto`}>
             Lưu
@@ -356,7 +372,22 @@ function EntryPage(p: {
   );
 }
 
+const noHeadcountEdit = (c: Ctx) =>
+  c.html(
+    <Layout title="Không có quyền" loggedIn>
+      <PageTitle eyebrow={c.var.unit.unitName}>Bạn không có quyền ghi sĩ số</PageTitle>
+      <p class="mt-3 text-stone-600">
+        Chỉ Ban Thường vụ hoặc Huynh trưởng phụ trách Đoàn mới ghi được sĩ số.
+      </p>
+      <a href={`${base(c)}/si-so`} class={`${btnSecondary} mt-6 w-full md:w-auto`}>
+        Quay lại sĩ số
+      </a>
+    </Layout>,
+    403,
+  );
+
 headcountRoutes.get("/don-vi/:unit/si-so/ghi", async (c) => {
+  if (!canEditHeadcount(c.var.unit.roles)) return noHeadcountEdit(c);
   const tx = c.var.unit.tx;
   const w = await loadWeek(tx, c.req.query("tuan"));
   if (isLater(c.req.query("tuan"), w))
@@ -376,16 +407,18 @@ const num = (v: string) => (v === "" ? 0 : Number(v));
 
 headcountRoutes.post("/don-vi/:unit/si-so/ghi", async (c) => {
   const u = c.var.unit;
+  if (!canEditHeadcount(u.roles)) return noHeadcountEdit(c);
   const tx = u.tx;
   const w = await loadWeek(tx, c.req.query("tuan"));
   if (!parseDate(c.req.query("tuan")) || isLater(c.req.query("tuan"), w))
     return c.redirect(`${base(c)}/si-so?tuan=${w.week}`, 303);
   const body = await c.req.parseBody();
+  const editableTroops = w.troops.filter((t) => canEditHeadcountTroop(u.roles, t.id));
+  const canBtv = u.roles.isManager;
   const f: Fields = {};
   const names = [
-    ...w.troops.flatMap((t) => ["cu", "moi", "ht", "ss"].map((k) => `${k}_${t.id}`)),
-    "btv_ht",
-    "btv_ss",
+    ...editableTroops.flatMap((t) => ["cu", "moi", "ht", "ss"].map((k) => `${k}_${t.id}`)),
+    ...(canBtv ? ["btv_ht", "btv_ss"] : []),
   ];
   for (const n of names) {
     const v = body[n];
@@ -402,15 +435,32 @@ headcountRoutes.post("/don-vi/:unit/si-so/ghi", async (c) => {
   if (Object.keys(e).length > 0)
     return c.html(<EntryPage c={c} w={w} f={f} e={e} base={loaded} />, 400);
 
-  const filled = w.troops.filter((t) => ["cu", "moi", "ht"].some((k) => f[`${k}_${t.id}`] !== ""));
-  const rows = filled.map((t) => ({
-    troopId: t.id as number | null,
-    enrolled: num(f[`ss_${t.id}`] ?? ""),
-    returningPresent: num(f[`cu_${t.id}`] ?? "") as number | null,
-    newPresent: num(f[`moi_${t.id}`] ?? "") as number | null,
-    huynhTruongPresent: num(f[`ht_${t.id}`] ?? ""),
-  }));
-  if (f.btv_ht !== "")
+  // Preserve saved rows for Đoàn (and Ban Thường vụ) outside this user's edit scope.
+  const editableIds = new Set(editableTroops.map((t) => t.id));
+  const preserved = [...w.rows.values()]
+    .filter((r) => (r.troopId === null ? !canBtv : !editableIds.has(r.troopId)))
+    .map((r) => ({
+      troopId: r.troopId,
+      enrolled: r.enrolled,
+      returningPresent: r.returningPresent,
+      newPresent: r.newPresent,
+      huynhTruongPresent: r.huynhTruongPresent,
+    }));
+
+  const filled = editableTroops.filter((t) =>
+    ["cu", "moi", "ht"].some((k) => f[`${k}_${t.id}`] !== ""),
+  );
+  const rows = [
+    ...preserved,
+    ...filled.map((t) => ({
+      troopId: t.id as number | null,
+      enrolled: num(f[`ss_${t.id}`] ?? ""),
+      returningPresent: num(f[`cu_${t.id}`] ?? "") as number | null,
+      newPresent: num(f[`moi_${t.id}`] ?? "") as number | null,
+      huynhTruongPresent: num(f[`ht_${t.id}`] ?? ""),
+    })),
+  ];
+  if (canBtv && f.btv_ht !== "")
     rows.push({
       troopId: null,
       enrolled: num(f.btv_ss ?? ""),
@@ -459,9 +509,11 @@ headcountRoutes.get("/don-vi/:unit/si-so/lich-su", async (c) => {
       {shown.length === 0 ? (
         <>
           <p class="mt-6">Chưa ghi sĩ số tuần nào.</p>
-          <a href={`${base(c)}/si-so/ghi`} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
-            Ghi sĩ số tuần này
-          </a>
+          {canEditHeadcount(u.roles) && (
+            <a href={`${base(c)}/si-so/ghi`} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
+              Ghi sĩ số tuần này
+            </a>
+          )}
         </>
       ) : (
         <>

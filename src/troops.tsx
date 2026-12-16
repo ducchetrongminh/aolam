@@ -1,8 +1,7 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { BRANCH_LABEL, GENDER_LABEL } from "./create-unit";
-import type { Tx } from "./db/client";
 import { asset, type BRANCHES, squad, troop } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
@@ -169,7 +168,7 @@ troops.get("/don-vi/:unit/doan", async (c) => {
   const counts = await activeCounts(u.tx);
   const canAdd = canManageStructure(u.roles);
   return c.html(
-    <Layout title="Đoàn" loggedIn>
+    <Layout title="Đoàn" loggedIn wide>
       <PageTitle eyebrow={u.unitName}>Đoàn</PageTitle>
       {rows.length === 0 ? (
         <div class="mt-6">
@@ -179,25 +178,66 @@ troops.get("/don-vi/:unit/doan", async (c) => {
           </p>
         </div>
       ) : (
-        <nav class="mt-4">
-          {rows.map((t) => (
-            <a
-              href={`${base(c)}/doan/${t.id}`}
-              class="flex min-h-14 items-center gap-3 border-b border-stone-200 px-1 py-3 hover:bg-stone-50"
-            >
-              <span class="min-w-0 flex-1 text-lg font-semibold">
-                {t.name}
-                <span class="block text-base font-normal text-stone-600">
-                  {counts.get(t.id) ?? 0} Đoàn sinh
-                </span>
-              </span>
-              <span class={lozenge}>{desc(t)}</span>
-              <span aria-hidden="true" class="text-2xl text-stone-500">
-                ›
-              </span>
-            </a>
-          ))}
-        </nav>
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+          <table class="w-full min-w-[40rem] border-collapse text-left text-base">
+            <thead>
+              <tr class="border-b border-stone-200 bg-stone-50 text-sm text-stone-600">
+                <th class="w-12 px-3 py-3 font-semibold">STT</th>
+                <th class="px-3 py-3 font-semibold">Tên Đoàn</th>
+                <th class="px-3 py-3 font-semibold">Ngành · Giới tính</th>
+                <th class="w-32 px-3 py-3 font-semibold">Sĩ số</th>
+                <th class="w-64 px-3 py-3 text-right font-semibold">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200">
+              {rows.map((t, i) => {
+                const canEnter =
+                  u.roles.isManager || u.inChargeTroops.some((it) => it.id === t.id);
+                return (
+                  <tr class="hover:bg-stone-50/70">
+                    <td class="px-3 py-3 tabular-nums text-stone-500">{i + 1}</td>
+                    <td class="px-3 py-3 font-semibold">
+                      <a
+                        href={`${base(c)}/doan/${t.id}`}
+                        class="text-brand-800 hover:underline"
+                      >
+                        {t.name}
+                      </a>
+                    </td>
+                    <td class="px-3 py-3 whitespace-nowrap">
+                      <span class={lozenge}>{desc(t)}</span>
+                    </td>
+                    <td class="px-3 py-3 whitespace-nowrap tabular-nums text-stone-700">
+                      {counts.get(t.id) ?? 0} Đoàn sinh
+                    </td>
+                    <td class="px-3 py-3 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        {canEnter && (
+                          <form method="post" action={`${base(c)}/che-do`}>
+                            <input type="hidden" name="scope" value={String(t.id)} />
+                            <button
+                              type="submit"
+                              class="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-xl border border-brand-600/40 bg-brand-50 px-3 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+                            >
+                              <span aria-hidden="true">⇄</span>
+                              <span>Vào trang Đoàn</span>
+                            </button>
+                          </form>
+                        )}
+                        <a
+                          href={`${base(c)}/doan/${t.id}`}
+                          class="inline-flex min-h-10 items-center rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+                        >
+                          Đội / Chúng ›
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
       {canAdd && (
         <a href={`${base(c)}/doan/them`} class={`${btnPrimary} mt-6 w-full md:w-auto`}>
@@ -289,9 +329,21 @@ troops.get("/don-vi/:unit/doan/:id", async (c) => {
   return c.html(
     <Layout title={t.name} loggedIn>
       <PageTitle eyebrow={u.unitName}>{t.name}</PageTitle>
-      <p class="mt-2">
+      <div class="mt-3 flex flex-wrap items-center gap-3">
         <span class={lozenge}>{desc(t)}</span>
-      </p>
+        {(u.roles.isManager || u.inChargeTroops.some((it) => it.id === t.id)) && (
+          <form method="post" action={`${base(c)}/che-do`}>
+            <input type="hidden" name="scope" value={String(t.id)} />
+            <button
+              type="submit"
+              class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-brand-600/40 bg-brand-50 px-3.5 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+            >
+              <span aria-hidden="true">⇄</span>
+              <span>Vào trang Đoàn {t.name}</span>
+            </button>
+          </form>
+        )}
+      </div>
       <h2 class="mt-8 text-xl font-bold">{squadNoun(t.branch, t.gender)}</h2>
       {groups.length === 0 ? (
         <p class="mt-2 text-base text-stone-500">

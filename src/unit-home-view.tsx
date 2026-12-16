@@ -10,14 +10,19 @@ import { dayMonth, introOf } from "./unit-home-rules";
 const WATERMARK = "bg-[url('/img/hoa-sen-chim.png')] bg-contain bg-center bg-no-repeat";
 const link = "inline-flex min-h-12 items-center text-base font-semibold text-brand-700 underline";
 
-const Hero = (p: { name: string; intro: string }) => (
-  <section class="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-800 to-brand-700 px-6 py-8 text-white md:px-10 md:py-12">
+const Hero = (p: { name: string; intro: string; roleBadge?: string }) => (
+  <section class="relative overflow-hidden rounded-2xl bg-linear-to-br from-brand-800 to-brand-700 px-5 py-6 text-white md:px-8 md:py-8">
     <div
       aria-hidden="true"
-      class={`pointer-events-none absolute -right-5 top-1/2 size-44 -translate-y-1/2 opacity-15 md:right-8 md:size-64 ${WATERMARK}`}
+      class={`pointer-events-none absolute -right-4 top-1/2 size-36 -translate-y-1/2 opacity-15 md:right-6 md:size-52 ${WATERMARK}`}
     />
-    <h1 class="relative text-3xl font-bold leading-tight tracking-tight md:text-5xl">{p.name}</h1>
-    {p.intro && <p class="relative mt-3 max-w-xl text-lg text-white/90">{p.intro}</p>}
+    <h1 class="relative text-2xl font-bold leading-tight tracking-tight md:text-4xl">{p.name}</h1>
+    {p.intro && <p class="relative mt-2 max-w-xl text-base text-white/90">{p.intro}</p>}
+    {p.roleBadge && (
+      <p class="relative mt-3 inline-flex items-center rounded-xl border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white">
+        {p.roleBadge}
+      </p>
+    )}
   </section>
 );
 
@@ -95,16 +100,25 @@ const ChartCard = (p: { h: HomeData; base: string }) => {
   );
 };
 
-const UpcomingCard = (p: { h: HomeData; base: string }) => (
+const UpcomingCard = (p: { h: HomeData; base: string; manager: boolean }) => (
   <section class="rounded-2xl border border-stone-200 bg-white p-5">
     <h2 class="text-xl font-bold">Sắp tới</h2>
     {p.h.upcoming.length === 0 ? (
-      <Empty
-        title="Chưa có hoạt động sắp tới"
-        text="Thêm trại, lễ hoặc khóa tu để cả Gia đình biết lịch."
-        href={`${p.base}/hoat-dong/them`}
-        cta="Thêm hoạt động"
-      />
+      p.manager ? (
+        <Empty
+          title="Chưa có hoạt động sắp tới"
+          text="Thêm trại, lễ hoặc khóa tu để cả Gia đình biết lịch."
+          href={`${p.base}/hoat-dong/them`}
+          cta="Thêm hoạt động"
+        />
+      ) : (
+        <div class="mt-2">
+          <p class="text-lg font-bold">Chưa có hoạt động sắp tới</p>
+          <p class="mt-1 text-base text-stone-600">
+            Khi Ban Thường vụ thêm trại, lễ hoặc khóa tu, lịch sẽ hiện ở đây.
+          </p>
+        </div>
+      )
     ) : (
       <>
         <ul class="mt-3 space-y-3">
@@ -165,6 +179,7 @@ const icon = (d: string) => (
 const ICON = {
   headcount: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   roll: "M5 12l4 4 10-10",
+  study: "M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z",
   folder: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
   asset: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
   event: "M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM8 3v4M16 3v4M3 10h18",
@@ -199,16 +214,108 @@ export const HomePage = (p: {
   manager: boolean;
   pending: number;
   alone: boolean;
+  roleBadge?: string;
+  inChargeTroops?: { id: number; name: string }[];
+  allTroops?: { id: number; name: string }[];
+  activeTroop?: { id: number; name: string };
+  troopDoanSinhCount?: number;
 }) => {
   const { h, base } = p;
+  const troops = p.inChargeTroops ?? [];
+  const allTroops = p.allTroops ?? [];
+  const inChargeIds = new Set(troops.map((t) => t.id));
+  const otherTroops = allTroops.filter((t) => !inChargeIds.has(t.id));
+
+  // Focused Đoàn workspace (either a Huynh trưởng Đoàn, or a dual-role Ban Thường vụ who switched to their Đoàn).
+  if (p.activeTroop) {
+    const active = p.activeTroop;
+    const troopQuery = `?doan=${active.id}`;
+    const rollHref = `${base}/diem-danh/doan/${active.id}`;
+    return (
+      <>
+        <Hero name={p.name} intro={introOf(p.intro)} roleBadge={p.roleBadge} />
+        <section class="mt-6 rounded-2xl border border-stone-200 bg-white p-5">
+          <div class="flex flex-col gap-4">
+            <div>
+              <h2 class="text-xl font-bold">Đoàn {active.name}</h2>
+              <p class="mt-1 text-base text-stone-600">
+                Hiện có <strong class="text-stone-900">{p.troopDoanSinhCount ?? 0} em</strong> Đoàn
+                sinh đang sinh hoạt. Chọn các mục trên thanh điều hướng để quản lý Đoàn.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href={rollHref} class={`${btnPrimary} whitespace-nowrap`}>
+                Điểm danh tuần này
+              </a>
+              <a
+                href={`${base}/doan-sinh${troopQuery}`}
+                class="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+              >
+                Mở danh sách
+              </a>
+              {p.manager && (
+                <form method="post" action={`${base}/che-do`}>
+                  <input type="hidden" name="scope" value="btv" />
+                  <button
+                    type="submit"
+                    class="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-brand-600/40 bg-brand-50 px-3.5 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+                  >
+                    <span aria-hidden="true">⇄</span>
+                    <span>Về Ban Thường vụ</span>
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
   const l = h.latest;
   return (
     <>
-      <Hero name={p.name} intro={introOf(p.intro)} />
+      <Hero name={p.name} intro={introOf(p.intro)} roleBadge={p.roleBadge} />
+      {p.manager && troops.length > 0 && (
+        <div class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-200 bg-brand-50/70 px-4 py-3">
+          <span class="text-base font-semibold text-stone-800">Đoàn bạn đang kiêm phụ trách:</span>
+          {troops.map((t) => (
+            <form method="post" action={`${base}/che-do`}>
+              <input type="hidden" name="scope" value={String(t.id)} />
+              <button
+                type="submit"
+                class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-brand-700 bg-white px-3.5 text-sm font-semibold text-brand-800 hover:bg-brand-100"
+              >
+                <span aria-hidden="true">⇄</span>
+                <span>Vào trang Đoàn {t.name}</span>
+              </button>
+            </form>
+          ))}
+        </div>
+      )}
+      {p.manager && otherTroops.length > 0 && (
+        <div class="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 bg-stone-50/80 px-4 py-3">
+          <span class="text-sm font-semibold text-stone-700">
+            {troops.length > 0 ? "Vào nhanh các Đoàn khác:" : "Vào nhanh trang các Đoàn:"}
+          </span>
+          {otherTroops.map((t) => (
+            <form method="post" action={`${base}/che-do`}>
+              <input type="hidden" name="scope" value={String(t.id)} />
+              <button
+                type="submit"
+                class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:border-brand-600 hover:bg-brand-50 hover:text-brand-800"
+              >
+                <span>{t.name}</span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </form>
+          ))}
+        </div>
+      )}
       {p.alone && (
         <p class={`${notice} mt-4`} role="note">
-          <strong>Cảnh báo.</strong> Đơn vị chỉ có một người quản lý. Nếu bạn mất tài khoản Google,
-          không ai quản lý được đơn vị.
+          <strong>Cảnh báo.</strong> Đơn vị chỉ có một người quản lý. Nếu bạn mất quyền truy cập tài
+          khoản, không ai quản lý được đơn vị.
           <a
             href={`${base}/huynh-truong`}
             class="flex min-h-12 items-center font-semibold text-amber-900 underline"
@@ -237,7 +344,7 @@ export const HomePage = (p: {
       </div>
       <div class="mt-4 grid gap-4 md:grid-cols-[1.6fr_1fr]">
         <ChartCard h={h} base={base} />
-        <UpcomingCard h={h} base={base} />
+        <UpcomingCard h={h} base={base} manager={p.manager} />
       </div>
       <h2 class="mb-3 mt-8 text-xl font-bold">Việc hằng tuần</h2>
       <nav class="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -272,7 +379,19 @@ export const HomePage = (p: {
           title="Đoàn sinh"
           sub={`${h.doanSinh} em`}
         />
-        <Tile href={`${base}/tep`} icon={ICON.folder} title="Tệp" sub="Giấy tờ, ảnh, biên bản" />
+        <Tile
+          href={`${base}/tu-hoc`}
+          icon={ICON.study}
+          title="Tu học"
+          sub="Bậc học, trại huấn luyện"
+        />
+        <Tile
+          href={`${base}/van-thu`}
+          icon={ICON.folder}
+          title="Văn thư"
+          sub="Công văn, biên bản, kế hoạch"
+        />
+        <Tile href={`${base}/tep`} icon={ICON.folder} title="Tệp" sub="Kho Google Drive đơn vị" />
       </nav>
       <a
         href={`${base}/quan-ly`}

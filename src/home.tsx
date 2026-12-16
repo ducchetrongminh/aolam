@@ -145,16 +145,24 @@ home.get("/", (c) => {
               Áo Lam là ứng dụng do cộng đồng làm ra, không phải sản phẩm chính thức của Gia Đình
               Phật Tử.
             </p>
-            <div class="mt-6 flex flex-col gap-3 md:flex-row">
+            <div class="mt-6 flex flex-col flex-wrap gap-3 md:flex-row">
               {loggedIn ? (
                 <a href="/vao-don-vi" class={`${btnOnGreen} w-full md:w-auto`}>
                   Đơn vị của tôi
                 </a>
               ) : (
-                <a href="/dang-nhap/google" class={`${btnGoogle} w-full md:w-auto`}>
-                  <GoogleG />
-                  Đăng nhập bằng Google
-                </a>
+                <>
+                  <a href="/dang-nhap/google" class={`${btnGoogle} w-full md:w-auto`}>
+                    <GoogleG />
+                    Đăng nhập bằng Google
+                  </a>
+                  <a href="/dang-ky" class={`${btnOnGreen} w-full md:w-auto`}>
+                    Đăng ký tài khoản
+                  </a>
+                  <a href="/dang-nhap" class={`${btnGhostOnGreen} w-full md:w-auto`}>
+                    Đăng nhập bằng email
+                  </a>
+                </>
               )}
               <a href="/huong-dan" class={`${btnGhostOnGreen} w-full md:w-auto`}>
                 Hướng dẫn sử dụng
@@ -299,16 +307,21 @@ home.get("/", (c) => {
                 Nhập file Excel có sẵn, hoặc nhờ trợ lý AI làm giúp.
               </Step>
             </ol>
-            <div class="mt-6">
+            <div class="mt-6 flex flex-col flex-wrap gap-3 md:flex-row">
               {loggedIn ? (
                 <a href="/vao-don-vi" class={`${btnGreen} w-full md:w-auto`}>
                   Đơn vị của tôi
                 </a>
               ) : (
-                <a href="/dang-nhap/google" class={`${btnGoogle} w-full md:w-auto`}>
-                  <GoogleG />
-                  Đăng nhập bằng Google
-                </a>
+                <>
+                  <a href="/dang-nhap/google" class={`${btnGoogle} w-full md:w-auto`}>
+                    <GoogleG />
+                    Đăng nhập bằng Google
+                  </a>
+                  <a href="/dang-ky" class={`${btnGreen} w-full md:w-auto`}>
+                    Đăng ký tài khoản
+                  </a>
+                </>
               )}
             </div>
           </div>

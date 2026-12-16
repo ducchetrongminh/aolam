@@ -12,6 +12,25 @@
   /* Second series of the unit-home chart (spec 015, ADR 0028): at least 4.5:1 on white, checked by test/line-chart.test.ts. */
   --color-chart-2: #8a5d0a;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Refined, balanced UI typography scale (14px base body/table, crisp headings). */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.1875rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 0.9375rem;
+  --text-lg--line-height: 1.4375rem;
+  --text-xl: 1.0625rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.25rem;
+  --text-2xl--line-height: 1.75rem;
+  --text-3xl: 1.5rem;
+  --text-3xl--line-height: 2rem;
+  --text-4xl: 1.75rem;
+  --text-4xl--line-height: 2.25rem;
+  --text-5xl: 2.125rem;
+  --text-5xl--line-height: 2.5rem;
 }
 
 /* Create-unit page: the Đoàn picker appears once Đoàn trưởng / Đoàn phó is chosen (no JavaScript). */

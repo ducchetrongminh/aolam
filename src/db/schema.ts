@@ -49,6 +49,20 @@ export const session = pgTable("session", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
+/**
+ * Email + password credentials (parallel to Google login). Owner-only table: the app role has no
+ * rights on it and goes through credential_create / credential_hash (drizzle/0041_user_credential.sql).
+ */
+export const userCredential = pgTable(
+  "user_credential",
+  {
+    email: text("email").primaryKey(),
+    passwordHash: text("password_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("user_credential_email_lower", sql`${t.email} = lower(${t.email})`)],
+);
+
 // Unit tables (plan 002, Data). Every table with a unit_id has row-level security with the
 // same policy (ADR 0006, 0007); `unit` uses its own id. The app role owns nothing.
 const isolation = (col: AnyPgColumn) =>
@@ -543,6 +557,102 @@ export const headcount = pgTable(
 );
 
 export const ASSET_KIND_CODES = ["ritual", "activity", "camp", "arts", "books", "other"] as const;
+
+export const STUDY_SUBJECTS = [
+  "phat_phap",
+  "tinh_than",
+  "chuyen_mon",
+  "hoat_dong",
+  "other",
+] as const;
+export const STUDY_STATUSES = ["planned", "done", "postponed"] as const;
+
+/** Chương trình tu học (lịch học của các bậc theo từng Đoàn). */
+export const studyLesson = pgTable(
+  "study_lesson",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    troopId: integer("troop_id").notNull(),
+    level: text("level").$type<LevelCode>().notNull(),
+    subject: text("subject", { enum: STUDY_SUBJECTS }).notNull(),
+    title: text("title").notNull(),
+    scheduledOn: date("scheduled_on", { mode: "string" }).notNull(),
+    instructor: text("instructor"),
+    status: text("status", { enum: STUDY_STATUSES }).notNull().default("planned"),
+    note: text("note"),
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    index("study_lesson_troop_date").on(t.unitId, t.troopId, t.scheduledOn),
+    check(
+      "study_lesson_level",
+      sql.raw(`"study_lesson"."level" in (${LEVEL_CODES.map((c) => `'${c}'`).join(", ")})`),
+    ),
+    check(
+      "study_lesson_subject",
+      sql`${t.subject} in ('phat_phap', 'tinh_than', 'chuyen_mon', 'hoat_dong', 'other')`,
+    ),
+    check("study_lesson_status", sql`${t.status} in ('planned', 'done', 'postponed')`),
+    check("study_lesson_title", sql`char_length(btrim(${t.title})) > 0`),
+    isolation(t.unitId),
+  ],
+);
+
+export const DOC_KINDS = [
+  "incoming",
+  "outgoing",
+  "minutes",
+  "plan",
+  "decision",
+  "other",
+] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+
+export const DOC_STATUSES = ["draft", "active", "archived"] as const;
+export type DocStatus = (typeof DOC_STATUSES)[number];
+
+/** Sổ Văn thư (công văn đến/đi, biên bản, kế hoạch, quyết định theo Đoàn hoặc cả đơn vị). */
+export const troopDocument = pgTable(
+  "troop_document",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    troopId: integer("troop_id"),
+    code: text("code"),
+    kind: text("kind", { enum: DOC_KINDS }).notNull(),
+    title: text("title").notNull(),
+    issuedOn: date("issued_on", { mode: "string" }).notNull(),
+    correspondent: text("correspondent"),
+    status: text("status", { enum: DOC_STATUSES }).notNull().default("active"),
+    note: text("note"),
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    index("troop_document_troop_date").on(t.unitId, t.troopId, t.issuedOn),
+    check(
+      "troop_document_kind",
+      sql`${t.kind} in ('incoming', 'outgoing', 'minutes', 'plan', 'decision', 'other')`,
+    ),
+    check("troop_document_status", sql`${t.status} in ('draft', 'active', 'archived')`),
+    check("troop_document_title", sql`char_length(btrim(${t.title})) > 0`),
+    isolation(t.unitId),
+  ],
+);
 
 // Khí mãnh (spec 011, ADR 0021): the unit's stock list. `troop_id` null = Cả đơn vị. Deleting a
 // Đoàn keeps its assets (migration: `set null (troop_id)`); the Đoàn delete screen moves them

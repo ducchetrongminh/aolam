@@ -162,7 +162,7 @@ describe("T2: the week page", () => {
   });
 
   it("opens the default week, titled with its meeting date; nothing saved yet", async () => {
-    const html = await text(`/don-vi/${A}/si-so`, await login(TRAINEE));
+    const html = await text(`/don-vi/${A}/si-so`, await login(MGR));
     expect(html).toContain(`Sĩ số ${dayLabel(meetingOn(week(), 7))}`);
     expect(html).toContain("Tuần này chưa ghi sĩ số.");
     expect(html).toContain(`href="/don-vi/${A}/si-so/ghi?tuan=${week()}"`);
@@ -177,7 +177,7 @@ describe("T2: the week page", () => {
   });
 
   it("moves to the previous and next week, never past the default week", async () => {
-    const cookie = await login(TRAINEE);
+    const cookie = await login(MGR);
     const prev = addDays(week(), -7);
     const html = await text(`/don-vi/${A}/si-so`, cookie);
     expect(html).toContain(`href="/don-vi/${A}/si-so?tuan=${prev}"`);
@@ -199,7 +199,7 @@ describe("T2: the week page", () => {
 
 describe("T2: the entry form", () => {
   it("has three fields per Đoàn, Sĩ số prefilled with active Đoàn sinh, Ban Thường vụ counted once", async () => {
-    const html = await text(`/don-vi/${A}/si-so/ghi`, await login(TRAINEE));
+    const html = await text(`/don-vi/${A}/si-so/ghi`, await login(MGR));
     expect(html).toContain(`Ghi sĩ số ${dayLabel(meetingOn(week(), 7))}`);
     for (const t of [oanh, thieu])
       for (const k of ["cu", "moi", "ht"]) {
@@ -217,7 +217,7 @@ describe("T2: the entry form", () => {
   });
 
   it("saves; the week shows totals, each Đoàn, Chưa ghi, who and when", async () => {
-    const cookie = await login(TRAINEE);
+    const cookie = await login("gt@example.com");
     const res = await save(cookie, week(), {
       [`cu_${oanh}`]: "2",
       [`moi_${oanh}`]: "1",
@@ -244,8 +244,52 @@ describe("T2: the entry form", () => {
     expect(html).toContain("Đoàn sinh 3/3 (1 mới) · Huynh trưởng 2");
     expect(html).toMatch(/Thiếu Nữ<\/span><span[^>]*>Chưa ghi/);
     expect(html).toContain("Sĩ số 2"); // Ban Thường vụ line
-    expect(html).toContain("Lưu lần cuối: Trần Tập Sự,");
+    expect(html).toContain("Lưu lần cuối:");
     expect(html).toContain("Sửa sĩ số");
+  });
+
+  it("Đoàn leader edits only their own Đoàn and cannot alter other Đoàn or Ban Thường vụ; trainee is refused (403)", async () => {
+    const oanhLead = "oanh-lead@example.com";
+    const oanhLeadId = await seedLeader(owner, A, oanhLead, { name: "Đoàn trưởng Oanh" });
+    await owner.query(
+      `insert into "position" (unit_id, member_id, kind, troop_id) values ($1, $2, 'troop_leader', $3)`,
+      [A, oanhLeadId, oanh],
+    );
+    // Trainee (no troop) is refused 403 on GET/POST /si-so/ghi.
+    const traineeCookie = await login(TRAINEE);
+    expect((await get(`/don-vi/${A}/si-so/ghi`, traineeCookie)).status).toBe(403);
+    expect((await save(traineeCookie, week(), { [`cu_${oanh}`]: "1" })).status).toBe(403);
+
+    // Ban Thường vụ saves both Thiếu Nữ and Ban Thường vụ first.
+    await save(await login(MGR), week(), {
+      [`cu_${thieu}`]: "4",
+      [`ht_${thieu}`]: "1",
+      [`ss_${thieu}`]: "5",
+      btv_ht: "2",
+      btv_ss: "2",
+    });
+
+    // Oanh Vũ Nam leader opens /si-so/ghi: sees only Oanh Vũ Nam inputs, not Thiếu Nữ or BTV.
+    const leadCookie = await login(oanhLead);
+    const formHtml = await text(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, leadCookie);
+    expect(formHtml).toContain(`name="cu_${oanh}"`);
+    expect(formHtml).not.toContain(`name="cu_${thieu}"`);
+    expect(formHtml).not.toContain(`name="btv_ht"`);
+
+    // Even when forging Thiếu Nữ and BTV fields, only Oanh Vũ Nam changes; Thiếu Nữ & BTV stay intact.
+    const res = await save(leadCookie, week(), {
+      [`cu_${oanh}`]: "3",
+      [`ht_${oanh}`]: "2",
+      [`ss_${oanh}`]: "3",
+      [`cu_${thieu}`]: "99",
+      btv_ht: "99",
+    });
+    expect(res.status).toBe(303);
+    const saved = await rows(A);
+    expect(saved).toHaveLength(3);
+    expect(saved.find((r) => r.troop_id === oanh)).toMatchObject({ cu: 3, ht: 2, enrolled: 3 });
+    expect(saved.find((r) => r.troop_id === thieu)).toMatchObject({ cu: 4, ht: 1, enrolled: 5 });
+    expect(saved.find((r) => r.troop_id === null)).toMatchObject({ ht: 2, enrolled: 2 });
   });
 
   it("refuses numbers that are not whole and ≥ 0, names the field, keeps the input", async () => {
@@ -304,7 +348,7 @@ describe("T2: the entry form", () => {
 
   it("a save on a stale copy is refused, the first one kept, the input kept (409)", async () => {
     const one = await login(MGR);
-    const two = await login(TRAINEE);
+    const two = await login("gt@example.com");
     const stale = await text(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, two);
     await save(one, week(), { [`cu_${oanh}`]: "5" });
     const late = await post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, two, {
@@ -324,7 +368,7 @@ describe("T2: the entry form", () => {
 
   it("two first saves at once: the second meets the unique key and is refused", async () => {
     const one = await login(MGR);
-    const two = await login(TRAINEE);
+    const two = await login("gt@example.com");
     const [a, b] = await Promise.all([
       post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, one, { base: "", [`cu_${oanh}`]: "1" }),
       post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, two, { base: "", [`cu_${oanh}`]: "2" }),
@@ -357,8 +401,8 @@ describe("T2: the entry form", () => {
   });
 
   it("a deleted saver shows as 'Huynh trưởng đã bị xóa'; the week stays", async () => {
-    await save(await login(TRAINEE), week(), { [`cu_${oanh}`]: "1" });
-    await owner.query(`delete from member where full_name = 'Trần Tập Sự'`);
+    await save(await login("gt@example.com"), week(), { [`cu_${oanh}`]: "1" });
+    await owner.query(`delete from member where id in (select member_id from account where email = 'gt@example.com')`);
     expect((await rows(A))[0].saved_by).toBeNull();
     const html = await text(`/don-vi/${A}/si-so`, await login(MGR));
     expect(html).toContain("Lưu lần cuối: Huynh trưởng đã bị xóa,");

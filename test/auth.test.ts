@@ -45,6 +45,7 @@ beforeEach(async () => {
   fake.fail = false;
   fake.claims = { email: "Teo@Example.com", emailVerified: true };
   await owner.query(`delete from session`);
+  await owner.query(`delete from user_credential`);
 });
 
 async function login(): Promise<string> {
@@ -233,12 +234,133 @@ describe("login page", () => {
 });
 
 describe("landing page", () => {
-  it("one button straight to Google, no marketing line", async () => {
+  it("offers Google sign-in alongside email registration and login, no marketing line", async () => {
     const h = await (await call("/")).text();
     expect(h).toContain('href="/dang-nhap/google"');
-    expect(h).not.toContain('href="/dang-nhap"');
+    expect(h).toContain('href="/dang-ky"');
+    expect(h).toContain('href="/dang-nhap"');
     expect(h).not.toContain("gọn trên điện thoại");
     expect(h).toContain("Ứng dụng cộng đồng, không phải sản phẩm chính thức");
+  });
+});
+
+describe("email + password registration and login", () => {
+  const postForm = (path: string, fields: Record<string, string>) =>
+    call(path, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(fields),
+    });
+
+  it("renders /dang-ky with proper autofill, accessibility and password toggle attributes", async () => {
+    const res = await call("/dang-ky?next=/don-vi/5");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("Tạo tài khoản");
+    expect(html).toContain('type="email"');
+    expect(html).toContain('autocomplete="username"');
+    expect(html).toContain('spellcheck="false"');
+    expect(html).toContain('autocomplete="new-password"');
+    expect(html).toContain('data-toggle-password="password"');
+    expect(html).toContain("/dang-nhap/google?next=%2Fdon-vi%2F5");
+  });
+
+  it("validates invalid email, short password and mismatched confirmation without echoing passwords", async () => {
+    const bad = await postForm("/dang-ky", {
+      email: "khong-hop-le",
+      password: "123",
+      password_confirm: "456",
+    });
+    expect(bad.status).toBe(400);
+    const html = await bad.text();
+    expect(html).toContain("Email chưa đúng định dạng.");
+    expect(html).toContain("Mật khẩu cần ít nhất 8 ký tự.");
+    expect(html).not.toContain('value="123"');
+    expect(html).not.toContain('value="456"');
+
+    const mismatch = await postForm("/dang-ky", {
+      email: "minh@example.com",
+      password: "mat-khau-du-dai",
+      password_confirm: "khac-nhau-123",
+    });
+    expect(mismatch.status).toBe(400);
+    expect(await mismatch.text()).toContain("Mật khẩu nhập lại chưa khớp.");
+    expect((await owner.query(`select 1 from user_credential`)).rowCount).toBe(0);
+  });
+
+  it("registers an account with a salted hash, starts a session and blocks duplicate email", async () => {
+    const res = await postForm("/dang-ky", {
+      email: "  Cuong@Example.COM ",
+      password: "mat-khau-an-toan-123",
+      password_confirm: "mat-khau-an-toan-123",
+      next: "/don-vi/9",
+    });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/don-vi/9");
+    expect(cookies(res).session).toMatch(/HttpOnly/i);
+
+    const { rows } = await owner.query(`select email, password_hash from user_credential`);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].email).toBe("cuong@example.com");
+    expect(rows[0].password_hash).toMatch(/^pbkdf2_sha256\$100000\$[0-9a-f]{32}\$[0-9a-f]{64}$/);
+    expect(rows[0].password_hash).not.toContain("mat-khau-an-toan-123");
+
+    // Duplicate registration (different case) fails with 409 and keeps the original hash.
+    const dup = await postForm("/dang-ky", {
+      email: "cuong@example.com",
+      password: "mat-khau-khac-999",
+      password_confirm: "mat-khau-khac-999",
+    });
+    expect(dup.status).toBe(409);
+    expect(await dup.text()).toContain("Email này đã có tài khoản.");
+    expect(cookies(dup).session).toBeUndefined();
+    const after = await owner.query(`select password_hash from user_credential`);
+    expect(after.rows[0].password_hash).toBe(rows[0].password_hash);
+  });
+
+  it("logs in with email + password and rejects wrong password or unknown email uniformly", async () => {
+    await postForm("/dang-ky", {
+      email: "lan@example.com",
+      password: "mat-khau-cua-lan",
+      password_confirm: "mat-khau-cua-lan",
+    });
+    await owner.query(`delete from session`);
+
+    const wrongPw = await postForm("/dang-nhap", {
+      email: "lan@example.com",
+      password: "sai-mat-khau",
+    });
+    expect(wrongPw.status).toBe(401);
+    expect(await wrongPw.text()).toContain("Email hoặc mật khẩu chưa đúng.");
+
+    const unknown = await postForm("/dang-nhap", {
+      email: "khong-ton-tai@example.com",
+      password: "mat-khau-cua-lan",
+    });
+    expect(unknown.status).toBe(401);
+    expect(await unknown.text()).toContain("Email hoặc mật khẩu chưa đúng.");
+    expect((await owner.query(`select 1 from session`)).rowCount).toBe(0);
+
+    const ok = await postForm("/dang-nhap", {
+      email: "LAN@Example.com",
+      password: "mat-khau-cua-lan",
+      next: "/don-vi/3",
+    });
+    expect(ok.status).toBe(302);
+    expect(ok.headers.get("location")).toBe("/don-vi/3");
+    const sessionRow = await owner.query(`select email from session`);
+    expect(sessionRow.rows).toEqual([{ email: "lan@example.com" }]);
+  });
+
+  it("prevents aolam_app from querying user_credential directly", async () => {
+    const appClient = await connect(APP_URL);
+    try {
+      await expect(appClient.query(`select * from user_credential`)).rejects.toThrow(
+        /permission denied/,
+      );
+    } finally {
+      await appClient.end();
+    }
   });
 });
 

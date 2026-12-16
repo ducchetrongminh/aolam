@@ -281,6 +281,34 @@
       "when": 1797094337850,
       "tag": "0039_ai_scopes",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797253466985,
+      "tag": "0040_admin_units_update",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797253834870,
+      "tag": "0041_user_credential",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797258538562,
+      "tag": "0042_study_lesson",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797261100000,
+      "tag": "0043_troop_document",
+      "breakpoints": true
     }
   ]
 }

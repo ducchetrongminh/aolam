@@ -8,7 +8,16 @@ import type { Env } from "./env";
 import * as google from "./google";
 import { parseId } from "./ids";
 import { chromeIntent, InAppNotice, inAppBrowser } from "./in-app";
-import { btnPrimary, Layout, PageTitle } from "./layout";
+import { btnPrimary, btnSecondary, Field, input, Layout, linkBtn, PageTitle } from "./layout";
+import {
+  checkEmail,
+  checkNewPassword,
+  EMAIL_MAX,
+  hashPassword,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  verifyPassword,
+} from "./password";
 
 export type AppEnv = {
   Bindings: Record<string, unknown>;
@@ -101,16 +110,115 @@ const Problem = (p: { title: string; children: string }) => (
   </Layout>
 );
 
-export const auth = new Hono<AppEnv>();
+// Progressive enhancement: lets users toggle password visibility without blocking form submit.
+const TOGGLE_PASSWORD = `(function(){document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-toggle-password]");if(!b)return;var inp=document.getElementById(b.getAttribute("data-toggle-password"));if(!inp)return;var show=inp.type==="password";inp.type=show?"text":"password";b.setAttribute("aria-pressed",String(show));b.setAttribute("aria-label",show?"Ẩn mật khẩu":"Hiện mật khẩu");b.textContent=show?"Ẩn":"Hiện";});})();`;
 
-auth.get("/dang-nhap", (c) => {
-  const next = safeNext(c.req.query("next"));
+const Divider = () => (
+  <div class="my-6 flex items-center gap-3 text-sm text-stone-500" aria-hidden="true">
+    <span class="h-px flex-1 bg-stone-200" />
+    <span>hoặc</span>
+    <span class="h-px flex-1 bg-stone-200" />
+  </div>
+);
+
+const PasswordInput = (p: {
+  id: string;
+  name: string;
+  autocomplete: "current-password" | "new-password";
+  enterkeyhint: "next" | "done";
+  minlength?: number;
+  error?: string;
+}) => (
+  <div class="relative mt-1 flex items-center">
+    <input
+      type="password"
+      id={p.id}
+      name={p.name}
+      autocomplete={p.autocomplete}
+      enterkeyhint={p.enterkeyhint}
+      minlength={p.minlength}
+      maxlength={PASSWORD_MAX}
+      required
+      aria-invalid={p.error ? "true" : undefined}
+      class={`${input} mt-0 pr-16 ${p.error ? "border-red-700!" : ""}`}
+    />
+    <button
+      type="button"
+      data-toggle-password={p.id}
+      aria-pressed="false"
+      aria-label="Hiện mật khẩu"
+      class="absolute right-1 inline-flex min-h-10 min-w-12 cursor-pointer items-center justify-center rounded-lg px-2.5 text-sm font-semibold text-brand-700 hover:bg-stone-100"
+    >
+      Hiện
+    </button>
+  </div>
+);
+
+const nextQuery = (next: string) => (next !== "/" ? `?next=${encodeURIComponent(next)}` : "");
+
+function renderLogin(
+  c: Ctx,
+  opts: {
+    next: string;
+    email?: string;
+    error?: string;
+    errors?: { email?: string; password?: string };
+    status?: 200 | 400 | 401;
+  },
+) {
   const inApp = inAppBrowser(c.req.header("user-agent"));
   const url = new URL(c.req.url);
+  const q = nextQuery(opts.next);
+  const errs = opts.errors ?? {};
   return c.html(
     <Layout title="Đăng nhập" footer>
       <div class="md:max-w-xl">
         <PageTitle>Đăng nhập</PageTitle>
+        {opts.error && (
+          <p
+            role="alert"
+            class="mt-5 rounded-2xl border border-red-300 bg-red-50 p-4 text-base text-red-900"
+          >
+            {opts.error}
+          </p>
+        )}
+        <form method="post" action="/dang-nhap" novalidate class="mt-2">
+          <input type="hidden" name="next" value={opts.next} />
+          <Field id="email" label="Email" error={errs.email}>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={opts.email ?? ""}
+              autocomplete="username"
+              spellcheck={false}
+              enterkeyhint="next"
+              maxlength={EMAIL_MAX}
+              required
+              aria-invalid={errs.email ? "true" : undefined}
+              class={`${input} ${errs.email ? "border-red-700!" : ""}`}
+            />
+          </Field>
+          <Field id="password" label="Mật khẩu" error={errs.password}>
+            <PasswordInput
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              error={errs.password}
+            />
+          </Field>
+          <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
+            Đăng nhập
+          </button>
+        </form>
+        <p class="mt-4 text-base text-stone-700">
+          Chưa có tài khoản?{" "}
+          <a href={`/dang-ky${q}`} class={linkBtn}>
+            Đăng ký tài khoản
+          </a>
+        </p>
+        <Divider />
         {inApp ? (
           <InAppNotice
             kind={inApp}
@@ -119,15 +227,210 @@ auth.get("/dang-nhap", (c) => {
           />
         ) : (
           <a
-            href={`/dang-nhap/google?next=${encodeURIComponent(next)}`}
-            class={`${btnPrimary} mt-8 w-full md:w-auto`}
+            href={`/dang-nhap/google?next=${encodeURIComponent(opts.next)}`}
+            class={`${btnSecondary} w-full md:w-auto`}
           >
             Đăng nhập bằng Google
           </a>
         )}
       </div>
+      <script dangerouslySetInnerHTML={{ __html: TOGGLE_PASSWORD }} />
     </Layout>,
+    opts.status ?? 200,
   );
+}
+
+function renderRegister(
+  c: Ctx,
+  opts: {
+    next: string;
+    email?: string;
+    errors?: { email?: string; password?: string; confirm?: string };
+    exists?: boolean;
+    status?: 200 | 400 | 409;
+  },
+) {
+  const inApp = inAppBrowser(c.req.header("user-agent"));
+  const url = new URL(c.req.url);
+  const q = nextQuery(opts.next);
+  const errs = opts.errors ?? {};
+  return c.html(
+    <Layout title="Đăng ký tài khoản" footer>
+      <div class="md:max-w-xl">
+        <PageTitle>Tạo tài khoản</PageTitle>
+        <p class="mt-2 text-base text-stone-600">
+          Dùng email và mật khẩu để đăng nhập. Thông tin đơn vị, họ tên và pháp danh sẽ khai khi tạo
+          hoặc tham gia đơn vị.
+        </p>
+        {opts.exists && (
+          <div
+            role="alert"
+            class="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-stone-900"
+          >
+            <p class="font-semibold">Email này đã có tài khoản.</p>
+            <a href={`/dang-nhap${q}`} class={`${linkBtn} mt-1 px-0`}>
+              Đi tới trang đăng nhập
+            </a>
+          </div>
+        )}
+        <form method="post" action="/dang-ky" novalidate class="mt-2">
+          <input type="hidden" name="next" value={opts.next} />
+          <Field id="email" label="Email" error={errs.email}>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={opts.email ?? ""}
+              autocomplete="username"
+              spellcheck={false}
+              enterkeyhint="next"
+              maxlength={EMAIL_MAX}
+              required
+              aria-invalid={errs.email ? "true" : undefined}
+              class={`${input} ${errs.email ? "border-red-700!" : ""}`}
+            />
+          </Field>
+          <Field
+            id="password"
+            label="Mật khẩu"
+            hint={`Ít nhất ${PASSWORD_MIN} ký tự`}
+            error={errs.password}
+          >
+            <PasswordInput
+              id="password"
+              name="password"
+              autocomplete="new-password"
+              enterkeyhint="next"
+              minlength={PASSWORD_MIN}
+              error={errs.password}
+            />
+          </Field>
+          <Field id="password-confirm" label="Nhập lại mật khẩu" error={errs.confirm}>
+            <PasswordInput
+              id="password-confirm"
+              name="password_confirm"
+              autocomplete="new-password"
+              enterkeyhint="done"
+              minlength={PASSWORD_MIN}
+              error={errs.confirm}
+            />
+          </Field>
+          <button type="submit" class={`${btnPrimary} mt-6 w-full md:w-auto`}>
+            Tạo tài khoản
+          </button>
+        </form>
+        <p class="mt-4 text-base text-stone-700">
+          Đã có tài khoản?{" "}
+          <a href={`/dang-nhap${q}`} class={linkBtn}>
+            Đăng nhập
+          </a>
+        </p>
+        <Divider />
+        {inApp ? (
+          <InAppNotice
+            kind={inApp}
+            chrome={chromeIntent(url)}
+            link={`${url.origin}${url.pathname}${url.search}`}
+          />
+        ) : (
+          <a
+            href={`/dang-nhap/google?next=${encodeURIComponent(opts.next)}`}
+            class={`${btnSecondary} w-full md:w-auto`}
+          >
+            Đăng nhập bằng Google
+          </a>
+        )}
+      </div>
+      <script dangerouslySetInnerHTML={{ __html: TOGGLE_PASSWORD }} />
+    </Layout>,
+    opts.status ?? 200,
+  );
+}
+
+export const auth = new Hono<AppEnv>();
+
+auth.get("/dang-nhap", (c) => {
+  const next = safeNext(c.req.query("next"));
+  if (c.var.email) return c.redirect(next === "/" ? "/vao-don-vi" : next);
+  return renderLogin(c, { next });
+});
+
+auth.post("/dang-nhap", async (c) => {
+  const body = await c.req.parseBody();
+  const next = safeNext(typeof body.next === "string" ? body.next : undefined);
+  const rawEmail = typeof body.email === "string" ? body.email : "";
+  const password = typeof body.password === "string" ? body.password : "";
+
+  const em = checkEmail(rawEmail);
+  const errors: { email?: string; password?: string } = {};
+  if (!em.ok) errors.email = em.error;
+  if (!password) errors.password = "Hãy nhập mật khẩu.";
+  if (errors.email || errors.password) {
+    return renderLogin(c, { next, email: rawEmail.trim(), errors, status: 400 });
+  }
+  if (!em.ok) return renderLogin(c, { next, email: rawEmail.trim(), errors, status: 400 });
+
+  const stored = await withDb(
+    c.var.env.DATABASE_URL,
+    async (db) =>
+      (await db.execute(sql`select credential_hash(${em.email}) as h`)).rows[0]?.h as string | null,
+  );
+  const ok = await verifyPassword(password, stored ?? null);
+  if (!ok) {
+    return renderLogin(c, {
+      next,
+      email: em.email,
+      error: "Email hoặc mật khẩu chưa đúng.",
+      status: 401,
+    });
+  }
+  return startSession(c, em.email, next);
+});
+
+auth.get("/dang-ky", (c) => {
+  const next = safeNext(c.req.query("next"));
+  if (c.var.email) return c.redirect(next === "/" ? "/vao-don-vi" : next);
+  return renderRegister(c, { next });
+});
+
+auth.post("/dang-ky", async (c) => {
+  const body = await c.req.parseBody();
+  const next = safeNext(typeof body.next === "string" ? body.next : undefined);
+  const rawEmail = typeof body.email === "string" ? body.email : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  const confirm = typeof body.password_confirm === "string" ? body.password_confirm : "";
+
+  const em = checkEmail(rawEmail);
+  const pwErr = checkNewPassword(password);
+  const errors: { email?: string; password?: string; confirm?: string } = {};
+  if (!em.ok) errors.email = em.error;
+  if (pwErr) errors.password = pwErr;
+  if (!confirm) errors.confirm = "Hãy nhập lại mật khẩu.";
+  else if (!pwErr && confirm !== password) errors.confirm = "Mật khẩu nhập lại chưa khớp.";
+
+  if (errors.email || errors.password || errors.confirm || !em.ok) {
+    return renderRegister(c, { next, email: rawEmail.trim(), errors, status: 400 });
+  }
+
+  const pwHash = await hashPassword(password);
+  const created = await withDb(
+    c.var.env.DATABASE_URL,
+    async (db) =>
+      Boolean(
+        (await db.execute(sql`select credential_create(${em.email}, ${pwHash}) as ok`)).rows[0]
+          ?.ok,
+      ),
+  );
+  if (!created) {
+    return renderRegister(c, {
+      next,
+      email: em.email,
+      errors: { email: "Email này đã được đăng ký." },
+      exists: true,
+      status: 409,
+    });
+  }
+  return startSession(c, em.email, next);
 });
 
 // Flow data (state, nonce, PKCE verifier, where to return) rides in a 10-minute cookie.
