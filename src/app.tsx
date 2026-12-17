@@ -14,6 +14,7 @@ import { home } from "./home";
 import { join } from "./join";
 import { btnPrimary, Layout, PageTitle } from "./layout";
 import { mcp } from "./mcp";
+import { stagingGate } from "./staging-gate";
 import { termsRoutes } from "./terms";
 import { units } from "./unit";
 
@@ -76,6 +77,7 @@ app.use(async (c, next) => {
   c.set("env", parseEnv(c.env));
   await next();
 });
+app.use(stagingGate);
 app.use(contextStorage());
 app.use(sessionMiddleware);
 app.use(sentBanner);

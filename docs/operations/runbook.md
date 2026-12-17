@@ -360,3 +360,66 @@ stale, and a restore drill into a scratch database. Record the drill here when d
 The app only needs `DATABASE_URL`, Google keys and `APP_ENV`. To leave Cloudflare or Neon:
 dump, restore into the new PostgreSQL 16, point `DATABASE_URL` at it, run `docker/roles.sql`
 equivalents first. A Node entry point is not written yet (ADR 0009).
+
+## Staging environment (spec 019)
+
+Staging = isolated Cloudflare Worker `aolam-staging` (`https://aolam-staging.<subdomain>.workers.dev`,
+`APP_ENV = "staging"`) → staging Hyperdrive (caching off) → separate Neon PostgreSQL database/branch.
+Deploys run from `.github/workflows/deploy-staging.yml` on push to branch `staging` (or manual
+`workflow_dispatch`). **Fake / demo data only (constitution VI): never copy real production data into staging.**
+
+### 1. Neon (separate staging database)
+
+1. In the project's Neon organization, create a **separate project**
+   or a **separate database** (e.g. `aolam_staging` — or a dedicated `staging` branch with its own
+   endpoint) in Singapore (`aws-ap-southeast-1`), Postgres 16.
+2. Run the two-role setup from step 1.2 above with **new random passwords** distinct from production
+   (`aolam_owner` owns the staging database; `aolam_app` has `NOBYPASSRLS`).
+3. Copy the two non-pooler connection strings:
+   - **Staging string A (`aolam_owner`)** → GitHub Environment `staging` secret `STAGING_MIGRATE_DATABASE_URL`.
+   - **Staging string B (`aolam_app`)** → Cloudflare Hyperdrive staging config (step 2 below).
+
+### 2. Cloudflare (`aolam-staging` Hyperdrive & access protection)
+
+1. In Cloudflare Dashboard → **Storage & Databases → Hyperdrive → Create configuration**:
+   - Name: `aolam-staging`, origin = **Staging string B (`aolam_app`)**, **caching OFF**.
+   - Copy its Config ID → GitHub Environment `staging` variable `STAGING_HYPERDRIVE_ID`.
+2. **Protect staging before enabling `TEST_LOGIN` (required when `TEST_LOGIN = "1"`):**
+   - **Built-in HTTP Basic Auth (required for `TEST_LOGIN`):** set Worker secret `STAGING_BASIC_AUTH` to
+     `<username>:<strong-password>` on `--env staging`:
+     ```bash
+     npx wrangler secret put STAGING_BASIC_AUTH --env staging
+     ```
+   - **Optional extra layer — Cloudflare Access (Zero Trust):** you may also protect
+     `aolam-staging.<subdomain>.workers.dev` with an email allowlist policy in Cloudflare Zero Trust.
+   - The app refuses `/dang-nhap-thu-nghiem` (404) on `APP_ENV = "staging"` unless `STAGING_BASIC_AUTH`
+     is configured (unverified `Cf-Access-Jwt-Assertion` headers are never trusted). AI/MCP & OAuth
+     routes (`/mcp`, `/oauth/*`, `/.well-known/*`) bypass Basic Auth and enforce their own auth so
+     AI connections (spec 016) remain testable on staging.
+3. Add staging Worker secrets (after the first staging deploy creates `aolam-staging`, or via `wrangler secret put --env staging`):
+   - `TEST_LOGIN` = `1` (optional; only after step 2.2 protection is enabled; **never** add to `wrangler.jsonc`).
+   - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (optional if testing Google login on staging;
+     add `https://aolam-staging.<subdomain>.workers.dev/dang-nhap/google/phan-hoi` and
+     `https://aolam-staging.<subdomain>.workers.dev/drive/callback` to Google Cloud OAuth Authorized Redirect URIs).
+
+### 3. GitHub Actions secrets & variables (`staging`)
+
+In GitHub repo → **Settings → Environments → New environment → `staging`** (or, if a collaborator
+does not have Admin access to **Environments**, add the `STAGING_*` entries directly under
+**Settings → Secrets and variables → Actions** — the `staging` job inherits repository-level
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`):
+- **Variables**:
+  - `STAGING_DEPLOY_ENABLED` = `true`
+  - `CLOUDFLARE_ACCOUNT_ID` = `<account id>` (optional if already set at repository level)
+  - `STAGING_HYPERDRIVE_ID` = `<staging Hyperdrive config id>` (CI fails if it matches production `HYPERDRIVE_ID`)
+- **Secrets**:
+  - `CLOUDFLARE_API_TOKEN` = token with Workers Scripts Edit permission (optional if already set at repository level)
+  - `STAGING_MIGRATE_DATABASE_URL` = **Staging string A (`aolam_owner`)**
+
+*(Note: when Neon creates a brand-new project with initial database name `aolam`, it automatically
+creates `aolam_owner` as database owner with a Neon-managed password; only `aolam_app` needs to be
+created in SQL Editor, and `aolam_owner`'s connection string is read from the Connect modal with
+Connection pooling OFF.)*
+
+Push to branch `staging` (or run **Actions → Deploy Staging → Run workflow**). Verify the amber
+`STAGING` badge appears in the header, Basic Auth / Access prompts before login, and production data is untouched.

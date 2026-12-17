@@ -12,6 +12,8 @@ const schema = z.object({
   APP_ENV: z.string().optional(),
   // "1" enables the test login unless APP_ENV is "production" (ADR 0008).
   TEST_LOGIN: z.string().optional(),
+  // Spec 019: optional HTTP Basic Auth ("user:pass") Worker secret protecting staging.
+  STAGING_BASIC_AUTH: z.string().optional(),
   // E2E only: base URL of a fake Google (e2e/fake-drive-server.ts). Ignored unless TEST_LOGIN is "1"
   // and APP_ENV is not "production", like the test login.
   DRIVE_FAKE_BASE: z.string().optional(),
