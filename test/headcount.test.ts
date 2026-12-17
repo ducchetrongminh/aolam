@@ -322,15 +322,25 @@ describe("T2: the entry form", () => {
     expect((await rows(A))[0]).toMatchObject({ cu: 9 });
   });
 
-  it("two first saves at once: the second meets the unique key and is refused", async () => {
+  it("two first saves at once: the second is serialized and refused (409), same or different Đoàn", async () => {
     const one = await login(MGR);
     const two = await login(TRAINEE);
+    // Same Đoàn: must never delete the first writer's committed row under READ COMMITTED.
     const [a, b] = await Promise.all([
       post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, one, { base: "", [`cu_${oanh}`]: "1" }),
       post(`/don-vi/${A}/si-so/ghi?tuan=${week()}`, two, { base: "", [`cu_${oanh}`]: "2" }),
     ]);
     expect([a.status, b.status].sort()).toEqual([303, 409]);
     expect(await rows(A)).toHaveLength(1);
+
+    // Different Đoàn in another empty week: still refused (409), never silently merged (ADR 0017).
+    const prev = addDays(week(), -7);
+    const [c, d] = await Promise.all([
+      post(`/don-vi/${A}/si-so/ghi?tuan=${prev}`, one, { base: "", [`cu_${oanh}`]: "1" }),
+      post(`/don-vi/${A}/si-so/ghi?tuan=${prev}`, two, { base: "", [`cu_${thieu}`]: "2" }),
+    ]);
+    expect([c.status, d.status].sort()).toEqual([303, 409]);
+    expect((await rows(A)).filter((r) => r.week === prev)).toHaveLength(1);
   });
 
   it("changing the unit's day keeps a saved week's date", async () => {

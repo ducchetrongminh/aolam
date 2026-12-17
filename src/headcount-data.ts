@@ -94,6 +94,11 @@ export async function replaceHeadcountWeek(
 ) {
   await tx.transaction(async (sp) => {
     const t = sp as unknown as Tx;
+    // Serialize concurrent saves for the same (unit, week), including two simultaneous first saves
+    // when no rows exist yet for SELECT ... FOR UPDATE to lock (READ COMMITTED race, ADR 0017).
+    await t.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${`headcount:${o.unitId}:${o.week}`}, 0))`,
+    );
     const now = (
       await t.execute(
         sql`select coalesce(max((extract(epoch from saved_at) * 1000000)::bigint)::text, '') as s
@@ -101,7 +106,7 @@ export async function replaceHeadcountWeek(
       )
     ).rows[0]?.s as string;
     if ((now ?? "") !== o.loaded) throw new Conflict();
-    await t.delete(headcount).where(eq(headcount.weekStart, o.week));
+    if (o.loaded !== "") await t.delete(headcount).where(eq(headcount.weekStart, o.week));
     if (o.rows.length > 0)
       await t.insert(headcount).values(
         o.rows.map((r) => ({
