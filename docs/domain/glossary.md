@@ -80,6 +80,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Sinh hoạt | `Meeting` | Buổi sinh hoạt, tu học: Chủ nhật, ngày lễ, Sóc Vọng, vía Phật, vía Bồ tát, kỷ niệm Chu niên (`NQ III.17.4.b`). |
 | Họp Ban Huynh trưởng | `CouncilMeeting` | Mỗi tháng một lần (`NQ III.17.4.c`); họp bất thường khi có Phật sự đặc biệt (`NQ III.18`). |
 | Sinh hoạt phí | `Fund` | Đóng góp của Huynh trưởng, Đoàn sinh; tiền tự tạo; tiền hỗ trợ (`NQ III.19`). |
+| Sổ thu chi (Quỹ hiện còn, sổ hoạt động) | `finance_book`, `finance_entry`, `thuChiRoutes` (`src/thu-chi.tsx`) | Sổ thu chi gọn nhẹ cho Thủ quỹ theo dõi quỹ chung đơn vị (`Quỹ hiện còn`) và các sổ riêng theo từng hoạt động; mọi Huynh trưởng trong đơn vị đều xem được (spec 023). |
 | Chuyển sinh hoạt | `Transfer` | Huynh trưởng, Đoàn sinh chuyển sang đơn vị khác; báo cho cả hai đơn vị (`NQ IV.20.4`). |
 | Khen thưởng, Kỷ luật | `Commendation`, `Discipline` | `NQ VIII.42`, `NQ VIII.43`. |
 | Ngày sinh hoạt hằng tuần | `Unit.meetingWeekday` | Thứ trong tuần đơn vị sinh hoạt, người quản lý đặt; mặc định Chủ nhật (`NQ III.17.4.b`), có gia đình sinh hoạt Thứ Bảy (PO, spec 007). |
