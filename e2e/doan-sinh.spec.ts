@@ -105,11 +105,11 @@ test("Đoàn sinh: list, detail, add, edit, tu học, transfer, status, delete",
       // A phone has no table: the toggle is not offered, and a remembered table choice shows the list.
       await expect(page.getByRole("link", { name: "Xem dạng bảng" })).toBeHidden();
     }
-    await page.getByLabel("Tìm theo tên hoặc pháp danh").fill("duc");
+    await page.getByLabel("Tìm theo tên, pháp danh, số danh bộ hoặc điện thoại").fill("duc");
     await page.getByRole("button", { name: "Tìm" }).click();
     await expect(page.getByText("Nguyễn Văn An")).toHaveCount(0);
     await shot("3-search");
-    await page.getByLabel("Tìm theo tên hoặc pháp danh").fill("zzz");
+    await page.getByLabel("Tìm theo tên, pháp danh, số danh bộ hoặc điện thoại").fill("zzz");
     await page.getByRole("button", { name: "Tìm" }).click();
     await shot("4-search-empty");
     await page.getByRole("link", { name: "Thêm", exact: true }).click();
