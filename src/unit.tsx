@@ -34,6 +34,7 @@ import { troops } from "./troops";
 import { loadHome } from "./unit-home";
 import { HomePage } from "./unit-home-view";
 import { unitInfo } from "./unit-info";
+import { vanThuRoutes } from "./van-thu";
 
 export type Roles = { isManager: boolean; canGrantKeyRoles: boolean; troopsInCharge: number[] };
 
@@ -319,6 +320,7 @@ units.route("/", driveConnect);
 units.route("/", driveFiles);
 units.route("/", driveView);
 units.route("/", driveManage);
+units.route("/", vanThuRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
