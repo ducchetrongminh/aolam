@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { BRANCH_LABEL, GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { asset, type BRANCHES, squad, troop } from "./db/schema";
+import { asset, type BRANCHES, squad, troop, troopDocument } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
@@ -440,12 +440,24 @@ const Blocked = (p: { c: Ctx; title: string; why: string; back: string; eyebrow:
     </a>
   </Page>
 );
-const DeleteTroop = (p: { c: Ctx; t: Troop; assets: number; others: Troop[]; error?: string }) => (
+const DeleteTroop = (p: {
+  c: Ctx;
+  t: Troop;
+  assets: number;
+  docs: number;
+  others: Troop[];
+  error?: string;
+}) => (
   <Page c={p.c} title="Xóa Đoàn?" eyebrow={p.t.name}>
     <p class="mt-4 text-stone-700">
       Các Đội, Chúng, Đàn, chức vụ Đoàn trưởng, Đoàn phó và việc giao tạm của Đoàn này cũng mất.
       Không hoàn lại được.
     </p>
+    {p.docs > 0 && (
+      <p role="note" class={`${notice} mt-4`}>
+        Đoàn có {p.docs} văn thư. Các văn thư này không bị xóa mà sẽ tự chuyển về phạm vi Cả đơn vị.
+      </p>
+    )}
     <form method="post" action={`${base(p.c)}/doan/${p.t.id}/xoa`}>
       {p.assets > 0 && (
         <Field
@@ -475,10 +487,16 @@ async function deleteInfo(c: Ctx, t: Troop) {
   const tx = c.var.unit.tx;
   const assets = (await tx.select({ id: asset.id }).from(asset).where(eq(asset.troopId, t.id)))
     .length;
+  const docs = (
+    await tx
+      .select({ id: troopDocument.id })
+      .from(troopDocument)
+      .where(eq(troopDocument.troopId, t.id))
+  ).length;
   const others = (await tx.select({ id: troop.id, name: troop.name }).from(troop))
     .filter((o) => o.id !== t.id)
     .sort((a, b) => collator.compare(a.name, b.name));
-  return { assets, others: others as Troop[] };
+  return { assets, docs, others: others as Troop[] };
 }
 
 const troopBlocked = (c: Ctx, t: Troop, n: number) =>
