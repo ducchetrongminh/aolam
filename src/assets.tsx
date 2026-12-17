@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { getCookie, setCookie } from "hono/cookie";
 import { aiTouched } from "./ai-touch";
 import {
   ASSET_KINDS,
@@ -23,11 +24,13 @@ import {
   input,
   Layout,
   linkBtn,
+  lozenge,
   notice,
   noticeOk,
   PageTitle,
 } from "./layout";
 import { canEditAsset } from "./member-access";
+import { matchesQuery } from "./member-rules";
 import type { UnitEnv } from "./unit";
 
 // Khí mãnh (spec 011, plan 011, ADR 0021). Every Huynh trưởng of the unit may view; adding,
@@ -122,12 +125,37 @@ const Err = (p: { children?: string }) =>
     </p>
   ) : null;
 
-const tabHref = (c: Ctx, troopId: number | null, q: string) => {
+const ONE_YEAR = 60 * 60 * 24 * 365;
+type TabScope = "all" | number | null;
+
+const tabHref = (c: Ctx, tab: TabScope, q: string, dang?: "ds" | "bang") => {
   const p = new URLSearchParams();
-  if (troopId !== null) p.set("doan", String(troopId));
+  if (tab === "all") p.set("doan", "tong-hop");
+  else if (tab !== null) p.set("doan", String(tab));
   if (q) p.set("q", q);
+  if (dang) p.set("dang", dang);
   const s = p.toString();
   return s ? `${list(c)}?${s}` : list(c);
+};
+
+const ViewIcon = (p: { d: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    class="size-6"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d={p.d} />
+  </svg>
+);
+
+const VIEW_ICON = {
+  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  table: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v14",
 };
 
 type Over = Map<number, { f: Record<string, string>; e: AssetErrors }>;
@@ -136,23 +164,77 @@ const ListPage = (p: {
   c: Ctx;
   troops: Troop[];
   rows: Row[];
-  tab: number | null;
+  tab: TabScope;
   q: string;
+  view: "ds" | "bang";
   saved?: number;
   over?: Over;
 }) => {
-  const { c, troops, rows, tab, q } = p;
+  const { c, troops, rows, tab, q, view } = p;
   const roles = c.var.unit.roles;
-  const shown = groupAssets(filterAssets(rows, { troop: tab, q }));
-  const count = (id: number | null) => rows.filter((r) => r.troopId === id).length;
-  const tabs = [{ id: null as number | null, name: "Cả đơn vị" }, ...troops];
+  const troopNameById = new Map(troops.map((t) => [t.id, t.name]));
+  const ownerName = (id: number | null) =>
+    id === null ? "Cả đơn vị" : (troopNameById.get(id) ?? "Đoàn");
+  const filteredRows =
+    tab === "all"
+      ? rows.filter(
+          (r) =>
+            !q ||
+            matchesQuery(q, r.name, r.location, r.note, kindLabel(r.kind), ownerName(r.troopId)),
+        )
+      : filterAssets(rows, { troop: tab, q });
+  const shown = groupAssets(filteredRows);
+  const count = (id: TabScope) =>
+    id === "all" ? rows.length : rows.filter((r) => r.troopId === id).length;
+  const tabs: { id: TabScope; name: string }[] = [
+    { id: null, name: "Cả đơn vị" },
+    { id: "all", name: "Tổng hợp" },
+    ...troops.map((t) => ({ id: t.id as TabScope, name: t.name })),
+  ];
   const canAdd = writable(c, troops).length > 0;
-  const editable = canEditAsset(roles, tab);
+  const editable = tab !== "all" && canEditAsset(roles, tab);
   const here = tabHref(c, tab, q);
-  const addHref = `${list(c)}/them${tab === null ? "" : `?doan=${tab}`}`;
+  const addHref = `${list(c)}/them${typeof tab === "number" ? `?doan=${tab}` : ""}`;
   const errCount = p.over ? [...p.over.values()].filter((o) => Object.keys(o.e).length).length : 0;
+  const toggleBtn = (label: string, key: "ds" | "bang", d: string) => (
+    <a
+      href={tabHref(c, tab, q, key)}
+      aria-label={label}
+      title={label}
+      aria-current={view === key ? "true" : undefined}
+      class={`inline-flex size-12 items-center justify-center ${
+        view === key ? "bg-brand-700 text-white" : "bg-white text-stone-700 hover:bg-stone-50"
+      }`}
+    >
+      <ViewIcon d={d} />
+    </a>
+  );
+  const cardsEl = (
+    <div>
+      {shown.map((g) => (
+        <section>
+          <h2 class="mt-6 text-lg font-bold text-stone-700">
+            {g.label} <span class="font-normal text-stone-500">({g.rows.length})</span>
+          </h2>
+          {g.rows.map((r) => (
+            <Card
+              c={c}
+              r={r}
+              editable={tab === "all" ? canEditAsset(roles, r.troopId) : editable}
+              here={here}
+              owner={
+                tab === "all"
+                  ? { label: ownerName(r.troopId), href: tabHref(c, r.troopId, "") }
+                  : undefined
+              }
+            />
+          ))}
+        </section>
+      ))}
+    </div>
+  );
   return (
-    <Page c={c} title="Khí mãnh" wide>
+    <Page c={c} title="Khí mãnh" wide={view === "bang"}>
       {p.saved !== undefined && (
         <p role="status" class={`${noticeOk} mt-4`}>
           {p.saved > 0 ? `Đã lưu ${p.saved} khí mãnh.` : "Không có gì thay đổi."}
@@ -173,26 +255,43 @@ const ListPage = (p: {
           </a>
         ))}
       </nav>
-      <div class="mt-3 flex flex-wrap items-center gap-2">
-        <form method="get" action={list(c)} class="flex min-w-0 flex-1 gap-2">
-          {tab !== null && <input type="hidden" name="doan" value={tab} />}
+      <div class="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+        <form
+          method="get"
+          action={list(c)}
+          class="flex flex-wrap items-center gap-2 md:min-w-0 md:flex-1"
+        >
+          {tab === "all" ? (
+            <input type="hidden" name="doan" value="tong-hop" />
+          ) : tab !== null ? (
+            <input type="hidden" name="doan" value={tab} />
+          ) : null}
           <input
             type="search"
             name="q"
             value={q}
-            aria-label="Tìm theo tên"
-            placeholder="Tìm theo tên"
-            class={`${input} mt-0 min-w-0 flex-1`}
+            aria-label={tab === "all" ? "Tìm theo tên, vị trí hoặc thuộc về" : "Tìm theo tên"}
+            placeholder={tab === "all" ? "Tìm theo tên, vị trí, thuộc về" : "Tìm theo tên"}
+            class="min-h-12 w-full basis-full rounded-xl border border-stone-300 bg-white px-4 text-base sm:basis-48 sm:flex-1"
           />
-          <button type="submit" class={btnSecondary}>
+          <button type="submit" class={`${btnSecondary} flex-none whitespace-nowrap`}>
             Tìm
           </button>
         </form>
-        {canAdd && (
-          <a href={addHref} class={`${btnPrimary} w-full md:w-auto`}>
-            Thêm khí mãnh
-          </a>
-        )}
+        <div class="flex flex-wrap items-center gap-2">
+          <nav
+            aria-label="Cách xem"
+            class="hidden flex-none overflow-hidden rounded-xl border border-stone-300 md:inline-flex"
+          >
+            {toggleBtn("Dạng danh sách", "ds", VIEW_ICON.list)}
+            {toggleBtn("Dạng bảng", "bang", VIEW_ICON.table)}
+          </nav>
+          {canAdd && (
+            <a href={addHref} class={`${btnPrimary} w-full md:w-auto`}>
+              Thêm khí mãnh
+            </a>
+          )}
+        </div>
       </div>
 
       {errCount > 0 && (
@@ -225,28 +324,30 @@ const ListPage = (p: {
         </div>
       ) : (
         <>
-          {!editable && (
-            <p class="mt-3 text-stone-600">
-              Bạn chỉ xem được mục này.{" "}
-              {tab === null
-                ? "Khí mãnh của cả đơn vị do Thường vụ, Quản trị viên sửa."
-                : "Khí mãnh của Đoàn do Huynh trưởng phụ trách Đoàn đó, Thường vụ hoặc Quản trị viên sửa."}
+          {tab === "all" ? (
+            <p class="mt-3 text-base text-stone-600">
+              Tổng hợp toàn bộ khí mãnh của Cả đơn vị và các Đoàn. Chọn mục Thuộc về để sửa hàng
+              loạt hoặc bấm Sửa ở từng dòng.
             </p>
+          ) : (
+            !editable && (
+              <p class="mt-3 text-base text-stone-600">
+                Bạn chỉ xem được mục này.{" "}
+                {tab === null
+                  ? "Khí mãnh của cả đơn vị do Thường vụ, Quản trị viên sửa."
+                  : "Khí mãnh của Đoàn do Huynh trưởng phụ trách Đoàn đó, Thường vụ hoặc Quản trị viên sửa."}
+              </p>
+            )
           )}
-          <div class="md:hidden">
-            {shown.map((g) => (
-              <section>
-                <h2 class="mt-6 text-lg font-bold text-stone-700">
-                  {g.label} <span class="font-normal text-stone-500">({g.rows.length})</span>
-                </h2>
-                {g.rows.map((r) => (
-                  <Card c={c} r={r} editable={editable} here={here} />
-                ))}
-              </section>
-            ))}
-          </div>
+          <div class="md:hidden">{cardsEl}</div>
           <div class="hidden md:block">
-            <Sheet c={c} groups={shown} editable={editable} tab={tab} q={q} over={p.over} />
+            {view === "ds" ? (
+              cardsEl
+            ) : tab === "all" ? (
+              <OverviewTable c={c} groups={shown} ownerName={ownerName} />
+            ) : (
+              <Sheet c={c} groups={shown} editable={editable} tab={tab} q={q} over={p.over} />
+            )}
           </div>
         </>
       )}
@@ -254,12 +355,28 @@ const ListPage = (p: {
   );
 };
 
-const Card = (p: { c: Ctx; r: Row; editable: boolean; here: string }) => {
+const Card = (p: {
+  c: Ctx;
+  r: Row;
+  editable: boolean;
+  here: string;
+  owner?: { label: string; href: string };
+}) => {
   const { c, r } = p;
   return (
     <div class="mt-2 rounded-xl border border-stone-200 p-3">
       <div class="flex items-start justify-between gap-2">
-        <h3 class="min-w-0 text-lg font-bold break-words">{r.name}</h3>
+        <div class="min-w-0">
+          <h3 class="text-lg font-bold break-words">{r.name}</h3>
+          {p.owner && (
+            <a
+              href={p.owner.href}
+              class={`${lozenge} mt-1 inline-flex min-h-12 items-center hover:bg-brand-200`}
+            >
+              Thuộc về: {p.owner.label}
+            </a>
+          )}
+        </div>
         {p.editable && (
           <a href={`${list(c)}/${r.id}`} class={`${linkBtn} -mt-2 -mr-2 flex-none`}>
             Sửa
@@ -311,6 +428,68 @@ const Card = (p: { c: Ctx; r: Row; editable: boolean; here: string }) => {
   );
 };
 
+const OverviewTable = (p: {
+  c: Ctx;
+  groups: ReturnType<typeof groupAssets<Row>>;
+  ownerName: (id: number | null) => string;
+}) => {
+  const { c } = p;
+  const roles = c.var.unit.roles;
+  return (
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+      <table class="w-full min-w-[48rem] border-collapse text-left text-base">
+        <thead>
+          <tr class="border-b border-stone-200 bg-stone-50 text-base text-stone-700">
+            <th class="min-w-48 px-3 py-3 font-semibold">Tên</th>
+            <th class="min-w-40 px-3 py-3 font-semibold">Thuộc về</th>
+            <th class="w-28 px-3 py-3 text-right font-semibold">Số lượng</th>
+            <th class="min-w-36 px-3 py-3 font-semibold">Vị trí</th>
+            <th class="min-w-44 px-3 py-3 font-semibold">Ghi chú</th>
+            <th class="w-24 px-3 py-3 text-right font-semibold">
+              <span class="sr-only">Thao tác</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200">
+          {p.groups.flatMap((g) => [
+            <tr class="bg-stone-100">
+              <th colspan={6} class="px-3 py-2 text-left text-base font-bold text-stone-800">
+                {g.label} <span class="font-normal text-stone-600">({g.rows.length})</span>
+              </th>
+            </tr>,
+            ...g.rows.map((r) => {
+              const rowEditable = canEditAsset(roles, r.troopId);
+              return (
+                <tr title={who(r)} class="hover:bg-stone-50/70">
+                  <td class="px-3 py-2 font-semibold text-stone-900 break-words">{r.name}</td>
+                  <td class="px-3 py-2 whitespace-nowrap">
+                    <a
+                      href={tabHref(c, r.troopId, "")}
+                      class={`${lozenge} inline-flex min-h-12 items-center hover:bg-brand-200`}
+                    >
+                      {p.ownerName(r.troopId)}
+                    </a>
+                  </td>
+                  <td class="px-3 py-2 text-right font-semibold tabular-nums">{r.quantity}</td>
+                  <td class="px-3 py-2 text-stone-700 break-words">{r.location || "—"}</td>
+                  <td class="px-3 py-2 text-stone-600 break-words">{r.note || "—"}</td>
+                  <td class="px-3 py-2 text-right whitespace-nowrap">
+                    {rowEditable && (
+                      <a href={`${list(c)}/${r.id}`} class={linkBtn}>
+                        Sửa
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              );
+            }),
+          ])}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
 const cell = "border border-stone-200 p-0.5 align-middle";
 const cellInput =
   "block min-h-12 w-full rounded border border-transparent bg-transparent px-2 text-base focus:border-brand-700 focus:bg-brand-50";
@@ -331,7 +510,7 @@ const Sheet = (p: {
       <div class="overflow-x-auto">
         <table class="w-full border-collapse border border-stone-300">
           <thead>
-            <tr class="bg-stone-50 text-left text-sm text-stone-600">
+            <tr class="bg-stone-50 text-left text-base text-stone-600">
               <th class="min-w-48 border border-stone-200 p-2">Tên</th>
               <th class="min-w-48 border border-stone-200 p-2">Loại</th>
               <th class="border border-stone-200 p-2 text-right">Số lượng</th>
@@ -444,8 +623,10 @@ const Sheet = (p: {
 
 // ---- list ----
 
-function tabOf(troops: Troop[], v: unknown): number | null {
-  const id = parseId(clean(v));
+function tabOf(troops: Troop[], v: unknown): TabScope {
+  const s = clean(v);
+  if (s === "tong-hop") return "all";
+  const id = parseId(s);
   return id && troops.some((t) => t.id === id) ? id : null;
 }
 
@@ -453,6 +634,16 @@ assetRoutes.get("/don-vi/:unit/khi-manh", async (c) => {
   const troops = await loadTroops(c);
   const tab = tabOf(troops, c.req.query("doan"));
   const saved = c.req.query("da-luu");
+  const picked = c.req.query("dang");
+  if (picked === "bang" || picked === "ds") {
+    setCookie(c, "km-dang", picked, {
+      path: "/",
+      maxAge: ONE_YEAR,
+      sameSite: "Lax",
+      httpOnly: true,
+    });
+  }
+  const view = (picked ?? getCookie(c, "km-dang")) === "ds" ? "ds" : "bang";
   return c.html(
     <ListPage
       c={c}
@@ -460,6 +651,7 @@ assetRoutes.get("/don-vi/:unit/khi-manh", async (c) => {
       rows={await loadAssets(c)}
       tab={tab}
       q={clean(c.req.query("q")).slice(0, 100)}
+      view={view}
       saved={saved !== undefined && /^\d{1,6}$/.test(saved) ? Number(saved) : undefined}
     />,
   );
@@ -470,7 +662,8 @@ assetRoutes.post("/don-vi/:unit/khi-manh/luu", async (c) => {
   if (!canEditAny(c)) return forbidden(c);
   const body = await c.req.parseBody();
   const troops = await loadTroops(c);
-  const tab = tabOf(troops, body.doan);
+  const rawTab = tabOf(troops, body.doan);
+  const tab = rawTab === "all" ? null : rawTab;
   const q = clean(body.q).slice(0, 100);
   const ids = Object.keys(body)
     .map((k) => /^ten_(\d{1,9})$/.exec(k)?.[1])
@@ -523,7 +716,15 @@ assetRoutes.post("/don-vi/:unit/khi-manh/luu", async (c) => {
           e: {},
         });
     return c.html(
-      <ListPage c={c} troops={troops} rows={await loadAssets(c)} tab={tab} q={q} over={over} />,
+      <ListPage
+        c={c}
+        troops={troops}
+        rows={await loadAssets(c)}
+        tab={tab}
+        q={q}
+        view="bang"
+        over={over}
+      />,
       400,
     );
   }
@@ -647,7 +848,8 @@ assetRoutes.get("/don-vi/:unit/khi-manh/them", async (c) => {
   const troops = await loadTroops(c);
   const options = writable(c, troops);
   const want = tabOf(troops, c.req.query("doan"));
-  const thuocVe = options.some((o) => o.id === want) ? want : (options[0]?.id ?? null);
+  const thuocVe =
+    want !== "all" && options.some((o) => o.id === want) ? want : (options[0]?.id ?? null);
   return c.html(
     <FormPage
       c={c}

@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { getCookie, setCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
 import { POSITION_LABEL, RANK_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
@@ -21,7 +22,9 @@ import {
   PageTitle,
 } from "./layout";
 import { mayEditLeader } from "./leader-actions";
+import { LEADER_LEVELS, leaderLevelOnCol } from "./levels";
 import { countDoanSinh } from "./member-queries";
+import { matchesQuery } from "./member-rules";
 import type { UnitEnv } from "./unit";
 
 type Ctx = Context<UnitEnv>;
@@ -246,20 +249,240 @@ async function flashed(c: Ctx, param: string, status: "active" | "inactive") {
 const bannerAction =
   "ml-1 inline-flex min-h-11 items-center px-1 font-semibold text-brand-700 underline";
 
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+const selectLeaderDirectory = (tx: Tx) =>
+  tx
+    .select({
+      ...leaderFields,
+      familyRegisterNo: member.familyRegisterNo,
+      bhdRegisterNo: member.bhdRegisterNo,
+      address: member.address,
+      leader_lv_kien_on: member.leader_lv_kien_on,
+      leader_lv_tri_on: member.leader_lv_tri_on,
+      leader_lv_dinh_on: member.leader_lv_dinh_on,
+      leader_lv_luc_on: member.leader_lv_luc_on,
+    })
+    .from(member)
+    .innerJoin(account, and(eq(account.unitId, member.unitId), eq(account.memberId, member.id)));
+
+type LeaderDirRow = Awaited<ReturnType<typeof selectLeaderDirectory>>[number];
+
+function highestLeaderLevel(l: LeaderDirRow): string {
+  for (let i = LEADER_LEVELS.length - 1; i >= 0; i--) {
+    const lv = LEADER_LEVELS[i];
+    if (lv && l[leaderLevelOnCol(lv.code)]) return `Bậc ${lv.label}`;
+  }
+  return "";
+}
+
+const DirIcon = (p: { d: string }) => (
+  <svg
+    viewBox="0 0 24 24"
+    class="size-6"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d={p.d} />
+  </svg>
+);
+
+const DIR_ICON = {
+  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  table: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v14",
+};
+
 leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
   const u = c.var.unit;
-  const all = await selectLeaders(u.tx).where(leaderWhere());
-  const rows = all.filter((l) => l.status === "active");
-  const retired = all.length - rows.length;
-  rows.sort(byGivenName);
+  const q = (c.req.query("q") ?? "").trim().slice(0, 100);
+  const picked = c.req.query("dang");
+  if (picked === "bang" || picked === "ds") {
+    setCookie(c, "ht-dang", picked, {
+      path: "/",
+      maxAge: ONE_YEAR,
+      sameSite: "Lax",
+      httpOnly: true,
+    });
+  }
+  const view = (picked ?? getCookie(c, "ht-dang")) === "bang" ? "bang" : "ds";
+
+  const all = await selectLeaderDirectory(u.tx).where(leaderWhere());
+  const active = all.filter((l) => l.status === "active");
+  const retired = all.length - active.length;
+  active.sort(byGivenName);
   const rolesOf = await rolesByLeader(u.tx);
+  const rows = q
+    ? active.filter((l) => {
+        const roles = rolesOf(l.id);
+        const lv = highestLeaderLevel(l);
+        return matchesQuery(
+          q,
+          l.fullName,
+          l.dharmaName,
+          l.familyRegisterNo,
+          l.bhdRegisterNo,
+          l.address,
+          l.email,
+          lv,
+          ...roles,
+        );
+      })
+    : active;
   const justRetired = u.roles.isManager ? await flashed(c, "da-nghi", "inactive") : undefined;
+
+  const qs = (extra: Record<string, string>) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries({ q, ...extra })) if (v) p.set(k, v);
+    const s = p.toString();
+    return s ? `${list(c)}?${s}` : list(c);
+  };
+  const toggleBtn = (label: string, key: "ds" | "bang", d: string) => (
+    <a
+      href={qs({ dang: key })}
+      aria-label={label}
+      title={label}
+      aria-current={view === key ? "true" : undefined}
+      class={`inline-flex size-12 items-center justify-center ${
+        view === key ? "bg-brand-700 text-white" : "bg-white text-stone-700 hover:bg-stone-50"
+      }`}
+    >
+      <DirIcon d={d} />
+    </a>
+  );
+
+  const listEl = (
+    <ul class="mt-4">
+      {rows.map((l) => {
+        const roles = rolesOf(l.id);
+        const lv = highestLeaderLevel(l);
+        const mine = l.id === u.leader.id;
+        // A manager opens anyone; others open only themselves (to edit their name).
+        const href = u.roles.isManager || mine ? `${list(c)}/${l.id}` : undefined;
+        const body = (
+          <>
+            <Avatar name={l.fullName} muted={roles.length === 0} />
+            <div class="min-w-0">
+              <p class="text-lg font-semibold">
+                {l.fullName}
+                {mine && <span class="ml-2 text-base font-semibold text-stone-600">· Bạn</span>}
+              </p>
+              {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}
+              {(lv || l.familyRegisterNo || l.bhdRegisterNo) && (
+                <p class="text-base text-stone-600">
+                  {[
+                    lv,
+                    l.familyRegisterNo && `Số GĐ: ${l.familyRegisterNo}`,
+                    l.bhdRegisterNo && `Số BHD: ${l.bhdRegisterNo}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
+              {roles.length === 0 ? (
+                <p class="text-stone-500">Chưa có chức vụ</p>
+              ) : (
+                <p class="mt-1 flex flex-wrap gap-2">
+                  {roles.map((r) => (
+                    <span class={lozenge}>{r}</span>
+                  ))}
+                </p>
+              )}
+            </div>
+            {href && (
+              <span aria-hidden="true" class="ml-auto pl-2 text-2xl text-stone-500">
+                ›
+              </span>
+            )}
+          </>
+        );
+        const row = "flex items-center gap-4 border-b border-stone-200 px-1 py-4";
+        return (
+          <li class={mine ? "bg-brand-50" : ""}>
+            {href ? (
+              <a href={href} class={`${row} hover:bg-stone-50`}>
+                {body}
+              </a>
+            ) : (
+              <div class={row}>{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const tableEl = (
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+      <table class="w-full min-w-[52rem] border-collapse text-left text-base">
+        <thead>
+          <tr class="border-b border-stone-200 bg-stone-50 text-base text-stone-700">
+            <th class="px-3 py-3 font-semibold">Họ và tên</th>
+            <th class="px-3 py-3 font-semibold">Pháp danh</th>
+            <th class="px-3 py-3 font-semibold">Số danh bộ Gia đình</th>
+            <th class="px-3 py-3 font-semibold">Số danh bộ BHD</th>
+            <th class="px-3 py-3 font-semibold">Bậc học HT</th>
+            <th class="px-3 py-3 font-semibold">Chức vụ</th>
+            <th class="px-3 py-3 font-semibold">Địa chỉ</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200">
+          {rows.map((l) => {
+            const roles = rolesOf(l.id);
+            const lv = highestLeaderLevel(l);
+            const mine = l.id === u.leader.id;
+            const href = u.roles.isManager || mine ? `${list(c)}/${l.id}` : undefined;
+            return (
+              <tr class={mine ? "bg-brand-50/70" : "hover:bg-stone-50/70"}>
+                <th scope="row" class="px-3 py-3 font-semibold text-stone-900">
+                  {href ? (
+                    <a
+                      href={href}
+                      class="inline-flex min-h-12 items-center font-semibold text-brand-700 underline"
+                    >
+                      {l.fullName}
+                    </a>
+                  ) : (
+                    <span>{l.fullName}</span>
+                  )}
+                  {mine && <span class="ml-2 text-base font-semibold text-stone-600">· Bạn</span>}
+                </th>
+                <td class="px-3 py-3 text-stone-700">{l.dharmaName || "—"}</td>
+                <td class="px-3 py-3 font-mono text-stone-800">{l.familyRegisterNo || "—"}</td>
+                <td class="px-3 py-3 font-mono text-stone-800">{l.bhdRegisterNo || "—"}</td>
+                <td class="px-3 py-3 whitespace-nowrap text-stone-800">{lv || "—"}</td>
+                <td class="px-3 py-3">
+                  {roles.length === 0 ? (
+                    <span class="text-stone-500">Chưa có chức vụ</span>
+                  ) : (
+                    <div class="flex flex-wrap gap-1.5">
+                      {roles.map((r) => (
+                        <span class={lozenge}>{r}</span>
+                      ))}
+                    </div>
+                  )}
+                </td>
+                <td class="px-3 py-3 text-stone-700 break-words">{l.address || "—"}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return c.html(
-    <Layout title="Huynh trưởng" loggedIn>
-      <div class="flex items-baseline justify-between gap-3">
+    <Layout title="Huynh trưởng" loggedIn wide={view === "bang"}>
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
         <PageTitle eyebrow={u.unitName}>Huynh trưởng</PageTitle>
         {u.roles.isManager && retired > 0 && (
-          <a href={`${list(c)}/da-nghi`} class="py-2 font-semibold text-brand-700 underline">
+          <a
+            href={`${list(c)}/da-nghi`}
+            class="inline-flex min-h-12 items-center py-2 font-semibold text-brand-700 underline"
+          >
             Đã nghỉ · {retired}
           </a>
         )}
@@ -274,52 +497,53 @@ leaders.get("/don-vi/:unit/huynh-truong", async (c) => {
           </form>
         </div>
       )}
-      <ul class="mt-4">
-        {rows.map((l) => {
-          const roles = rolesOf(l.id);
-          const mine = l.id === u.leader.id;
-          // A manager opens anyone; others open only themselves (to edit their name).
-          const href = u.roles.isManager || mine ? `${list(c)}/${l.id}` : undefined;
-          const body = (
-            <>
-              <Avatar name={l.fullName} muted={roles.length === 0} />
-              <div class="min-w-0">
-                <p class="text-lg font-semibold">
-                  {l.fullName}
-                  {mine && <span class="ml-2 text-base font-semibold text-stone-600">· Bạn</span>}
-                </p>
-                {l.dharmaName && <p class="text-stone-600">{l.dharmaName}</p>}
-                {roles.length === 0 ? (
-                  <p class="text-stone-500">Chưa có chức vụ</p>
-                ) : (
-                  <p class="mt-1 flex flex-wrap gap-2">
-                    {roles.map((r) => (
-                      <span class={lozenge}>{r}</span>
-                    ))}
-                  </p>
-                )}
-              </div>
-              {href && (
-                <span aria-hidden="true" class="ml-auto pl-2 text-2xl text-stone-500">
-                  ›
-                </span>
-              )}
-            </>
-          );
-          const row = "flex items-center gap-4 border-b border-stone-200 px-1 py-4";
-          return (
-            <li class={mine ? "bg-brand-50" : ""}>
-              {href ? (
-                <a href={href} class={`${row} hover:bg-stone-50`}>
-                  {body}
-                </a>
-              ) : (
-                <div class={row}>{body}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <div class="mt-4 flex flex-col gap-2 md:flex-row md:items-center">
+        <form
+          method="get"
+          action={list(c)}
+          class="flex flex-wrap items-center gap-2 md:min-w-0 md:flex-1"
+        >
+          <input type="hidden" name="dang" value={view} />
+          <input
+            type="search"
+            name="q"
+            value={q}
+            aria-label="Tìm Huynh trưởng theo tên, pháp danh, số danh bộ, bậc học, chức vụ"
+            placeholder="Tìm tên, pháp danh, số danh bộ, bậc, chức vụ"
+            maxlength={100}
+            class="min-h-12 w-full basis-full rounded-xl border border-stone-300 bg-white px-4 text-base sm:basis-48 sm:flex-1"
+          />
+          <button type="submit" class={`${btnSecondary} flex-none whitespace-nowrap`}>
+            Tìm
+          </button>
+          {q && (
+            <a href={qs({ q: "" })} class={`${btnSecondary} flex-none whitespace-nowrap`}>
+              Xóa tìm
+            </a>
+          )}
+        </form>
+        <nav
+          aria-label="Cách xem"
+          class="hidden flex-none overflow-hidden rounded-xl border border-stone-300 md:inline-flex"
+        >
+          {toggleBtn("Dạng danh sách", "ds", DIR_ICON.list)}
+          {toggleBtn("Dạng bảng", "bang", DIR_ICON.table)}
+        </nav>
+      </div>
+      {rows.length === 0 ? (
+        <p class="mt-6 text-lg font-semibold text-stone-700">
+          {q
+            ? `Không có Huynh trưởng nào khớp “${q}”.`
+            : "Chưa có Huynh trưởng nào đang sinh hoạt."}
+        </p>
+      ) : view === "bang" ? (
+        <>
+          <div class="hidden md:block">{tableEl}</div>
+          <div class="md:hidden">{listEl}</div>
+        </>
+      ) : (
+        listEl
+      )}
     </Layout>,
   );
 });
