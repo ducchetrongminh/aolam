@@ -639,8 +639,8 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
             </nav>
           )}
 
-          <div class="mt-4 flex flex-wrap items-center gap-2">
-            <details id="level-menu" data-popover class="relative flex-none">
+          <div class="mt-4 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+            <details id="level-menu" data-popover class="relative w-fit flex-none">
               <summary
                 aria-label="Chọn bậc học"
                 class={`inline-flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 text-center text-base font-semibold [&::-webkit-details-marker]:hidden ${
@@ -699,7 +699,11 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
               </nav>
             </details>
 
-            <form method="get" action={hrefBase} class="flex min-w-0 flex-1 flex-wrap gap-2">
+            <form
+              method="get"
+              action={hrefBase}
+              class="flex w-full min-w-0 flex-wrap gap-2 md:w-auto md:flex-1"
+            >
               {selectedTroop && <input type="hidden" name="doan" value={selectedTroop.id} />}
               {levelFilter && <input type="hidden" name="bac" value={levelFilter} />}
               <input
@@ -709,12 +713,12 @@ tuHocRoutes.get("/don-vi/:unit/tu-hoc", async (c) => {
                 aria-label="Tìm tên bài học hoặc người đứng lớp"
                 placeholder="Tìm bài học, người đứng lớp..."
                 maxlength={100}
-                class="min-h-12 min-w-44 flex-1 rounded-xl border border-stone-300 bg-white px-4 text-base"
+                class="min-h-12 w-full min-w-0 flex-1 basis-full rounded-xl border border-stone-300 bg-white px-4 text-base sm:basis-48"
               />
               <select
                 name="tt"
                 aria-label="Trạng thái"
-                class="min-h-12 w-auto flex-none rounded-xl border border-stone-300 bg-white px-3 text-base"
+                class="min-h-12 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-base sm:w-auto sm:flex-none"
               >
                 <option value="">Mọi trạng thái</option>
                 {STUDY_STATUSES.map((st) => (
