@@ -139,6 +139,14 @@ function currentUnit(): { id: number; name: string } | undefined {
   }
 }
 
+function isStaging(): boolean {
+  try {
+    return (getContext().var as { env?: { APP_ENV?: string } }).env?.APP_ENV === "staging";
+  } catch {
+    return false;
+  }
+}
+
 export function Layout(props: {
   title: string;
   loggedIn?: boolean;
@@ -149,12 +157,14 @@ export function Layout(props: {
   children?: Child;
 }) {
   const unit = props.loggedIn ? currentUnit() : undefined;
+  const staging = isStaging();
   return (
     <html lang="vi">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#ffffff" />
+        {staging && <meta name="robots" content="noindex, nofollow" />}
         <title>{props.title} · Áo Lam</title>
         <link rel="stylesheet" href="/app.css" />
         {props.head}
@@ -171,6 +181,11 @@ export function Layout(props: {
                 aria-hidden="true"
               />
               <span class="truncate">{unit ? unit.name : "Áo Lam"}</span>
+              {staging && (
+                <span class="flex-none rounded-md border border-amber-400 bg-amber-100 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-900">
+                  STAGING
+                </span>
+              )}
             </a>
             {props.loggedIn && (
               <nav class="flex items-center text-base font-medium md:gap-1">

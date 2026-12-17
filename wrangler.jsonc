@@ -7,15 +7,21 @@
   "triggers": { "crons": ["17 20 * * *"] },
   // Static files (the compiled CSS).
   "assets": { "directory": "public" },
-  // Production (ADR 0009): `wrangler deploy --env production`, run by .github/workflows/deploy.yml.
+  // Environments (ADR 0009, spec 019): production via deploy.yml, staging via deploy-staging.yml.
   // Local dev and tests use the top level and pass DATABASE_URL themselves. Never put TEST_LOGIN
-  // or secrets here: Google keys are Worker secrets (docs/operations/runbook.md).
+  // or secrets here: Google keys and staging secrets are Worker secrets (docs/operations/runbook.md).
   "env": {
     "production": {
       "name": "aolam",
       "vars": { "APP_ENV": "production" },
       // The workflow replaces the placeholder with the Hyperdrive config id (caching off).
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "HYPERDRIVE_ID" }]
+    },
+    "staging": {
+      "name": "aolam-staging",
+      "vars": { "APP_ENV": "staging" },
+      // Distinct placeholder (no "HYPERDRIVE_ID" substring) replaced by deploy-staging.yml.
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "HYPERDRIVE_STAGING" }]
     }
   }
 }

@@ -9,6 +9,7 @@ import * as google from "./google";
 import { parseId } from "./ids";
 import { chromeIntent, InAppNotice, inAppBrowser } from "./in-app";
 import { btnPrimary, Layout, PageTitle } from "./layout";
+import { isStagingProtected } from "./staging-gate";
 
 export type AppEnv = {
   Bindings: Record<string, unknown>;
@@ -174,11 +175,12 @@ auth.get("/dang-nhap/google/phan-hoi", async (c) => {
   return startSession(c, who.email, flow.next);
 });
 
-// Local runs, screenshots and E2E only; a 404 anywhere else, checked on every request (ADR 0008).
+// Local runs, screenshots, E2E and protected staging only; a 404 anywhere else (ADR 0008, spec 019).
 auth.get("/dang-nhap-thu-nghiem", async (c) => {
   const e = c.var.env;
   const email = c.req.query("email");
-  if (e.TEST_LOGIN !== "1" || e.APP_ENV === "production" || !email) return c.notFound();
+  if (e.TEST_LOGIN !== "1" || e.APP_ENV === "production" || !email || !isStagingProtected(e, c))
+    return c.notFound();
   return startSession(c, email, c.req.query("next"));
 });
 
