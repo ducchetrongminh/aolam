@@ -20,3 +20,6 @@ export const canTransfer = (roles: Roles) => roles.canGrantKeyRoles;
 export const canEditAsset = (roles: Roles, troopId: number | null) => canEditMember(roles, troopId);
 /** Delete a hoạt động with its attendance (spec 012): Thường vụ, Quản trị viên. Everything else is open to every Huynh trưởng. */
 export const canDeleteActivity = (roles: Roles) => roles.isManager;
+
+/** Chương trình tu học (spec 021): add, edit, change status, delete a lesson of that Đoàn. */
+export const canEditStudyLesson = (roles: Roles, troopId: number) => canEditMember(roles, troopId);
