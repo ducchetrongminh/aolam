@@ -1,11 +1,11 @@
-import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "./auth";
 import type { Env } from "./env";
 
 // Spec 019: staging access protection. Active only when APP_ENV === "staging".
-// Supports HTTP Basic Auth via Worker secret `STAGING_BASIC_AUTH` ("user:pass") and/or
-// Cloudflare Access (`Cf-Access-Jwt-Assertion` header).
+// Enforces HTTP Basic Auth via Worker secret `STAGING_BASIC_AUTH` ("user:pass").
+// AI/MCP & OAuth protocol routes carry their own auth (Bearer / PKCE / login session)
+// and bypass Basic Auth so spec 016 AI connections stay testable on staging.
 
 async function constantTimeEqual(a: string, b: string): Promise<boolean> {
   const enc = new TextEncoder();
@@ -31,17 +31,28 @@ function decodeBasic(header: string | undefined): string | undefined {
   }
 }
 
-/** True when staging has an active access gate (Basic Auth secret or Cloudflare Access JWT). */
-export function isStagingProtected(env: Env, c: Context<AppEnv>): boolean {
+/** Routes that use their own OAuth/Bearer/session auth and would collide with Basic Auth. */
+const isAiProtocolPath = (path: string) =>
+  path === "/mcp" ||
+  path.startsWith("/mcp/") ||
+  path.startsWith("/oauth/") ||
+  path.startsWith("/.well-known/");
+
+/**
+ * True when staging has a Worker-enforced access gate (`STAGING_BASIC_AUTH`).
+ * Never trusts an unverified `Cf-Access-Jwt-Assertion` header, which a client could forge
+ * if Cloudflare Access is not active on the route.
+ */
+export function isStagingProtected(env: Env): boolean {
   if (env.APP_ENV !== "staging") return true;
-  if (env.STAGING_BASIC_AUTH) return true;
-  return Boolean(c.req.header("cf-access-jwt-assertion"));
+  return Boolean(env.STAGING_BASIC_AUTH);
 }
 
 /** Enforces HTTP Basic Auth on staging whenever `STAGING_BASIC_AUTH` is configured. */
 export const stagingGate = createMiddleware<AppEnv>(async (c, next) => {
   const env = c.var.env;
   if (env.APP_ENV !== "staging" || !env.STAGING_BASIC_AUTH) return next();
+  if (isAiProtocolPath(c.req.path)) return next();
   const supplied = decodeBasic(c.req.header("authorization"));
   if (supplied && (await constantTimeEqual(supplied, env.STAGING_BASIC_AUTH))) return next();
   c.header("WWW-Authenticate", 'Basic realm="Ao Lam Staging", charset="UTF-8"');

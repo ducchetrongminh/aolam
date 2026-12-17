@@ -179,7 +179,7 @@ auth.get("/dang-nhap/google/phan-hoi", async (c) => {
 auth.get("/dang-nhap-thu-nghiem", async (c) => {
   const e = c.var.env;
   const email = c.req.query("email");
-  if (e.TEST_LOGIN !== "1" || e.APP_ENV === "production" || !email || !isStagingProtected(e, c))
+  if (e.TEST_LOGIN !== "1" || e.APP_ENV === "production" || !email || !isStagingProtected(e))
     return c.notFound();
   return startSession(c, email, c.req.query("next"));
 });

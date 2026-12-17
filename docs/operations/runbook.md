@@ -385,15 +385,17 @@ Deploys run from `.github/workflows/deploy-staging.yml` on push to branch `stagi
    - Name: `aolam-staging`, origin = **Staging string B (`aolam_app`)**, **caching OFF**.
    - Copy its Config ID → GitHub Environment `staging` variable `STAGING_HYPERDRIVE_ID`.
 2. **Protect staging before enabling `TEST_LOGIN` (required when `TEST_LOGIN = "1"`):**
-   - **Option A — Built-in HTTP Basic Auth (fastest):** set Worker secret `STAGING_BASIC_AUTH` to
+   - **Built-in HTTP Basic Auth (required for `TEST_LOGIN`):** set Worker secret `STAGING_BASIC_AUTH` to
      `<username>:<strong-password>` on `--env staging`:
      ```bash
      npx wrangler secret put STAGING_BASIC_AUTH --env staging
      ```
-   - **Option B — Cloudflare Access (Zero Trust):** protect `aolam-staging.<subdomain>.workers.dev`
-     with an email allowlist policy in Cloudflare Zero Trust. (You may also layer both.)
-   - The app refuses `/dang-nhap-thu-nghiem` (404) on `APP_ENV = "staging"` unless either
-     `STAGING_BASIC_AUTH` or Cloudflare Access (`Cf-Access-Jwt-Assertion`) is present.
+   - **Optional extra layer — Cloudflare Access (Zero Trust):** you may also protect
+     `aolam-staging.<subdomain>.workers.dev` with an email allowlist policy in Cloudflare Zero Trust.
+   - The app refuses `/dang-nhap-thu-nghiem` (404) on `APP_ENV = "staging"` unless `STAGING_BASIC_AUTH`
+     is configured (unverified `Cf-Access-Jwt-Assertion` headers are never trusted). AI/MCP & OAuth
+     routes (`/mcp`, `/oauth/*`, `/.well-known/*`) bypass Basic Auth and enforce their own auth so
+     AI connections (spec 016) remain testable on staging.
 3. Add staging Worker secrets (after the first staging deploy creates `aolam-staging`, or via `wrangler secret put --env staging`):
    - `TEST_LOGIN` = `1` (optional; only after step 2.2 protection is enabled; **never** add to `wrangler.jsonc`).
    - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (optional if testing Google login on staging;

@@ -56,12 +56,21 @@ describe("staging Basic Auth gate and TEST_LOGIN guard (spec 019 AC 3, 4)", () =
     expect(await ok.text()).toContain(">STAGING<");
   });
 
-  it("refuses /dang-nhap-thu-nghiem on unprotected staging; allows it with Basic Auth or Cloudflare Access", async () => {
+  it("refuses /dang-nhap-thu-nghiem on staging without STAGING_BASIC_AUTH (even with forged Cf-Access header)", async () => {
     const unprotected = await call("/dang-nhap-thu-nghiem?email=test@example.com", {
       APP_ENV: "staging",
       TEST_LOGIN: "1",
     });
     expect(unprotected.status).toBe(404);
+
+    // Forged Cf-Access-Jwt-Assertion must NEVER unlock TEST_LOGIN
+    const forgedAccess = await call(
+      "/dang-nhap-thu-nghiem?email=victim@example.com",
+      { APP_ENV: "staging", TEST_LOGIN: "1" },
+      { "cf-access-jwt-assertion": "eyJhbGciOiJSUzI1NiJ9.fake.sig" },
+    );
+    expect(forgedAccess.status).toBe(404);
+    expect(forgedAccess.headers.getSetCookie().join(";")).not.toContain("session=");
 
     const viaBasic = await call(
       "/dang-nhap-thu-nghiem?email=test@example.com",
@@ -70,14 +79,50 @@ describe("staging Basic Auth gate and TEST_LOGIN guard (spec 019 AC 3, 4)", () =
     );
     expect(viaBasic.status).toBe(302);
     expect(viaBasic.headers.getSetCookie().join(";")).toContain("session=");
+  });
 
-    const viaAccess = await call(
-      "/dang-nhap-thu-nghiem?email=access@example.com",
-      { APP_ENV: "staging", TEST_LOGIN: "1" },
-      { "cf-access-jwt-assertion": "eyJhbGciOiJSUzI1NiJ9.fake.sig" },
+  it("skips Basic Auth gate on AI/MCP and OAuth protocol routes so spec 016 stays testable", async () => {
+    const asMeta = await call("/.well-known/oauth-authorization-server", stgAuth);
+    expect(asMeta.status).toBe(200);
+
+    const prMeta = await call("/.well-known/oauth-protected-resource", stgAuth);
+    expect(prMeta.status).toBe(200);
+
+    // /mcp enforces its own Bearer token auth (not Basic Auth)
+    const mcpRes = await app.request(
+      "http://localhost/mcp",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }),
+      },
+      { DATABASE_URL: APP_URL, ...stgAuth },
     );
-    expect(viaAccess.status).toBe(302);
-    expect(viaAccess.headers.getSetCookie().join(";")).toContain("session=");
+    expect(mcpRes.status).toBe(401);
+    expect(mcpRes.headers.get("www-authenticate")).toContain("Bearer");
+    expect(mcpRes.headers.get("www-authenticate")).not.toContain("Basic");
+
+    // /oauth/token with client_secret_basic (different from STAGING_BASIC_AUTH) reaches OAuth handler
+    const tokenRes = await app.request(
+      "http://localhost/oauth/token",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          authorization: `Basic ${btoa("oauth-client-id:")}`,
+        },
+        body: "grant_type=authorization_code",
+      },
+      { DATABASE_URL: APP_URL, ...stgAuth },
+    );
+    expect(tokenRes.status).toBe(400);
+    expect(await tokenRes.json()).toMatchObject({ error: "invalid_request" });
+
+    // /oauth/authorize enforces its own login session (redirects to /dang-nhap, which is behind Basic Auth)
+    const authzRes = await call("/oauth/authorize", stgAuth);
+    expect(authzRes.status).toBe(302);
+    expect(authzRes.headers.get("location")).toContain("/dang-nhap");
+    expect((await call("/dang-nhap", stgAuth)).status).toBe(401);
   });
 
   it("ignores STAGING_BASIC_AUTH and blocks TEST_LOGIN on production", async () => {
