@@ -541,6 +541,34 @@ describe("database", () => {
     await withDb(APP_URL, async (db) => {
       expect((await db.execute(`select count(*)::int n from province`)).rows[0]?.n).toBe(34);
       expect((await db.execute(`select count(*)::int n from commune`)).rows[0]?.n).toBe(3321);
+      // Standardized prefixes (9 Thành phố + 25 Tỉnh), NFC Unicode, fixed Ia Mơ code & 2026 upgrades.
+      expect(
+        (await db.execute(`select count(*)::int n from province where name like 'Thành phố %'`))
+          .rows[0]?.n,
+      ).toBe(9);
+      expect(
+        (await db.execute(`select count(*)::int n from province where name like 'Tỉnh %'`)).rows[0]
+          ?.n,
+      ).toBe(25);
+      expect(
+        (
+          await db.execute(
+            `select count(*)::int n from commune where name <> normalize(name, NFC) or name like '%' || E'\\u2019' || '%'`,
+          )
+        ).rows[0]?.n,
+      ).toBe(0);
+      expect(
+        (await db.execute(`select name from commune where code = '23938'`)).rows[0]?.name,
+      ).toBe("Xã Ia Mơ");
+      expect(
+        (await db.execute(`select count(*)::int n from commune where code = '23737'`)).rows[0]?.n,
+      ).toBe(0);
+      expect(
+        (await db.execute(`select name from commune where code = '26368'`)).rows[0]?.name,
+      ).toBe("Phường Long Thành");
+      expect(
+        (await db.execute(`select name from commune where code = '09319'`)).rows[0]?.name,
+      ).toBe("Phường Tiên Du");
       for (const q of [
         `delete from commune where code = '${BA_DINH}'`,
         `update province set name = 'x'`,
