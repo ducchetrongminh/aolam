@@ -1029,3 +1029,86 @@ export const aiTouch = pgTable(
     isolation(t.unitId),
   ],
 );
+
+export const FINANCE_BOOK_KINDS = ["main", "activity"] as const;
+export type FinanceBookKind = (typeof FINANCE_BOOK_KINDS)[number];
+
+export const FINANCE_ENTRY_KINDS = ["income", "expense"] as const;
+export type FinanceEntryKind = (typeof FINANCE_ENTRY_KINDS)[number];
+
+export const FINANCE_CATEGORIES = [
+  "dues",
+  "donation",
+  "sponsor",
+  "activity",
+  "asset",
+  "food",
+  "other",
+] as const;
+export type FinanceCategory = (typeof FINANCE_CATEGORIES)[number];
+
+/**
+ * Simple finance book (spec 023): one `main` fund book per unit plus optional `activity` books.
+ * Column-scoped `ON DELETE SET NULL (created_by)` foreign key lives in the SQL migration.
+ */
+export const financeBook = pgTable(
+  "finance_book",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    kind: text("kind").$type<FinanceBookKind>().notNull().default("activity"),
+    openingBalance: integer("opening_balance").notNull().default(0),
+    note: text("note"),
+    createdBy: integer("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("finance_book_unit_id").on(t.unitId, t.id),
+    uniqueIndex("finance_book_main_unique").on(t.unitId).where(sql`${t.kind} = 'main'`),
+    check("finance_book_kind", sql`${t.kind} in ('main', 'activity')`),
+    check("finance_book_title", sql`char_length(btrim(${t.title})) > 0`),
+    isolation(t.unitId),
+  ],
+);
+
+/**
+ * Individual income/expense entry inside a finance book (spec 023).
+ * Column-scoped `ON DELETE SET NULL (saved_by)` foreign key lives in the SQL migration.
+ */
+export const financeEntry = pgTable(
+  "finance_entry",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    bookId: integer("book_id").notNull(),
+    entryOn: date("entry_on", { mode: "string" }).notNull(),
+    kind: text("kind").$type<FinanceEntryKind>().notNull(),
+    amount: integer("amount").notNull(),
+    description: text("description").notNull(),
+    category: text("category").$type<FinanceCategory>().notNull().default("other"),
+    counterparty: text("counterparty"),
+    note: text("note"),
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.bookId],
+      foreignColumns: [financeBook.unitId, financeBook.id],
+    }).onDelete("cascade"),
+    check("finance_entry_kind", sql`${t.kind} in ('income', 'expense')`),
+    check("finance_entry_amount", sql`${t.amount} > 0`),
+    check("finance_entry_description", sql`char_length(btrim(${t.description})) > 0`),
+    check(
+      "finance_entry_category",
+      sql`${t.category} in ('dues', 'donation', 'sponsor', 'activity', 'asset', 'food', 'other')`,
+    ),
+    index("finance_entry_book_date").on(t.unitId, t.bookId, t.entryOn),
+    isolation(t.unitId),
+  ],
+);
