@@ -102,6 +102,24 @@ const COLUMNS: {
     sort: (m) => fold(m.dharmaName ?? ""),
   },
   {
+    key: "so-gia-dinh",
+    label: "Số danh bộ Gia đình",
+    cell: (m) => m.familyRegisterNo ?? "",
+    sort: (m) => fold(m.familyRegisterNo ?? "~"),
+  },
+  {
+    key: "so-bhd",
+    label: "Số danh bộ BHD",
+    cell: (m) => m.bhdRegisterNo ?? "",
+    sort: (m) => fold(m.bhdRegisterNo ?? "~"),
+  },
+  {
+    key: "ngay-sinh",
+    label: "Ngày sinh",
+    cell: (m) => (m.birthDate ? formatDate(m.birthDate) : ""),
+    sort: (m) => m.birthDate ?? "~",
+  },
+  {
     key: "tuoi",
     label: "Tuổi",
     cell: (m, r) => (m.birthDate ? String(ageOf(m.birthDate, r.today)) : ""),
@@ -159,6 +177,12 @@ const COLUMNS: {
     label: "Điện thoại phụ huynh",
     cell: (m) => m.guardianPhone ?? "",
     sort: (m) => m.guardianPhone ?? "",
+  },
+  {
+    key: "dia-chi",
+    label: "Địa chỉ",
+    cell: (m) => m.address ?? "",
+    sort: (m) => fold(m.address ?? "~"),
   },
 ];
 const DEFAULT_COLUMNS = ["dharma", "tuoi", "doan", "nhom", "bac", "dien-thoai"];
@@ -219,13 +243,25 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
         resting ? inArray(member.status, [...RESTING]) : eq(member.status, "active"),
       ),
     );
-  const shown = all.filter(
-    (m) =>
-      (!filter || m.troopId === filter) &&
-      (!gender || m.gender === gender) &&
-      (!level || m.currentLevel === level) &&
-      matchesQuery(q, m.fullName, m.dharmaName),
-  );
+  const qDigits = q.replace(/\D/g, "");
+  const shown = all.filter((m) => {
+    if (filter && m.troopId !== filter) return false;
+    if (gender && m.gender !== gender) return false;
+    if (level && m.currentLevel !== level) return false;
+    if (!q) return true;
+    const phoneDigits = (m.guardianPhone ?? "").replace(/\D/g, "");
+    return (
+      matchesQuery(
+        q,
+        m.fullName,
+        m.dharmaName,
+        m.familyRegisterNo,
+        m.bhdRegisterNo,
+        m.guardianPhone,
+      ) ||
+      (qDigits.length >= 3 && phoneDigits.includes(qDigits))
+    );
+  });
   const ref: Ref = {
     troops: new Map(troops.map((t) => [t.id, t])),
     squads: new Map(squads.map((s) => [s.id, s])),
@@ -472,8 +508,8 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
               type="search"
               name="q"
               value={q}
-              aria-label="Tìm theo tên hoặc pháp danh"
-              placeholder="Tìm tên, pháp danh"
+              aria-label="Tìm theo tên, pháp danh, số danh bộ hoặc điện thoại"
+              placeholder="Tìm tên, pháp danh, số danh bộ, SĐT"
               maxlength={100}
               class="block min-h-12 w-full rounded-xl border border-stone-300 bg-white py-0 pr-14 pl-4 text-base"
             />
