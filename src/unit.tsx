@@ -30,6 +30,7 @@ import { positions } from "./positions";
 import { recordExport } from "./record-export";
 import { pendingCount, requests } from "./requests";
 import { rollCallRoutes } from "./roll-call";
+import { thuChiRoutes } from "./thu-chi";
 import { troops } from "./troops";
 import { loadHome } from "./unit-home";
 import { HomePage } from "./unit-home-view";
@@ -91,6 +92,7 @@ export async function loadUnitContext(tx: Tx, email: string) {
     unit: { name: String(row.name) },
     waiting: row.delete_requested_at ? new Date(String(row.delete_requested_at)) : null,
     roles,
+    canManageFinance: me.isAdmin || held.some((h) => h.kind === "treasurer"),
   };
 }
 
@@ -102,6 +104,8 @@ export type UnitContext = {
   deleteRequestedAt: Date | null;
   leader: { id: number; fullName: string };
   roles: Roles;
+  /** Spec 023: Thủ quỹ or Quản trị viên may manage the finance book. */
+  canManageFinance: boolean;
 };
 export const Suspended = (p: { name: string }) => (
   <Layout title="Đơn vị tạm ngưng" loggedIn>
@@ -147,7 +151,7 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           denied = true;
           throw new Rollback();
         }
-        const { me, unit, waiting, roles } = ctx;
+        const { me, unit, waiting, roles, canManageFinance } = ctx;
         // Spec 005: a unit waiting to be deleted is closed. Managers reach only the delete pages
         // (to cancel) and the export pages; everyone else, and every other page, gets the "tạm ngưng" answer.
         if (waiting) {
@@ -171,6 +175,7 @@ export const unitGuard = createMiddleware<UnitEnv>(async (c, next) => {
           deleteRequestedAt: waiting,
           leader: { id: me.id, fullName: me.fullName },
           roles,
+          canManageFinance,
         });
         await next();
         if (c.error) throw new Rollback(); // handler failed: undo its writes
@@ -319,6 +324,7 @@ units.route("/", driveConnect);
 units.route("/", driveFiles);
 units.route("/", driveView);
 units.route("/", driveManage);
+units.route("/", thuChiRoutes);
 
 const home = async (c: import("hono").Context<UnitEnv>) => {
   const u = c.var.unit;
