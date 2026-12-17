@@ -66,6 +66,7 @@ Tên trong mã là đề xuất, chốt khi viết mã.
 | Bậc học (Huynh trưởng) | `LeaderLevel` | Kiên (1 năm), Trì (2), Định (3), Lực (4) (`NQ V.26.2`). |
 | Trại huấn luyện | `CAMPS` (`src/levels.ts`), `Member.camp_<trại>_year` (Đoàn sinh) | Đoàn sinh: Tuyết Sơn, Anoma – Ni Liên, Tu Đạt Đa – Tỳ Xá Khư (`NQ V.25`). Huynh trưởng: Lộc Uyển, A Dục, Huyền Trang, Vạn Hạnh (`NQ V.28.1`). |
 | Quá trình tu học | `TuHoc`, `tuHocErrors`, `proposeLevel` (`src/member-rules.ts`) | Các bậc, trại đã ghi của một Đoàn sinh; mỗi bậc một chỗ ghi, mỗi trại một dòng; lưu xong thì đề xuất đổi bậc đang học (spec 001). |
+| Chương trình tu học (lịch học của Đoàn) | `study_lesson`, `STUDY_SUBJECTS`, `STUDY_STATUSES`, `tuHocRoutes` (`src/tu-hoc-page.tsx`) | Danh sách bài học và lịch dạy theo từng bậc, phân môn (Phật pháp, Tinh thần GĐPT, Chuyên môn, Hoạt động thanh niên, Khác), người đứng lớp và trạng thái (Chưa học, Đã học, Hoãn) của mỗi Đoàn (spec 021). Khác với "Quá trình tu học" cá nhân của từng Đoàn sinh. |
 | Chuyển Đoàn | `canTransfer`, trang `chuyen-doan` | Đổi Đoàn của Đoàn sinh trong đơn vị, chỉ sang Đoàn cùng giới tính hoặc Đoàn Chung; vai trò trưởng/phó cũ bị bỏ, quá trình tu học giữ nguyên (spec 001). Khác với chuyển sinh hoạt sang đơn vị khác. |
 | Cấp (Huynh trưởng) | `LeaderRank` | Tập, Tín, Tấn, Dũng; điều kiện tuổi, thâm niên, bậc học, trại tại `NQ VI.31`. |
 | Xét, xếp cấp / Thọ cấp | `RankReview` / `RankConferral` | Xét hồ sơ lên cấp (`NQ VI.32`); lễ nhận cấp, sau đó mới mang cấp hiệu mới (`NQ VI.35.3`). |

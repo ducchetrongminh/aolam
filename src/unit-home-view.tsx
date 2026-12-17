@@ -165,6 +165,7 @@ const icon = (d: string) => (
 const ICON = {
   headcount: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   roll: "M5 12l4 4 10-10",
+  study: "M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5V5.5A2.5 2.5 0 016.5 3H20v18H6.5A2.5 2.5 0 014 19.5z",
   folder: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
   asset: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
   event: "M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM8 3v4M16 3v4M3 10h18",
@@ -248,6 +249,7 @@ export const HomePage = (p: {
           sub="Ghi tuần này"
         />
         <Tile href={`${base}/diem-danh`} icon={ICON.roll} title="Điểm danh" sub="Theo từng Đoàn" />
+        <Tile href={`${base}/tu-hoc`} icon={ICON.study} title="Tu học" sub="Lịch học các bậc" />
         <Tile
           href={`${base}/khi-manh`}
           icon={ICON.asset}
