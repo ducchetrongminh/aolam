@@ -1029,3 +1029,55 @@ export const aiTouch = pgTable(
     isolation(t.unitId),
   ],
 );
+
+export const STUDY_SUBJECTS = [
+  "phat_phap",
+  "tinh_than",
+  "chuyen_mon",
+  "hoat_dong",
+  "other",
+] as const;
+export type StudySubject = (typeof STUDY_SUBJECTS)[number];
+
+export const STUDY_STATUSES = ["planned", "done", "postponed"] as const;
+export type StudyStatus = (typeof STUDY_STATUSES)[number];
+
+/** Chương trình tu học theo Đoàn (spec 021): lịch học các bậc của một Đoàn. */
+export const studyLesson = pgTable(
+  "study_lesson",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    troopId: integer("troop_id").notNull(),
+    level: text("level").$type<LevelCode>().notNull(),
+    subject: text("subject", { enum: STUDY_SUBJECTS }).notNull(),
+    title: text("title").notNull(),
+    scheduledOn: date("scheduled_on", { mode: "string" }).notNull(),
+    instructor: text("instructor"),
+    status: text("status", { enum: STUDY_STATUSES }).notNull().default("planned"),
+    note: text("note"),
+    // Set to null when that Huynh trưởng is deleted (migration: `set null (saved_by)`).
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.unitId, t.troopId],
+      foreignColumns: [troop.unitId, troop.id],
+    }).onDelete("cascade"),
+    index("study_lesson_troop_date").on(t.unitId, t.troopId, t.scheduledOn),
+    check(
+      "study_lesson_level",
+      sql.raw(`"study_lesson"."level" in (${LEVEL_CODES.map((c) => `'${c}'`).join(", ")})`),
+    ),
+    check(
+      "study_lesson_subject",
+      sql`${t.subject} in ('phat_phap', 'tinh_than', 'chuyen_mon', 'hoat_dong', 'other')`,
+    ),
+    check("study_lesson_status", sql`${t.status} in ('planned', 'done', 'postponed')`),
+    check("study_lesson_title", sql`char_length(btrim(${t.title})) > 0`),
+    isolation(t.unitId),
+  ],
+);
