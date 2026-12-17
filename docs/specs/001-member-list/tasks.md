@@ -40,3 +40,6 @@ committed).
 - [x] T8 Chuyển Đoàn: key roles only, role dropped, optional group (same group rules, age and
   gender warnings), history kept; when all tasks are merged, set the spec to `Trạng thái:
   Implemented` — covers A2, A4, E7, E10, E12, E14, L3
+- [x] T9 Amendment (17/12/2026): allow Huynh trưởng in charge of a Đoàn (Đoàn trưởng, Đoàn phó,
+  or giao tạm) to add and permanently delete Đoàn sinh of their own Đoàn only (`canAddMember`,
+  `canDeleteMember`), keeping 403 for other Đoàn and plain Huynh trưởng — covers A2, A3, A6, A7, S2

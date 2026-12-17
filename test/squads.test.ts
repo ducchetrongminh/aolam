@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { canEditMember, canManageStructure, canTransfer } from "../src/member-access";
+import {
+  canAddMember,
+  canDeleteMember,
+  canEditMember,
+  canManageStructure,
+  canTransfer,
+} from "../src/member-access";
 import { addLabel, genderChoices, kindAfterGender, squadKindsFor, squadNoun } from "../src/squads";
 import { rolesOf } from "../src/unit";
 
@@ -44,6 +50,16 @@ describe("member-access (A3, A4)", () => {
     expect(canManageStructure(manager)).toBe(true);
     expect(canManageStructure(inCharge)).toBe(false);
     expect(canManageStructure(plain)).toBe(false);
+  });
+  it("add & delete: a manager, or in charge of that Đoàn only (amendment 17/12/2026)", () => {
+    expect(canAddMember(manager)).toBe(true);
+    expect(canAddMember(inCharge)).toBe(true);
+    expect(canAddMember(plain)).toBe(false);
+    expect(canDeleteMember(manager, 2)).toBe(true);
+    expect(canDeleteMember(inCharge, 1)).toBe(true);
+    expect(canDeleteMember(inCharge, 2)).toBe(false);
+    expect(canDeleteMember(inCharge, null)).toBe(false);
+    expect(canDeleteMember(plain, 1)).toBe(false);
   });
   it("edit: a manager, or in charge of that Đoàn only", () => {
     expect(canEditMember(manager, 2)).toBe(true);
