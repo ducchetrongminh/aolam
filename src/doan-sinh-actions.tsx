@@ -7,7 +7,6 @@ import { member, squad, troop } from "./db/schema";
 import { branchWithGender, type DoanSinh } from "./doan-sinh";
 import { DATE_SCRIPT, forbidden, inputCls } from "./doan-sinh-form";
 import { parseId } from "./ids";
-import { managersOnly } from "./invite";
 import {
   banner,
   btnDanger,
@@ -20,7 +19,7 @@ import {
   PageTitle,
 } from "./layout";
 import { BRANCH_CODES, type BranchCode, isLevel, type LevelCode, levelLabel } from "./levels";
-import { canEditMember, canTransfer } from "./member-access";
+import { canAddMember, canDeleteMember, canEditMember, canTransfer } from "./member-access";
 import { STATUS_FROM, squadFits, statusSet, troopFits } from "./member-actions";
 import { ageOf, ageWarning, proposeLevel, todayVN } from "./member-rules";
 import { SQUAD_LABEL } from "./squads";
@@ -44,8 +43,7 @@ const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
 const collator = new Intl.Collator("vi");
 
 export const doanSinhActions = new Hono<UnitEnv>();
-// Deleting a Đoàn sinh for good is for managers only (A3).
-doanSinhActions.use("/don-vi/:unit/doan-sinh/:id/xoa", managersOnly);
+// Deleting a Đoàn sinh checks `canDeleteMember(roles, m.troopId)` in the handlers (amendment 17/12/2026).
 
 async function find(c: Ctx): Promise<{ m: DoanSinh; t: Troop | undefined } | undefined> {
   const id = parseId(c.req.param("id"));
@@ -205,9 +203,12 @@ doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/trang-thai", async (c) => {
 });
 
 doanSinhActions.get("/don-vi/:unit/doan-sinh/:id/xoa", async (c) => {
+  const u = c.var.unit;
+  if (!canAddMember(u.roles)) return forbidden(c, `${base(c)}/doan-sinh`);
   const f = await find(c);
   if (!f) return notFound(c);
   const { m } = f;
+  if (!canDeleteMember(u.roles, m.troopId)) return forbidden(c, detail(c, m));
   return c.html(
     <Layout title="Xóa hẳn Đoàn sinh?" loggedIn>
       <PageTitle eyebrow={m.fullName}>Xóa hẳn Đoàn sinh?</PageTitle>
@@ -237,8 +238,11 @@ doanSinhActions.get("/don-vi/:unit/doan-sinh/:id/xoa", async (c) => {
 });
 
 doanSinhActions.post("/don-vi/:unit/doan-sinh/:id/xoa", async (c) => {
+  const u = c.var.unit;
+  if (!canAddMember(u.roles)) return forbidden(c, `${base(c)}/doan-sinh`);
   const f = await find(c);
   if (!f) return notFound(c);
+  if (!canDeleteMember(u.roles, f.m.troopId)) return forbidden(c, detail(c, f.m));
   // The tu học is columns of the row, so nothing of the person is left (AC S2).
   await c.var.unit.tx
     .delete(member)

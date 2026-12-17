@@ -19,7 +19,7 @@ import {
   PageTitle,
 } from "./layout";
 import { isLevel, type LevelCode, levelLabel, levelOrder, levelsOf } from "./levels";
-import { canEditMember, canManageStructure, canTransfer } from "./member-access";
+import { canAddMember, canDeleteMember, canEditMember, canTransfer } from "./member-access";
 import {
   ageOf,
   ageWarning,
@@ -454,7 +454,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh", async (c) => {
     <Layout title={resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"} loggedIn wide={view === "bang"}>
       <div class="flex items-end justify-between gap-4">
         <PageTitle eyebrow={u.unitName}>{resting ? "Đã nghỉ / chuyển đi" : "Đoàn sinh"}</PageTitle>
-        {canManageStructure(u.roles) && !resting && (
+        {canAddMember(u.roles) && !resting && (
           <a href={`${hrefBase}/them`} class={`${btnPrimary} flex-none`}>
             Thêm
           </a>
@@ -618,6 +618,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
   const back = `${base(c)}/doan-sinh${m.status === "active" ? "" : "?trang-thai=da-nghi"}`;
   const self = `${base(c)}/doan-sinh/${m.id}`;
   const canEdit = canEditMember(c.var.unit.roles, m.troopId);
+  const canDelete = canDeleteMember(c.var.unit.roles, m.troopId);
   // The last 12 roll calls, about 3 months (spec 007, `NQ IV.20.3`).
   const marks = await tx
     .select({ on: rollCall.meetingOn, status: rollCall.status, troop: troop.name })
@@ -754,7 +755,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
           Quay lại
         </a>
       </div>
-      {(canEdit || canManageStructure(c.var.unit.roles)) && (
+      {(canEdit || canDelete) && (
         <section class="mt-10 border-t border-stone-200 pt-6">
           <h2 class="text-xl font-bold">Trạng thái</h2>
           {canEdit && (
@@ -794,7 +795,7 @@ doanSinh.get("/don-vi/:unit/doan-sinh/:id", async (c) => {
               )}
             </form>
           )}
-          {canManageStructure(c.var.unit.roles) && (
+          {canDelete && (
             <a href={`${self}/xoa`} class={`${linkBtn} mt-2 -ml-3 text-red-700`}>
               Xóa hẳn
             </a>

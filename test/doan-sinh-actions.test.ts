@@ -356,12 +356,28 @@ describe("status and delete (T7)", () => {
     ).toBe(403);
   });
 
-  it("S2, A3: delete for good after a second page, managers only; nothing of the person left", async () => {
-    for (const who of [CHIEF, PLAIN]) {
+  it("S2, A3: delete for good after a second page, managers and own Đoàn leaders; others refused; nothing of the person left", async () => {
+    for (const who of [OTHER_CHIEF, PLAIN]) {
       expect((await get(u(`/doan-sinh/${ids.an}/xoa`), who)).status, who).toBe(403);
       expect((await post(u(`/doan-sinh/${ids.an}/xoa`), who)).status, who).toBe(403);
       expect(await (await get(u(`/doan-sinh/${ids.an}`), who)).text()).not.toContain("/xoa");
     }
+    // Own Đoàn trưởng and giao tạm can open the delete confirmation page; revoking giao tạm removes the right.
+    for (const who of [CHIEF, TEMP]) {
+      expect(await (await get(u(`/doan-sinh/${ids.an}`), who)).text(), who).toContain("/xoa");
+      expect((await get(u(`/doan-sinh/${ids.an}/xoa`), who)).status, who).toBe(200);
+    }
+    await owner.query(`delete from troop_assignment`);
+    expect((await get(u(`/doan-sinh/${ids.an}/xoa`), TEMP)).status).toBe(403);
+    expect((await post(u(`/doan-sinh/${ids.an}/xoa`), TEMP)).status).toBe(403);
+
+    // Own Đoàn trưởng can permanently delete a Đoàn sinh of their own Đoàn (amendment 17/12/2026).
+    const ownMember = await seedDoanSinh(owner, A, t1, { name: "Nhập Nhầm Trong Đoàn" });
+    expect((await get(u(`/doan-sinh/${ownMember}/xoa`), CHIEF)).status).toBe(200);
+    expect((await post(u(`/doan-sinh/${ownMember}/xoa`), CHIEF)).status).toBe(303);
+    expect(await row(ownMember)).toBeUndefined();
+
+    // Manager can still delete any Đoàn sinh; nothing of the person left.
     expect(await (await get(u(`/doan-sinh/${ids.an}`), SECRETARY)).text()).toContain("/xoa");
     const confirm = await get(u(`/doan-sinh/${ids.an}/xoa`), SECRETARY);
     expect(confirm.status).toBe(200);

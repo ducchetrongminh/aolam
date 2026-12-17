@@ -250,16 +250,58 @@ describe("add (T4)", () => {
     expect(noGroup.status).toBe(422);
   });
 
-  it("A3: only managers add; others are refused on the page and on a direct post", async () => {
-    for (const who of [CHIEF, TEMP, PLAIN]) {
-      expect((await get(u("/doan-sinh/them"), cookie[who])).status, who).toBe(403);
+  it("A3: Đoàn leader/giao tạm adds to their own Đoàn only; another Đoàn, plain leaders and revoked giao tạm are refused (403)", async () => {
+    // Plain leader (no troop) sees no add button and cannot open or post /doan-sinh/them.
+    expect(await (await get(u("/doan-sinh"), cookie[PLAIN])).text()).not.toContain(
+      "/doan-sinh/them",
+    );
+    expect((await get(u("/doan-sinh/them"), cookie[PLAIN])).status).toBe(403);
+    expect(
+      (await post(u("/doan-sinh/them"), cookie[PLAIN] as string, valid({ name: "Từ PLAIN" })))
+        .status,
+    ).toBe(403);
+    expect(await rowsNamed("Từ PLAIN")).toHaveLength(0);
+
+    // CHIEF & TEMP (in charge of t1 only) see the add button and can add to t1, but get 403 for t2.
+    for (const who of [CHIEF, TEMP]) {
+      expect(await (await get(u("/doan-sinh"), cookie[who])).text(), who).toContain(
+        "/doan-sinh/them",
+      );
+      expect((await get(u(`/doan-sinh/them?doan=${t2}`), cookie[who])).status, who).toBe(403);
       expect(
-        (await post(u("/doan-sinh/them"), cookie[who] as string, valid({ name: `Từ ${who}` })))
-          .status,
+        (
+          await post(
+            u("/doan-sinh/them"),
+            cookie[who] as string,
+            valid({ doan: t2, name: `Sai Đoàn ${who}` }),
+          )
+        ).status,
         who,
       ).toBe(403);
-      expect(await rowsNamed(`Từ ${who}`)).toHaveLength(0);
+      expect(await rowsNamed(`Sai Đoàn ${who}`)).toHaveLength(0);
+
+      expect((await get(u("/doan-sinh/them"), cookie[who])).status, who).toBe(200);
+      expect(
+        (
+          await post(
+            u("/doan-sinh/them"),
+            cookie[who] as string,
+            valid({ doan: t1, name: `Đúng Đoàn ${who}` }),
+          )
+        ).status,
+        who,
+      ).toBe(303);
+      expect(await rowsNamed(`Đúng Đoàn ${who}`)).toHaveLength(1);
     }
+
+    // Revoking giao tạm immediately removes add rights.
+    await owner.query(`delete from troop_assignment`);
+    expect((await get(u("/doan-sinh/them"), cookie[TEMP])).status).toBe(403);
+    expect(
+      (await post(u("/doan-sinh/them"), cookie[TEMP] as string, valid({ name: "Hết giao tạm" })))
+        .status,
+    ).toBe(403);
+    expect(await rowsNamed("Hết giao tạm")).toHaveLength(0);
   });
 
   it("A2: a Đoàn or squad of unit B under A's URL is like a missing one; nothing is created", async () => {

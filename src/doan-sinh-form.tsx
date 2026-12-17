@@ -6,7 +6,6 @@ import type { Tx } from "./db/client";
 import { member, squad, troop } from "./db/schema";
 import { branchWithGender } from "./doan-sinh";
 import { parseId } from "./ids";
-import { managersOnly } from "./invite";
 import {
   btnPrimary,
   btnSecondary,
@@ -18,7 +17,7 @@ import {
   PageTitle,
 } from "./layout";
 import { isLevel, type LevelCode, levelsOf, smallestLevel } from "./levels";
-import { canEditMember } from "./member-access";
+import { canAddMember, canEditMember } from "./member-access";
 import {
   fromRow,
   type Squad,
@@ -39,8 +38,7 @@ const base = (c: Ctx) => `/don-vi/${c.var.unit.unitId}`;
 const collator = new Intl.Collator("vi");
 
 export const doanSinhForm = new Hono<UnitEnv>();
-// Adding is for managers (A3); editing checks `canEditMember` for the member's own Đoàn.
-doanSinhForm.use("/don-vi/:unit/doan-sinh/them", managersOnly);
+// Adding & editing check `canAddMember` / `canEditMember`: managers for any Đoàn, Đoàn leader for own Đoàn only.
 
 const EMPTY: Values = {
   ...PROFILE_EMPTY,
@@ -323,11 +321,19 @@ export const forbidden = (c: Ctx, back: string) =>
 // ---- Add (T4) ----
 
 doanSinhForm.get("/don-vi/:unit/doan-sinh/them", async (c) => {
-  const tx = c.var.unit.tx;
-  const troops = (await tx.select().from(troop)).sort((a, b) => collator.compare(a.name, b.name));
+  const u = c.var.unit;
+  if (!canAddMember(u.roles)) return forbidden(c, `${base(c)}/doan-sinh`);
+  const tx = u.tx;
+  const allTroops = (await tx.select().from(troop)).sort((a, b) =>
+    collator.compare(a.name, b.name),
+  );
+  const askedId = parseId(c.req.query("doan"));
+  if (askedId && allTroops.some((t) => t.id === askedId) && !canEditMember(u.roles, askedId)) {
+    return forbidden(c, `${base(c)}/doan-sinh`);
+  }
+  const troops = allTroops.filter((t) => canEditMember(u.roles, t.id));
   const chosen =
-    troops.find((t) => t.id === parseId(c.req.query("doan"))) ??
-    (troops.length === 1 ? troops[0] : undefined);
+    troops.find((t) => t.id === askedId) ?? (troops.length === 1 ? troops[0] : undefined);
   if (chosen)
     return c.html(
       <Form
@@ -344,13 +350,15 @@ doanSinhForm.get("/don-vi/:unit/doan-sinh/them", async (c) => {
     );
   return c.html(
     <Layout title="Thêm Đoàn sinh" loggedIn>
-      <PageTitle eyebrow={c.var.unit.unitName}>Thêm vào Đoàn nào?</PageTitle>
+      <PageTitle eyebrow={u.unitName}>Thêm vào Đoàn nào?</PageTitle>
       {troops.length === 0 ? (
         <div class="mt-6">
           <p class="text-lg font-semibold">Đơn vị chưa có Đoàn nào.</p>
-          <a href={`${base(c)}/doan/them`} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
-            Thêm Đoàn
-          </a>
+          {u.roles.isManager && (
+            <a href={`${base(c)}/doan/them`} class={`${btnPrimary} mt-4 w-full md:w-auto`}>
+              Thêm Đoàn
+            </a>
+          )}
         </div>
       ) : (
         <nav class="mt-4">
@@ -374,10 +382,13 @@ doanSinhForm.get("/don-vi/:unit/doan-sinh/them", async (c) => {
 });
 
 doanSinhForm.post("/don-vi/:unit/doan-sinh/them", async (c) => {
-  const tx = c.var.unit.tx;
+  const u = c.var.unit;
+  if (!canAddMember(u.roles)) return forbidden(c, `${base(c)}/doan-sinh`);
+  const tx = u.tx;
   const body = await c.req.parseBody();
   const t = await findTroop(tx, clean(body.doan));
   if (!t) return notFound(c);
+  if (!canEditMember(u.roles, t.id)) return forbidden(c, `${base(c)}/doan-sinh`);
   const v = fromBody(body);
   const { e, group, dates, columns } = await validateMemberChange(tx, t, v);
   if (Object.keys(e).length > 0)

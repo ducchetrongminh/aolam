@@ -1,6 +1,7 @@
 # Spec 001: Member list (Danh sách Đoàn sinh)
 
 Trạng thái: Implemented
+Sửa đổi 17/12/2026 (PO, PR #126): Huynh trưởng phụ trách một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó hoặc người được giao tạm) được thêm Đoàn sinh mới vào Đoàn mình phụ trách và xóa hẳn Đoàn sinh thuộc Đoàn mình (vẫn qua trang xác nhận lần hai); không thêm/xóa Đoàn sinh của Đoàn khác và vẫn không tự chuyển Đoàn. Phê duyệt sửa đổi: khi PO merge PR của nhánh này.
 Sửa đổi 12/12/2026 (spec 009, PO): ngày của trại huấn luyện lưu đủ ngày/tháng/năm thay vì năm; dữ liệu cũ đổi thành 01/01 của năm đó. Phê duyệt: khi PO merge PR của spec 009.
 Phê duyệt: 06/12/2026, https://github.com/ducchetrongminh/aolam/pull/3
 Sửa đổi: 06/12/2026 — thêm Quản trị viên (spec 002) có mọi quyền Thường vụ, kể cả chuyển Đoàn;
@@ -108,7 +109,7 @@ Chức vụ và việc gán Huynh trưởng phụ trách Đoàn được quản 
 |---|---|
 | Thường vụ (Gia trưởng, Liên Đoàn trưởng, Liên Đoàn phó, Thư ký, Thủ quỹ — `NQ III.15.4.c`) và Quản trị viên (spec 002) | Xem tất cả; thêm, sửa (trừ chuyển Đoàn), xóa mọi Đoàn sinh; tạo, đổi tên, đổi giới tính, xóa mọi Đoàn; tạo, đổi tên, xóa mọi Đội/Chúng/Đàn |
 | Gia trưởng, Liên Đoàn trưởng, Thư ký, Quản trị viên | Thêm nữa: chuyển Đoàn sinh sang Đoàn khác (thường sau khi có quyết định lên Đoàn). Không ai khác chuyển Đoàn được, kể cả Liên Đoàn phó, Thủ quỹ |
-| Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được người quản lý giao tạm) | Xem tất cả; sửa hồ sơ và quá trình tu học của Đoàn sinh trong Đoàn mình phụ trách; tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
+| Huynh trưởng **phụ trách** một Đoàn (Đoàn trưởng, Đoàn phó của Đoàn đó, hoặc được người quản lý giao tạm) | Xem tất cả; thêm, sửa hồ sơ, ghi quá trình tu học và xóa hẳn Đoàn sinh trong Đoàn mình phụ trách (sửa đổi 17/12/2026); tạo, đổi tên Đội/Chúng/Đàn của Đoàn đó và xếp Đoàn sinh vào; không chuyển họ sang Đoàn khác |
 | Huynh trưởng khác (kể cả Tập sự) | Chỉ xem, kể cả số điện thoại phụ huynh |
 
 "Giao tạm": người quản lý (Thường vụ, Quản trị viên — spec 002) gán thêm một Huynh trưởng phụ
