@@ -288,6 +288,13 @@
       "when": 1797515299124,
       "tag": "0040_study_lesson",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797523650474,
+      "tag": "0041_troop_document",
+      "breakpoints": true
     }
   ]
 }

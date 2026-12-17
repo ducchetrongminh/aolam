@@ -23,3 +23,7 @@ export const canDeleteActivity = (roles: Roles) => roles.isManager;
 
 /** Chương trình tu học (spec 021): add, edit, change status, delete a lesson of that Đoàn. */
 export const canEditStudyLesson = (roles: Roles, troopId: number) => canEditMember(roles, troopId);
+
+/** Văn thư (spec 022): `troopId` null = Cả đơn vị (managers only); Đoàn = managers or in charge of that Đoàn. */
+export const canEditDocument = (roles: Roles, troopId: number | null) =>
+  canEditMember(roles, troopId);

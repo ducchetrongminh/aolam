@@ -167,6 +167,7 @@ const ICON = {
   roll: "M5 12l4 4 10-10",
   study: "M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5V5.5A2.5 2.5 0 016.5 3H20v18H6.5A2.5 2.5 0 014 19.5z",
   folder: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+  doc: "M7 3h7l5 5v13a1 1 0 01-1 1H7a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5M9 13h6M9 17h6",
   asset: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
   event: "M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM8 3v4M16 3v4M3 10h18",
   leaders:
@@ -275,6 +276,12 @@ export const HomePage = (p: {
           sub={`${h.doanSinh} em`}
         />
         <Tile href={`${base}/tep`} icon={ICON.folder} title="Tệp" sub="Giấy tờ, ảnh, biên bản" />
+        <Tile
+          href={`${base}/van-thu`}
+          icon={ICON.doc}
+          title="Văn thư"
+          sub="Công văn, biên bản, báo cáo"
+        />
       </nav>
       <a
         href={`${base}/quan-ly`}

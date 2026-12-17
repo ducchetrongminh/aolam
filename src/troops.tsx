@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { BRANCH_LABEL, GENDER_LABEL } from "./create-unit";
 import type { Tx } from "./db/client";
-import { asset, type BRANCHES, squad, studyLesson, troop } from "./db/schema";
+import { asset, type BRANCHES, squad, studyLesson, troop, troopDocument } from "./db/schema";
 import { parseId } from "./ids";
 import { managersOnly } from "./invite";
 import {
@@ -445,6 +445,7 @@ const DeleteTroop = (p: {
   t: Troop;
   assets: number;
   lessons: number;
+  docs: number;
   others: Troop[];
   error?: string;
 }) => (
@@ -456,6 +457,11 @@ const DeleteTroop = (p: {
     {p.lessons > 0 && (
       <p role="status" class={`${notice} mt-4`}>
         Đoàn có {p.lessons} bài học trong chương trình tu học. Xóa Đoàn sẽ xóa luôn các bài học này.
+      </p>
+    )}
+    {p.docs > 0 && (
+      <p role="note" class={`${notice} mt-4`}>
+        Đoàn có {p.docs} văn thư. Các văn thư này không bị xóa mà sẽ tự chuyển về phạm vi Cả đơn vị.
       </p>
     )}
     <form method="post" action={`${base(p.c)}/doan/${p.t.id}/xoa`}>
@@ -490,10 +496,16 @@ async function deleteInfo(c: Ctx, t: Troop) {
   const lessons = (
     await tx.select({ id: studyLesson.id }).from(studyLesson).where(eq(studyLesson.troopId, t.id))
   ).length;
+  const docs = (
+    await tx
+      .select({ id: troopDocument.id })
+      .from(troopDocument)
+      .where(eq(troopDocument.troopId, t.id))
+  ).length;
   const others = (await tx.select({ id: troop.id, name: troop.name }).from(troop))
     .filter((o) => o.id !== t.id)
     .sort((a, b) => collator.compare(a.name, b.name));
-  return { assets, lessons, others: others as Troop[] };
+  return { assets, lessons, docs, others: others as Troop[] };
 }
 
 const troopBlocked = (c: Ctx, t: Troop, n: number) =>

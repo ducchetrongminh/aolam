@@ -847,6 +847,7 @@ export const driveFile = pgTable(
     goneAt: timestamp("gone_at", { withTimezone: true }),
   },
   (t) => [
+    unique("drive_file_unit_id").on(t.unitId, t.id),
     unique("drive_file_drive_id").on(t.unitId, t.driveId),
     check("drive_file_size", sql`${t.size} >= 0`),
     index("drive_file_folder").on(t.unitId, t.folderId),
@@ -1078,6 +1079,58 @@ export const studyLesson = pgTable(
     ),
     check("study_lesson_status", sql`${t.status} in ('planned', 'done', 'postponed')`),
     check("study_lesson_title", sql`char_length(btrim(${t.title})) > 0`),
+    isolation(t.unitId),
+  ],
+);
+
+export const DOC_KINDS = [
+  "report",
+  "plan",
+  "notice",
+  "incoming",
+  "outgoing",
+  "minutes",
+  "decision",
+  "other",
+] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+
+export const DOC_STATUSES = ["draft", "active", "archived"] as const;
+export type DocStatus = (typeof DOC_STATUSES)[number];
+
+/**
+ * Unit & Đoàn documents register (spec 022). `troop_id` null = unit-wide. Links optionally to a
+ * Drive scan (`drive_file_id`, spec 013). Column-scoped `ON DELETE SET NULL` foreign keys for
+ * `troop_id`, `drive_file_id`, and `saved_by` live in the SQL migration.
+ */
+export const troopDocument = pgTable(
+  "troop_document",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    unitId: integer("unit_id")
+      .notNull()
+      .references(() => unit.id, { onDelete: "cascade" }),
+    troopId: integer("troop_id"),
+    code: text("code"),
+    kind: text("kind").$type<DocKind>().notNull(),
+    title: text("title").notNull(),
+    issuedOn: date("issued_on", { mode: "string" }).notNull(),
+    correspondent: text("correspondent"),
+    status: text("status").$type<DocStatus>().notNull().default("active"),
+    note: text("note"),
+    driveFileId: integer("drive_file_id"),
+    savedBy: integer("saved_by"),
+    savedAt: timestamp("saved_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check(
+      "troop_document_kind",
+      sql`${t.kind} in ('report', 'plan', 'notice', 'incoming', 'outgoing', 'minutes', 'decision', 'other')`,
+    ),
+    check("troop_document_status", sql`${t.status} in ('draft', 'active', 'archived')`),
+    check("troop_document_title", sql`char_length(btrim(${t.title})) > 0`),
+    index("troop_document_troop_date").on(t.unitId, t.troopId, t.issuedOn),
+    index("troop_document_drive_file").on(t.unitId, t.driveFileId),
     isolation(t.unitId),
   ],
 );
