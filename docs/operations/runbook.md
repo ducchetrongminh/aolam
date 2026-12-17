@@ -400,16 +400,24 @@ Deploys run from `.github/workflows/deploy-staging.yml` on push to branch `stagi
      add `https://aolam-staging.<subdomain>.workers.dev/dang-nhap/google/phan-hoi` and
      `https://aolam-staging.<subdomain>.workers.dev/drive/callback` to Google Cloud OAuth Authorized Redirect URIs).
 
-### 3. GitHub Environment `staging`
+### 3. GitHub Actions secrets & variables (`staging`)
 
-In GitHub repo → **Settings → Environments → New environment → `staging`**:
+In GitHub repo → **Settings → Environments → New environment → `staging`** (or, if a collaborator
+does not have Admin access to **Environments**, add the `STAGING_*` entries directly under
+**Settings → Secrets and variables → Actions** — the `staging` job inherits repository-level
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`):
 - **Variables**:
   - `STAGING_DEPLOY_ENABLED` = `true`
-  - `CLOUDFLARE_ACCOUNT_ID` = `<account id>`
+  - `CLOUDFLARE_ACCOUNT_ID` = `<account id>` (optional if already set at repository level)
   - `STAGING_HYPERDRIVE_ID` = `<staging Hyperdrive config id>` (CI fails if it matches production `HYPERDRIVE_ID`)
 - **Secrets**:
-  - `CLOUDFLARE_API_TOKEN` = token with Workers Scripts Edit permission
+  - `CLOUDFLARE_API_TOKEN` = token with Workers Scripts Edit permission (optional if already set at repository level)
   - `STAGING_MIGRATE_DATABASE_URL` = **Staging string A (`aolam_owner`)**
+
+*(Note: when Neon creates a brand-new project with initial database name `aolam`, it automatically
+creates `aolam_owner` as database owner with a Neon-managed password; only `aolam_app` needs to be
+created in SQL Editor, and `aolam_owner`'s connection string is read from the Connect modal with
+Connection pooling OFF.)*
 
 Push to branch `staging` (or run **Actions → Deploy Staging → Run workflow**). Verify the amber
 `STAGING` badge appears in the header, Basic Auth / Access prompts before login, and production data is untouched.

@@ -1,7 +1,7 @@
 # Spec 019: Staging environment (Môi trường Staging)
 
-Trạng thái: Approved
-Phê duyệt: 17/12/2026, PO chốt 4/4 câu hỏi mở trong review PR #126 và giao triển khai
+Trạng thái: Implemented
+Phê duyệt: 17/12/2026, PO chốt 4/4 câu hỏi mở trong review PR #126 và giao triển khai; PR https://github.com/ducchetrongminh/aolam/pull/127; đã dựng hạ tầng và xác minh chạy trực tuyến tại `aolam-staging.aolam-cloudflare.workers.dev`.
 Liên quan: ADR 0008 (đăng nhập Google và `TEST_LOGIN`); ADR 0009 (Cloudflare Workers + Hyperdrive + Neon); `.github/workflows/deploy.yml`; `wrangler.jsonc`; `docs/operations/runbook.md`; `docs/constitution.md` VI.
 
 ## Tại sao
@@ -26,7 +26,7 @@ Cần dựng một **môi trường Staging hoàn toàn tách biệt** với pro
 - [x] KHI `APP_ENV === "staging"` VÀ truy cập bất kỳ trang HTML nào THÌ thanh đầu trang hiển thị nhãn `STAGING` và `<head>` có thẻ `noindex, nofollow`; KHI `APP_ENV === "production"` hoặc local THÌ không hiển thị nhãn `STAGING`.
 - [x] KHI `APP_ENV === "staging"` VÀ biến bí mật `STAGING_BASIC_AUTH` được đặt THÌ request thiếu hoặc sai thông tin Basic Auth nhận HTTP 401 (`WWW-Authenticate: Basic`) không lộ dữ liệu; request đúng thông tin được truy cập bình thường.
 - [x] KHI `APP_ENV === "staging"` VÀ `TEST_LOGIN = "1"` THÌ `/dang-nhap-thu-nghiem` chỉ hoạt động khi đã có lớp bảo vệ (`STAGING_BASIC_AUTH` hoặc header `Cf-Access-Jwt-Assertion` từ Cloudflare Access); nếu không có lớp bảo vệ nào thì trả về 404. Trên `production`, `TEST_LOGIN` vẫn luôn bị vô hiệu hóa (404) và `STAGING_BASIC_AUTH` bị bỏ qua.
-- [ ] KHI hoàn tất tạo hạ tầng Neon staging, Cloudflare Hyperdrive staging, Cloudflare Access/Basic Auth và GitHub Environment `staging` VÀ push lên nhánh `staging` THÌ workflow deploy thành công lên `aolam-staging.<subdomain>.workers.dev` mà không tác động tới `production`.
+- [x] KHI hoàn tất tạo hạ tầng Neon staging, Cloudflare Hyperdrive staging, Cloudflare Access/Basic Auth và GitHub Environment `staging` VÀ push lên nhánh `staging` THÌ workflow deploy thành công lên `aolam-staging.<subdomain>.workers.dev` mà không tác động tới `production`.
 
 ## Ngoài phạm vi
 - Sao chép dữ liệu thật của đơn vị từ production sang staging (vi phạm constitution VI; staging chỉ dùng dữ liệu giả/demo).
